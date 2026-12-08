@@ -98,6 +98,18 @@ Require `SOURCE_PIN_VERIFIED` with the approved full commit. Review the actual
 exit/output before proceeding; a retained folder alone is not success. The
 command uses a separate Bash process and does not set `-e`/`-u` in interactive
 zsh. It downloads the complete Git checkout, not a standalone installer.
+
+### First-user local Hub administrator setup
+
+Fresh GPJacob Reporting Hub installations start with zero local accounts and no
+default password. After startup, open `/local-account` on the Hub (offline, no
+Clerk or internet required) to create the first local `superAdmin` account
+(name, email, and strong 12+ character password with an uppercase letter and
+number). Once created, first-user setup locks permanently (`HTTP 409`) so
+upgrades and repeat visits cannot overwrite existing accounts. Invite additional
+local users (`viewer`, `operator`, `admin`) from `/admin` using one-time offline
+invitation tokens. Local Hub accounts stay deployment-scoped and never inherit
+cloud Clerk records by email matching.
 No services, databases, models, device identities or gateway settings are changed.
 GitHub source provenance is not an independently trusted native release signature.
 

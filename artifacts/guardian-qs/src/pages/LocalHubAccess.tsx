@@ -11,7 +11,12 @@ export default function LocalHubAccess() {
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Application access</h2>
       <p>Local Hub login works without Clerk or internet. Each protected operation still checks your current account and permissions.</p>
-      <Link href="/hub-governance" className="underline">Open local project Governor</Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href="/hub-governance" className="underline">Open local project Governor</Link>
+        {localHub?.user && ["admin", "superAdmin"].includes(localHub.user.role) && (
+          <Link href="/admin" className="underline">Manage local users &amp; invites</Link>
+        )}
+      </div>
       <p>Pi fleet and local Nucleus operator views use their own server-verified local authorization.
         Public tools remain public. Cloud projects, recruiting, CRM and legal evidence are not
         transferred to a local account just because its email matches.</p>

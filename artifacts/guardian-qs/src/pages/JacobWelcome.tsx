@@ -4,7 +4,7 @@ import jacobArtwork from "@/assets/jacob-nuclear-landing.png";
 import jillArtwork from "@/assets/jill-companion.webp";
 import overwatchEmblem from "@/assets/guardian-posse-overwatch.webp";
 import { useAgentChoice, type AgentChoice } from "@/lib/agent-choice";
-import { hubSourceRepositoryUrl } from "@/lib/hubInstallationCopy";
+import { gpjacobReleaseCatalogue, hubSourceRepositoryUrl } from "@/lib/hubInstallationCopy";
 import "./JacobWelcome.css";
 
 /** The deployment prefix is whatever precedes the supplied guarded sign-in path. */
@@ -58,6 +58,35 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
           <p>{error} Try again, or continue without changing your saved appearance.</p>
           <a href={loginHref}>Log in without saving a choice</a>
         </div>}
+
+        <section aria-label="Install GPJacob" className="gw-install" data-testid="section-install-gpjacob">
+          <div className="gw-install-group">
+            <span className="gw-install-label">Install Jacob Desktop</span>
+            <div className="gw-install-platforms">
+              {gpjacobReleaseCatalogue.roles["jacob-desktop"].platforms.map((platform) => (
+                <a
+                  key={platform.id}
+                  href={`${base}${platform.setupPath}`}
+                  className="gw-install-btn"
+                  data-testid={`link-install-desktop-${platform.id}`}
+                >
+                  <span>{platform.label}</span>
+                  <span className="gw-install-meta">{platform.availabilityLabel}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="gw-install-hub">
+            <a
+              href={`${base}${gpjacobReleaseCatalogue.roles["gpjacob-hub"].platforms[0].setupPath}`}
+              className="gw-install-hub-btn"
+              data-testid="link-install-gpjacob-hub"
+            >
+              Install the GPJacob Hub
+            </a>
+            <span className="gw-install-hub-note">Unified reporting Hub · Apple Silicon macOS first · offline local account setup</span>
+          </div>
+        </section>
 
         </div>
         <footer className="gw-footer">

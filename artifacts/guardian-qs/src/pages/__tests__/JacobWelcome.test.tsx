@@ -27,6 +27,10 @@ describe("public Jacob welcome", () => {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/sign-in?next=%2Fjacob");
     }
     expect(screen.getByRole("link", { name: "Desktop options" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
+    expect(screen.getByTestId("link-install-desktop-windows").getAttribute("href")).toBe("/lsoa-desktop-agent/?platform=windows#install");
+    expect(screen.getByTestId("link-install-desktop-macos").getAttribute("href")).toBe("/lsoa-desktop-agent/?platform=macos#install");
+    expect(screen.getByTestId("link-install-desktop-linux").getAttribute("href")).toBe("/lsoa-desktop-agent/?platform=linux#install");
+    expect(screen.getByTestId("link-install-gpjacob-hub").getAttribute("href")).toBe("/full-hub-install?platform=macos");
     for (const link of screen.getAllByRole("link")) {
       expect(link.getAttribute("href")).not.toMatch(/localhost|replit\.dev|\.(sh|ps1|dmg|exe|pkg)$/);
     }
@@ -58,6 +62,10 @@ describe("public Jacob welcome", () => {
     }
     expect(screen.getByRole("link", { name: "Log in" }).getAttribute("href")).toBe("/guardian-qs/sign-in?next=%2Fjacob");
     expect(screen.getByRole("link", { name: "Desktop options" }).getAttribute("href")).toBe("/guardian-qs/lsoa-desktop-agent/");
+    expect(screen.getByTestId("link-install-desktop-windows").getAttribute("href")).toBe("/guardian-qs/lsoa-desktop-agent/?platform=windows#install");
+    expect(screen.getByTestId("link-install-desktop-macos").getAttribute("href")).toBe("/guardian-qs/lsoa-desktop-agent/?platform=macos#install");
+    expect(screen.getByTestId("link-install-desktop-linux").getAttribute("href")).toBe("/guardian-qs/lsoa-desktop-agent/?platform=linux#install");
+    expect(screen.getByTestId("link-install-gpjacob-hub").getAttribute("href")).toBe("/guardian-qs/full-hub-install?platform=macos");
     expect(screen.getByRole("link", { name: "Hub setup" }).getAttribute("href")).toBe("/guardian-qs/full-hub-install");
     expect(screen.getByRole("link", { name: "Pi setup" }).getAttribute("href")).toBe("/guardian-qs/full-hub-install#pi-installers");
     const source = screen.getByRole("link", { name: "GitHub source" });

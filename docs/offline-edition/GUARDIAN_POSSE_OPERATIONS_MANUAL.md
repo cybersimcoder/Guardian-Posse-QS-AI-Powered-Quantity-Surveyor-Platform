@@ -943,6 +943,37 @@ save/reload against retained customer records. Do not auto-create demo records.
 The LSOA public product page is not the native desktop executable. Require the
 approved native package, local IPC/model behavior and protected-workflow
 acceptance; a source development launch is not a signed-release substitute.
+Consult the shared release catalogue (`config/gpjacob-release-catalogue.json`)
+for exact role, OS, architecture, availability, and publisher-verification
+status across Jacob Desktop (Windows, macOS, Linux) and GPJacob Reporting Hub
+(Apple Silicon macOS primary; Windows and Linux separate source paths).
+
+### First-user local Hub administrator setup (fresh Hub)
+
+Fresh GPJacob Reporting Hub installations ship with **zero local user accounts**
+and **no default password**. Local authentication works completely offline
+without Clerk or internet access.
+
+1. Open `/local-account` on the installed Hub (or click **Set up local account**
+   from the first-boot banner).
+2. Confirm the Hub displays **Set up the first local Hub administrator** (the
+   server reports `setupComplete: false`). If the status check is unavailable or
+   existing accounts are already present, stop and sign in with an existing
+   administrator rather than reinitializing.
+3. Enter the first administrator's **name**, **email**, and a **strong password**
+   (at least 12 characters, including an uppercase letter and a number), then
+   submit **Create first local administrator**.
+4. Verify the Hub signs you in with role `superAdmin` and locks first-user setup
+   permanently (`POST /api/platform/setup` returns HTTP 409 thereafter).
+5. To add team members offline, open **Local Hub administration** (`/admin`),
+   create a one-time invitation token (`viewer`, `operator`, or `admin`), and
+   deliver it directly to the recipient to redeem under `/local-account` →
+   **Create invited account**.
+6. On upgrades of an existing Hub, preserve existing `platform_users`, keys,
+   receipts, and database records. Never copy cloud Clerk credentials or merge
+   cloud ownership by email matching. Where Hub-computer installation-operator
+   access is enabled, it never hides first-administrator setup or promotes an
+   installation session into a human administrator.
 
 ### Desktop-to-Hub setup (next native candidate)
 

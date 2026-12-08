@@ -142,11 +142,20 @@ function PiCard({ title, role, target, script, command }: {
   );
 }
 
+function initialPlatformFromQuery(): Platform {
+  if (typeof window === "undefined") return "macbook";
+  const param = new URLSearchParams(window.location.search).get("platform")?.toLowerCase();
+  if (param === "windows") return "windows";
+  if (param === "linux") return "linux";
+  if (param === "desktop") return "desktop";
+  return "macbook";
+}
+
 export function InstallationStart({ onOpenAdvanced, macFlow }: {
   onOpenAdvanced: () => void;
   macFlow?: ReactNode | ((mode: MacInstallationMode) => ReactNode);
 }) {
-  const [platform, setPlatform] = useState<Platform>("macbook");
+  const [platform, setPlatform] = useState<Platform>(initialPlatformFromQuery);
   const [macMode, setMacMode] = useState<MacInstallationMode>("existing");
   const isMac = platform === "macbook" || platform === "desktop";
   return (
@@ -169,6 +178,7 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
           <li><strong>Start with the complete operator manual below.</strong> Choose your installed profile and preserve any working Hub, backups, device keys and Pi identities.</li>
           <li><strong>Hub:</strong> choose the computer platform, follow the numbered source-download procedure, then use the supporting installer-tool downloads below.
             A source checkout or bootstrap script is not a signed, self-contained desktop installer.</li>
+          <li><strong>First-boot local Hub account:</strong> fresh Hubs start with zero local users and no default password. Open <code>/local-account</code> on the Hub (offline, without Clerk or internet) to create the first local administrator, then invite additional users from <code>/admin</code>. First-user setup locks permanently once any local account exists; upgrades preserve existing accounts.</li>
           <li><strong>Pis:</strong> open the <a href="#pi-installers" className="text-emerald-300 underline">role-specific Pi instructions</a>.
             Pi 1 requires its independently verified extracted role bundle; Pi 2 uses its reviewed complete source.
             Do not run Pi commands on the Hub or reinstall an existing Pi to obtain access.</li>

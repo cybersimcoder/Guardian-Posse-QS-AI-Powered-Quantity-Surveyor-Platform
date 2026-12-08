@@ -50,6 +50,7 @@ describe("local account recovery without privilege invention", () => {
     vi.stubGlobal("fetch", f);
     const done = vi.fn();
     render(<LocalAccountRecovery apiUrl="/api" onVerified={done} />);
+    await screen.findByRole("heading", { name: "Set up the first local Hub administrator" });
     fireEvent.click(await screen.findByRole("button", { name: "Create first administrator" }));
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "First human" } });
     fireEvent.change(screen.getByLabelText("Local account email"), { target: { value: account.email } });

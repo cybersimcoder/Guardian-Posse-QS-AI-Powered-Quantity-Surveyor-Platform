@@ -1,0 +1,167 @@
+{
+  "schema": "gp.gpjacob.release-catalogue.v1",
+  "product": "GPJacob",
+  "agentChoices": ["jacob", "jill"],
+  "releaseId": "jacob-suite-1.1.0-candidate.1",
+  "desktopRelease": "hub-shell-1.1.0",
+  "nativeAgentVersion": "0.1.0",
+  "sourceRepository": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "sourceBranch": "master",
+  "roles": {
+    "jacob-desktop": {
+      "id": "jacob-desktop",
+      "name": "Jacob Desktop",
+      "summary": "Unified GPJacob interface and native desktop agent with local Reporting Hub pairing and optional approved VPN support.",
+      "platforms": [
+        {
+          "id": "windows",
+          "label": "Windows",
+          "os": "win32",
+          "architectures": ["x64"],
+          "version": "1.1.0",
+          "sourceIdentity": "hub-shell-1.1.0 / native-agent-0.1.0",
+          "deliveryType": "native-package-candidate",
+          "availability": "candidate_guidance",
+          "availabilityLabel": "Candidate · setup guide",
+          "downloadUrl": null,
+          "setupPath": "/lsoa-desktop-agent/?platform=windows#install",
+          "integrity": {
+            "algorithm": "sha256",
+            "value": null,
+            "status": "pending-signed-build"
+          },
+          "publisherVerification": {
+            "method": "Microsoft Authenticode",
+            "verified": false,
+            "note": "Signed Windows installer is pending native qualification and publisher signing."
+          }
+        },
+        {
+          "id": "macos",
+          "label": "macOS",
+          "os": "darwin",
+          "architectures": ["arm64"],
+          "version": "1.1.0",
+          "sourceIdentity": "hub-shell-1.1.0 / native-agent-0.1.0",
+          "deliveryType": "native-package-candidate",
+          "availability": "candidate_guidance",
+          "availabilityLabel": "Candidate · Apple Silicon guide",
+          "downloadUrl": null,
+          "setupPath": "/lsoa-desktop-agent/?platform=macos#install",
+          "integrity": {
+            "algorithm": "sha256",
+            "value": null,
+            "status": "pending-signed-build"
+          },
+          "publisherVerification": {
+            "method": "Apple Developer ID Application + notarization",
+            "verified": false,
+            "note": "Apple Silicon candidate; signed and notarized full-app package is pending native release acceptance."
+          }
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "os": "linux",
+          "architectures": ["x64", "arm64"],
+          "version": "0.1.0",
+          "sourceIdentity": "desktop/lsoa-agent-0.1.0 (dist:linux:x64 / dist:linux:arm64)",
+          "deliveryType": "source-packaging-path",
+          "availability": "source_packaging_path",
+          "availabilityLabel": "Source packaging · guide",
+          "downloadUrl": null,
+          "setupPath": "/lsoa-desktop-agent/?platform=linux#install",
+          "integrity": {
+            "algorithm": "sha256",
+            "value": null,
+            "status": "pending-qualified-build"
+          },
+          "publisherVerification": {
+            "method": "SHA-256 manifest + detached GPG signature",
+            "verified": false,
+            "note": "Source tar.gz packaging scripts exist for x64 and arm64; no released Linux desktop binary is published yet."
+          }
+        }
+      ]
+    },
+    "gpjacob-hub": {
+      "id": "gpjacob-hub",
+      "name": "GPJacob Reporting Hub",
+      "summary": "Unified GPJacob interface with the local API, persistent reporting database, supervised SpiderClaw, applicable Nucleus/PCM components, Pi reporting, governance history, evidence tools, and offline first-user local administrator setup.",
+      "primaryTarget": "macos",
+      "platforms": [
+        {
+          "id": "macos",
+          "label": "macOS (Apple Silicon)",
+          "os": "darwin",
+          "architectures": ["arm64"],
+          "version": "1.1.0-candidate.1",
+          "sourceIdentity": "jacob-suite-1.1.0-candidate.1",
+          "deliveryType": "source-installer-tools",
+          "availability": "source_installer_tools",
+          "availabilityLabel": "Primary Hub · installer tools & guide",
+          "downloadUrl": null,
+          "setupPath": "/full-hub-install?platform=macos",
+          "deliveryEndpoint": "/api/kojie/full-hub",
+          "integrity": {
+            "algorithm": "sha256",
+            "value": null,
+            "status": "per-file-source-checksums"
+          },
+          "publisherVerification": {
+            "method": "Apple Developer ID Installer + notarization",
+            "verified": false,
+            "note": "Primary Reporting Hub target. Current delivery endpoint supplies 3 source-installer tools requiring a reviewed checkout, not a signed standalone Hub package."
+          }
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "os": "win32",
+          "architectures": ["x64"],
+          "version": "1.1.0-candidate.1",
+          "sourceIdentity": "jacob-suite-1.1.0-candidate.1",
+          "deliveryType": "source-preparation-path",
+          "availability": "source_preparation_only",
+          "availabilityLabel": "Source prep only · managed start blocked",
+          "downloadUrl": null,
+          "setupPath": "/full-hub-install?platform=windows",
+          "integrity": {
+            "algorithm": "sha256",
+            "value": null,
+            "status": "source-pin-required"
+          },
+          "publisherVerification": {
+            "method": "Reviewed source commit",
+            "verified": false,
+            "note": "Platform-specific source preparation only; managed Windows Hub execution remains blocked and is not equivalent to the macOS Reporting Hub."
+          }
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "os": "linux",
+          "architectures": ["x64", "arm64"],
+          "version": "1.1.0-candidate.1",
+          "sourceIdentity": "jacob-suite-1.1.0-candidate.1",
+          "deliveryType": "generic-source-setup",
+          "availability": "source_setup_only",
+          "availabilityLabel": "Generic source setup · guide",
+          "downloadUrl": null,
+          "setupPath": "/full-hub-install?platform=linux",
+          "integrity": {
+            "algorithm": "sha256",
+            "value": null,
+            "status": "source-pin-required"
+          },
+          "publisherVerification": {
+            "method": "Reviewed source commit",
+            "verified": false,
+            "note": "Maintained generic offline source setup; not an equivalent qualified full-platform Reporting Hub."
+          }
+        }
+      ]
+    }
+  },
+  "authority": "Catalogue metadata is read-only guidance and never grants Hub access, device authority, signing proof, or compliance admission."
+}

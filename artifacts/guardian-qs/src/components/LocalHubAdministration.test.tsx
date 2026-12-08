@@ -58,4 +58,34 @@ describe("Local administration authority and custody", () => {
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("refused (403)"));
     expect(screen.queryByRole("table")).toBeNull();
   });
+  it("lets a verified local administrator create a one-time offline user invite", async () => {
+    state.role = "superAdmin";
+    state.getToken.mockResolvedValue("local-signed-session");
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.endsWith("/api/platform/invite")) {
+        return { ok: true, json: async () => ({
+          ok: true,
+          inviteToken: "one-time-local-invite-token",
+          email: "new-operator@local.hub",
+          role: "operator",
+          expiresAt: "2026-12-14T00:00:00.000Z",
+        }) };
+      }
+      return { ok: true, json: async () => ({ users: [
+        { id: "local-1", name: "Existing owner", email: "local@example.org", role: "superAdmin", active: true },
+      ] }) };
+    });
+    vi.stubGlobal("fetch", fetcher);
+    show();
+    const emailInput = await screen.findByPlaceholderText("operator@local.hub");
+    const { fireEvent } = await import("@testing-library/react");
+    fireEvent.change(emailInput, { target: { value: "new-operator@local.hub" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Create local invite" }).closest("form")!);
+    expect(await screen.findByText("one-time-local-invite-token")).toBeTruthy();
+    expect(fetcher).toHaveBeenCalledWith("/api/platform/invite", expect.objectContaining({
+      method: "POST",
+      credentials: "omit",
+      headers: expect.objectContaining({ Authorization: "Bearer local-signed-session" }),
+    }));
+  });
 });

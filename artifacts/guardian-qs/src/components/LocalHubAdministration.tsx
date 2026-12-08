@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/authContext";
@@ -5,11 +6,18 @@ import { getApiBase } from "@/lib/api";
 import { canSeeCommandMenu } from "@/lib/command-menu-access";
 
 type LocalAccount = { id: string; name: string; email: string; role: string; active: boolean };
+type InviteResult = { token: string; email: string; role: string; expiresAt?: string };
 
 /** Local platform accounts only: never queries the hosted leads/session dashboard. */
 export function LocalHubAdministration() {
   const auth = useAuth();
   const allowed = canSeeCommandMenu(auth, true);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"viewer" | "operator" | "admin">("operator");
+  const [inviting, setInviting] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [inviteResult, setInviteResult] = useState<InviteResult | null>(null);
+  const [copiedToken, setCopiedToken] = useState(false);
   const users = useQuery<LocalAccount[]>({
     queryKey: ["local-hub-administration", auth.userId],
     enabled: allowed, staleTime: 0, refetchOnWindowFocus: true, retry: false,
@@ -36,6 +44,40 @@ export function LocalHubAdministration() {
     <Link href="/local-account" className="underline">Check local account</Link>
     <button className="ml-4 underline" onClick={() => void auth.localHub?.refresh()}>Recheck owner session</button>
   </main>;
+  async function createInvite(event: FormEvent) {
+    event.preventDefault();
+    if (inviting) return;
+    setInviting(true);
+    setInviteError(null);
+    setInviteResult(null);
+    setCopiedToken(false);
+    try {
+      const token = await auth.getApiToken?.();
+      if (!token) throw new Error("Local administrator session is unavailable.");
+      const response = await fetch(`${getApiBase()}/api/platform/invite`, {
+        method: "POST",
+        credentials: "omit",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: inviteEmail.trim(), role: inviteRole }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || typeof data?.inviteToken !== "string") {
+        const reason = typeof data?.error === "string" ? data.error
+          : typeof data?.message === "string" ? data.message
+          : `Local invite failed (HTTP ${response.status}).`;
+        throw new Error(reason);
+      }
+      setInviteResult({ token: data.inviteToken, email: inviteEmail.trim(), role: inviteRole, expiresAt: data.expiresAt });
+      setInviteEmail("");
+      void users.refetch();
+    } catch (err) {
+      setInviteError(err instanceof Error ? err.message : "Could not create local invitation.");
+    } finally {
+      setInviting(false);
+    }
+  }
+
   return <main className="mx-auto max-w-5xl space-y-6 p-8">
     <h1 className="text-3xl font-semibold">Local Hub administration</h1>
     <p>Administrator: {auth.localHub?.user?.email}. Rights apply to this installation,
@@ -46,6 +88,39 @@ export function LocalHubAdministration() {
       <Link href="/hub-governance">Local Governor</Link>
       <Link href="/full-hub-install">Installation and recovery</Link>
     </nav>
+    <section className="space-y-3 rounded border border-white/15 p-4" aria-label="Invite local user">
+      <h2 className="text-xl font-semibold">Invite a local Hub user</h2>
+      <p className="text-sm text-slate-300">Create a one-time offline invitation token for this Hub. Share the token directly with the intended person; they redeem it under Local account → Create invited account.</p>
+      <form className="flex flex-wrap items-end gap-3" onSubmit={createInvite}>
+        <label className="grid gap-1 text-sm">
+          <span>Email</span>
+          <input type="email" required value={inviteEmail} onChange={e => setInviteEmail(e.target.value)}
+            disabled={inviting} className="rounded border border-white/20 bg-slate-900 px-3 py-2 text-white" placeholder="operator@local.hub" />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Role</span>
+          <select value={inviteRole} onChange={e => setInviteRole(e.target.value as "viewer" | "operator" | "admin")}
+            disabled={inviting} className="rounded border border-white/20 bg-slate-900 px-3 py-2 text-white">
+            <option value="viewer">Viewer</option>
+            <option value="operator">Operator</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </label>
+        <button type="submit" disabled={inviting} className="rounded bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 disabled:opacity-50">
+          {inviting ? "Creating…" : "Create local invite"}
+        </button>
+      </form>
+      {inviteError && <p role="alert" className="text-sm text-amber-200">{inviteError}</p>}
+      {inviteResult && <div role="status" className="space-y-2 rounded border border-emerald-500/40 bg-emerald-950/30 p-3 text-sm">
+        <p>One-time invitation created for <strong>{inviteResult.email}</strong> ({inviteResult.role}). It will not be shown again after leaving this page.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <code className="break-all rounded bg-slate-950 px-2 py-1 text-xs">{inviteResult.token}</code>
+          <button type="button" className="rounded border border-emerald-400/50 px-2 py-1 text-xs" onClick={async () => {
+            try { await navigator.clipboard.writeText(inviteResult.token); setCopiedToken(true); } catch { /* manual copy */ }
+          }}>{copiedToken ? "Copied" : "Copy token"}</button>
+        </div>
+      </div>}
+    </section>
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Installation accounts</h2>
       <button className="rounded border px-3 py-2" onClick={() => void users.refetch()} disabled={users.isFetching}>

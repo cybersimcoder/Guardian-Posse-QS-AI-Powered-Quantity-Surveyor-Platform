@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { SpiderClawNetworkingDownload } from '@/components/spiderclaw-networking-download';
 import { JacobCharacter } from '../../../../lib/brand-tokens/src/JacobCharacter';
 import { workspaceHref } from '../lib/workspace-href';
+import releaseCatalogue from '../../../../config/gpjacob-release-catalogue.json';
 
 const panel = 'rounded-xl border border-white/10 bg-white/[0.03] p-5';
 const section = 'mx-auto max-w-5xl px-6 py-14 md:px-10';
@@ -49,6 +50,10 @@ export default function Home() {
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState('');
+  const selectedPlatform = typeof window !== 'undefined'
+    ? (new URLSearchParams(window.location.search).get('platform')?.toLowerCase() ?? '')
+    : '';
+  const desktopPlatforms = releaseCatalogue.roles['jacob-desktop'].platforms;
 
   async function requestInfo(event: FormEvent) {
     event.preventDefault();
@@ -128,10 +133,26 @@ export default function Home() {
     </section>
 
     <section id="install" className={`${section} border-y border-white/10`} aria-labelledby="install-heading">
-      <p className={eyebrow}>DESKTOP INSTALLATION</p>
+      <p className={eyebrow}>DESKTOP INSTALLATION · {releaseCatalogue.releaseId.toUpperCase()}</p>
       <h2 id="install-heading" className="mb-3 text-3xl font-bold">Install and verify Jacob on your desktop</h2>
-      <p className="mb-6 text-white/70">Start with your software administrator’s approved media, checksum manifest and release instructions. This page provides installation guidance rather than approved desktop-binary downloads. Confirm the publisher’s signing identity as well as the checksum before installing.</p>
+      <p className="mb-6 text-white/70">Start with your software administrator’s approved media, checksum manifest and release instructions. Jacob and Jill are agent choices inside this same unified application. This page provides platform-specific installation guidance rather than unverified binary downloads. Confirm the publisher’s signing identity as well as the checksum before installing.</p>
       <div className="grid gap-4 md:grid-cols-3">
+        {desktopPlatforms.map((platform) => {
+          const highlighted = selectedPlatform === platform.id;
+          return <article
+            key={platform.id}
+            data-testid={`desktop-platform-${platform.id}`}
+            className={`${panel} ${highlighted ? 'border-emerald-400/70 bg-emerald-400/[0.08]' : ''}`}
+          >
+            <p className="text-xs font-mono uppercase text-emerald-300">{platform.availabilityLabel}</p>
+            <h3 className="my-2 text-lg font-semibold">{platform.label} ({platform.architectures.join(' / ')})</h3>
+            <p className="mb-2 text-xs font-mono text-white/55">{platform.sourceIdentity}</p>
+            <p className="text-sm leading-relaxed text-white/70">{platform.publisherVerification.note}</p>
+            <p className="mt-2 text-xs text-white/55">Verification: {platform.publisherVerification.method} · Integrity: {platform.integrity.status}</p>
+          </article>;
+        })}
+      </div>
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
         {targets.map(({ name, detail }) => <article className={panel} key={name}>
           <h3 className="mb-2 font-semibold">{name}</h3><p className="text-sm leading-relaxed text-white/70">{detail}</p>
         </article>)}
@@ -140,6 +161,7 @@ export default function Home() {
         <li>Verify the release before installing. Start a local Ollama runtime with cloud features disabled and an installed local model.</li>
         <li>Open Jacob, select the model, compare the full fingerprint and approve it in the native dialog. Then send a local question.</li>
         <li>Verify the selection receipt in Local Machine Governor. Relaunch and check the selection and receipt again. A successful chat is not permission to run another action.</li>
+        <li>Connecting to a local GPJacob Reporting Hub? Complete the Hub’s offline first-user local administrator setup at <code>/local-account</code>, then pair from Jacob Desktop (local LAN or optional approved VPN).</li>
       </ol>
     </section>
 

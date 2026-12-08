@@ -60,6 +60,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {location !== "/" && location !== "/jacob" && <VerificationBar />}
         <LiveAgentActivity />
         <main ref={mainRef} className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+          {hubAuth.local && auth.localHub?.loaded && auth.localHub.setupComplete === false && location !== "/local-account" && (
+            <div role="status" data-testid="banner-local-first-admin" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-400/50 bg-amber-950/40 px-4 py-3 text-sm text-amber-100">
+              <span>No local Hub administrator is set up yet. Create the first local administrator account offline to manage users and protected Hub controls.</span>
+              <Link href="/local-account" className="rounded bg-amber-400 px-3 py-1.5 font-semibold text-slate-950 hover:bg-amber-300">
+                Set up local account
+              </Link>
+            </div>
+          )}
           {agentError && <p role="status" className="mb-3 rounded border p-3">{agentError}</p>}
           {location !== "/jacob" && location !== "/" && (
             <div className="relative z-10 mb-3 flex justify-start">
