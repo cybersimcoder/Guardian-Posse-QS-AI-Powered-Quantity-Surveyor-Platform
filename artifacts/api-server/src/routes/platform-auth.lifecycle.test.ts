@@ -12,7 +12,10 @@ const store = vi.hoisted(() => ({
   serial: Promise.resolve() as Promise<unknown>,
   locks: 0,
   reads: 0,
+  transactions: 0,
   lastInviteWhereSql: [] as string[],
+  lastInviteUpdateWhereSql: [] as string[],
+  ops: [] as Array<{ op: string; inTx: boolean }>,
 }));
 
 const COLUMN_TO_PROP: Record<string, string> = {
@@ -101,84 +104,121 @@ vi.mock("@workspace/db", async () => {
     usedAt: colTimestamp("used_at"),
   });
   const rowsFor = (table: any) => (table === platformInvitesTable ? store.invites : store.users);
+  const tableTag = (table: any) => (table === platformInvitesTable ? "invite" : "user");
   const dialect = new Dialect();
-  const db: any = {
-    select(fields?: any) {
-      store.reads++;
-      let targetTable: any = platformUsersTable;
-      let whereClause: any = null;
-      let limitCount: number | null = null;
-      const query: any = {
-        from(table: any) { targetTable = table; return query; },
-        where(condition: any) {
-          whereClause = condition;
-          if (targetTable === platformInvitesTable && condition) {
-            store.lastInviteWhereSql.push(dialect.sqlToQuery(condition).sql);
-          }
-          return query;
-        },
-        orderBy() { return query; },
-        limit(n: number) { limitCount = n; return query; },
-        then(resolve: any, reject?: any) {
-          return Promise.resolve().then(() => {
-            const source = rowsFor(targetTable);
-            if (fields?.n) return [{ n: source.length }];
-            let result = whereClause ? source.filter(row => matchesPgCondition(row, whereClause)) : [...source];
-            if (limitCount !== null) result = result.slice(0, limitCount);
+  const makeClient = (inTx: boolean): any => {
+    const client: any = {
+      select(fields?: any) {
+        store.reads++;
+        let targetTable: any = platformUsersTable;
+        let whereClause: any = null;
+        let limitCount: number | null = null;
+        const query: any = {
+          from(table: any) { targetTable = table; return query; },
+          where(condition: any) {
+            whereClause = condition;
+            if (targetTable === platformInvitesTable && condition) {
+              store.lastInviteWhereSql.push(dialect.sqlToQuery(condition).sql);
+            }
+            return query;
+          },
+          orderBy() { return query; },
+          limit(n: number) { limitCount = n; return query; },
+          then(resolve: any, reject?: any) {
+            return Promise.resolve().then(() => {
+              const source = rowsFor(targetTable);
+              if (fields?.n) return [{ n: source.length }];
+              let result = whereClause ? source.filter(row => matchesPgCondition(row, whereClause)) : [...source];
+              if (limitCount !== null) result = result.slice(0, limitCount);
+              return result;
+            }).then(resolve, reject);
+          },
+        };
+        return query;
+      },
+      insert(table: any) {
+        return {
+          values(values: any) {
+            const run = async () => {
+              await Promise.resolve();
+              store.ops.push({ op: `${tableTag(table)}:insert`, inTx });
+              const isInvite = table === platformInvitesTable;
+              const row = isInvite
+                ? { usedAt: null, ...values, id: `synthetic-invite-${++store.sequence}`, createdAt: new Date() }
+                : { ...values, id: `synthetic-${++store.sequence}`, createdAt: new Date(), lastLoginAt: null };
+              rowsFor(table).push(row);
+              return [row];
+            };
+            let exec: Promise<any[]> | null = null;
+            const executeOnce = () => (exec ??= run());
+            const result: any = {
+              returning: () => executeOnce(),
+              then: (resolve: any, reject?: any) => executeOnce().then(resolve, reject),
+            };
             return result;
-          }).then(resolve, reject);
-        },
-      };
-      return query;
-    },
-    insert(table: any) {
-      return {
-        values(values: any) {
-          const isInvite = table === platformInvitesTable;
-          const row = isInvite
-            ? { usedAt: null, ...values, id: `synthetic-invite-${++store.sequence}`, createdAt: new Date() }
-            : { ...values, id: `synthetic-${++store.sequence}`, createdAt: new Date(), lastLoginAt: null };
-          rowsFor(table).push(row);
-          const result: any = {
-            returning: async () => [row],
-            then: (resolve: any, reject?: any) => Promise.resolve([row]).then(resolve, reject),
-          };
-          return result;
-        },
-      };
-    },
-    update(table: any) {
-      return {
-        set(values: any) {
-          return {
-            where: async (condition: any) => {
-              for (const row of rowsFor(table)) {
-                if (matchesPgCondition(row, condition)) Object.assign(row, values);
-              }
-            },
-          };
-        },
-      };
-    },
-    delete(table: any) {
-      return {
-        where: async (condition: any) => {
-          if (table === platformInvitesTable && condition) {
-            store.lastInviteWhereSql.push(dialect.sqlToQuery(condition).sql);
-          }
-          const rows = rowsFor(table);
-          const kept = rows.filter(row => !matchesPgCondition(row, condition));
-          rows.splice(0, rows.length, ...kept);
-        },
-      };
-    },
-    execute: vi.fn(async () => { store.locks++; }),
-    transaction(fn: any) {
-      const pending = store.serial.then(() => fn(db));
-      store.serial = pending.catch(() => {});
-      return pending;
-    },
+          },
+        };
+      },
+      update(table: any) {
+        return {
+          set(values: any) {
+            return {
+              where(condition: any) {
+                const run = async () => {
+                  await Promise.resolve();
+                  store.ops.push({ op: `${tableTag(table)}:update`, inTx });
+                  if (table === platformInvitesTable && condition) {
+                    const sqlText = dialect.sqlToQuery(condition).sql;
+                    store.lastInviteWhereSql.push(sqlText);
+                    store.lastInviteUpdateWhereSql.push(sqlText);
+                  }
+                  const updated: Record<string, any>[] = [];
+                  for (const row of rowsFor(table)) {
+                    if (matchesPgCondition(row, condition)) {
+                      Object.assign(row, values);
+                      updated.push(row);
+                    }
+                  }
+                  return updated;
+                };
+                let exec: Promise<any[]> | null = null;
+                const executeOnce = () => (exec ??= run());
+                const result: any = {
+                  returning: () => executeOnce(),
+                  then: (resolve: any, reject?: any) => executeOnce().then(resolve, reject),
+                  catch: (reject: any) => executeOnce().catch(reject),
+                };
+                return result;
+              },
+            };
+          },
+        };
+      },
+      delete(table: any) {
+        return {
+          where: async (condition: any) => {
+            await Promise.resolve();
+            store.ops.push({ op: `${tableTag(table)}:delete`, inTx });
+            if (table === platformInvitesTable && condition) {
+              store.lastInviteWhereSql.push(dialect.sqlToQuery(condition).sql);
+            }
+            const rows = rowsFor(table);
+            const kept = rows.filter(row => !matchesPgCondition(row, condition));
+            rows.splice(0, rows.length, ...kept);
+          },
+        };
+      },
+      execute: vi.fn(async () => { store.locks++; }),
+      transaction(fn: any) {
+        store.transactions++;
+        const pending = store.serial.then(() => fn(makeClient(true)));
+        store.serial = pending.catch(() => {});
+        return pending;
+      },
+    };
+    return client;
   };
+  const db = makeClient(false);
   return { db, platformUsersTable, platformInvitesTable };
 });
 vi.mock("./mac-owner-auth.js", () => ({ createMacOwnerRouter: () => express.Router() }));
@@ -222,7 +262,10 @@ beforeEach(() => {
   store.sequence = 0;
   store.locks = 0;
   store.reads = 0;
+  store.transactions = 0;
   store.lastInviteWhereSql = [];
+  store.lastInviteUpdateWhereSql = [];
+  store.ops = [];
   store.serial = Promise.resolve();
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -373,5 +416,83 @@ describe("local human account HTTP lifecycle (synthetic isolated store)", () => 
 
     expect(store.lastInviteWhereSql.some(s => /"used_at"\s+is\s+null/i.test(s))).toBe(true);
     expect(store.lastInviteWhereSql.some(s => /"used_at"\s*=/i.test(s))).toBe(false);
+  });
+
+  it("serializes simultaneous invite replacements in a transaction without leaving duplicate active invites", async () => {
+    const setup = await post("setup", { email: "human@example.test", name: "Synthetic human", password });
+    expect(setup.status).toBe(200);
+
+    store.ops = [];
+    store.locks = 0;
+    store.transactions = 0;
+
+    const replies = await Promise.all([
+      post("invite", { email: "race-invitee@example.test", role: "operator" }, "synthetic-human"),
+      post("invite", { email: "race-invitee@example.test", role: "admin" }, "synthetic-human"),
+    ]);
+
+    expect(replies.map(r => r.status)).toEqual([200, 200]);
+    const bodies = await Promise.all(replies.map(r => r.json()));
+    expect(bodies[0].inviteToken).toBeTruthy();
+    expect(bodies[1].inviteToken).toBeTruthy();
+    expect(bodies[0].inviteToken).not.toBe(bodies[1].inviteToken);
+
+    expect(store.transactions).toBe(2);
+    expect(store.locks).toBe(2);
+    expect(store.ops.filter(o => o.op.startsWith("invite:")).every(o => o.inTx)).toBe(true);
+
+    const activeForEmail = store.invites.filter(inv => inv.email === "race-invitee@example.test" && inv.usedAt === null);
+    expect(activeForEmail).toHaveLength(1);
+
+    // Exactly one of the two tokens should remain valid; the superseded one must be rejected.
+    const acceptReplies = await Promise.all(
+      bodies.map(b => post("accept-invite", {
+        token: b.inviteToken,
+        name: "Race Invitee",
+        password: nextPassword,
+      }))
+    );
+    expect(acceptReplies.map(r => r.status).sort()).toEqual([200, 400]);
+    expect(store.users.filter(u => u.email === "race-invitee@example.test")).toHaveLength(1);
+  });
+
+  it("atomically claims an unused invite in a transaction during simultaneous accept-invite requests", async () => {
+    const setup = await post("setup", { email: "human@example.test", name: "Synthetic human", password });
+    expect(setup.status).toBe(200);
+
+    const inviteRes = await post("invite", { email: "concurrent-accept@example.test", role: "operator" }, "synthetic-human");
+    expect(inviteRes.status).toBe(200);
+    const { inviteToken } = await inviteRes.json();
+
+    store.ops = [];
+    store.transactions = 0;
+    store.lastInviteUpdateWhereSql = [];
+
+    const replies = await Promise.all([
+      post("accept-invite", { token: inviteToken, name: "First Accepter", password: nextPassword }),
+      post("accept-invite", { token: inviteToken, name: "Second Accepter", password: nextPassword }),
+    ]);
+
+    const statuses = replies.map(r => r.status).sort();
+    expect(statuses).toEqual([200, 409]);
+
+    const payloads = await Promise.all(replies.map(r => r.json()));
+    const rejected = payloads.find(p => p.error);
+    expect(rejected?.error).toBe("invite_already_used");
+
+    expect(store.users.filter(u => u.email === "concurrent-accept@example.test")).toHaveLength(1);
+    expect(store.invites.filter(inv => inv.email === "concurrent-accept@example.test" && inv.usedAt !== null)).toHaveLength(1);
+
+    // Verify atomic claim ran inside a transaction with WHERE id = ... AND used_at IS NULL before user insert
+    expect(store.transactions).toBeGreaterThanOrEqual(1);
+    const claimIdx = store.ops.findIndex(o => o.op === "invite:update" && o.inTx);
+    const userInsertIdx = store.ops.findIndex(o => o.op === "user:insert" && o.inTx);
+    expect(claimIdx).toBeGreaterThanOrEqual(0);
+    expect(userInsertIdx).toBeGreaterThan(claimIdx);
+    expect(
+      store.lastInviteUpdateWhereSql.some(
+        sqlText => /"id"\s*=\s*\$\d+/i.test(sqlText) && /"used_at"\s+is\s+null/i.test(sqlText),
+      ),
+    ).toBe(true);
   });
 });

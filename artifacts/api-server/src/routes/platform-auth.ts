@@ -203,7 +203,10 @@ router.post("/platform/accept-invite", async (req, res) => {
     const tokenHash = sha256hex(token);
     const now = new Date();
 
-    const [invite] = await db.select().from(platformInvitesTable)
+    const [previewInvite] = await db.select({
+      id: platformInvitesTable.id,
+      usedAt: platformInvitesTable.usedAt,
+    }).from(platformInvitesTable)
       .where(
         and(
           eq(platformInvitesTable.tokenHash, tokenHash),
@@ -211,44 +214,87 @@ router.post("/platform/accept-invite", async (req, res) => {
         )
       ).limit(1);
 
-    if (!invite) {
+    if (!previewInvite) {
       return res.status(400).json({ error: "invite_invalid_or_expired", message: "This invite link has expired or is invalid." });
     }
-    if (invite.usedAt) {
+    if (previewInvite.usedAt) {
       return res.status(409).json({ error: "invite_already_used" });
     }
 
-    // Check if email already has an account
-    const existing = await db.select({ id: platformUsersTable.id })
-      .from(platformUsersTable)
-      .where(eq(platformUsersTable.email, invite.email))
-      .limit(1);
-    if (existing.length > 0) {
-      return res.status(409).json({ error: "email_already_registered" });
+    const passwordHash = await hashPassword(password);
+
+    const outcome = await db.transaction(async tx => {
+      const [invite] = await tx.select().from(platformInvitesTable)
+        .where(
+          and(
+            eq(platformInvitesTable.tokenHash, tokenHash),
+            gt(platformInvitesTable.expiresAt, now),
+          )
+        ).limit(1);
+
+      if (!invite) {
+        return { status: 400 as const, error: "invite_invalid_or_expired", message: "This invite link has expired or is invalid." };
+      }
+      if (invite.usedAt) {
+        return { status: 409 as const, error: "invite_already_used" };
+      }
+
+      // Check if email already has an account
+      const existing = await tx.select({ id: platformUsersTable.id })
+        .from(platformUsersTable)
+        .where(eq(platformUsersTable.email, invite.email))
+        .limit(1);
+      if (existing.length > 0) {
+        return { status: 409 as const, error: "email_already_registered" };
+      }
+
+      // Atomically claim the unused invite before creating the user
+      const [claimed] = await tx.update(platformInvitesTable)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(platformInvitesTable.id, invite.id),
+            isNull(platformInvitesTable.usedAt),
+          )
+        )
+        .returning({ id: platformInvitesTable.id });
+
+      if (!claimed) {
+        return { status: 409 as const, error: "invite_already_used" };
+      }
+
+      const [user] = await tx.insert(platformUsersTable).values({
+        email: invite.email,
+        name: name.trim(),
+        passwordHash,
+        role: invite.role,
+        active: true,
+        createdBy: invite.createdBy,
+      }).returning();
+
+      if (!user) throw new Error("user_creation_failed");
+      return { status: 200 as const, user };
+    });
+
+    if (outcome.status !== 200) {
+      return res.status(outcome.status).json(
+        "message" in outcome && outcome.message
+          ? { error: outcome.error, message: outcome.message }
+          : { error: outcome.error }
+      );
     }
 
-    const passwordHash = await hashPassword(password);
-    const [user] = await db.insert(platformUsersTable).values({
-      email: invite.email,
-      name: name.trim(),
-      passwordHash,
-      role: invite.role,
-      active: true,
-      createdBy: invite.createdBy,
-    }).returning();
-
-    if (!user) return res.status(500).json({ error: "user_creation_failed" });
-
-    // Mark invite as used
-    await db.update(platformInvitesTable)
-      .set({ usedAt: now })
-      .where(eq(platformInvitesTable.id, invite.id));
-
+    const { user } = outcome;
     const jwtToken = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
     console.log(`[platform-auth] Invite accepted: ${user.email} (role: ${user.role})`);
 
     return res.json({ ok: true, token: jwtToken, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (err) {
+    const pgCode = (err as { code?: string; cause?: { code?: string } } | null)?.code
+      ?? (err as { cause?: { code?: string } } | null)?.cause?.code;
+    if (pgCode === "23505") {
+      return res.status(409).json({ error: "email_already_registered" });
+    }
     console.error("[platform-auth] accept-invite error:", err);
     return res.status(500).json({ error: "accept_failed" });
   }
@@ -350,50 +396,72 @@ router.get("/platform/users", requirePlatformAuth, requirePlatformAdmin, async (
 
 // ── POST /platform/invite ─────────────────────────────────────────────────────
 router.post("/platform/invite", requirePlatformAuth, requirePlatformAdmin, async (req, res) => {
-  const adminRole = (req as any).platformRole as Role;
-  const adminEmail = (req as any).platformEmail as string;
-  const { email, role = "operator" } = req.body as { email?: string; role?: string };
+  try {
+    const adminRole = (req as any).platformRole as Role;
+    const adminEmail = (req as any).platformEmail as string;
+    const { email, role = "operator" } = req.body as { email?: string; role?: string };
 
-  if (!email) return res.status(400).json({ error: "missing_email" });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "invalid_email" });
+    if (!email) return res.status(400).json({ error: "missing_email" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "invalid_email" });
 
-  // Admins can invite up to admin; only superAdmin can invite superAdmin
-  const maxRole: Role = adminRole === "superAdmin" ? "admin" : "operator";
-  if (!isValidRole(role, maxRole)) {
-    return res.status(403).json({ error: "insufficient_privilege", message: `You can only invite users with role ≤ ${maxRole}.` });
+    // Admins can invite up to admin; only superAdmin can invite superAdmin
+    const maxRole: Role = adminRole === "superAdmin" ? "admin" : "operator";
+    if (!isValidRole(role, maxRole)) {
+      return res.status(403).json({ error: "insufficient_privilege", message: `You can only invite users with role ≤ ${maxRole}.` });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const plainToken = randomBytes(32).toString("hex");
+    const tokenHash = sha256hex(plainToken);
+    const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+
+    const outcome = await db.transaction(async tx => {
+      // Serialize concurrent invite replacement for the same email so overlapping
+      // delete-then-insert requests cannot leave duplicate active invites.
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(170238, hashtext(${normalizedEmail}))`);
+
+      // Check if email already registered
+      const existing = await tx.select({ id: platformUsersTable.id })
+        .from(platformUsersTable)
+        .where(eq(platformUsersTable.email, normalizedEmail))
+        .limit(1);
+      if (existing.length > 0) {
+        return { error: "email_already_registered" as const };
+      }
+
+      // Invalidate any existing pending invite for this email
+      await tx.delete(platformInvitesTable)
+        .where(and(eq(platformInvitesTable.email, normalizedEmail), isNull(platformInvitesTable.usedAt)));
+
+      await tx.insert(platformInvitesTable).values({
+        email: normalizedEmail,
+        role,
+        tokenHash,
+        createdBy: adminEmail,
+        expiresAt,
+      });
+
+      return { ok: true as const };
+    });
+
+    if ("error" in outcome) {
+      return res.status(409).json({ error: outcome.error });
+    }
+
+    // Return the invite token — admin presents or emails this to the invitee.
+    // The URL is constructed client-side so it works on any hostname/port.
+    console.log(`[platform-auth] Invite created for ${email} (role: ${role}) by ${adminEmail}`);
+    return res.json({
+      ok: true,
+      inviteToken: plainToken,
+      email,
+      role,
+      expiresAt: expiresAt.toISOString(),
+    });
+  } catch (err) {
+    console.error("[platform-auth] invite error:", err);
+    return res.status(500).json({ error: "invite_failed" });
   }
-
-  // Check if email already registered
-  const existing = await db.select({ id: platformUsersTable.id })
-    .from(platformUsersTable).where(eq(platformUsersTable.email, email.toLowerCase().trim())).limit(1);
-  if (existing.length > 0) return res.status(409).json({ error: "email_already_registered" });
-
-  // Invalidate any existing pending invite for this email
-  await db.delete(platformInvitesTable)
-    .where(and(eq(platformInvitesTable.email, email.toLowerCase().trim()), isNull(platformInvitesTable.usedAt)));
-
-  const plainToken = randomBytes(32).toString("hex");
-  const tokenHash = sha256hex(plainToken);
-  const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
-
-  await db.insert(platformInvitesTable).values({
-    email: email.toLowerCase().trim(),
-    role,
-    tokenHash,
-    createdBy: adminEmail,
-    expiresAt,
-  });
-
-  // Return the invite token — admin presents or emails this to the invitee.
-  // The URL is constructed client-side so it works on any hostname/port.
-  console.log(`[platform-auth] Invite created for ${email} (role: ${role}) by ${adminEmail}`);
-  return res.json({
-    ok: true,
-    inviteToken: plainToken,
-    email,
-    role,
-    expiresAt: expiresAt.toISOString(),
-  });
 });
 
 // ── PATCH /platform/users/:id ─────────────────────────────────────────────────
