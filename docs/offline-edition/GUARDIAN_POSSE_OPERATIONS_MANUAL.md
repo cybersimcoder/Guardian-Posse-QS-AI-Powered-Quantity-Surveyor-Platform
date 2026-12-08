@@ -522,6 +522,81 @@ the release custodian retains the corresponding operator evidence. Windows/
 Linux Hub qualification and the separately enrolled LSOA companion are not
 silently included in this Apple Silicon package.
 
+#### QS-08a access preflight — no remote command connection
+
+If the approved Mac is visible in Tailscale but no remote command connection is
+available, run this read-only preflight locally in a fresh Mac Terminal tab as
+the normal operator. It observes host metadata and existing tool locations
+only; it does not execute Node/pnpm, inspect credentials, create files, build,
+sign, install, start applications or alter services.
+
+```sh
+/bin/bash <<'JACOB_HOST_PREFLIGHT'
+printf '%s\n' 'JACOB_HOST_PREFLIGHT_BEGIN'
+printf 'host: '; /usr/bin/uname -sm
+if [ "$(/usr/bin/id -u)" = 0 ]; then
+  printf '%s\n' 'STOP: use the normal non-root operator'
+  exit 1
+fi
+if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/bin/uname -m)" != arm64 ]; then
+  printf '%s\n' 'STOP: native Apple Silicon shell required; no build authorized'
+  exit 1
+fi
+for gp_tool in python3 node pnpm; do
+  printf '%s: ' "$gp_tool"
+  command -v "$gp_tool" || printf '%s\n' 'NOT_FOUND'
+done
+printf '%s\n' 'status: HOST_METADATA_ONLY_NOT_RUNTIME_QUALIFIED'
+printf '%s\n' 'JACOB_HOST_PREFLIGHT_END'
+JACOB_HOST_PREFLIGHT
+```
+
+Return that short output and identify the exact existing approved source and
+retained-build folders, if any, with their previously approved source revision.
+Do not send keys, session data, environment dumps or database contents. Do not
+search the disk, guess a candidate folder, repeat a completed build or create a
+Tailscale enrollment key to fill these gaps. Host metadata does not prove tool
+versions, native ABI, dependency closure or offline execution.
+
+If no unified candidate has been built, do not run retained-build staging.
+First establish a separate complete unified-source checkout and its independently
+approved revision, outside the working Hub. Historical signed LSOA ZIP/DMG
+artifacts and their source revisions do not supply that approval. Review the
+existing qualified scoped Node/pnpm pair; locating a PATH entry does not qualify
+it. Run the maintained isolated `--plan` step from item 3 only after identifying
+those inputs. Actual `--build` creates new compilation outputs and downloads
+dependencies; it requires that explicit build/network scope. It neither assembles
+an unsigned runnable app nor proves offline runtime closure. Do not use the
+signed app builder as an unsigned fallback.
+
+For source-only preparation when the canonical revision cannot yet be verified,
+the operator may query the configured canonical repository with existing GitHub
+authentication:
+
+```sh
+/usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+  ls-remote --exit-code \
+  https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
+  refs/heads/master
+```
+
+This contacts GitHub and reads the branch reference only. It does not clone,
+fetch into a checkout, build, install or authorize the returned revision. Return
+only the resulting commit/reference line or sanitized failure. Stop on a request
+to create a token or change authentication; do not send credentials. Verify the
+returned exact source and its unified-release/build inputs before preparing a
+new-directory pinned clone command. Never substitute the separate production
+repository's `main` branch, an old LSOA pin or an unchecked latest revision.
+
+Once the exact completed retained candidate is identified, prepare the existing
+**WI-SIGN-05** staging handoff with its real folder and source revision, followed
+by **WI-SIGN-06** review. These stage/review inputs only, not an unsigned runnable
+app. Keep signing in **WI-SIGN-04** blocked during unsigned qualification.
+Before any runtime test, separately establish the confined delivered dependency
+inventory, the unsigned candidate assembly path, isolated state/listeners and
+source/network isolation controls. Never disconnect or change the working Hub
+to manufacture an offline test.
+
 ## Start here — one manual, three levels
 
 This is the single operator starting point for the delivered Mac Hub and its

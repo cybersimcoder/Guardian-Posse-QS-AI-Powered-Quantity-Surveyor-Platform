@@ -247,7 +247,7 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
     fs.writeFileSync(path.join(records, "build-artifact-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
     report.artifactInventorySha256 = digest(inventory); report.artifactCount = artifacts.length;
     report.frontendCount = frontends.length;
-    if (jacob.delivery(source)) {
+    if (jacob.delivery(source) && !targets.some(x => x.status === "FAILED")) {
       const d = jacob.delivery(source), record = JSON.parse(jacob.regular(source, `${d.output}/jacob-desktop-build.json`));
       report.jacobDelivery = { frontendCount: 1, moduleCount: d.moduleIds.length,
         releaseId: d.releaseId, desktopRelease: d.desktopRelease,

@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { BUSINESS_CASE_FIELDS, computeBusinessCase, formatSignedUsd, type BusinessCaseField, type BusinessCaseResult } from "./nucleusBusinessCase";
+import { BUSINESS_CASE_FIELDS, computeBusinessCase, formatSignedUsd, type BusinessCaseField, type BusinessCaseResult } from "./nucleusBusinessCaseModel";
 import { printNucleusBusinessCase } from "./printNucleusBusinessCase";
 import { emptyContract, NucleusContractFields } from "./NucleusContractFields";
 

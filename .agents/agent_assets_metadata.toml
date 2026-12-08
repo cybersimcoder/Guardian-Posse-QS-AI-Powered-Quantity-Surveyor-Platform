@@ -6103,6 +6103,20 @@ storage_version_token = "1796253786942696"
 content_type = "image/webp"
 
 [[outputs]]
+id = "cLYS_TdSFrDB7hCRQRerO"
+uri = "file://deliverables/jacob-source-only-handoff.html"
+type = "html"
+title = "Jacob source-only MacBook handoff"
+description = "Read-only source-identification step under QS-08a. No source transfer, build, signing or installation has occurred."
+logical_id = "53a9a29b-7c1c-4134-9692-36c864dddf52"
+content_hash = "sha256:1aeb876b50f311477c5e7c20fd3960e8e3e7c45f661e348e3b7f21589e8dca52"
+size = 5175
+mtime_ms = 1796174212951
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/53a9a29b-7c1c-4134-9692-36c864dddf52/7393fe3e-3902-40fa-b266-372e51898b56"
+storage_version_token = "1796174230358419"
+content_type = "text/html"
+
+[[outputs]]
 id = "LATIHuFDtRReb9ea-focd"
 uri = "file://docs/customer-trial/meeting-brief.html"
 type = "html"

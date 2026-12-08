@@ -29,7 +29,7 @@
       "types": "./src/JacobIdentity.types.d.ts",
       "default": "./src/JacobIdentity.tsx"
     },
-    "./nucleus-business-case": "./src/nucleusBusinessCase.ts",
+    "./nucleus-business-case": "./src/nucleusBusinessCaseModel.ts",
     "./NucleusBusinessCase": "./src/NucleusBusinessCase.tsx"
   },
   "peerDependencies": {
