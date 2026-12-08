@@ -52,7 +52,7 @@ def finalize(args):
             raise ValueError("Jacob v1.1 preserved application identity required")
         if run(["/usr/bin/lipo", "-archs", copied / "Contents/MacOS" / executable]).split() != ["arm64"]:
             raise ValueError("native arm64 application required")
-        requirement = ('anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+        requirement = ('=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
                        f' and certificate leaf = H"{args.identity_sha1}"'
                        f' and certificate leaf[subject.OU] = "{args.team_id}"'
                        ' and identifier "works.kojie.guardian-posse-offline"')

@@ -106,6 +106,15 @@ class MacAppTests(unittest.TestCase):
         if args[0] == "/usr/bin/codesign":
             if "--display" in args:
                 return f"flags=0x10000(runtime)\nTeamIdentifier={TEAM}\nTimestamp=Nov 12, 2026 at 12:00:00\n"
+            if "--sign" in args:
+                self.assertIn("--force", args)
+                self.assertIn("--timestamp", args)
+                self.assertIn("--options", args)
+                self.assertIn("runtime", args)
+                self.assertIn("--entitlements", args)
+                self.assertNotIn("--deep", args)
+                self.assertEqual(args[args.index("--sign") + 1], IDENTITY.upper())
+                return ""
             self.assertIn(IDENTITY, args[args.index("-R") + 1])
             return ""
         if "-p" in args:
@@ -129,11 +138,11 @@ class MacAppTests(unittest.TestCase):
         candidate = Path(config["directories"]["output"]) / "mac-arm64" / app.APP_NAME
         self.put(candidate / "Contents/Info.plist", plistlib.dumps({"CFBundleExecutable": "Guardian Posse"}))
         self.put(candidate / "Contents/MacOS/Guardian Posse", b"SYNTHETIC NOT DISTRIBUTABLE", 0o755)
-        shutil.copytree(config["extraResources"][0]["from"], candidate / "Contents/Resources/app", symlinks=True)
-        verifier = config["extraResources"][1]
+        self.assertEqual(len(config["extraResources"]), 1)
+        verifier = config["extraResources"][0]
         self.assertEqual(verifier["to"], "jacob-desktop/verify-windows-signatures.ps1")
         target = candidate / "Contents/Resources" / verifier["to"]
-        target.parent.mkdir()
+        target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(verifier["from"], target)
         return ""
 
@@ -309,9 +318,8 @@ process.stdout.write(JSON.stringify(sandbox.report.jacobDelivery));
         original = self.kw["run"]
         def mutate(args, *rest):
             result = original(args, *rest)
-            if "--dir" in args:
-                cfg = json.loads(Path(args[-1]).read_text())
-                target = Path(cfg["directories"]["output"]) / "mac-arm64" / app.APP_NAME
+            if args[0] == "/usr/bin/codesign" and "--sign" in args:
+                target = Path(args[-1])
                 (target / "Contents/Resources/app/package.json").write_text("changed")
             return result
         with self.assertRaisesRegex(ValueError, "embedded runtime"):
@@ -392,6 +400,14 @@ process.stdout.write(JSON.stringify(sandbox.report.jacobDelivery));
         observed = json.loads((self.kw["output"] / "app-inventory.json").read_text())
         self.assertEqual(observed["reviewedPublicSourceFiles"],
                          {"Contents/Resources/app/.npmrc": digest(data)})
+
+    def test_configuration_defers_runtime_copy_until_after_electron_builder(self):
+        runtime = self.root / "runtime-with-nm"
+        (runtime / "node_modules" / ".pnpm").mkdir(parents=True)
+        cfg = app.configuration(self.inputs / "shell", runtime, self.tools,
+                                self.root / "out", "a" * 40, "43.8.1")
+        targets = [entry["to"] for entry in cfg["extraResources"]]
+        self.assertEqual(targets, ["jacob-desktop/verify-windows-signatures.ps1"])
 
 
 if __name__ == "__main__":

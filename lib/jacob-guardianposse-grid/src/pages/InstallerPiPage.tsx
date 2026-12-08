@@ -535,7 +535,14 @@ function ContactGate({
 
 // ── Gov Training Control Center ───────────────────────────────────────────────
 
+const isLocalHubMode = import.meta.env.VITE_GP_AUTH_MODE === "local";
+
 function GovTrainingControlCenter() {
+  if (isLocalHubMode) return null;
+  return <GovTrainingControlCenterClerk />;
+}
+
+function GovTrainingControlCenterClerk() {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const [data, setData] = useState<{ candidates: GovernedTrainingCandidate[], terminology: string } | null>(null);
   const [error, setError] = useState("");
@@ -631,7 +638,22 @@ function GovTrainingControlCenter() {
 }
 
 export default function InstallerPiPage() {
+  if (isLocalHubMode) return <InstallerPiPageInner isSignedIn={false} user={null} />;
+  return <InstallerPiPageClerk />;
+}
+
+function InstallerPiPageClerk() {
   const { isSignedIn, user } = useUser();
+  return <InstallerPiPageInner isSignedIn={Boolean(isSignedIn)} user={user ?? null} />;
+}
+
+function InstallerPiPageInner({
+  isSignedIn,
+  user,
+}: {
+  isSignedIn: boolean;
+  user: ReturnType<typeof useUser>["user"] | null;
+}) {
   const [session, setSession] = useState<SessionState | null>(null);
   const [launching, setLaunching] = useState(false);
   const [showGate, setShowGate] = useState(false);

@@ -10,9 +10,26 @@ import { useAppTheme } from "@/lib/theme";
 type NavItem = { href: string; label: string; icon: React.ElementType; external?: boolean };
 type NavSection = { section: string; items: NavItem[] };
 
+const isLocalHubMode = import.meta.env.VITE_GP_AUTH_MODE === "local";
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [location, setLocation] = useLocation();
+  if (isLocalHubMode) return <AppLayoutInner clerkSignOut={null}>{children}</AppLayoutInner>;
+  return <AppLayoutWithClerk>{children}</AppLayoutWithClerk>;
+}
+
+function AppLayoutWithClerk({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
+  return <AppLayoutInner clerkSignOut={signOut}>{children}</AppLayoutInner>;
+}
+
+function AppLayoutInner({
+  children,
+  clerkSignOut,
+}: {
+  children: React.ReactNode;
+  clerkSignOut: ((opts: { redirectUrl: string }) => unknown) | null;
+}) {
+  const [location, setLocation] = useLocation();
   const currentChip: "scouts" | "inbox" | "board" | undefined =
     location.startsWith("/app/scouts")  ? "scouts"
   : location.startsWith("/app/reviews")   ? "inbox"
@@ -69,7 +86,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   function handleSignOut() {
     clearSession();
     const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
-    signOut({ redirectUrl: `${base}/sign-in` });
+    if (clerkSignOut) {
+      clerkSignOut({ redirectUrl: `${base}/sign-in` });
+    } else {
+      setLocation("/sign-in");
+    }
   }
 
   return (

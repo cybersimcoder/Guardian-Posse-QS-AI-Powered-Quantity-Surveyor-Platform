@@ -73,12 +73,15 @@ def configuration(project, runtime, tools, out, identity, electron_version):
     # Never merge arbitrary hooks, publishers, scripts or rebuild settings from
     # the legacy configuration. Reuse its maintained shell, not its DMG workflow.
     jacob = jacob_release_input(project, runtime)
+    # Stage hub-runtime into Contents/Resources/app after electron-builder signs
+    # the Electron shell, then re-seal the outer .app with /usr/bin/codesign.
+    # electron-builder's filter drops top-level node_modules and @electron/osx-sign's
+    # walkAsync follows symlinks with unbounded concurrency (EMFILE on pnpm trees).
     return {
         "appId": "works.kojie.guardian-posse-offline", "productName": "Guardian Posse",
         "directories": {"app": str(project), "output": str(out)},
         "asar": True, "files": [*SHELL_FILES, "assets/**", "!assets/icon.iconset/**"],
-        "extraResources": [{"from": str(runtime), "to": "app", "filter": ["**/*"]},
-                           {"from": str(project / "verify-windows-signatures.ps1"),
+        "extraResources": [{"from": str(project / "verify-windows-signatures.ps1"),
                             "to": "jacob-desktop/verify-windows-signatures.ps1"}],
         "electronDist": str(tools / "electron"), "electronVersion": electron_version,
         "npmRebuild": False, "nodeGypRebuild": False, "buildDependenciesFromSource": False,
@@ -150,10 +153,12 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
               "signing": "not-performed",
               "approval": "operator CLI consent, not independently authenticated authority"}
     try:
-        for name in ("home", "tmp", "cache", "project"):
+        for name in ("tmp", "cache", "project"):
             (work / name).mkdir(mode=0o700)
+        # Preserve the non-root operator HOME so macOS security/codesign can read
+        # ~/Library/Keychains/login.keychain-db (matching finalize_jacob_mac.py).
         env = {"PATH": f"{tools}:/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C",
-               "HOME": str(work / "home"), "TMPDIR": str(work / "tmp"),
+               "HOME": os.path.expanduser("~"), "TMPDIR": str(work / "tmp"),
                "XDG_CACHE_HOME": str(work / "cache"), "CI": "true",
                "ELECTRON_BUILDER_CACHE": str(work / "cache"),
                "CSC_IDENTITY_AUTO_DISCOVERY": "false",
@@ -204,10 +209,21 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
                  str(copied_tools / cli.relative_to(tools)),
                  "--mac", "--arm64", "--dir", "--publish", "never",
                  "--projectDir", str(project), "--config", str(work / "app-only.json")])
-        phase = "verify_signed_app"
         app = work / "built/mac-arm64" / APP_NAME
         directory(app)
-        requirement = ('anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+        embedded_runtime = app / "Contents/Resources/app"
+        if embedded_runtime.exists() or embedded_runtime.is_symlink():
+            raise ValueError("unexpected pre-existing embedded runtime")
+        shutil.copytree(copied_runtime, embedded_runtime, symlinks=True)
+        # Re-seal only the outer bundle (never --deep) so CodeResources binds
+        # every embedded runtime file/symlink while preserving all nested
+        # Electron framework/helper and approved runtime Mach-O signatures.
+        command(["/usr/bin/codesign", "--force", "--sign", identity.upper(),
+                 "--timestamp", "--options", "runtime",
+                 "--entitlements", str(project / "assets/entitlements.mac.plist"),
+                 str(app)])
+        phase = "verify_signed_app"
+        requirement = ('=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
                        f' and certificate leaf = H"{identity}" and certificate leaf[subject.OU] = "{team}"')
         command(["/usr/bin/codesign", "--verify", "--deep", "--strict", "-R", requirement, str(app)])
         report["nestedCodeVerification"] = verify_nested_macos_code(app, command)

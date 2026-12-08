@@ -261,6 +261,13 @@ export function requireActionToken(action: string) {
 
 const PLATFORM_TOKEN_EXPIRY = "7d";
 
+const platformUserSessionEpoch = new Map<string, number>();
+
+/** Immediately invalidates all previously issued platform JWTs for userId in this process. */
+export function revokePlatformUserSessions(userId: string): void {
+  platformUserSessionEpoch.set(userId, (platformUserSessionEpoch.get(userId) ?? 0) + 1);
+}
+
 export function generatePlatformToken(
   userId: string,
   email: string,
@@ -268,8 +275,9 @@ export function generatePlatformToken(
   role: string,
 ): string {
   if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  const pv = platformUserSessionEpoch.get(userId) ?? 0;
   return jwt.sign(
-    { sub: userId, email, name, role, source: "platform" },
+    { sub: userId, email, name, role, source: "platform", pv },
     JWT_SECRET,
     { expiresIn: PLATFORM_TOKEN_EXPIRY },
   );
@@ -341,6 +349,9 @@ export function verifyPlatformToken(
     if (p.macOwner !== undefined && !validMacOwnerClaims(p)) return null;
     if (p.localOperator !== undefined && !validLocalOperatorClaims(p)) return null;
     if (!p.sub || !p.email || !p.role) return null;
+    const requiredEpoch = platformUserSessionEpoch.get(p.sub as string) ?? 0;
+    const tokenEpoch = typeof p.pv === "number" ? p.pv : 0;
+    if (tokenEpoch < requiredEpoch) return null;
     return {
       userId: p.sub as string,
       email: p.email as string,

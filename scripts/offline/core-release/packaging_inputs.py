@@ -10,7 +10,7 @@ import subprocess
 import re
 
 SCHEMA = "gp.core-packaging.inputs.v1"
-MAX_ENTRIES = 250000
+MAX_ENTRIES = 500000
 PRIVATE_NAMES = {".git", ".ssh", ".aws", ".npmrc", ".netrc", ".pypirc",
                  ".guardian-posse", ".nucleus", "secrets",
                  "identity-ed25519.pem", "agent.json", "chain.json", "spool",
@@ -161,7 +161,7 @@ def verify(root, manifest, expected):
     manifest = Path(os.path.abspath(manifest))
     if manifest.is_relative_to(root):
         raise ValueError("inventory must remain outside payload inputs")
-    raw = regular_bytes(manifest, 64 * 1024 * 1024)
+    raw = regular_bytes(manifest, 128 * 1024 * 1024)
     if digest(raw) != expected:
         raise ValueError("inventory pin mismatch")
     parsed = json.loads(raw)

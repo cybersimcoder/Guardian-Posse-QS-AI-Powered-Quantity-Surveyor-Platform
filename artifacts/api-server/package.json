@@ -27,7 +27,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:ci": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test --test-concurrency=1 ./scripts/test-ephemeral-db-runner.mjs ./scripts/test-release-diagnostics.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && bash ./scripts/test-with-ephemeral-db.sh"
+    "test:ci": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test --test-concurrency=1 ./scripts/test-ephemeral-db-runner.mjs ./scripts/test-release-diagnostics.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && bash ./scripts/test-with-ephemeral-db.sh",
+    "test:ci:1": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test --test-concurrency=1 ./scripts/test-ephemeral-db-runner.mjs ./scripts/test-release-diagnostics.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && bash ./scripts/test-with-ephemeral-db.sh --shard=1/4",
+    "test:ci:2": "bash ./scripts/test-with-ephemeral-db.sh --shard=2/4",
+    "test:ci:3": "bash ./scripts/test-with-ephemeral-db.sh --shard=3/4",
+    "test:ci:4": "bash ./scripts/test-with-ephemeral-db.sh --shard=4/4"
   },
   "dependencies": {
     "@aws-sdk/client-kms": "^3.1080.0",

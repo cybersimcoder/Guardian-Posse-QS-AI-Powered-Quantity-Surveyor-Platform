@@ -50,9 +50,16 @@ interface ProgressEvent {
 
 // ── Pi1 Panel ─────────────────────────────────────────────────────────────────
 
-function Pi1Panel() {
+const isLocalHubMode = import.meta.env.VITE_GP_AUTH_MODE === "local";
+
+function Pi1ClerkPanel() {
   const { user } = useUser();
   return <Pi1Controls actorId={user?.id} />;
+}
+
+function Pi1Panel() {
+  if (isLocalHubMode) return <Pi1Controls actorId={undefined} />;
+  return <Pi1ClerkPanel />;
 }
 
 function Pi1Controls({ actorId }: { actorId?: string }) {

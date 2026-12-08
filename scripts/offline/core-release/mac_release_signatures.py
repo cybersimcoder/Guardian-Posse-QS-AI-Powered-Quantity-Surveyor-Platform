@@ -137,7 +137,7 @@ def load_policy(path, expected_hash, excluded_root):
 
 def application_requirement(policy):
     validate_policy(policy)
-    return ('anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+    return ('=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
             f' and certificate leaf = H"{policy["applicationCertificateSha1"]}"'
             f' and certificate leaf[subject.OU] = "{policy["teamId"]}"'
             f' and identifier "{policy["bundleId"]}"')

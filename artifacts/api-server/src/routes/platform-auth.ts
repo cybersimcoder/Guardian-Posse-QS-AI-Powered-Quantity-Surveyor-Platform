@@ -30,6 +30,7 @@ import { createMacOwnerRouter } from "./mac-owner-auth.js";
 import { guardCloudFirstAdmin } from "../middleware/cloudFirstAdminGuard.js";
 import {
   generatePlatformToken,
+  revokePlatformUserSessions,
   requirePlatformAuth,
   requirePlatformAdmin,
   requirePlatformSuperAdmin,
@@ -359,8 +360,10 @@ router.post("/platform/change-password", requirePlatformAuth, async (req, res) =
 
   const passwordHash = await hashPassword(newPassword);
   await db.update(platformUsersTable).set({ passwordHash }).where(eq(platformUsersTable.id, userId));
+  revokePlatformUserSessions(userId);
+  const token = generatePlatformToken(user.id, user.email, user.name, user.role);
 
-  return res.json({ ok: true });
+  return res.json({ ok: true, token, sessionsRevoked: true });
 });
 
 // ── GET /platform/users ───────────────────────────────────────────────────────
@@ -492,7 +495,40 @@ router.patch("/platform/users/:id", requirePlatformAuth, requirePlatformAdmin, a
   if (active !== undefined) updates.active = active;
 
   await db.update(platformUsersTable).set(updates).where(eq(platformUsersTable.id, id));
-  return res.json({ ok: true });
+  if (active === false) {
+    revokePlatformUserSessions(target.id);
+  }
+  return res.json({ ok: true, ...(active === false ? { sessionsRevoked: true } : {}) });
+});
+
+// ── POST /platform/users/:id/reset-password ───────────────────────────────────
+router.post("/platform/users/:id/reset-password", requirePlatformAuth, requirePlatformAdmin, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const adminRole = (req as any).platformRole as Role;
+  const { id } = req.params as { id: string };
+  const { newPassword } = req.body as { newPassword?: string };
+
+  if (typeof newPassword !== "string" || !newPassword) {
+    return res.status(400).json({ error: "missing_fields" });
+  }
+  const pwErr = validatePassword(newPassword);
+  if (pwErr) return res.status(400).json({ error: "weak_password", message: pwErr });
+
+  const [target] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, id)).limit(1);
+  if (!target) return res.status(404).json({ error: "user_not_found" });
+
+  if (target.role === "superAdmin" && adminRole !== "superAdmin") {
+    return res.status(403).json({ error: "cannot_modify_super_admin" });
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  await db.update(platformUsersTable).set({ passwordHash }).where(eq(platformUsersTable.id, id));
+  revokePlatformUserSessions(target.id);
+
+  return res.json({ ok: true, sessionsRevoked: true });
 });
 
 // ── DELETE /platform/invites/:id ──────────────────────────────────────────────

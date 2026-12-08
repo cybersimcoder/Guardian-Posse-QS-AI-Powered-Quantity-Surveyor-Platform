@@ -126,6 +126,18 @@ args = "nucleus-file-workspace-db"
 task = "workflow.run"
 args = "private-meeting-admission"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-api-shard-2"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-api-shard-3"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-api-shard-4"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -133,7 +145,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 3600 -- bash -c 'pnpm --filter @workspace/api-server run test:ci'"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:1'"
 
 [[workflows.workflow]]
 name = "enclave-egress"
@@ -360,6 +372,39 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/meet/meetingSignal.test.ts src/meet/privateMeeting.test.ts src/lib/websocketUpgradeRouter.test.ts src/routes/private-meetings.test.ts src/routes/secure-meet-notify.smoke.test.ts && pnpm --filter @workspace/guardianposse-grid exec vitest run --root ../../lib/jacob-guardianposse-grid --config ../../artifacts/guardianposse-grid/vitest.config.ts --maxWorkers=2 src/hooks/useMeetingSignal.test.tsx src/pages/SecureMeet/meetingFlow.test.ts src/pages/SecureMeet/useMeetingCall.test.tsx src/pages/SecureMeet/PrivateMeetingControls.test.tsx src/pages/__tests__/SecureMeet.batch.smoke.test.tsx'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "test-api-shard-2"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:2'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "test-api-shard-3"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:3'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "test-api-shard-4"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:4'"
 
 [workflows.workflow.metadata]
 isValidation = true

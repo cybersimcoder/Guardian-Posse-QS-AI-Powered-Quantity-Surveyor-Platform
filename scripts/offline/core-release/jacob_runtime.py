@@ -105,6 +105,18 @@ def dependency_floor(root):
     All symlinks must independently pass the complete packaging inventory.
     """
     root = Path(root).resolve()
+    root_meta = json.loads(regular(root, "package.json"))
+    overrides = root_meta.get("pnpm", {}).get("overrides", {})
+    omitted_edges = set()
+    omitted_global = set()
+    if isinstance(overrides, dict):
+        for spec, target in overrides.items():
+            if target == "-":
+                if ">" in spec:
+                    parent_pkg, child_pkg = spec.split(">", 1)
+                    omitted_edges.add((parent_pkg.split("@", 1)[0] if not parent_pkg.startswith("@") else parent_pkg, child_pkg))
+                else:
+                    omitted_global.add(spec)
     pending = [(root / "artifacts/api-server", json.loads(regular(root, "artifacts/api-server/package.json"))),
                (root / "artifacts/guardian-qs", json.loads(regular(root, "artifacts/guardian-qs/package.json"))),
                (root / "lib/nucleus-sdk", json.loads(regular(root, "lib/nucleus-sdk/package.json")))]
@@ -116,6 +128,7 @@ def dependency_floor(root):
         seen.add(folder)
         if len(seen) > 5000:
             raise ValueError("runtime dependency inventory bound exceeded")
+        pkg_name = metadata.get("name", "")
         required = dict(metadata.get("dependencies", {}))
         if folder == root / "artifacts/guardian-qs":
             required["vite"] = "runtime preview server"
@@ -123,6 +136,8 @@ def dependency_floor(root):
         for optional in metadata.get("optionalDependencies", {}):
             required.pop(optional, None)
         for name in required:
+            if name in omitted_global or (pkg_name, name) in omitted_edges:
+                continue
             if not re.fullmatch(r"(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]+", name) or name in (".", ".."):
                 raise ValueError("invalid runtime dependency name")
             for parent in (folder, *folder.parents):
