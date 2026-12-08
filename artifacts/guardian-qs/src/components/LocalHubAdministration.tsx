@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 import { canSeeCommandMenu } from "@/lib/command-menu-access";
 
+type LocalRole = "viewer" | "operator" | "admin" | "superAdmin";
 type LocalAccount = { id: string; name: string; email: string; role: string; active: boolean };
 type PendingInvite = {
   id: string;
@@ -17,6 +18,39 @@ type PendingInvite = {
 type LocalDirectory = { users: LocalAccount[]; pendingInvites: PendingInvite[] };
 type InviteResult = { token: string; email: string; role: string; expiresAt?: string };
 
+const ROLE_OPTIONS: ReadonlyArray<{ value: LocalRole; label: string }> = [
+  { value: "viewer", label: "Viewer" },
+  { value: "operator", label: "Operator" },
+  { value: "admin", label: "Administrator" },
+  { value: "superAdmin", label: "Super administrator" },
+];
+
+function roleLabel(role: string): string {
+  return ROLE_OPTIONS.find(opt => opt.value === role)?.label ?? role;
+}
+
+function formatAccountUpdateError(
+  data: { error?: unknown; message?: unknown } | null,
+  status: number,
+): string {
+  if (typeof data?.message === "string" && data.message.trim()) return data.message;
+  const code = typeof data?.error === "string" ? data.error : null;
+  switch (code) {
+    case "cannot_modify_super_admin":
+      return "Only a super administrator can modify a super administrator account.";
+    case "cannot_deactivate_self":
+      return "You cannot deactivate your own administrator account.";
+    case "cannot_assign_higher_role":
+      return "You cannot assign a role higher than your own administrator level.";
+    case "user_not_found":
+      return "That local account no longer exists. Refresh the list and try again.";
+    case "admin_required":
+      return "Administrator access is required to update local accounts.";
+    default:
+      return code ?? `Could not update local account (HTTP ${status}).`;
+  }
+}
+
 function formatExpiry(expiresAt: string): string {
   const parsed = new Date(expiresAt);
   return Number.isNaN(parsed.getTime()) ? expiresAt : parsed.toLocaleString();
@@ -26,6 +60,10 @@ function formatExpiry(expiresAt: string): string {
 export function LocalHubAdministration() {
   const auth = useAuth();
   const allowed = canSeeCommandMenu(auth, true);
+  const callerRole = auth.localHub?.user?.role;
+  const callerIsSuperAdmin = callerRole === "superAdmin";
+  const callerId = auth.localHub?.user?.id ?? auth.userId;
+  const callerEmail = (auth.localHub?.user?.email ?? auth.userEmail ?? "").toLowerCase();
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"viewer" | "operator" | "admin">("operator");
   const [inviting, setInviting] = useState(false);
@@ -35,6 +73,9 @@ export function LocalHubAdministration() {
   const [revokingInviteId, setRevokingInviteId] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState<string | null>(null);
   const [revokeNotice, setRevokeNotice] = useState<string | null>(null);
+  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
+  const [accountError, setAccountError] = useState<string | null>(null);
+  const [accountNotice, setAccountNotice] = useState<string | null>(null);
   const users = useQuery<LocalDirectory>({
     queryKey: ["local-hub-administration", auth.userId],
     enabled: allowed, staleTime: 0, refetchOnWindowFocus: true, retry: false,
@@ -134,6 +175,60 @@ export function LocalHubAdministration() {
     }
   }
 
+  async function updateAccount(user: LocalAccount, patch: { role?: LocalRole; active?: boolean }) {
+    if (updatingUserId) return;
+    if (patch.role === user.role && patch.active === undefined) return;
+    if (patch.active === user.active && patch.role === undefined) return;
+
+    const isSelf = user.id === callerId || (Boolean(callerEmail) && user.email.toLowerCase() === callerEmail);
+    if (user.role === "superAdmin" && !callerIsSuperAdmin) {
+      setAccountError("Only a super administrator can modify a super administrator account.");
+      setAccountNotice(null);
+      return;
+    }
+    if (isSelf && patch.active === false) {
+      setAccountError("You cannot deactivate your own administrator account.");
+      setAccountNotice(null);
+      return;
+    }
+    if (patch.role === "superAdmin" && !callerIsSuperAdmin) {
+      setAccountError("You cannot assign a role higher than your own administrator level.");
+      setAccountNotice(null);
+      return;
+    }
+
+    setUpdatingUserId(user.id);
+    setAccountError(null);
+    setAccountNotice(null);
+    try {
+      const token = await auth.getApiToken?.();
+      if (!token) throw new Error("Local administrator session is unavailable.");
+      const response = await fetch(`${getApiBase()}/api/platform/users/${encodeURIComponent(user.id)}`, {
+        method: "PATCH",
+        credentials: "omit",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+        signal: AbortSignal.timeout(12_000),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.ok === false) {
+        throw new Error(formatAccountUpdateError(data, response.status));
+      }
+      if (patch.role !== undefined) {
+        setAccountNotice(`Updated role for ${user.email} to ${roleLabel(patch.role)}.`);
+      } else if (patch.active === false) {
+        setAccountNotice(`Deactivated ${user.email}. They can no longer sign in until reactivated.`);
+      } else if (patch.active === true) {
+        setAccountNotice(`Reactivated ${user.email}. They can sign in again.`);
+      }
+      await users.refetch();
+    } catch (err) {
+      setAccountError(err instanceof Error ? err.message : "Could not update local account.");
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
+
   return <main className="mx-auto max-w-5xl space-y-6 p-8">
     <h1 className="text-3xl font-semibold">Local Hub administration</h1>
     <p>Administrator: {auth.localHub?.user?.email}. Rights apply to this installation,
@@ -204,19 +299,68 @@ export function LocalHubAdministration() {
           : <p className="text-sm text-slate-300">No pending local invitations.</p>}
       </div>}
     </section>
-    <section className="space-y-3">
+    <section className="space-y-3" aria-label="Installation accounts">
       <h2 className="text-xl font-semibold">Installation accounts</h2>
       <button className="rounded border px-3 py-2" onClick={() => void users.refetch()} disabled={users.isFetching}>
         Refresh local accounts
       </button>
+      {accountError && <p role="alert" className="text-sm text-amber-200">{accountError}</p>}
+      {accountNotice && <p role="status" className="text-sm text-emerald-200">{accountNotice}</p>}
       {users.isLoading && <p role="status">Reading local accounts…</p>}
       {users.isError && <p role="alert">{users.error.message}</p>}
       {!users.isError && users.data && <div className="overflow-x-auto">
         <table className="w-full text-left"><thead><tr>
-          <th>Name</th><th>Email</th><th>Role</th><th>Status</th>
-        </tr></thead><tbody>{users.data.users.map(user => <tr key={user.id}>
-          <td>{user.name}</td><td>{user.email}</td><td>{user.role}</td><td>{user.active ? "Active" : "Inactive"}</td>
-        </tr>)}</tbody></table>
+          <th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th>
+        </tr></thead><tbody>{users.data.users.map(user => {
+          const isSelf = user.id === callerId || (Boolean(callerEmail) && user.email.toLowerCase() === callerEmail);
+          const protectedSuperAdmin = user.role === "superAdmin" && !callerIsSuperAdmin;
+          const isUpdating = updatingUserId === user.id;
+          const disableRoleChange = updatingUserId !== null || protectedSuperAdmin;
+          const disableActiveToggle = updatingUserId !== null || protectedSuperAdmin || (isSelf && user.active);
+          const availableRoles = ROLE_OPTIONS.filter(opt =>
+            callerIsSuperAdmin || opt.value !== "superAdmin" || user.role === "superAdmin",
+          );
+          const roleOptions = availableRoles.some(opt => opt.value === user.role)
+            ? availableRoles
+            : [...availableRoles, { value: user.role as LocalRole, label: user.role }];
+          return <tr key={user.id}>
+            <td>{user.name}</td>
+            <td>{user.email}</td>
+            <td>
+              <select
+                aria-label={`Role for ${user.email}`}
+                value={user.role}
+                disabled={disableRoleChange}
+                title={protectedSuperAdmin ? "Only a super administrator can modify a super administrator account" : undefined}
+                onChange={e => void updateAccount(user, { role: e.target.value as LocalRole })}
+                className="rounded border border-white/20 bg-slate-900 px-2 py-1 text-sm text-white disabled:opacity-50"
+              >
+                {roleOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </td>
+            <td>{user.active ? "Active" : "Inactive"}</td>
+            <td>
+              <button
+                type="button"
+                className={user.active
+                  ? "rounded border border-amber-400/50 px-2 py-1 text-xs text-amber-200 disabled:opacity-50"
+                  : "rounded border border-emerald-400/50 px-2 py-1 text-xs text-emerald-200 disabled:opacity-50"}
+                disabled={disableActiveToggle}
+                title={protectedSuperAdmin
+                  ? "Only a super administrator can modify a super administrator account"
+                  : isSelf && user.active
+                    ? "You cannot deactivate your own administrator account"
+                    : undefined}
+                onClick={() => void updateAccount(user, { active: !user.active })}
+                aria-label={user.active ? `Deactivate ${user.email}` : `Reactivate ${user.email}`}
+              >
+                {isUpdating ? "Updating…" : user.active ? "Deactivate" : "Reactivate"}
+              </button>
+            </td>
+          </tr>;
+        })}</tbody></table>
         {!users.data.users.length && <p>No local accounts were returned. No replacement accounts have been created.</p>}
       </div>}
     </section>
