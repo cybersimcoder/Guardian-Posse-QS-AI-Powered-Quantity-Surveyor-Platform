@@ -21,18 +21,31 @@
 // withoutJsonMode(), and extractJsonObject() — every piece of the local-model
 // wiring except the model's own reasoning quality.
 //
-// No DATABASE_URL is required: document-assist's site-brief/knowledge-bank
-// lookups and its audit-log write are both wrapped so a DB outage degrades
-// gracefully rather than failing the request (see document-assist.ts).
+// Runs in the disposable PostgreSQL harness: authorization and inference
+// recording must now succeed before a model draft can be delivered.
 
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeAll } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { createHash } from "node:crypto";
-import { db, auditLogsTable } from "@workspace/db";
 import { desc, eq } from "drizzle-orm";
-import documentAssistRouter from "./document-assist.js";
+import { governorTestPreflight, assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
+let db: (typeof import("@workspace/db"))["db"];
+let auditLogsTable: (typeof import("@workspace/db"))["auditLogsTable"];
+let documentAssistRouter: (typeof import("./document-assist.js"))["default"];
+let generateToken: (typeof import("../middleware/security.js"))["generateToken"];
+beforeAll(async () => {
+  await governorTestPreflight();
+  const database = await import("@workspace/db");
+  await assertGovernorTestDatabase(database.pool);
+  ({ db, auditLogsTable } = database);
+  ({ generateToken } = await import("../middleware/security.js"));
+  ({ default: documentAssistRouter } = await import("./document-assist.js"));
+});
+const authHeaders = () => ({
+  "Content-Type": "application/json", Authorization: `Bearer ${generateToken("synthetic-document@example.test", false)}`,
+});
 
 type MockMode = "ok" | "reject-json-mode" | "fenced-with-preamble" | "always-error" | "missing-draft-field" | "never-respond";
 
@@ -138,7 +151,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
       await withDocumentAssistApp(async (base) => {
         const res = await fetch(`${base}/api/document-assist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({
             documentType: "psdar",
             sectionId: "phase1Activities",
@@ -188,7 +201,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
       await withDocumentAssistApp(async (base) => {
         const res = await fetch(`${base}/api/document-assist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({
             documentType: "psdar",
             sectionId: "phase1Activities",
@@ -218,7 +231,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
       await withDocumentAssistApp(async (base) => {
         const res = await fetch(`${base}/api/document-assist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({
             documentType: "psdar",
             sectionId: "phase1Activities",
@@ -243,7 +256,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
       await withDocumentAssistApp(async (base) => {
         const res = await fetch(`${base}/api/document-assist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({
             documentType: "psdar",
             sectionId: "phase1Activities",
@@ -269,7 +282,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
       await withDocumentAssistApp(async (base) => {
         const res = await fetch(`${base}/api/document-assist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({
             documentType: "psdar",
             sectionId: "phase1Activities",
@@ -293,7 +306,7 @@ describe("document-assist against a local OpenAI-compat model server", () => {
       await withDocumentAssistApp(async (base) => {
         const res = await fetch(`${base}/api/document-assist`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({
             documentType: "psdar",
             sectionId: "phase1Activities",

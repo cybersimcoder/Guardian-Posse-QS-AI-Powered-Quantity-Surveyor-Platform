@@ -11,6 +11,7 @@ import { ensureSpiderclawSchema } from "./spiderclawSchema.js";
 import { appendGovernanceAction, findAuthenticatedGovernanceActionByRequestId, hashGovernanceValue } from "./governance-action.js";
 import { logger } from "./logger.js";
 import { retainCollectorWarning } from "../services/auditWarningCustody.js";
+import { adapterInferenceTrace, type AdapterInferenceTrace } from "../services/adapterInferenceTrace.js";
 
 export async function ensureInferenceAuditTable() {
   await ensureSpiderclawSchema("inference-audit-v2", `
@@ -50,7 +51,7 @@ export interface InferenceLogOpts {
   sourceKind?: InferenceSourceKind;
   outcome?: "succeeded" | "failed" | "denied";
   authorizationRequestId?: string;
-  execution?: InferenceExecutionTrace;
+  execution?: InferenceExecutionTrace | AdapterInferenceTrace;
 }
 
 export interface InferenceAuditEvidence {
@@ -75,7 +76,9 @@ export async function logInference(opts: InferenceLogOpts): Promise<InferenceAud
     const promptHash = createHash("sha256").update(opts.prompt).digest("hex");
     const responseHash = createHash("sha256").update(opts.response).digest("hex");
     const execution = opts.execution
-      ? RequestGovernedCloudConsultationResponse.shape.trace.strict().parse(opts.execution) : undefined;
+      ? (opts.execution.schema === "gp.inference.adapter-execution.v1"
+        ? adapterInferenceTrace.parse(opts.execution)
+        : RequestGovernedCloudConsultationResponse.shape.trace.strict().parse(opts.execution)) : undefined;
     if (execution && (execution.inputHash !== promptHash || execution.outputHash !== responseHash ||
       execution.inputBytes !== Buffer.byteLength(opts.prompt, "utf8") ||
       execution.outputBytes !== Buffer.byteLength(opts.response, "utf8") ||
@@ -172,7 +175,15 @@ export async function verifyInferenceRecord(row: Record<string, any>) {
         if (!a || a.actor !== r.actor || a.agent !== "SpiderClaw inference" ||
             (a.target !== r.route && a.context?.executionRoute !== r.route) || a.phase !== "authorization" || a.decision !== "allowed" ||
             a.payloadHashes.inputHash !== r.inputHash ||
-            !["spiderclaw.synthetic-model-check.v1", "spiderclaw.bounded-inference.v1"].includes(String(a.context?.policy)))
+            !["spiderclaw.synthetic-model-check.v1", "spiderclaw.bounded-inference.v1", "spiderclaw.adapter-inference.v1"].includes(String(a.context?.policy)))
+          governance = "UNVERIFIED";
+        if (r.execution?.schema === "gp.inference.adapter-execution.v1" &&
+            (a?.context?.policy !== "spiderclaw.adapter-inference.v1" ||
+             a.context.projectId !== r.execution.projectId ||
+             a.context.provider !== r.execution.provider ||
+             a.context.approvedNonCui !== r.execution.approvedNonCui ||
+             canonicalize(a.context.sourceRefs) !== canonicalize(r.execution.sourceRefs) ||
+             a.payloadHashes.sourcesHash !== r.execution.sourcesHash))
           governance = "UNVERIFIED";
       }
     } catch { governance = "UNAVAILABLE"; }

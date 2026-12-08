@@ -15,7 +15,9 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { randomUUID } from "node:crypto";
+import { governedAiFetch, inferenceProject, sendAdapterInferenceError } from "../services/governedAiTransport.js";
+import { requireAuth } from "../middleware/security.js";
 import {
   resolveOpenAICompatEndpoint,
   adaptChatBodyForEndpoint,
@@ -24,7 +26,7 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import {
-  projectsTable, boqItemsTable, riskRegisterTable,
+  boqItemsTable, riskRegisterTable,
   loopDatasheetTable, tagRegisterTable, loopPerformanceTable,
   motorAssetTable, oeeRecordTable, evmSnapshotsTable, changeLogTable,
   cyberFindingTable, complianceCheckTable,
@@ -366,7 +368,7 @@ function buildSystemPrompt(page: string): string {
   return lines.join('\n');
 }
 // ── Route ─────────────────────────────────────────────────────────────────────
-router.post("/projects/:projectId/page-intelligence", async (req, res) => {
+router.post("/projects/:projectId/page-intelligence", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
     const page = (req.body?.page as string) ?? "risk";
@@ -375,8 +377,7 @@ router.post("/projects/:projectId/page-intelligence", async (req, res) => {
     if (!FALLBACKS[page]) return res.status(400).json({ error: "unknown_page" });
 
     // ── Load project + page data + cross-page context ──────────────────────
-    const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
-    if (!project) return res.status(404).json({ error: "not_found" });
+    const project = await inferenceProject(req, projectId);
 
     const [pageData, boqItems, risks] = await Promise.all([
       loadPageData(page, projectId),
@@ -423,7 +424,20 @@ ${pageDataStr}`;
       ],
     }, endpoint);
 
-    let aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(body) }, timeoutMs);
+    const runId = randomUUID();
+    const attempt = (request: typeof body, number: number) => governedAiFetch({
+      req, projectId, operation: `project/page-intelligence/${page}`,
+      sourceRefs: ["project-summary", `page:${page}`, "boq", "risk-register"],
+      url: requestUrl, headers, body: JSON.stringify(request), timeoutMs,
+      provider: endpoint.isLocal ? "local" : "openai", runId, attempt: number,
+      validate: text => {
+        const parsed = extractJsonObject(text) as PageIntelligence;
+        if (!parsed || typeof parsed.summary !== "string" ||
+            !["insights", "suggestions", "crossLinks", "calculators"].every(key => Array.isArray((parsed as any)[key])))
+          throw Error("Invalid page intelligence");
+      },
+    });
+    let aiRes = await attempt(body, 1);
 
     // Some local OpenAI-compat servers reject response_format: json_object.
     // Retry once without JSON mode and recover JSON from raw text.
@@ -431,16 +445,16 @@ ${pageDataStr}`;
       const firstErr = await aiRes.text();
       const looksLikeJsonModeRejection = aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
       if (looksLikeJsonModeRejection) {
-        console.warn("[PageIntelligence] Local endpoint rejected response_format, retrying without JSON mode:", firstErr);
-        aiRes = await fetchWithTimeout(requestUrl, { method: "POST", headers, body: JSON.stringify(withoutJsonMode(body)) }, timeoutMs);
+        req.log?.warn("Local endpoint rejected JSON mode; retrying without it");
+        aiRes = await attempt(withoutJsonMode(body), 2);
       } else {
-        console.error("[PageIntelligence] OpenAI error:", firstErr);
+        req.log?.warn({ status: aiRes.status }, "Page intelligence provider failed");
         return res.json({ ...FALLBACKS[page], source: "fallback" });
       }
     }
 
     if (!aiRes.ok) {
-      console.error("[PageIntelligence] OpenAI error:", await aiRes.text());
+      req.log?.warn({ status: aiRes.status }, "Page intelligence provider failed");
       return res.json({ ...FALLBACKS[page], source: "fallback" });
     }
 
@@ -455,7 +469,8 @@ ${pageDataStr}`;
 
     res.json({ ...parsed, source: "ai" });
   } catch (err: any) {
-    console.error("[PageIntelligence]", err?.message);
+    if (sendAdapterInferenceError(err, res)) return;
+    req.log?.error("Page intelligence failed");
     res.status(500).json({ error: "internal_error" });
   }
 });

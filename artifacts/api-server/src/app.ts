@@ -1,6 +1,8 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import pinoHttp from "pino-http";
 import { logger } from "./lib/logger.js";
+import { inferenceRequestContext } from "./lib/inferenceRequestContext.js";
+import { sendAdapterInferenceError } from "./services/governedAiTransport.js";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
 import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
@@ -999,6 +1001,7 @@ app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
 // Owner controls need existing verified Hub session decoration, but must precede
 // unrelated catch-all routers. Local pairing and feed above remain unchanged.
 app.use(createRemoteObserverRouter(true));
+app.use(inferenceRequestContext);
 app.use("/api", router);
 app.use("/api-server/api", router);
 
@@ -1009,6 +1012,7 @@ app.use((_req, res) => {
 
 // ── Global error handler ─────────────────────────────────────────────────────
 app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  if (sendAdapterInferenceError(err, res)) return;
   if (err instanceof PromptInjectionError) {
     console.warn(
       `[SECURITY] Prompt injection blocked — field="${err.fieldName}" type="${err.attackType}" ip=${req.ip} ua="${req.headers["user-agent"]?.slice(0, 120)}"`,

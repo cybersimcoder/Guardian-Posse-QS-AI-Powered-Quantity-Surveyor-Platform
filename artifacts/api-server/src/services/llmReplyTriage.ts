@@ -122,7 +122,8 @@ export async function triageReply(input: ReplyTriageInput): Promise<ReplyTriageO
 
   const result = await chatWithFallback<ReplyTriageOutput>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 900, temperature: 0.15, timeoutMs: 30_000 },
+    { jsonMode: true, maxTokens: 900, temperature: 0.15, timeoutMs: 30_000,
+      operation: "recruiting/reply-triage", sourceRefs: ["reply-triage-input"] },
   );
 
   if (!result.json) {

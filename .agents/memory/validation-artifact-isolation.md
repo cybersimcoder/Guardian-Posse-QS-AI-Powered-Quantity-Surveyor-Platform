@@ -48,8 +48,9 @@ cleanup so shutdown hooks cannot turn a completed request into a hanging check.
 
 ## Long validation controller limit
 
-The validation callback can stop a long check at its own 600-poll limit
-(approximately ten minutes), before the shell's execution deadline expires.
+The validation callback can stop a long check at its own polling limit before
+the shell's execution deadline expires. Observed controller limits have varied
+between 600 and 1,800 polls; do not assume a larger shell timeout extends them.
 
 **Why:** The full API check returned `POLL_BUDGET_EXCEEDED` after its import
 checks passed; the controller terminated the still-running serial lane.
@@ -58,6 +59,13 @@ checks passed; the controller terminated the still-running serial lane.
 the existing writer lock and test deadline, and inspect the complete coverage
 report and final exit status. Do not repeatedly retry through the short
 controller or increase test deadlines to compensate for that controller limit.
+When using that complete manual result for task closure, give the completion
+callback an audited explanation and the retained zero-exit/full-coverage
+evidence rather than treating a partial run as a pass. If synchronization
+intervenes, compare executable sources and test tooling with the tested
+snapshot before reusing the result. Generated-file conflicts alone do not
+establish an application-code change; preserve the incoming generated versions
+instead of hand-merging their contents.
 
 ## Keep small checks separate from release preparation
 
