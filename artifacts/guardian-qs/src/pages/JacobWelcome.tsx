@@ -54,13 +54,13 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
           <section aria-label="Jacob workspace" className="gw-agent gw-jacob">
             <img src={jacobArtwork} alt="Jacob character" className="gw-character" width={288} height={288} fetchPriority="high" />
             <h2 className="gw-agent-name">Jacob</h2>
-            <p className="gw-agent-focus">CMMC readiness</p>
+            <p className="gw-agent-focus">Nuclear CMMC Readiness</p>
             <a href={loginHref} className="gw-login" data-testid="link-choose-jacob" onClick={(event) => enter(event, "jacob")}>Choose Jacob</a>
           </section>
           <section aria-label="Jill workspace" className="gw-agent gw-jill">
             <img src={jillArtwork} alt="Jill character" className="gw-character gw-jill-character" width={1024} height={1024} fetchPriority="high" />
             <h2 className="gw-agent-name">Jill</h2>
-            <p className="gw-agent-focus">Networking &amp; security</p>
+            <p className="gw-agent-focus">Networking and Cybersecurity</p>
             <a href={loginHref} className="gw-login gw-login-jill" data-testid="link-choose-jill" onClick={(event) => enter(event, "jill")}>Choose Jill</a>
           </section>
         </section>

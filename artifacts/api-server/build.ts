@@ -49,7 +49,8 @@ const allowlist = [
 // Packages that must always be treated as external (resolved at runtime).
 // Native drivers remain external; the pure-JavaScript pg driver is bundled so
 // the shared API does not depend on a pnpm workspace symlink in production.
-const alwaysExternal = [];
+// @aws-sdk/client-s3 is an optional runtime require inside unzipper@0.12.5.
+const alwaysExternal = ["@aws-sdk/client-s3"];
 
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
