@@ -25,7 +25,7 @@ import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "@workspace/db";
 import { platformUsersTable, platformInvitesTable } from "@workspace/db";
-import { eq, count, and, gt } from "drizzle-orm";
+import { eq, count, and, gt, isNull } from "drizzle-orm";
 import { createMacOwnerRouter } from "./mac-owner-auth.js";
 import { guardCloudFirstAdmin } from "../middleware/cloudFirstAdminGuard.js";
 import {
@@ -341,7 +341,7 @@ router.get("/platform/users", requirePlatformAuth, requirePlatformAdmin, async (
     usedAt: platformInvitesTable.usedAt,
   }).from(platformInvitesTable)
     .where(and(
-      eq(platformInvitesTable.usedAt, null as any),
+      isNull(platformInvitesTable.usedAt),
       gt(platformInvitesTable.expiresAt, new Date()),
     ));
 
@@ -370,7 +370,7 @@ router.post("/platform/invite", requirePlatformAuth, requirePlatformAdmin, async
 
   // Invalidate any existing pending invite for this email
   await db.delete(platformInvitesTable)
-    .where(and(eq(platformInvitesTable.email, email.toLowerCase().trim()), eq(platformInvitesTable.usedAt, null as any)));
+    .where(and(eq(platformInvitesTable.email, email.toLowerCase().trim()), isNull(platformInvitesTable.usedAt)));
 
   const plainToken = randomBytes(32).toString("hex");
   const tokenHash = sha256hex(plainToken);
