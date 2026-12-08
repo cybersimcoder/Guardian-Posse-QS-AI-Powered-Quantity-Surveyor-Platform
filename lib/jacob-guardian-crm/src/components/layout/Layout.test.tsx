@@ -97,13 +97,14 @@ describe('Layout component responsive behavior', () => {
 
     expect(Array.from(nav.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
       '/',
-      '/convention', '/leads', '/contacts', '/clients',
+      '/leads', '/contacts', '/clients',
       '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
       '/communications', '/secure-comms',
       '/platform-alignment',
       '/audit',
     ]);
+    expect(screen.queryByRole('link', { name: 'Convention Tracker' })).not.toBeInTheDocument();
     expect(Array.from(nav.querySelectorAll('h2'), heading => heading.textContent?.trim())).toEqual([
       '01 Discover & qualify',
       '02 Execute & coordinate',

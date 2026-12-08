@@ -1,4 +1,4 @@
-import { useRoute, Link } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
@@ -31,8 +31,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   Building2, Mail, Phone, MapPin, Tag, Activity as ActivityIcon,
   Shield, ChevronDown, ChevronUp, Loader2, RefreshCw,
-  CheckCircle2, AlertTriangle, AlertCircle, Info,
+  CheckCircle2, AlertTriangle, AlertCircle, Info, Trash2,
 } from "lucide-react";
+import { DeleteContactDialog } from "@/components/DeleteContactDialog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -280,6 +281,8 @@ function GpComplianceScanPanel({ contactId }: { contactId: number }) {
 
 export default function ContactDetail() {
   const [, params] = useRoute("/contacts/:id");
+  const [, setLocation] = useLocation();
+  const [showDelete, setShowDelete] = useState(false);
   const contactId = Number(params?.id);
   const validId = Number.isSafeInteger(contactId) && contactId > 0;
   const queryClient = useQueryClient();
@@ -336,12 +339,30 @@ export default function ContactDetail() {
 
   return (
     <div className="space-y-6 min-h-full flex flex-col">
+      <DeleteContactDialog
+        contact={contact}
+        open={showDelete}
+        onOpenChange={setShowDelete}
+        onDeleted={() => setLocation("/contacts")}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-4">
           <Link href="/contacts" className="text-sm text-primary hover:underline">Back to contacts</Link>
           <Link href={`/follow-ups?contactId=${contact.id}`} className="text-sm text-primary hover:underline" data-testid="link-contact-follow-ups">Follow-up reminders</Link>
         </div>
-        <EditContactButton key={contact.id} contact={contact} />
+        <div className="flex items-center gap-2">
+          <EditContactButton key={contact.id} contact={contact} />
+          <Button
+            type="button"
+            variant="outline"
+            className="font-mono rounded-none gap-1.5 text-red-400 border-red-700/40 hover:bg-red-950/30 hover:text-red-300"
+            onClick={() => setShowDelete(true)}
+            data-testid="button-delete-contact"
+          >
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Delete Contact
+          </Button>
+        </div>
       </div>
       <JourneyLinks contactId={contact.id} compact />
       <div className="text-sm text-muted-foreground">

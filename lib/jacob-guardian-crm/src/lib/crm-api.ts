@@ -2,7 +2,7 @@ import { getGpSessionToken } from "@/lib/gp-auth";
 
 const CRM_API_PATH = /^\/api\/crm(?:\/|$)/;
 const CRM_UPLOAD_REQUEST_PATH = "/api/storage/uploads/request-url";
-const CONVENTION_CONTACT_PATH = /^\/api\/convention\/trips\/[A-Za-z0-9_-]+\/(?:interactions|sync-contacts)$/;
+const CONVENTION_CONTACT_PATH = /^\/api\/convention\/(?:unlinked-summary|sync-all-contacts|trips\/[A-Za-z0-9_-]+\/(?:interactions|sync-contacts))$/;
 
 /**
  * Authenticated transport for Guardian CRM API requests. Credentials are only

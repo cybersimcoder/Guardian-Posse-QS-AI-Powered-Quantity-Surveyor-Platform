@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useListCrmContacts, useCreateCrmContact, type CrmContactInput, type ListCrmContactsParams } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -7,14 +7,16 @@ import { CmmcBadge } from "@/components/ui/CmmcBadge";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Link, useSearchParams } from "wouter";
-import { Search, Loader2, UserPlus, CalendarPlus } from "lucide-react";
+import { Search, Loader2, UserPlus, CalendarPlus, Trash2, ArrowRightLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logMeetingHref } from "@/lib/journey";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ContactImportDialog from "@/components/ContactImportDialog";
 import CrmTagInput from "@/components/tags/CrmTagInput";
 import ContactAssigneeSelect from "@/components/ContactAssigneeSelect";
 import { PriorityBadge, priorityOf, PRIORITIES } from "@/components/LeadStrategy";
+import { DeleteContactDialog, type DeletableContact } from "@/components/DeleteContactDialog";
+import { crmFetch } from "@/lib/crm-api";
 
 // ── Create Contact Modal ──────────────────────────────────────────────────────
 
@@ -118,9 +120,37 @@ function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (ope
   );
 }
 
+function findDuplicateContactIds(
+  contacts: Array<{ id: number; firstName: string; lastName: string; email?: string | null }> | undefined,
+): Set<number> {
+  const duplicates = new Set<number>();
+  if (!contacts || contacts.length < 2) return duplicates;
+  const byName = new Map<string, number[]>();
+  const byEmail = new Map<string, number[]>();
+  for (const c of contacts) {
+    const nameKey = `${c.firstName.trim().toLowerCase()}|${c.lastName.trim().toLowerCase()}`;
+    if (nameKey !== "|") {
+      const list = byName.get(nameKey) ?? [];
+      list.push(c.id);
+      byName.set(nameKey, list);
+    }
+    const emailKey = (c.email ?? "").trim().toLowerCase();
+    if (emailKey) {
+      const list = byEmail.get(emailKey) ?? [];
+      list.push(c.id);
+      byEmail.set(emailKey, list);
+    }
+  }
+  for (const ids of [...byName.values(), ...byEmail.values()]) {
+    if (ids.length > 1) ids.forEach(id => duplicates.add(id));
+  }
+  return duplicates;
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ContactList() {
+  const qc = useQueryClient();
   const [params, setParams] = useSearchParams();
   const search = params.get("search") ?? "";
   function filter(name: string, value: string) {
@@ -137,14 +167,68 @@ export default function ContactList() {
   };
   const [showCreate, setShowCreate] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<DeletableContact | null>(null);
+  const [syncingConvention, setSyncingConvention] = useState(false);
+  const [conventionSyncNotice, setConventionSyncNotice] = useState<string | null>(null);
+  const [conventionSyncError, setConventionSyncError] = useState<string | null>(null);
   const priority = params.get("priority") ?? "";
   const { data: allContacts, isLoading, isError, refetch, isFetching } = useListCrmContacts(filters);
   const contacts = priority ? allContacts?.filter(c => priorityOf(c) === priority) : allContacts;
+  const duplicateIds = useMemo(() => findDuplicateContactIds(contacts), [contacts]);
+
+  const { data: conventionSummary, refetch: refetchConventionSummary } = useQuery({
+    queryKey: ["/api/convention/unlinked-summary"],
+    queryFn: async () => {
+      const res = await crmFetch("/api/convention/unlinked-summary");
+      if (!res.ok) return null;
+      return await res.json() as { totalNamed: number; linkedCount: number; unlinkedCount: number };
+    },
+    retry: false,
+    staleTime: 30000,
+  });
+
+  async function handleSyncConventionContacts() {
+    setSyncingConvention(true);
+    setConventionSyncNotice(null);
+    setConventionSyncError(null);
+    try {
+      const res = await crmFetch("/api/convention/sync-all-contacts", { method: "POST" });
+      const body = await res.json().catch(() => ({})) as {
+        error?: string;
+        summary?: { created: number; updated: number; unchanged: number; skipped: number; needs_review: number };
+      };
+      if (!res.ok) {
+        setConventionSyncError(body.error ?? `Unable to move convention contacts (HTTP ${res.status}).`);
+        return;
+      }
+      const s = body.summary;
+      setConventionSyncNotice(
+        s
+          ? `Convention contacts moved: ${s.created} created, ${s.updated} updated, ${s.unchanged} already linked${s.needs_review ? `, ${s.needs_review} need review` : ""}.`
+          : "Convention contacts synced into Contacts.",
+      );
+      await Promise.all([
+        qc.invalidateQueries({
+          predicate: q => Array.isArray(q.queryKey) && typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith("/api/crm/"),
+        }),
+        refetchConventionSummary(),
+      ]);
+    } catch (e) {
+      setConventionSyncError(e instanceof Error ? e.message : "Unable to move convention contacts.");
+    } finally {
+      setSyncingConvention(false);
+    }
+  }
 
   return (
     <div className="space-y-6 min-h-full flex flex-col">
       <CreateModal open={showCreate} onOpenChange={setShowCreate} />
       <ContactImportDialog open={showImport} onOpenChange={setShowImport} />
+      <DeleteContactDialog
+        contact={deleteTarget}
+        open={Boolean(deleteTarget)}
+        onOpenChange={open => { if (!open) setDeleteTarget(null); }}
+      />
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 shrink-0 border border-border bg-card p-4 sm:p-5">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Contact Registry</h1>
@@ -172,6 +256,37 @@ export default function ContactList() {
             FOLLOW-UPS
           </Link>
       </div>
+
+      {((conventionSummary?.unlinkedCount ?? 0) > 0 || conventionSyncNotice || conventionSyncError) && (
+        <div className="border border-primary/40 bg-card/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-testid="banner-convention-sync">
+          <div className="space-y-1 text-sm">
+            {(conventionSummary?.unlinkedCount ?? 0) > 0 && (
+              <p className="font-medium text-foreground">
+                {conventionSummary!.unlinkedCount} convention tracker contact{conventionSummary!.unlinkedCount === 1 ? "" : "s"} ready to move into Contacts.
+              </p>
+            )}
+            {conventionSyncNotice && (
+              <p className="text-xs font-mono text-emerald-400" role="status">{conventionSyncNotice}</p>
+            )}
+            {conventionSyncError && (
+              <p className="text-xs font-mono text-red-400" role="alert">{conventionSyncError}</p>
+            )}
+          </div>
+          {(conventionSummary?.unlinkedCount ?? 0) > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void handleSyncConventionContacts()}
+              disabled={syncingConvention}
+              data-testid="button-sync-convention-contacts"
+              className="font-mono rounded-none gap-2 shrink-0"
+            >
+              {syncingConvention ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />}
+              {syncingConvention ? "Moving…" : "Move to Contacts"}
+            </Button>
+          )}
+        </div>
+      )}
 
       <div className="relative flex-shrink-0">
         <label htmlFor="f-search" className="sr-only">Search</label>
@@ -234,20 +349,21 @@ export default function ContactList() {
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Status</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase">Compliance</TableHead>
               <TableHead className="font-mono text-xs text-muted-foreground uppercase text-right">Ω Score</TableHead>
+              <TableHead className="font-mono text-xs text-muted-foreground uppercase text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isError ? (
-              <TableRow><TableCell colSpan={6}>Contact results could not be loaded.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={7}>Contact results could not be loaded.</TableCell></TableRow>
             ) : isLoading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center font-mono text-primary animate-pulse">
+                <TableCell colSpan={7} className="h-24 text-center font-mono text-primary animate-pulse">
                   SCANNING REGISTRY...
                 </TableCell>
               </TableRow>
             ) : contacts?.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center font-mono text-muted-foreground border-dashed">
+                <TableCell colSpan={7} className="h-24 text-center font-mono text-muted-foreground border-dashed">
                   NO ENTITIES FOUND
                 </TableCell>
               </TableRow>
@@ -256,8 +372,16 @@ export default function ContactList() {
                 <TableRow key={contact.id} className="border-border/50 hover:bg-sidebar-accent/30 group">
                   <TableCell>
                     <Link href={`/contacts/${contact.id}`} className="block">
-                      <div className="font-medium group-hover:text-primary transition-colors">
-                        {contact.firstName} {contact.lastName}
+                      <div className="font-medium group-hover:text-primary transition-colors flex items-center gap-2 flex-wrap">
+                        <span>{contact.firstName} {contact.lastName}</span>
+                        {duplicateIds.has(contact.id) && (
+                          <span
+                            className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 border border-amber-500/40 bg-amber-950/40 text-amber-300"
+                            data-testid={`badge-duplicate-${contact.id}`}
+                          >
+                            Duplicate
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-muted-foreground font-mono">{contact.email}</div>
                     </Link>
@@ -277,6 +401,25 @@ export default function ContactList() {
                   </TableCell>
                   <TableCell className="text-right">
                     <OmegaScore score={contact.omegaScore} className="justify-end" showBar={false} />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:text-red-400 hover:bg-red-950/30 rounded-none"
+                      aria-label={`Delete ${contact.firstName} ${contact.lastName}`}
+                      data-testid={`button-delete-contact-${contact.id}`}
+                      onClick={() => setDeleteTarget({
+                        id: contact.id,
+                        firstName: contact.firstName,
+                        lastName: contact.lastName,
+                        email: contact.email,
+                        company: contact.company,
+                      })}
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))
