@@ -88,4 +88,85 @@ describe("Local administration authority and custody", () => {
       headers: expect.objectContaining({ Authorization: "Bearer local-signed-session" }),
     }));
   });
+  it("displays pending local invitations with email, role, and expiry", async () => {
+    state.getToken.mockResolvedValue("local-signed-session");
+    const expiresAt = "2026-12-14T15:30:00.000Z";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        users: [
+          { id: "local-1", name: "Existing owner", email: "local@example.org", role: "admin", active: true },
+        ],
+        pendingInvites: [
+          { id: "inv-1", email: "pending-op@local.hub", role: "operator", expiresAt },
+        ],
+      }),
+    }));
+    show();
+    expect(await screen.findByText("pending-op@local.hub")).toBeTruthy();
+    expect(screen.getByText("operator")).toBeTruthy();
+    const expiryTime = screen.getByRole("region", { name: "Pending local invitations" }).querySelector("time");
+    expect(expiryTime?.getAttribute("datetime")).toBe(expiresAt);
+    expect(screen.getByRole("button", { name: "Revoke invitation for pending-op@local.hub" })).toBeTruthy();
+  });
+  it("revokes a pending invitation via DELETE /api/platform/invites/:id and refreshes the list", async () => {
+    state.getToken.mockResolvedValue("local-signed-session");
+    let pendingInvites = [
+      { id: "inv-42", email: "pending-op@local.hub", role: "operator", expiresAt: "2026-12-14T15:30:00.000Z" },
+    ];
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/platform/invites/inv-42" && init?.method === "DELETE") {
+        pendingInvites = [];
+        return { ok: true, json: async () => ({ ok: true }) };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          users: [
+            { id: "local-1", name: "Existing owner", email: "local@example.org", role: "admin", active: true },
+          ],
+          pendingInvites,
+        }),
+      };
+    });
+    vi.stubGlobal("fetch", fetcher);
+    show();
+    const revokeBtn = await screen.findByRole("button", { name: "Revoke invitation for pending-op@local.hub" });
+    const { fireEvent } = await import("@testing-library/react");
+    fireEvent.click(revokeBtn);
+    await waitFor(() => expect(screen.queryByText("pending-op@local.hub")).toBeNull());
+    expect(screen.getByText("No pending local invitations.")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("Revoked pending invitation for pending-op@local.hub");
+    expect(fetcher).toHaveBeenCalledWith("/api/platform/invites/inv-42", expect.objectContaining({
+      method: "DELETE",
+      credentials: "omit",
+      headers: { Authorization: "Bearer local-signed-session" },
+    }));
+  });
+  it("reports revocation failure without hiding the pending invitation", async () => {
+    state.getToken.mockResolvedValue("local-signed-session");
+    const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/platform/invites/inv-99" && init?.method === "DELETE") {
+        return { ok: false, status: 403, json: async () => ({ error: "admin_required" }) };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          users: [
+            { id: "local-1", name: "Existing owner", email: "local@example.org", role: "admin", active: true },
+          ],
+          pendingInvites: [
+            { id: "inv-99", email: "still-pending@local.hub", role: "viewer", expiresAt: "2026-12-14T15:30:00.000Z" },
+          ],
+        }),
+      };
+    });
+    vi.stubGlobal("fetch", fetcher);
+    show();
+    const revokeBtn = await screen.findByRole("button", { name: "Revoke invitation for still-pending@local.hub" });
+    const { fireEvent } = await import("@testing-library/react");
+    fireEvent.click(revokeBtn);
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("admin_required"));
+    expect(screen.getByText("still-pending@local.hub")).toBeTruthy();
+  });
 });

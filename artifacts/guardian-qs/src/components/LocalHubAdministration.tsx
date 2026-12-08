@@ -6,7 +6,21 @@ import { getApiBase } from "@/lib/api";
 import { canSeeCommandMenu } from "@/lib/command-menu-access";
 
 type LocalAccount = { id: string; name: string; email: string; role: string; active: boolean };
+type PendingInvite = {
+  id: string;
+  email: string;
+  role: string;
+  expiresAt: string;
+  createdBy?: string | null;
+  createdAt?: string;
+};
+type LocalDirectory = { users: LocalAccount[]; pendingInvites: PendingInvite[] };
 type InviteResult = { token: string; email: string; role: string; expiresAt?: string };
+
+function formatExpiry(expiresAt: string): string {
+  const parsed = new Date(expiresAt);
+  return Number.isNaN(parsed.getTime()) ? expiresAt : parsed.toLocaleString();
+}
 
 /** Local platform accounts only: never queries the hosted leads/session dashboard. */
 export function LocalHubAdministration() {
@@ -18,7 +32,10 @@ export function LocalHubAdministration() {
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [inviteResult, setInviteResult] = useState<InviteResult | null>(null);
   const [copiedToken, setCopiedToken] = useState(false);
-  const users = useQuery<LocalAccount[]>({
+  const [revokingInviteId, setRevokingInviteId] = useState<string | null>(null);
+  const [revokeError, setRevokeError] = useState<string | null>(null);
+  const [revokeNotice, setRevokeNotice] = useState<string | null>(null);
+  const users = useQuery<LocalDirectory>({
     queryKey: ["local-hub-administration", auth.userId],
     enabled: allowed, staleTime: 0, refetchOnWindowFocus: true, retry: false,
     queryFn: async () => {
@@ -34,7 +51,12 @@ export function LocalHubAdministration() {
         typeof u?.id === "string" && typeof u.name === "string" && typeof u.email === "string" &&
         typeof u.role === "string" && typeof u.active === "boolean"))
         throw new Error("The local Hub returned an invalid account list.");
-      return data.users;
+      const rawInvites = data.pendingInvites ?? [];
+      if (!Array.isArray(rawInvites) || !rawInvites.every((inv: PendingInvite) =>
+        typeof inv?.id === "string" && typeof inv.email === "string" &&
+        typeof inv.role === "string" && typeof inv.expiresAt === "string"))
+        throw new Error("The local Hub returned an invalid pending invitation list.");
+      return { users: data.users, pendingInvites: rawInvites };
     },
   });
   if (!allowed) return <main className="p-8" role="alert">
@@ -75,6 +97,40 @@ export function LocalHubAdministration() {
       setInviteError(err instanceof Error ? err.message : "Could not create local invitation.");
     } finally {
       setInviting(false);
+    }
+  }
+
+  async function revokeInvite(invite: PendingInvite) {
+    if (revokingInviteId) return;
+    setRevokingInviteId(invite.id);
+    setRevokeError(null);
+    setRevokeNotice(null);
+    try {
+      const token = await auth.getApiToken?.();
+      if (!token) throw new Error("Local administrator session is unavailable.");
+      const response = await fetch(`${getApiBase()}/api/platform/invites/${encodeURIComponent(invite.id)}`, {
+        method: "DELETE",
+        credentials: "omit",
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(12_000),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || data?.ok === false) {
+        const reason = typeof data?.error === "string" ? data.error
+          : typeof data?.message === "string" ? data.message
+          : `Could not revoke local invitation (HTTP ${response.status}).`;
+        throw new Error(reason);
+      }
+      if (inviteResult?.email.toLowerCase() === invite.email.toLowerCase()) {
+        setInviteResult(null);
+        setCopiedToken(false);
+      }
+      setRevokeNotice(`Revoked pending invitation for ${invite.email}. Its token can no longer be redeemed.`);
+      await users.refetch();
+    } catch (err) {
+      setRevokeError(err instanceof Error ? err.message : "Could not revoke local invitation.");
+    } finally {
+      setRevokingInviteId(null);
     }
   }
 
@@ -121,6 +177,33 @@ export function LocalHubAdministration() {
         </div>
       </div>}
     </section>
+    <section className="space-y-3" aria-label="Pending local invitations">
+      <h2 className="text-xl font-semibold">Pending invitations</h2>
+      {revokeError && <p role="alert" className="text-sm text-amber-200">{revokeError}</p>}
+      {revokeNotice && <p role="status" className="text-sm text-emerald-200">{revokeNotice}</p>}
+      {users.isLoading && <p role="status">Reading pending invitations…</p>}
+      {!users.isError && users.data && <div className="overflow-x-auto">
+        {users.data.pendingInvites.length > 0 ? <table className="w-full text-left"><thead><tr>
+          <th>Email</th><th>Role</th><th>Expires</th><th>Action</th>
+        </tr></thead><tbody>{users.data.pendingInvites.map(invite => <tr key={invite.id}>
+          <td>{invite.email}</td>
+          <td>{invite.role}</td>
+          <td><time dateTime={invite.expiresAt}>{formatExpiry(invite.expiresAt)}</time></td>
+          <td>
+            <button
+              type="button"
+              className="rounded border border-amber-400/50 px-2 py-1 text-xs text-amber-200 disabled:opacity-50"
+              disabled={revokingInviteId !== null}
+              onClick={() => void revokeInvite(invite)}
+              aria-label={`Revoke invitation for ${invite.email}`}
+            >
+              {revokingInviteId === invite.id ? "Revoking…" : "Revoke"}
+            </button>
+          </td>
+        </tr>)}</tbody></table>
+          : <p className="text-sm text-slate-300">No pending local invitations.</p>}
+      </div>}
+    </section>
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Installation accounts</h2>
       <button className="rounded border px-3 py-2" onClick={() => void users.refetch()} disabled={users.isFetching}>
@@ -131,10 +214,10 @@ export function LocalHubAdministration() {
       {!users.isError && users.data && <div className="overflow-x-auto">
         <table className="w-full text-left"><thead><tr>
           <th>Name</th><th>Email</th><th>Role</th><th>Status</th>
-        </tr></thead><tbody>{users.data.map(user => <tr key={user.id}>
+        </tr></thead><tbody>{users.data.users.map(user => <tr key={user.id}>
           <td>{user.name}</td><td>{user.email}</td><td>{user.role}</td><td>{user.active ? "Active" : "Inactive"}</td>
         </tr>)}</tbody></table>
-        {!users.data.length && <p>No local accounts were returned. No replacement accounts have been created.</p>}
+        {!users.data.users.length && <p>No local accounts were returned. No replacement accounts have been created.</p>}
       </div>}
     </section>
     <p>Existing accounts, keys, records and Pi enrollment remain unchanged.
