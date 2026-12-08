@@ -5,6 +5,7 @@ import { recordApiOperationInTransaction, type ApiOperationObservation } from ".
 import { observeAuditDelivery } from "./auditCollectionHealth.js";
 import { logger } from "../lib/logger.js";
 import { apiAuditJournalEnabled } from "./auditCaptureConfig.js";
+import { auditFailureDiagnostics } from "./auditFailureDiagnostics.js";
 
 let recoveryTimer: ReturnType<typeof setInterval> | undefined;
 let recoveryRunning = false;
@@ -15,11 +16,12 @@ export async function recoverPendingApiAuditRecords() {
   try {
     await ensureAuditEvidenceSchema();
     const result = await replayApiOperations(25);
-    if (result.delivered > 0) logger.info({ delivered: result.delivered }, "Recovered pending activity log records");
-    if (result.failed > 0) logger.warn({ failed: result.failed }, "Activity log delivery will retry");
+    if (result.delivered > 0) logger.info(result, "Recovered pending activity log records");
+    if (result.failed > 0) logger.warn(result, "Activity log delivery will retry");
     return result;
-  } catch {
-    logger.warn("Activity log recovery will retry when storage is available");
+  } catch (error) {
+    logger.warn({ phase: "recovery", ...auditFailureDiagnostics(error) },
+      "Activity log recovery will retry when storage is available");
   } finally {
     recoveryRunning = false;
   }

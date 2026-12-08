@@ -49,6 +49,22 @@ describe("audit collection failure visibility", () => {
     expect(health.readAuditCollectionHealth()).toMatchObject({ attempted: 1, committed: 0, failed: 1, pending: 0, state: "attention-required" });
     expect(JSON.stringify(health.readAuditCollectionHealth())).not.toContain("private transaction detail");
   });
+  it("adds safe diagnostics to the existing warning while rethrowing the original error", async () => {
+    vi.resetModules();
+    const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => undefined);
+    const health = await import("./auditCollectionHealth");
+    const original = Object.assign(Error("private database URL and SQL"), { code: "ETIMEDOUT" });
+    await expect(health.observeAuditDelivery("synthetic", async () => { throw original; })).rejects.toBe(original);
+    const [message, options] = warning.mock.calls.find(([, options]) =>
+      typeof options === "object" && options.code === "GP_AUDIT_COLLECTION_FAILED")!;
+    expect(options).toEqual({ code: "GP_AUDIT_COLLECTION_FAILED" });
+    expect(JSON.parse(String(message))).toMatchObject({
+      phase: "delivery", failureClass: "connection-timeout", commitConfirmed: false,
+      diagnosticScope: "current-process-at-failure-not-incident-root-cause",
+    });
+    expect(String(message)).not.toContain("private");
+    expect(health.readAuditCollectionHealth()).toMatchObject({ failed: 1, committed: 0, state: "attention-required" });
+  });
   it("retains recovery uncertainty and prior failure observations after a successful pass", async () => {
     vi.resetModules();
     const health = await import("./auditCollectionHealth");

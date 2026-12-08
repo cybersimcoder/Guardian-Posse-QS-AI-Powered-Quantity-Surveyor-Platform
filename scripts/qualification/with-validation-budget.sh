@@ -5,8 +5,10 @@ set -euo pipefail
 
 wait_seconds=1800
 run_seconds=1500
+slots_needed=1
 while (( $# )); do
   case "$1" in
+    --exclusive) slots_needed=2; shift ;;
     --wait-seconds|--run-seconds)
       if (( $# < 2 )) || [[ ! "$2" =~ ^[1-9][0-9]*$ ]]; then
         echo "[validation-budget] A positive integer deadline is required." >&2
@@ -19,7 +21,7 @@ while (( $# )); do
   esac
 done
 if (( $# == 0 )); then
-  echo "Usage: with-validation-budget.sh [--wait-seconds N] [--run-seconds N] -- COMMAND [ARG ...]" >&2
+  echo "Usage: with-validation-budget.sh [--exclusive] [--wait-seconds N] [--run-seconds N] -- COMMAND [ARG ...]" >&2
   exit 64
 fi
 for tool in flock timeout; do
@@ -33,19 +35,25 @@ mkdir -p generated-artifacts/validation-budget
 exec 8>generated-artifacts/validation-budget/slot-0.lock
 exec 9>generated-artifacts/validation-budget/slot-1.lock
 started=$SECONDS
-echo "[validation-budget] Waiting for one of two execution slots (limit ${wait_seconds}s)."
+echo "[validation-budget] Waiting for ${slots_needed} of two execution slots (limit ${wait_seconds}s)."
 while :; do
   acquired=0
   for fd in 8 9; do
     status=0
     flock --exclusive --nonblock "$fd" || status=$?
-    if (( status == 0 )); then acquired=1; break; fi
-    if (( status != 1 )); then
+    if (( status == 0 )); then
+      acquired=$((acquired + 1))
+      if (( acquired == slots_needed )); then break; fi
+    elif (( status != 1 )); then
       echo "[validation-budget] Lock acquisition failed (exit $status)." >&2
       exit "$status"
     fi
   done
-  if (( acquired )); then break; fi
+  if (( acquired == slots_needed )); then break; fi
+  # An exclusive waiter must never hold one slot while sleeping for the other:
+  # that would reduce capacity or deadlock two exclusive waiters.
+  flock --unlock 8
+  flock --unlock 9
   if (( SECONDS - started >= wait_seconds )); then
     echo "[validation-budget] Queue deadline exceeded; requested check was not run." >&2
     exit 75

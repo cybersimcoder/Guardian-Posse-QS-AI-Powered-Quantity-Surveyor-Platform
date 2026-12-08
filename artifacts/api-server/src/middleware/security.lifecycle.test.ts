@@ -88,6 +88,17 @@ describe("HTTP audit lifecycle capture", () => {
     expect(stores.deliver).not.toHaveBeenCalled();
     expect(req.log.error.mock.calls[0]![0].phase).toBe("terminal");
   });
+  it.each(["admission", "terminal", "delivery-pending"] as const)(
+    "preserves %s warning and adds sanitized connection diagnostics", async phase => {
+      const store = phase === "admission" ? stores.begin : phase === "terminal" ? stores.retain : stores.deliver;
+      store.mockRejectedValueOnce(Object.assign(Error("private tenant and database URL"), { code: "ECONNRESET" }));
+      const { req, res } = request(); res.emit("finish"); await settled();
+      expect(req.log.error).toHaveBeenCalledWith(expect.objectContaining({
+        phase, failureClass: "connection-unavailable",
+        diagnosticScope: "current-process-at-failure-not-incident-root-cause",
+      }), expect.any(String));
+      expect(JSON.stringify(req.log.error.mock.calls)).not.toContain("private");
+    });
   it("reports pending delivery without falling back to an unjournaled duplicate", async () => {
     stores.deliver.mockRejectedValueOnce(new Error("private receipt failure"));
     const { req, res } = request(); res.emit("finish"); await settled();

@@ -1,4 +1,5 @@
 import { retainCollectorWarning } from "./auditWarningCustody.js";
+import { auditFailureDiagnostics } from "./auditFailureDiagnostics.js";
 
 const startedAt = new Date().toISOString();
 let attempted = 0, committed = 0, failed = 0, skipped = 0, unsigned = 0, unsignedReceipts = 0;
@@ -34,7 +35,7 @@ export async function observeAuditDelivery<T extends { keyed: boolean; receiptKe
     if (result) auditCollectionCommitted(result.keyed, result.receiptKeyed);
     else skipped++;
     return result;
-  } catch (error) { auditCollectionFailed(requestId); throw error; }
+  } catch (error) { auditCollectionFailed(requestId, error); throw error; }
 }
 export function beginAuditCollection() { attempted++; }
 export function auditCollectionCommitted(keyed: boolean, receiptKeyed: boolean | null = null) {
@@ -55,7 +56,7 @@ export function auditCollectionCommitted(keyed: boolean, receiptKeyed: boolean |
     }), { code: "GP_AUDIT_UNSIGNED" });
   }
 }
-export function auditCollectionFailed(requestId: string) {
+export function auditCollectionFailed(requestId: string, error?: unknown) {
   failed++; lastFailureAt = new Date().toISOString();
   void retainCollectorWarning("delivery-unconfirmed", requestId);
   // Independent stderr path: never try to report a failed DB write back through that DB.
@@ -63,6 +64,7 @@ export function auditCollectionFailed(requestId: string) {
   process.emitWarning(JSON.stringify({
     event: "audit.collection.failed", scope: "api-process", control: "AU.L2-3.3.4",
     requestId, observedAt: lastFailureAt, failureCount: failed, commitConfirmed: false,
+    phase: "delivery", ...auditFailureDiagnostics(error),
   }), { code: "GP_AUDIT_COLLECTION_FAILED" });
 }
 export function readAuditCollectionHealth() {

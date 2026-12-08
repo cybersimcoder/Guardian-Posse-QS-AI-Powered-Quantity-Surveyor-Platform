@@ -16,7 +16,9 @@ vi.mock("@workspace/db", async importOriginal => {
     options: `-c search_path=${isolated.schema}`, max: 5, connectionTimeoutMillis: 5000 });
   return { ...original, pool, db: drizzle(pool) };
 });
-import { pool } from "@workspace/db";
+import { db, pool } from "@workspace/db";
+import { sql } from "drizzle-orm";
+import type { PoolClient } from "pg";
 import { beginApiOperation, retainApiOperation, deliverApiOperation, replayApiOperations, readApiOperationJournalHealth, recoverPendingApiAuditRecords } from "./apiOperationJournal.js";
 import { readAuditCollectionHealth } from "./auditCollectionHealth.js";
 import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
@@ -67,7 +69,7 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     await pool.query("DROP FUNCTION IF EXISTS reject_fixture_receipt() CASCADE");
     await pool.query("TRUNCATE gp_api_operation_journal,qs_audit_logs,audit_trail_receipts RESTART IDENTITY");
   });
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
   afterAll(async () => {
     try { if (created) await pool.query(`DROP SCHEMA ${isolated.schema} CASCADE`); }
     finally { await pool.end(); }
@@ -160,6 +162,95 @@ describe.runIf(enabled)("durable API journal in a verified disposable PostgreSQL
     expect((await pool.query("SELECT * FROM audit_trail_receipts")).rows).toHaveLength(1);
     expect(readAuditCollectionHealth().committed - before.committed).toBe(1);
     expect(readAuditCollectionHealth().skipped - before.skipped).toBe(2);
+  });
+  it("leaves a retained terminal unchanged on connection acquisition timeout and later recovers exactly once", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "1");
+    const input = fixture(); await retainApiOperation(input);
+    const before = readAuditCollectionHealth();
+    const stored = (await pool.query("SELECT * FROM gp_api_operation_journal")).rows;
+    // Reproduce the pg acquisition rejection without sleeping or opening a
+    // connection to any remote database. The transaction callback never runs.
+    const timeout = Error("timeout exceeded when trying to connect");
+    vi.spyOn(db, "transaction").mockRejectedValueOnce(timeout);
+    await expect(deliverApiOperation(input.requestId)).rejects.toBe(timeout);
+    expect((await pool.query("SELECT * FROM gp_api_operation_journal")).rows).toEqual(stored);
+    expect((await pool.query("SELECT count(*)::int AS count FROM qs_audit_logs")).rows[0].count).toBe(0);
+    expect(readAuditCollectionHealth().committed).toBe(before.committed);
+    expect(readAuditCollectionHealth().failed - before.failed).toBe(1);
+    expect(await recoverPendingApiAuditRecords()).toMatchObject({ delivered: 1, failed: 0 });
+    expect(await recoverPendingApiAuditRecords()).toMatchObject({ selected: 0, delivered: 0 });
+    expect((await pool.query("SELECT user_email FROM qs_audit_logs")).rows).toEqual([{ user_email: input.userEmail }]);
+    expect((await pool.query("SELECT count(*)::int AS count FROM audit_trail_receipts")).rows[0].count).toBe(1);
+    expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 1 });
+  });
+  it("recovers after a real database session terminates before commit without duplicating actor-bound records", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "1");
+    const inputs = [fixture(), { ...fixture(), userEmail: "second-account@example.invalid" }];
+    for (const input of inputs) await retainApiOperation(input);
+    const before = readAuditCollectionHealth();
+    const transaction = db.transaction.bind(db);
+    // pg can report disconnection again on the checked-out client (or pool if
+    // already released). Assert that independent asynchronous error channel
+    // as well as the failed query, without disabling global error handling.
+    let onDisconnect!: (error: Error) => void;
+    const disconnect = new Promise<Error>(resolve => { onDisconnect = resolve; });
+    let victim: PoolClient | undefined;
+    const onAcquire = (client: PoolClient) => { victim = client; client.once("error", onDisconnect); };
+    pool.once("acquire", onAcquire);
+    pool.once("error", onDisconnect);
+    // Kill only this disposable test transaction after its writes, before COMMIT.
+    vi.spyOn(db, "transaction").mockImplementationOnce(async (run, config) => {
+      await transaction(async tx => {
+        await run(tx);
+        await tx.execute(sql`SELECT pg_terminate_backend(pg_backend_pid())`);
+        throw Error("Test session termination unexpectedly returned");
+      }, config);
+      throw Error("Test transaction unexpectedly returned");
+    });
+    try {
+      await expect(deliverApiOperation(inputs[0]!.requestId)).rejects.toThrow();
+      await expect(disconnect).resolves.toMatchObject({ message: "Connection terminated unexpectedly" });
+    } finally {
+      pool.off("acquire", onAcquire); pool.off("error", onDisconnect);
+      victim?.off("error", onDisconnect);
+    }
+    expect(readAuditCollectionHealth().failed - before.failed).toBe(1);
+    expect((await pool.query("SELECT count(*)::int AS count FROM qs_audit_logs")).rows[0].count).toBe(0);
+    expect((await pool.query("SELECT count(*)::int AS count FROM gp_api_operation_journal WHERE delivered_at IS NULL")).rows[0].count).toBe(2);
+    expect(await recoverPendingApiAuditRecords()).toMatchObject({ selected: 2, delivered: 2, failed: 0 });
+    expect(await recoverPendingApiAuditRecords()).toMatchObject({ selected: 0, delivered: 0, failed: 0 });
+    for (const input of inputs) {
+      const rows = await pool.query("SELECT user_email FROM qs_audit_logs WHERE metadata->'audit'->>'requestId'=$1", [input.requestId]);
+      expect(rows.rows).toEqual([{ user_email: input.userEmail }]);
+    }
+    expect((await pool.query("SELECT count(*)::int AS count FROM audit_trail_receipts")).rows[0].count).toBe(2);
+    expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 2 });
+    expect(readAuditCollectionHealth().state).toBe("attention-required");
+  });
+  it("does not count an unacknowledged commit as success or duplicate it on recovery", async () => {
+    const input = fixture(); await retainApiOperation(input);
+    const before = readAuditCollectionHealth();
+    const transaction = db.transaction.bind(db);
+    const lostAck = Error("Connection terminated unexpectedly");
+    // Real database COMMIT, then inject transport acknowledgement loss at the
+    // caller boundary. This is not a wire-level proxy or a production outage.
+    vi.spyOn(db, "transaction").mockImplementationOnce(async (run, config) => {
+      await transaction(run, config);
+      throw lostAck;
+    });
+    await expect(deliverApiOperation(input.requestId)).rejects.toBe(lostAck);
+    expect(readAuditCollectionHealth().committed).toBe(before.committed);
+    expect(readAuditCollectionHealth().failed - before.failed).toBe(1);
+    const stored = (await pool.query("SELECT * FROM gp_api_operation_journal WHERE request_id=$1", [input.requestId])).rows;
+    expect(stored[0].delivered_at).toBeInstanceOf(Date);
+    expect(await deliverApiOperation(input.requestId)).toBe(false);
+    expect(await replayApiOperations()).toMatchObject({ delivered: 0, selected: 0 });
+    expect((await pool.query("SELECT * FROM gp_api_operation_journal WHERE request_id=$1", [input.requestId])).rows).toEqual(stored);
+    expect((await pool.query("SELECT count(*)::int AS count FROM qs_audit_logs")).rows[0].count).toBe(1);
+    expect((await pool.query("SELECT count(*)::int AS count FROM audit_trail_receipts")).rows[0].count).toBe(1);
+    expect(readAuditCollectionHealth().committed).toBe(before.committed);
+    expect(readAuditCollectionHealth().skipped - before.skipped).toBe(1);
+    expect(await verifyStoredAur()).toMatchObject({ errors: [], apiBindingsChecked: 1 });
   });
   it("reads at most 100 oldest undelivered entries without mutating or exposing request content", async () => {
     const first = fixture(); await beginApiOperation(first);
