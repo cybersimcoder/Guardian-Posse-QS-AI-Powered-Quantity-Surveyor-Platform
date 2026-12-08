@@ -179,61 +179,72 @@ export async function runHubPreflight(
           guidance: "Update the Hub to a release that serves /api/kojie/release-catalogue.",
         });
       } else {
-        const body = asObject(data);
-        const catalogue = asObject(body.catalogue);
-        catalogueReleaseId = typeof catalogue.releaseId === "string" ? catalogue.releaseId : null;
-        const roles = asObject(catalogue.roles);
-        const desktopRole = asObject(roles["jacob-desktop"]);
-        const platforms = Array.isArray(desktopRole.platforms)
-          ? desktopRole.platforms as PlatformEntry[]
-          : [];
-        const targetId = platformKey(input.platform);
-        const match = platforms.find((p) => p?.id === targetId || p?.os === input.platform);
-
-        if (!match) {
+        const catalogue = asObject(data);
+        const schema = typeof catalogue.schema === "string" ? catalogue.schema : null;
+        const product = typeof catalogue.product === "string" ? catalogue.product : null;
+        if (schema !== "gp.gpjacob.release-catalogue.v1" || product !== "GPJacob") {
           checks.push({
             id: "release-catalogue",
             label: "Desktop release & update check",
             status: "warn",
-            summary: `Catalogue ${catalogueReleaseId ?? "(unversioned)"} has no entry for ${targetId}.`,
-            guidance: "Check the Hub release catalogue for supported desktop platforms.",
+            summary: `Unrecognized release catalogue payload (schema: ${schema ?? "missing"}, product: ${product ?? "missing"}).`,
+            guidance: "Verify the Hub URL points to a GPJacob Reporting Hub serving gp.gpjacob.release-catalogue.v1.",
           });
         } else {
-          publisherVerified = Boolean(match.publisherVerification?.verified);
-          downloadUrl = typeof match.downloadUrl === "string" && match.downloadUrl.trim()
-            ? match.downloadUrl.trim()
-            : null;
-          setupPath = typeof match.setupPath === "string" && match.setupPath.trim()
-            ? match.setupPath.trim()
-            : null;
-          const catalogueVersion = typeof match.version === "string" ? match.version : "unknown";
-          const availability = typeof match.availabilityLabel === "string"
-            ? match.availabilityLabel
-            : (typeof match.availability === "string" ? match.availability : "candidate");
+          catalogueReleaseId = typeof catalogue.releaseId === "string" ? catalogue.releaseId : null;
+          const roles = asObject(catalogue.roles);
+          const desktopRole = asObject(roles["jacob-desktop"]);
+          const platforms = Array.isArray(desktopRole.platforms)
+            ? desktopRole.platforms as PlatformEntry[]
+            : [];
+          const targetId = platformKey(input.platform);
+          const match = platforms.find((p) => p?.id === targetId || p?.os === input.platform);
 
-          if (downloadUrl && publisherVerified) {
-            const sameVersion = catalogueVersion === input.currentVersion;
-            updateStatus = sameVersion ? "current" : "update_available";
+          if (!match) {
             checks.push({
               id: "release-catalogue",
               label: "Desktop release & update check",
-              status: sameVersion ? "pass" : "warn",
-              summary: sameVersion
-                ? `Running v${input.currentVersion}, matching published ${match.label ?? targetId} release (${catalogueReleaseId ?? catalogueVersion}).`
-                : `Running v${input.currentVersion}; published ${match.label ?? targetId} release v${catalogueVersion} is available.`,
-              guidance: sameVersion
-                ? undefined
-                : "Download the signed release manually from the Hub install page and verify its SHA-256 before replacing this app.",
+              status: "warn",
+              summary: `Catalogue ${catalogueReleaseId ?? "(unversioned)"} has no entry for ${targetId}.`,
+              guidance: "Check the Hub release catalogue for supported desktop platforms.",
             });
           } else {
-            updateStatus = "candidate_guidance";
-            checks.push({
-              id: "release-catalogue",
-              label: "Desktop release & update check",
-              status: "pass",
-              summary: `Hub catalogue ${catalogueReleaseId ?? "(candidate)"} reports ${match.label ?? targetId}: ${availability} (v${catalogueVersion}; running native agent v${input.currentVersion}).`,
-              guidance: "No signed direct download is published yet; use the QA package or setup guide from the Hub and verify SHA-256 manually.",
-            });
+            publisherVerified = Boolean(match.publisherVerification?.verified);
+            downloadUrl = typeof match.downloadUrl === "string" && match.downloadUrl.trim()
+              ? match.downloadUrl.trim()
+              : null;
+            setupPath = typeof match.setupPath === "string" && match.setupPath.trim()
+              ? match.setupPath.trim()
+              : null;
+            const catalogueVersion = typeof match.version === "string" ? match.version : "unknown";
+            const availability = typeof match.availabilityLabel === "string"
+              ? match.availabilityLabel
+              : (typeof match.availability === "string" ? match.availability : "candidate");
+
+            if (downloadUrl && publisherVerified) {
+              const sameVersion = catalogueVersion === input.currentVersion;
+              updateStatus = sameVersion ? "current" : "update_available";
+              checks.push({
+                id: "release-catalogue",
+                label: "Desktop release & update check",
+                status: sameVersion ? "pass" : "warn",
+                summary: sameVersion
+                  ? `Running v${input.currentVersion}, matching published ${match.label ?? targetId} release (${catalogueReleaseId ?? catalogueVersion}).`
+                  : `Running v${input.currentVersion}; published ${match.label ?? targetId} release v${catalogueVersion} is available.`,
+                guidance: sameVersion
+                  ? undefined
+                  : "Download the signed release manually from the Hub install page and verify its SHA-256 before replacing this app.",
+              });
+            } else {
+              updateStatus = "candidate_guidance";
+              checks.push({
+                id: "release-catalogue",
+                label: "Desktop release & update check",
+                status: "pass",
+                summary: `Hub catalogue ${catalogueReleaseId ?? "(candidate)"} reports ${match.label ?? targetId}: ${availability} (v${catalogueVersion}; running native agent v${input.currentVersion}).`,
+                guidance: "No signed direct download is published yet; use the QA package or setup guide from the Hub and verify SHA-256 manually.",
+              });
+            }
           }
         }
       }

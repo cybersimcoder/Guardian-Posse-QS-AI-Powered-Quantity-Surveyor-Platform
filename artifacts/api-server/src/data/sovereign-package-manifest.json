@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "1ffb2e2d90b3afcd11726a61669563d58d2959342161ace26f7ad6ee764565b8",
+  "sharedRuntimeDeliveryIntegritySha256": "5075a66d275c29cb7bc2e9a21c2963b5eb592ebb26b74f44ea1f3d263d56f6ad",
   "platforms": [
     {
       "id": "linux",
@@ -1387,7 +1387,7 @@
             "platform": "linux",
             "architecture": "x86_64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz",
-            "sha256": "cd9fd7a998d7f980221611fd066af01491f41600e32dff76f3c4107a46a50587",
+            "sha256": "1b0d4f9eb8c83354b1754823beb976f71fba374c15ddb41d66e704f83c0b2179",
             "signature": {
               "status": "unsigned"
             }
@@ -1407,7 +1407,7 @@
             "platform": "windows",
             "architecture": "x86_64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip",
-            "sha256": "4f29158f135d142fe28dc9ad788bd0b66592c717f1d93fccbc178d38a012602f",
+            "sha256": "b32ddbc375fc4e20897f518269b023b21bbbbe6414205b9e21b0262369aa6675",
             "signature": {
               "status": "unsigned"
             }
