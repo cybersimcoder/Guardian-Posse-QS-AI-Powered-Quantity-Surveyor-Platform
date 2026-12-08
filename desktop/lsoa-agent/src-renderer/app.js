@@ -451,6 +451,7 @@ async function refresh() {
     $("model-chip").textContent = config.approvedModel ? `${modelName} · approval configured` : modelName;
     if (!hubSetupDraft && document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
     globalThis.hubDashboard?.applyConfig(config);
+    globalThis.hubPreflight?.applyConfig(config);
     applyHubConfig(config);
     hubOptedIn = config.hubEnabled === true;
     $("overwatch-peer-refresh").disabled = !hubOptedIn;

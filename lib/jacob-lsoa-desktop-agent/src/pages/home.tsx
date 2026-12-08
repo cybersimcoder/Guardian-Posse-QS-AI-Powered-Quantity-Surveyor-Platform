@@ -135,7 +135,7 @@ export default function Home() {
     <section id="install" className={`${section} border-y border-white/10`} aria-labelledby="install-heading">
       <p className={eyebrow}>DESKTOP INSTALLATION · {releaseCatalogue.releaseId.toUpperCase()}</p>
       <h2 id="install-heading" className="mb-3 text-3xl font-bold">Install and verify Jacob on your desktop</h2>
-      <p className="mb-6 text-white/70">Start with your software administrator’s approved media, checksum manifest and release instructions. Jacob and Jill are agent choices inside this same unified application. This page provides platform-specific installation guidance rather than unverified binary downloads. Confirm the publisher’s signing identity as well as the checksum before installing.</p>
+      <p className="mb-6 text-white/70">Start with your software administrator’s approved media, checksum manifest and release instructions. Jacob and Jill are agent choices inside this same unified application. This page provides platform-specific installation guidance rather than approved desktop-binary downloads. Confirm the publisher’s signing identity as well as the checksum before installing.</p>
       <div className="grid gap-4 md:grid-cols-3">
         {desktopPlatforms.map((platform) => {
           const highlighted = selectedPlatform === platform.id;

@@ -147,6 +147,14 @@
               <button id="hub-dashboard-open" class="secondary-button" type="button" disabled>Open Hub dashboard</button>
             </div>
             <p id="hub-dashboard-message" class="form-message" role="status"></p>
+            <h3>VPN &amp; update preflight</h3>
+            <p class="privacy-note">Read-only check over your approved VPN or local Hub. Verifies Hub reachability, compares this desktop version against the Hub release catalogue, and builds a sanitized diagnostic report with no secrets or project data. Never downloads or executes updates automatically.</p>
+            <div class="hub-actions">
+              <button id="hub-preflight-run" class="secondary-button" type="button" disabled>Run VPN / Hub preflight</button>
+              <button id="hub-preflight-copy" class="text-button" type="button" disabled>Copy diagnostic report</button>
+            </div>
+            <p id="hub-preflight-status" class="form-message" role="status" aria-live="polite"></p>
+            <ul id="hub-preflight-results" class="privacy-note" aria-label="VPN and Hub preflight checks"></ul>
           </section>
         </aside>
       </section>
@@ -557,6 +565,7 @@
     <script src="./latest-logs.js"></script>
     <script src="./chat-files.js"></script>
     <script src="./hub-dashboard.js"></script>
+    <script src="./hub-preflight.js"></script>
     <script src="./app.js"></script>
     <script src="./spiderclaw-shortcuts.js"></script>
     <script src="./spreadsheet.js"></script>

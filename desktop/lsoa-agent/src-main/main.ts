@@ -46,6 +46,7 @@ import { pairRemoteObserver, remoteObserverApi, revokeRemoteObserver, REMOTE_OBS
 import { readRemoteSpiderClawObservation } from "./spiderclaw-observation";
 const hubSetupInbox = new HubSetupInbox();
 import { openHubDashboard } from "./hub-dashboard";
+import { runHubPreflight } from "./hub-preflight";
 import { SpiderClawDashboard } from "./spiderclaw-dashboard";
 import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
@@ -1817,6 +1818,26 @@ function installIpcHandlers(): void {
     save: (url) => writeConfigValue("GP_HUB_DASHBOARD_URL", url),
     open: (url) => shell.openExternal(url),
   }));
+  ipc.handle("agent:hub:preflight", async (_event, hubUrl: unknown) => {
+    const config = await readConfig();
+    const target = typeof hubUrl === "string" && hubUrl.trim() ? hubUrl : config.hubUrl;
+    const ollama = await getOllamaStatus(config);
+    const localModelOk = Boolean(ollama.reachable && ollama.modelAvailable);
+    const localModelSummary = localModelOk
+      ? `Ollama local ready (${ollama.model})`
+      : (ollama.error || "Ollama local model is not currently ready.");
+    return runHubPreflight(
+      {
+        hubUrl: target,
+        currentVersion: APP_VERSION,
+        platform: process.platform,
+        arch: process.arch,
+        localModelOk,
+        localModelSummary,
+      },
+      (url, init) => fetchJson(url, init, 8_000),
+    );
+  });
   ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
   ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");
