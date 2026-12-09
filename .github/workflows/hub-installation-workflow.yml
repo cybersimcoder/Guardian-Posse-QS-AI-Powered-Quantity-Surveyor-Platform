@@ -16,6 +16,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @guardian-posse/nucleus-sdk run build
       - run: pnpm test:hub-workflow
       - run: git diff --exit-code -- artifacts/guardianposse-grid/public/field-toolkit/
       - run: node --test scripts/offline/test-hub-agent-check.mjs

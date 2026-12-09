@@ -70,17 +70,17 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-# ── Locate repo root ──────────────────────────────────────────────────────────
+# -- Locate repo root ----------------------------------------------------------
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot  = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 $EnvFile   = Join-Path $RepoRoot ".env.offline"
 
-# ── Shared modules ────────────────────────────────────────────────────────────
+# -- Shared modules ------------------------------------------------------------
 # Get-DatabaseUrl: single source of truth for DATABASE_URL construction.
 # Also dot-sourced by test-install-windows-pure.ps1 so the two never drift.
 . (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+# -- Helpers -------------------------------------------------------------------
 function Write-Header([string]$msg) {
     Write-Host ""
     Write-Host "==> $msg" -ForegroundColor Cyan
@@ -106,7 +106,7 @@ function Test-Command([string]$Name) {
 #   never sees a silent no-op followed by a misleading "updated" message.
 #
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# SYNC NOTICE — The core env-write logic below (match regex, replace regex,
+# SYNC NOTICE - The core env-write logic below (match regex, replace regex,
 # Set-Content -NoNewline, Add-Content) MUST stay identical to
 # Set-EnvVarInFile in test-install-windows-pure.ps1.
 # scripts/post-merge.sh enforces this automatically.
@@ -119,7 +119,7 @@ function Set-EnvVar([string]$Key, [string]$Value) {
         # IOException from Set-Content / Add-Content.
         $fileInfo = Get-Item $EnvFile
         if ($fileInfo.IsReadOnly) {
-            Abort ".env.offline is read-only and cannot be updated.`nClear the read-only attribute and re-run:`n  attrib -R `"$EnvFile`"`nOr right-click the file → Properties → uncheck 'Read-only'."
+            Abort ".env.offline is read-only and cannot be updated.`nClear the read-only attribute and re-run:`n  attrib -R `"$EnvFile`"`nOr right-click the file -> Properties -> uncheck 'Read-only'."
         }
         $content = Get-Content $EnvFile -Raw
         if ($content -match "(?m)^$([regex]::Escape($Key))=") {
@@ -159,9 +159,9 @@ function Detect-DatabaseUrl([string]$DbName) {
     }
 
     if (-not $TcpReachable -and $PipeReachable) {
-        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
+        Write-Info "PostgreSQL reachable via Windows named pipe - using pipe connection string."
     } elseif (-not $TcpReachable -and -not $PipeReachable) {
-        Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
+        Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) - defaulting to TCP."
         Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
     }
 
@@ -170,7 +170,7 @@ function Detect-DatabaseUrl([string]$DbName) {
     return Get-DatabaseUrl -DbName $DbName -TcpReachable $TcpReachable -PipeReachable $PipeReachable
 }
 
-# ── Package manager selection ─────────────────────────────────────────────────
+# -- Package manager selection -------------------------------------------------
 # Prefer winget (built in on Windows 10 22H2+); fall back to Chocolatey.
 function Get-PkgManager {
     if (Test-Command "winget") { return "winget" }
@@ -200,9 +200,9 @@ function Ensure-Chocolatey {
     }
 }
 
-# ── Banner ────────────────────────────────────────────────────────────────────
+# -- Banner --------------------------------------------------------------------
 Write-Host ""
-Write-Host "Guardian Posse — Offline Edition installer (Windows)" -ForegroundColor Magenta
+Write-Host "Guardian Posse - Offline Edition installer (Windows)" -ForegroundColor Magenta
 Write-Host "Repo: $RepoRoot"
 Write-Host "DB:   $DbName"
 Write-Host "LLM:  $Model"
@@ -210,10 +210,10 @@ if ($DbUrl) { Write-Host "DbUrl override: $DbUrl" }
 if ($Port)  { Write-Host "Port override:  $Port"  }
 Write-Host ""
 
-# ── -UpdateUrl / -Repair early exit ──────────────────────────────────────────
+# -- -UpdateUrl / -Repair early exit ------------------------------------------
 # Re-detect the PostgreSQL transport and write DATABASE_URL unconditionally,
 # then exit.  Nothing else is installed or changed.  Mirrors --update-url in
-# install.sh — use after a PostgreSQL major-version upgrade or transport switch.
+# install.sh - use after a PostgreSQL major-version upgrade or transport switch.
 if ($UpdateUrl) {
     Write-Header "Updating DATABASE_URL (-UpdateUrl)"
 
@@ -234,7 +234,7 @@ if ($UpdateUrl) {
     exit 0
 }
 
-# ── 1. Node.js + pnpm ─────────────────────────────────────────────────────────
+# -- 1. Node.js + pnpm ---------------------------------------------------------
 Write-Header "1. Node.js and pnpm"
 
 if (-not (Test-Command "node")) {
@@ -277,7 +277,7 @@ if ($pnpmSelected -ne $PnpmVersion) {
 }
 Write-Ok "pnpm $(pnpm -v)"
 
-# ── 2. PostgreSQL ─────────────────────────────────────────────────────────────
+# -- 2. PostgreSQL -------------------------------------------------------------
 Write-Header "2. PostgreSQL"
 
 $pgInstalled = Test-Command "psql"
@@ -285,7 +285,7 @@ if (-not $pgInstalled) {
     $pm = Get-PkgManager
     if ($pm -eq "winget") {
         # Use the unversioned ID so winget installs whatever current release is
-        # available (15, 16, 17, …) rather than failing on a version-pinned ID.
+        # available (15, 16, 17, ...) rather than failing on a version-pinned ID.
         Install-ViaWinget "PostgreSQL.PostgreSQL" "PostgreSQL"
     } elseif ($pm -eq "choco") {
         Ensure-Chocolatey
@@ -293,10 +293,10 @@ if (-not $pgInstalled) {
     } else {
         Abort "No package manager found. Install PostgreSQL 15 manually from https://www.postgresql.org/download/windows/"
     }
-    # Reload PATH — PostgreSQL installer adds its bin dir to the machine PATH
+    # Reload PATH - PostgreSQL installer adds its bin dir to the machine PATH
     $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
                 [System.Environment]::GetEnvironmentVariable("PATH", "User")
-    # Also probe common install paths across all supported versions (14–17+)
+    # Also probe common install paths across all supported versions (14-17+)
     foreach ($pgVer in @("17","16","15","14")) {
         $pgBin = "C:\Program Files\PostgreSQL\$pgVer\bin"
         if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH"; break }
@@ -331,7 +331,7 @@ for ($i = 1; $i -le 20; $i++) {
     Start-Sleep -Seconds 1
 }
 if (-not $pgReady) {
-    Write-Warn "PostgreSQL did not report ready after 20 s — continuing, but the createdb step below may fail."
+    Write-Warn "PostgreSQL did not report ready after 20 s - continuing, but the createdb step below may fail."
 }
 
 # Create the database (the Windows installer creates a 'postgres' superuser by
@@ -370,11 +370,11 @@ $DatabaseUrl = Detect-DatabaseUrl -DbName $DbName
 
 # If -DbUrl was supplied, it takes precedence over whatever was auto-detected.
 if ($DbUrl) {
-    Write-Info "-DbUrl supplied — using '$DbUrl' (auto-detection overridden)"
+    Write-Info "-DbUrl supplied - using '$DbUrl' (auto-detection overridden)"
     $DatabaseUrl = $DbUrl
 }
 
-# ── 3. Ollama ─────────────────────────────────────────────────────────────────
+# -- 3. Ollama -----------------------------------------------------------------
 Write-Header "3. Local model runtime (Ollama)"
 
 if (-not (Test-Command "ollama")) {
@@ -449,7 +449,7 @@ if (-not $NoModelPull) {
     }
 }
 
-# ── 4. .env.offline ───────────────────────────────────────────────────────────
+# -- 4. .env.offline -----------------------------------------------------------
 Write-Header "4. Env file"
 
 function Get-EnvVar([string]$Key) {
@@ -499,7 +499,7 @@ PORT=$EffectivePort
             # are not echoed to the console or captured in terminal history.
             $redactedStored  = $storedDbUrl  -replace '(?<=://)([^@]+)@', '***@'
             $redactedDerived = $DatabaseUrl  -replace '(?<=://)([^@]+)@', '***@'
-            Write-Info "DATABASE_URL already customised ('$redactedStored') — keeping your value"
+            Write-Info "DATABASE_URL already customised ('$redactedStored') - keeping your value"
             Write-Info "  (auto-derived default would be '$redactedDerived')"
             Write-Info "  To update to a specific value, re-run with: -DbUrl <url>"
         }
@@ -515,14 +515,14 @@ PORT=$EffectivePort
         if ($null -eq $storedPort -or $storedPort -eq "8080") {
             Set-EnvVar "PORT" "8080"
         } else {
-            Write-Info "PORT already customised ('$storedPort') — keeping your value"
+            Write-Info "PORT already customised ('$storedPort') - keeping your value"
             Write-Info "  To override, re-run with: -Port <number>"
         }
     }
     Write-Ok "Updated managed keys in existing $EnvFile (user keys preserved)"
 }
 
-# ── 5. Install workspace dependencies ─────────────────────────────────────────
+# -- 5. Install workspace dependencies -----------------------------------------
 Write-Header "5. Installing workspace dependencies"
 Push-Location $RepoRoot
 pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
@@ -537,7 +537,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 Pop-Location
 
-# ── 6. Push database schema ───────────────────────────────────────────────────
+# -- 6. Push database schema ---------------------------------------------------
 Write-Header "6. Applying database schema"
 # Load env vars from .env.offline so the db push sees DATABASE_URL
 Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
@@ -551,7 +551,7 @@ Push-Location $RepoRoot
 pnpm --filter "@workspace/db" run push
 Pop-Location
 
-# ── 7. Installation readiness receipt ─────────────────────────────────────────
+# -- 7. Installation readiness receipt -----------------------------------------
 # Installation configures dependencies but does not start the complete runtime.
 # Deliberately record NOT_READY; start-windows.ps1 replaces this only after its
 # bounded live readiness gate succeeds.
@@ -616,7 +616,7 @@ try {
     Remove-Item $ReceiptConfig -Force -ErrorAction SilentlyContinue
 }
 
-# ── Done ──────────────────────────────────────────────────────────────────────
+# -- Done ----------------------------------------------------------------------
 Write-Host ""
 Write-Host "Setup complete." -ForegroundColor Green
 Write-Host ""

@@ -1,14 +1,15 @@
 {
   "name": "@guardian-posse/nucleus-sdk",
   "version": "1.0.0",
-  "description": "Nucleus VPS field SDK — encoder/decoder nodes with Nucleus heartbeat",
+  "description": "Nucleus VPS field SDK \u2014 encoder/decoder nodes with Nucleus heartbeat",
   "type": "module",
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js",
     "./application-lifecycle": "./dist/applicationLifecycle.js",
     "./path-c": "./src/pathCProtocol.ts",
-    "./codebook-path": "./src/codebookPathProtocol.ts"
+    "./codebook-path": "./src/codebookPathProtocol.ts",
+    "./nc2": "./dist/nc2Binary.js"
   },
   "bin": {
     "nucleus-field": "dist/bin/nucleus-field.js"

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1664ed321443400140fde4553a3deac374771bc9",
+  "workspaceCommit": "2f82636fbdc5e61d3116f851cc0da33481d12d4d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "c5df1cacb707b23725056956d26b4e4b4203207cce4c05f6df3e9fe549f046bb",
+  "inventorySha256": "69bdd81803bd2d8a91eca3537723c263f39a9340544d9fc341d1118701ec7dc6",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -16961,8 +16961,8 @@
     {
       "path": "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
       "mode": "100644",
-      "bytes": 151482,
-      "sha256": "ab6c26d93aee3b43e7a2b368d92f9988cefb065eb7588b90f23442919f1ccbd6"
+      "bytes": 70351,
+      "sha256": "c9a2f29568cc0dcc9d375a5f8bcc429b4ff6ba2363e41108f4528d20bedc16d5"
     },
     {
       "path": "artifacts/guardian-qs/src/data/reg-context-map.ts",
@@ -22653,6 +22653,12 @@
       "sha256": "e87397fd56d33ed0be3e1e02adbb296dc5bb2303bf6bd894cacfc8ff1fbe000f"
     },
     {
+      "path": "artifacts/guardianposse-grid/src/lib/api.test.ts",
+      "mode": "100644",
+      "bytes": 784,
+      "sha256": "b97bb87bc51c418f437a29a2c8038699a55eb8a22074ca990f2f0dec6b2728f8"
+    },
+    {
       "path": "artifacts/guardianposse-grid/src/oversight/boundary.test.ts",
       "mode": "100644",
       "bytes": 1923,
@@ -22699,6 +22705,24 @@
       "mode": "100644",
       "bytes": 4449,
       "sha256": "29ac8b680eab3e3ff64a23f539e83bc0df8dbc89542df82ae28599bfbed6e2b6"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/VerigateNativeEvidenceCard.tsx",
+      "mode": "100644",
+      "bytes": 3594,
+      "sha256": "61afbe1106818fd9028a72a19a98a7efbd526f04a74ccc7f389ac7fd10761a96"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/verigateNativeEvidenceModel.ts",
+      "mode": "100644",
+      "bytes": 2494,
+      "sha256": "985c092a29a3b10112aaa785938c69d844b694f6d07e78fd418138f1e3086bab"
+    },
+    {
+      "path": "artifacts/guardianposse-grid/src/pages/VerigateProduct.tsx",
+      "mode": "100644",
+      "bytes": 29357,
+      "sha256": "582610b6efcef1f53c8ac0825304ef0329625d0d8e85e7ec731b495dd8b6a5fe"
     },
     {
       "path": "artifacts/guardianposse-grid/tsconfig.defense-recorded-check.json",
@@ -52571,8 +52595,8 @@
     {
       "path": "lib/nucleus-sdk/package.json",
       "mode": "100644",
-      "bytes": 1146,
-      "sha256": "49c592a8428de3b3fc349b2d3a690d00c4ab2b23d862977149c594476aa60d9c"
+      "bytes": 1185,
+      "sha256": "3eeef46817a78aad87aebbd872aaa2cead129bc206bb6c5d8e8f35d70cd248f0"
     },
     {
       "path": "lib/nucleus-sdk/src/applicationLifecycle.test.ts",
@@ -57527,8 +57551,8 @@
     {
       "path": "scripts/offline/install-windows.ps1",
       "mode": "100644",
-      "bytes": 30153,
-      "sha256": "b43beab643579d7d4d66271e167bb6c5f643218834dbf7deb0cd83a9ec72884f"
+      "bytes": 28495,
+      "sha256": "d89a02470088f7461cf862d4b6ceb7b2f79de0dfa9be804460d830fceefb4f3f"
     },
     {
       "path": "scripts/offline/install.sh",
