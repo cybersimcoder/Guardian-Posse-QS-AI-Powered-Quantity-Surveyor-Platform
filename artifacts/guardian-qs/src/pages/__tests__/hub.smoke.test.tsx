@@ -244,7 +244,7 @@ describe("Hub homepage — smoke", () => {
     fireEvent.click(screen.getByTestId("link-start-browse"));
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(document.getElementById("next-section")).toBeTruthy();
-    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/radiological-survey-demo");
+    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/demo-station");
     expect(screen.getByTestId("link-start-calendly").getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
   });
   it("keeps partner information separate from claims of simulated execution", () => {

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f359efcf1b19673ecec06081aabf4010aac181bf",
+  "workspaceCommit": "e8be490d3f9181ec2882e8b7ec0493f566f66b73",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "785a687e0913d28789fd471d7affb42a23fe3d1c94da6260d03e46690b556e02",
+  "inventorySha256": "1d7d08a78c4e3529b435563e2281c5dc6f5d0cd0e450a310ea1aabebec21892f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17381,8 +17381,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hub-tool-navigation.test.ts",
       "mode": "100644",
-      "bytes": 3734,
-      "sha256": "8249da2e6a300a34cd7657d11dce5465e1d68442e625ecc16100445de3546053"
+      "bytes": 3729,
+      "sha256": "543ca3b93fbf56e1297febc6f1c8ef613dab7dce80e94b43647eb4ae0c1acef7"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hubAgentEvidenceClient.test.ts",
@@ -19163,8 +19163,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/hub.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 23209,
-      "sha256": "3f7f8225fb917e562cd229be99d2507a3cf224c39f336cc710e7020be544ff3a"
+      "bytes": 23197,
+      "sha256": "33fc67398ccd9be939242f788400b83199256e03d1dc94dc88dc560a1d70a33b"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubActivityPage.test.tsx",
@@ -19493,8 +19493,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.links.test.ts",
       "mode": "100644",
-      "bytes": 3561,
-      "sha256": "c9e488fdb1f58f925c7266eaa1e4bc0f6ec2585b869d1bbe67a23a6653f1964c"
+      "bytes": 3637,
+      "sha256": "e8d0a844ed05e088bb18352f21d4a3ad7b5a0c7a4ec4e537c22758b527d7024c"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.readiness.test.tsx",
@@ -56591,8 +56591,8 @@
     {
       "path": "scripts/offline/core-release/tests/locked-workspace-plan.test.mjs",
       "mode": "100644",
-      "bytes": 14525,
-      "sha256": "48bc2ed2ef487de7d9aba32d55259d8d948c6b50647e43a15704245f80d3499d"
+      "bytes": 14480,
+      "sha256": "b1b612b3708f75fe7ee4d82e3c892cea3d11afa401d73cd203a572932954261f"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
@@ -62712,7 +62712,7 @@
       "path": "scripts/vercel/build-static-site.test.mjs",
       "mode": "100644",
       "bytes": 32475,
-      "sha256": "5b9b9cb380f437d5959801277935e7c5fcf579f621e98cffcfa8046010a8bb69"
+      "sha256": "9ed67f576d3658c1a9e5507daeaa7bf952efaa300d251e76c6f9509193d2b129"
     },
     {
       "path": "scripts/vercel/composer-function-package.mjs",

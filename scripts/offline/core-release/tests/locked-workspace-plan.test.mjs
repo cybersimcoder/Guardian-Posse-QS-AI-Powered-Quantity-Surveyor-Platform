@@ -76,9 +76,9 @@ test("invalid scope, paths and implicit fetch choices are refused", () => {
 
 // Required fixture prerequisite, not an optional skipped regression.
 function qualifiedFixtureTool() {
-  const bin = fs.realpathSync(execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim());
-  const root = path.dirname(path.dirname(bin));
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "package.json"))).version, "10.26.1",
+  const bin = execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim();
+  const version = execFileSync(bin, ["--version"], { encoding: "utf8" }).trim();
+  assert.equal(version, "10.26.1",
     "This regression requires existing pnpm 10.26.1; do not silently skip it.");
   return bin;
 }

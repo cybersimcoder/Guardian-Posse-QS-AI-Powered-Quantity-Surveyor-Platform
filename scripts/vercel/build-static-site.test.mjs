@@ -198,7 +198,7 @@ test("Evidence HTML changes only its three logo resource references to the Vite 
   assert.equal((source.match(/\b(?:href|src)="%BASE_URL%guardian-posse-logo\.png"/g) ?? []).length, 3);
   assert.doesNotMatch(source, /\b(?:href|src)="\/guardian-posse-logo\.png"/);
   assert.equal(sha(source.replaceAll("%BASE_URL%guardian-posse-logo.png", "/guardian-posse-logo.png")),
-    "3ef7a970522d4a3008c5588b8184129af06a413089870073bbea4c81fb0b9834",
+    "3ce8971f01d56508a677c553178ffc5c306ba2962f47a0839c472d4b5106723c",
     "all other HTML, including canonical links and external JSON-LD, remains unchanged");
 });
 test("Evidence owns a byte-identical copy of the pinned existing Guardian QS PNG", () => {

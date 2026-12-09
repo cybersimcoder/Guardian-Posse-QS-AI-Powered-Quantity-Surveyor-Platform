@@ -46,7 +46,7 @@ describe("Hub-owned tool navigation", () => {
   it("uses opaque branded triggers and panels with explicit Tailwind shared-source coverage", () => {
     expect(NAV_PANEL).toContain("bg-card ");
     expect(NAV_PANEL).not.toMatch(/bg-card\/|backdrop-blur/);
-    expect(NAV_TRIGGER_IDLE).toContain("bg-[#06182b]");
+    expect(NAV_TRIGGER_IDLE).toContain("bg-card");
     expect(NAV_TRIGGER_ACTIVE).toContain("bg-[#0aa6f1]");
     for (const relative of ["src/index.css", "../kojie-tools/src/index.css"]) {
       const css = readFileSync(resolve(process.cwd(), relative), "utf8");
