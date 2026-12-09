@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "f70d4809191fc8a53847b13b465e479252813279",
+  "workspaceCommit": "c5b85ee8d0e4cd9067a90e979129f3dbe5b4af69",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "303dbbb6a71c1e4530793908fb1de7938e94d3130b27a937a9c44a48191f5948",
+  "inventorySha256": "47835e82fd84543a04356b4910ed5f0e426b02fdd2269a76594f417d352623c4",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -24015,6 +24015,12 @@
       "sha256": "3d811994a707ff1a46405bbdffbc16a6dde4f45741958d57c94bc14766c8f3c3"
     },
     {
+      "path": "deploy/airgap/out/sbom.spdx.json",
+      "mode": "100644",
+      "bytes": 49311,
+      "sha256": "be1f9512ab225025b69893c8ee22aa00e4ab10fc2f01505216a1508482bf0df0"
+    },
+    {
       "path": "deploy/airgap/README.md",
       "mode": "100644",
       "bytes": 3740,
@@ -24305,8 +24311,8 @@
     {
       "path": "desktop/lsoa-agent/package.json",
       "mode": "100644",
-      "bytes": 2851,
-      "sha256": "41d460e35bb6936021943c4cb9393ceadef1dbfafea2156506c7c5182a43fedd"
+      "bytes": 3191,
+      "sha256": "5d0324c96f9dec8625f63cf48036829898f4e8408ef00720fe86d64a3324edfe"
     },
     {
       "path": "desktop/lsoa-agent/README.md",
@@ -24673,6 +24679,12 @@
       "mode": "100644",
       "bytes": 56347,
       "sha256": "be53ac718977608bdb32b1a5029a3a57d9deb3e5fa62dc120fd8f2db621bba6c"
+    },
+    {
+      "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
+      "mode": "100644",
+      "bytes": 51776,
+      "sha256": "885653bd51b46579bf3ad19198da60aa117ca79fc31dc8161e6abccc775430dd"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/chat-files.js",
@@ -25191,18 +25203,6 @@
       "sha256": "8fb1c320ce10e73f86253c64810a2ff86c04c381de2890a6db900c9cecaa3aa4"
     },
     {
-      "path": "docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md",
-      "mode": "100644",
-      "bytes": 7100,
-      "sha256": "c919868035034b677739f9065256e589bc2f9c455fd5cae71c08de1eef58d522"
-    },
-    {
-      "path": "docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md",
-      "mode": "100644",
-      "bytes": 4367,
-      "sha256": "0a338b698e821404d1e3c89bb03de2c07d70995bfb16ad3ef1792b7c98ce1f0c"
-    },
-    {
       "path": "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md",
       "mode": "100644",
       "bytes": 31645,
@@ -25513,6 +25513,12 @@
       "mode": "100644",
       "bytes": 4884,
       "sha256": "b92c323c86fd0650418d59feeb289ff7a97c557cb2a3818bc868e36fc19cd732"
+    },
+    {
+      "path": "docs/offline-edition/macbook-review-source-inventory.json",
+      "mode": "100644",
+      "bytes": 2281806,
+      "sha256": "afee7ea76c62389138e4e75314b778fce2c4950f60379e21e07d78c253846d58"
     },
     {
       "path": "docs/offline-edition/MACOS_APP.md",
@@ -32605,6 +32611,18 @@
       "mode": "100644",
       "bytes": 141,
       "sha256": "0622cd85e6cd11e59516b001301ae82da211709d08c504522d175f9c35d219c9"
+    },
+    {
+      "path": "lib/brand-tokens/src/assets/jacob-introduce.webp",
+      "mode": "100644",
+      "bytes": 59932,
+      "sha256": "f7d534cfcb21e90809e972b6611232dcae34c6d102d2d72285722ccb6993423e"
+    },
+    {
+      "path": "lib/brand-tokens/src/assets/jacob-wave.webp",
+      "mode": "100644",
+      "bytes": 35808,
+      "sha256": "d4217896015f73190643b28628f5fd2aedd4c3ab12b83ac5a26fce515ef2da90"
     },
     {
       "path": "lib/brand-tokens/src/brandBaseline.ts",
@@ -46541,8 +46559,8 @@
     {
       "path": "lib/jacob-kojie-tools/src/pages/__tests__/marssimReportTitles.test.tsx",
       "mode": "100644",
-      "bytes": 2809,
-      "sha256": "8af2ed1a791eea2f679d50766505bb841f50d48af8e47dbcdfaa049ccf12e243"
+      "bytes": 2984,
+      "sha256": "0bf7fd02e1e874d7f6ce5ac415c26bcfcfd03801b6a1e293efe1dcfa10c1b838"
     },
     {
       "path": "lib/jacob-kojie-tools/src/pages/__tests__/MathVerification.smoke.test.tsx",
@@ -53808,7 +53826,7 @@
       "path": "package.json",
       "mode": "100644",
       "bytes": 11076,
-      "sha256": "680d3239492f846d153c055bf2fe3c87dbcc2ec6cf9ab819d82c391443c85ce1"
+      "sha256": "2a9a1acea091eb0dab7270c07620f0eca5b48eeab45d12383c5efe56e22e8ae4"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -58367,8 +58385,8 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 10999,
-      "sha256": "4fb168400003ce6e53de1ee0532c2c203e87425e637a3d49fe2947dfd2012cce"
+      "bytes": 9710,
+      "sha256": "b82e1982e0f09fe5058ee165f35550547c1b356590975b2fa48daaf96c60a694"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",

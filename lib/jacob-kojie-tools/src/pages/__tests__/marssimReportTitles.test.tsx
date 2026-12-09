@@ -2,6 +2,10 @@ import React from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+vi.mock("@clerk/react", () => ({
+  useAuth: () => ({ isSignedIn: false, isLoaded: true, getToken: async () => null }),
+  useUser: () => ({ user: null, isLoaded: true }),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: undefined, isLoading: true, isError: false }),
   useMutation: () => ({ mutate: vi.fn(), isPending: false }),
