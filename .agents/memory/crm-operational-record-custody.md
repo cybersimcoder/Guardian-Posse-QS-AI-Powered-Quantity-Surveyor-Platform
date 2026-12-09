@@ -192,3 +192,17 @@ execution or holiday calendar.
 **How to apply:** Preview dates in the selected time zone. Clearly label the
 weekday-only calendar (no assumed holiday exclusions), preserve cancelled and
 completed history, and never turn reminder completion into deal/outreach evidence.
+## Convention Tracker retired into Leads (2026-12-09)
+
+The operator asked to move all Convention Tracker leads into the Leads tab and
+delete the Convention Tracker tab. The tab is removed (`/convention` redirects
+to Leads); convention entries, receipt chain and contact links stay stored.
+An admin moves entries into Leads from a Lead Pipeline banner; it is
+idempotent by email and never overwrites an existing lead.
+
+**Why:** The hosted production database cannot be written from the workspace,
+so the move must run through the signed-in admin path after publishing.
+
+**How to apply:** Do not claim production leads were moved until an admin
+clicks the banner on the published CRM. Leads require an email, so entries
+without one are reported, not fabricated.

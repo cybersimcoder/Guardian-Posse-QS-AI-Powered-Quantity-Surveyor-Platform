@@ -42,7 +42,6 @@ import AgentCommsSlack from "@/pages/AgentCommsSlack";
 import PiNodeStatusEditor from "@/pages/PiNodeStatusEditor";
 import SovereignPiFleet from "@/pages/SovereignPiFleet";
 import OfflineRecruiting from "@/pages/OfflineRecruiting";
-import ConventionHub from "@/pages/ConventionHub";
 import CandidateList from "@/pages/CandidateList";
 import CandidateDetail from "@/pages/CandidateDetail";
 
@@ -94,7 +93,8 @@ function Router() {
         <Route path="/pi-node-status"><CrmDataRoute component={PiNodeStatusEditor} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/sovereign-pi"><CrmDataRoute component={SovereignPiFleet} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/offline-recruiting"><CrmDataRoute component={OfflineRecruiting} clerkAvailable={clerkAvailable} /></Route>
-        <Route path="/convention"><CrmDataRoute component={ConventionHub} clerkAvailable={clerkAvailable} /></Route>
+        {/* Convention Tracker was retired; its leads now live in Lead Pipeline. */}
+        <Route path="/convention"><Redirect to="/leads" /></Route>
         <Route component={NotFound} />
       </Switch>
     </Layout>

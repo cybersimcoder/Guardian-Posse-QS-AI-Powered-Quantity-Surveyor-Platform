@@ -132,7 +132,7 @@
 - [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
 - [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.
 - [Merge configuration visibility](merge-configuration-visibility.md) — valid staged TOML and the merge helper's cached execution configuration can disagree; refresh without changing semantics.
-- [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
+- [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records; Convention Tracker retired into Leads via admin move; verify save/reload without real CRM data.
 - [Mac Hub operator compression](mac-hub-operator-compression.md) — preserve the user-reported working installation; keep Nucleus compression visible and evaluate existing tools with measured evidence.
 - [Bounded integration read results](bounded-integration-read-results.md) — compact external-read results before durable return; preserve tree scope and completeness.
 - [Mac Hub identity availability](mac-hub-identity-availability.md) — local identity is explicit; optional Clerk keys never grant local/cloud ownership joins or prove all-app access.

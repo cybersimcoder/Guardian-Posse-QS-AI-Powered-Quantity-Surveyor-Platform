@@ -313,7 +313,7 @@ metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/guardian-crm exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/Dashboard.smoke.test.tsx src/pages/__tests__/DealList.smoke.test.tsx src/pages/__tests__/DealDetail.smoke.test.tsx src/pages/__tests__/not-found.smoke.test.tsx src/pages/__tests__/WorkOrderDetail.changeOrderCard.test.tsx src/pages/__tests__/WorkOrderDetail.commsError.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.smoke.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.remount.test.tsx src/pages/__tests__/AuditTrail.smoke.test.tsx src/pages/__tests__/PlatformAlignment.smoke.test.tsx src/pages/__tests__/DocIntelligenceBridge.smoke.test.tsx src/pages/__tests__/ConventionHub.smoke.test.tsx'"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/guardian-crm exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/Dashboard.smoke.test.tsx src/pages/__tests__/DealList.smoke.test.tsx src/pages/__tests__/DealDetail.smoke.test.tsx src/pages/__tests__/not-found.smoke.test.tsx src/pages/__tests__/WorkOrderDetail.changeOrderCard.test.tsx src/pages/__tests__/WorkOrderDetail.commsError.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.smoke.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.remount.test.tsx src/pages/__tests__/AuditTrail.smoke.test.tsx src/pages/__tests__/PlatformAlignment.smoke.test.tsx src/pages/__tests__/DocIntelligenceBridge.smoke.test.tsx'"
 
 [[workflows.workflow]]
 name = "test-kojie-talent-scout"

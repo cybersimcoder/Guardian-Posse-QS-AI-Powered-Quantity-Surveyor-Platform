@@ -9,6 +9,8 @@
  *   GET   /api/leads                — Clerk-admin-authenticated full lead list
  *   PATCH /api/leads/:id            — update followupStage / company / isQualified / contractValue
  *   POST  /api/leads/:id/promote    — convert a lead into a CRM contact
+ *   GET   /api/leads/convention-import — count Convention Tracker entries not yet in Leads
+ *   POST  /api/leads/convention-import — copy them into Leads (history kept; safe to repeat)
  *
  * All routes require:
  *   1. A verified Clerk subject, from the SDK or a server-signed Clerk exchange
@@ -25,6 +27,7 @@ import { db, leadsTable } from "@workspace/db";
 import { verifyToken } from "../middleware/security.js";
 import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
 import { promoteCrmLead } from "../services/crmLeadPromotion.js";
+import { importConventionLeads, previewConventionLeads } from "../services/conventionLeadImport.js";
 import { CrmJourneyError, crmJourneyId } from "../services/crmJourneyRelationships.js";
 import { eq, desc } from "drizzle-orm";
 
@@ -80,6 +83,26 @@ router.get("/leads", requireClerkAdmin, async (_req, res) => {
   } catch (err) {
     console.error("[leadsAdmin] fetch error:", err);
     return res.status(500).json({ error: "Failed to fetch leads" });
+  }
+});
+
+// ── Convention Tracker → Leads ───────────────────────────────────────────────
+// Registered before /leads/:id so "convention-import" is never read as an id.
+router.get("/leads/convention-import", requireClerkAdmin, async (_req, res) => {
+  try {
+    return res.json(await previewConventionLeads());
+  } catch (err) {
+    console.error("[leadsAdmin] convention preview error:", err);
+    return res.status(500).json({ error: "Could not read Convention Tracker entries." });
+  }
+});
+
+router.post("/leads/convention-import", requireClerkAdmin, async (req, res) => {
+  try {
+    return res.json(await importConventionLeads((req as any).clerkUserEmail));
+  } catch (err) {
+    console.error("[leadsAdmin] convention import error:", err);
+    return res.status(500).json({ error: "Convention leads could not be moved. Nothing was changed; please retry." });
   }
 });
 

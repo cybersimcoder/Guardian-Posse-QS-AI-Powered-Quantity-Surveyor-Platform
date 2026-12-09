@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getListCrmContactsQueryKey } from "@workspace/api-client-react";
 import ContactJourney, { JourneyLinks, authScope } from "@/components/ContactJourney";
+import ConventionLeadMove from "@/components/ConventionLeadMove";
 
 function getApiBase() {
   return (import.meta.env.VITE_API_BASE as string) ?? "";
@@ -55,6 +56,7 @@ const SOURCE_LABELS: Record<string, string> = {
   "gp-contact":       "GP Contact",
   "verified-legal":   "Verified Legal AI",
   "gp-grid":          "GP Grid",
+  convention:         "Convention",
 };
 
 const SOURCE_COLORS: Record<string, string> = {
@@ -69,6 +71,7 @@ const SOURCE_COLORS: Record<string, string> = {
   "gp-contact":       "bg-blue-500/10 text-blue-400 border-blue-500/20",
   "verified-legal":   "bg-violet-500/10 text-violet-400 border-violet-500/20",
   "gp-grid":          "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+  convention:         "bg-amber-500/10 text-amber-400 border-amber-500/20",
 };
 
 const CONTRACT_LS_KEY = "gqs-bd-pipeline";
@@ -356,6 +359,8 @@ function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | 
           )}
         </div>
       </div>
+
+      <ConventionLeadMove apiBase={API_BASE} token={token} leadsQueryKey={leadsQueryKey} />
 
       <ContactJourney here="/leads" title="Linked contact journey" />
 

@@ -27,7 +27,6 @@ import {
   Search,
   Globe,
   FolderOpen,
-  MapPin,
   Menu,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -44,7 +43,6 @@ const navigationGroups = [
     name: "Discover & qualify",
     purpose: "Find and understand opportunities",
     items: [
-      { name: "Convention Tracker", href: "/convention", icon: MapPin },
       { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
       { name: "Contacts", href: "/contacts", icon: Users },
       { name: "Clients", href: "/clients", icon: Building2 },
