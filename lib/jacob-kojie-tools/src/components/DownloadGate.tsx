@@ -1,10 +1,9 @@
-import { useState, useCallback, useEffect, useRef, useContext } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2, PlayCircle } from "lucide-react";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { KOJIE_TOOLS_UNIQUE_ROUTE_COUNT } from "@/lib/catalogInventory";
 import { NUCLEAR_SUITE_PATHS } from "@/lib/nuclearSuiteCatalog";
 import { useNuclearBilling } from "@/hooks/useNuclearBilling";
-import { HostedAccountContext } from "@/lib/hostedAccountContext";
 
 const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
 const API_BASE    = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/, "/api-server");
@@ -65,30 +64,10 @@ interface DownloadGateProps {
   toolName?: string;
 }
 
-type NuclearAccess = Pick<ReturnType<typeof useNuclearBilling>, "isLoaded" | "isSignedIn" | "entitlement">;
-const unavailableNuclearAccess: NuclearAccess = {
-  isLoaded: true,
-  isSignedIn: false,
-  entitlement: { status: "inactive", plan: null },
-};
-
-export function DownloadGate(props: DownloadGateProps) {
-  const hostedAccountAvailable = useContext(HostedAccountContext);
-  // Preserve the installed edition without invoking a hosted hook first.
-  if (import.meta.env.VITE_DESKTOP_OFFLINE === "true") return <>{props.children}</>;
-  return hostedAccountAvailable
-    ? <HostedDownloadGate {...props} />
-    : <DownloadGateContent {...props} nuclearBilling={unavailableNuclearAccess} />;
-}
-
-function HostedDownloadGate(props: DownloadGateProps) {
-  const nuclearBilling = useNuclearBilling();
-  return <DownloadGateContent {...props} nuclearBilling={nuclearBilling} />;
-}
-
-function DownloadGateContent({ onProceed, children, className, label, toolName, nuclearBilling }: DownloadGateProps & { nuclearBilling: NuclearAccess }) {
+export function DownloadGate({ onProceed, children, className, label, toolName }: DownloadGateProps) {
   const handleProceed = onProceed ?? (() => window.print());
   label = label ?? (toolName ? `Print / Export — ${toolName}` : "Print / Export PDF");
+  const nuclearBilling = useNuclearBilling();
   const currentPath = window.location.pathname.replace(/^\/kojie-tools/, "");
   const isNuclearTool = NUCLEAR_SUITE_PATHS.has(currentPath);
   const [status, setStatus]     = useState<Status>("idle");

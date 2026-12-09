@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "6eca589b021c2716bacd88da667caddad682b686",
+  "workspaceCommit": "f70d4809191fc8a53847b13b465e479252813279",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f7d8c36b4de097ec5751ed9810ebd671ed32da4edc13127a76cf45fc61305a5f",
+  "inventorySha256": "303dbbb6a71c1e4530793908fb1de7938e94d3130b27a937a9c44a48191f5948",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -16995,12 +16995,6 @@
       "sha256": "03f539e428d6964ea4309e7ae858a23b8b45f7f97f82b818aed2017bef40d8e8"
     },
     {
-      "path": "artifacts/guardian-qs/src/hooks/use-guardian-fabric.read-api.test.mjs",
-      "mode": "100644",
-      "bytes": 3371,
-      "sha256": "5bb818de5c78eceb1c1a2d2c95f910219043fc17e21ba3be45c445fe30ad67c6"
-    },
-    {
       "path": "artifacts/guardian-qs/src/hooks/use-guardian-fabric.ts",
       "mode": "100644",
       "bytes": 13124,
@@ -24311,8 +24305,8 @@
     {
       "path": "desktop/lsoa-agent/package.json",
       "mode": "100644",
-      "bytes": 2469,
-      "sha256": "cf02027c61a959f1ec60b53ead574ac9a559a2718c2ae740bfce34b91b187f25"
+      "bytes": 2851,
+      "sha256": "41d460e35bb6936021943c4cb9393ceadef1dbfafea2156506c7c5182a43fedd"
     },
     {
       "path": "desktop/lsoa-agent/README.md",
@@ -44561,8 +44555,8 @@
     {
       "path": "lib/jacob-kojie-tools/src/components/DownloadGate.tsx",
       "mode": "100644",
-      "bytes": 13068,
-      "sha256": "79db7349b83b89b132da76d9c16a1aed04805a238516c4bacf87979b4d842095"
+      "bytes": 12107,
+      "sha256": "4a28390e58b16c35dbac2c80de1a5d9bfea33013192b9b3900e2b36512c4a8f8"
     },
     {
       "path": "lib/jacob-kojie-tools/src/components/EnclaveShared.tsx",
