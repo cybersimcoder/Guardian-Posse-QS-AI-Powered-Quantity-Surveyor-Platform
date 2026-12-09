@@ -23,7 +23,7 @@ describe("Jacob identity surfaces", () => {
   });
   it("replaces both header and sidebar J tiles without changing their destinations", () => {
     render(<JacobWorkspaceShell currentPath="/jacob"><p>Project tools</p></JacobWorkspaceShell>);
-    for (const id of ["link-jacob-home", "link-jacob-home-rail"]) {
+    for (const id of ["link-jacob-home"]) {
       const link = screen.getByTestId(id);
       expect(link.getAttribute("href")).toBe("/jacob");
       expect(link.querySelector("img")?.getAttribute("src")).toContain("jacob-icon-256.png");

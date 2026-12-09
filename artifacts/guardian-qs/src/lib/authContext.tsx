@@ -17,6 +17,8 @@ interface AuthContextValue {
   userId?: string;
   signOut: () => void;
   openBillingPortal?: () => void;
+  /** Clerk-owned profile UI only; never grants local or application permissions. */
+  openAccountSettings?: () => void;
   /** true after the selected session authority finishes its initial check */
   isLoaded: boolean;
   /** true only after the selected authentication authority verifies the user */
@@ -50,7 +52,7 @@ export const AuthContext = createContext<AuthContextValue>({
 
 // ── Online inner component — only ever rendered when ClerkProvider is present ─
 function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
-  const { signOut: clerkSignOut, openSignIn } = useClerk();
+  const { signOut: clerkSignOut, openSignIn, openUserProfile } = useClerk();
   const { getToken: getClerkToken, sessionId, userId: sessionUserId, isLoaded: sessionLoaded } = useClerkAuth();
   const providerToken = useRef(getClerkToken); providerToken.current = getClerkToken;
   const { user, isLoaded: userLoaded } = useUser();
@@ -160,7 +162,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }, [getApiToken, isLoaded, identity, isSignedIn]);
 
   return (
-      <AuthContext.Provider value={{ authSource: "clerk", apiSessionIdentity: identity ?? undefined, userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, apiSessionError, getApiToken,
+      <AuthContext.Provider value={{ authSource: "clerk", apiSessionIdentity: identity ?? undefined, userEmail: email, userId: user?.id, signOut, openBillingPortal, openAccountSettings: isSignedIn ? () => { openUserProfile(); } : undefined, isLoaded, isSignedIn, apiSessionStatus, apiSessionError, getApiToken,
         reconnectApiSession: async () => { cached.current = null; await getApiToken(); },
         requestSignIn: () => { void openSignIn(); },
         invalidateApiSession: (reason = "session_expired") => {
