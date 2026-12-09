@@ -1,6 +1,6 @@
-import { Router, type IRouter } from "express";
+import { Router, type Express, type IRouter } from "express";
 import { GetLandingTelemetryResponse } from "@workspace/api-zod";
-import { landingTelemetrySnapshot, publicProcessObservations } from "../services/landingTelemetry.js";
+import { landingTelemetrySnapshot, publicProcessObservations, observePublicBoundary } from "../services/landingTelemetry.js";
 import { loadPublicTelemetryWindow, loadPublicResponseMetadata } from "../services/landingTelemetryStore.js";
 import { rateLimit } from "express-rate-limit";
 import { admitRtosTiming, TimingAdmissionError } from "../services/rtosTimingAdmission.js";
@@ -26,7 +26,9 @@ router.post("/public/landing-telemetry/rtos-timing",
   });
 // Read-only, bounded publication projection. No public knobs, writes, tenant
 // lookups, private receipt readback or background task execution.
-router.get("/public/landing-telemetry", async (req, res): Promise<void> => {
+router.get("/public/landing-telemetry", async (req, res, next): Promise<void> => {
+  // Express otherwise aliases HEAD to this deliberately GET-only publication.
+  if (req.method !== "GET") { next(); return; }
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (Object.keys(req.query).length) {
@@ -43,4 +45,18 @@ router.get("/public/landing-telemetry", async (req, res): Promise<void> => {
     res.status(503).json({ error: "Durable publication window is temporarily unavailable" });
   }
 });
+
+/** Only public GET; all other methods/paths continue to existing auth guards. */
+export function mountPublicLandingTelemetry(app: Express) {
+  app.use(["/api", "/api-server/api"], router);
+}
+
+/** Observe outcomes without changing authorization or exposing request data. */
+export function observeLandingHttpResponses(app: Express) {
+  app.use((req, res, next) => {
+    const method = req.method, path = req.path;
+    res.once("finish", () => observePublicBoundary(method, path, res.statusCode));
+    next();
+  });
+}
 export default router;

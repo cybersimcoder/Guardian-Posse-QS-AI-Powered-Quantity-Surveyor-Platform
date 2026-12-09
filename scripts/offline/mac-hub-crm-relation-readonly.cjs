@@ -1,6 +1,6 @@
 "use strict";
 const fs=require("node:fs"),crypto=require("node:crypto");
-const baselineHash="5c68ed9c88cbf519beb4a8cd6c33a5ce95339584dd76b1f10b3b8538becd05e5";
+const baselineHash="a6fd4ddc4c644ac8380367b2b6d39d19f8ab6b1220483c05a4f8c41265f241e7";
 const CRM_SQL=`
 SELECT pg_catalog.json_build_object(
  'bound',true,

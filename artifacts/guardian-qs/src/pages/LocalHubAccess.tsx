@@ -1,11 +1,16 @@
 import { useAuth } from "@/lib/authContext";
 import { LocalHubAccountPanel } from "@/components/LocalHubAccountPanel";
 import { Link } from "wouter";
+import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 
 export default function LocalHubAccess() {
   const { localHub } = useAuth();
   return <main className="mx-auto max-w-3xl space-y-6 p-6">
     <h1 className="text-2xl font-semibold">Local Hub account</h1>
+    <section aria-label="Cloud sign-in email" className="space-y-2">
+      <h2 className="text-xl font-semibold">Cloud sign-in email</h2>
+      <AccountEmailSettings />
+    </section>
     {localHub ? <LocalHubAccountPanel /> :
       <p>This build uses cloud Clerk identity. Local accounts do not replace cloud permissions.</p>}
     <section className="space-y-3">

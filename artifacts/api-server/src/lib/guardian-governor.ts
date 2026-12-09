@@ -5,7 +5,8 @@ import { db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable, gua
 import { appendGovernanceAction } from "./governance-action.js";
 import { matchesTaskResourceScope, type TaskResourceRule } from "./guardian-task-scope.js";
 import { checkEngineeringMath, type EngineeringMathRule } from "./guardian-engineering-math.js";
-import { isNucleusProbePayload, runNucleusGovernedProbe, NUCLEUS_PROBE_TOOL, NUCLEUS_PROBE_ACTION } from "./nucleus-governed-probe.js";
+import { isNucleusProbePayload, runNucleusProbeWithProfile, NUCLEUS_PROBE_TOOL, NUCLEUS_PROBE_ACTION } from "./nucleus-probe-core.js";
+import { assertVerifiedCodecBinding, hostedCodecProfile, type VerifiedCodecBinding } from "../hosted/codec-artifact-binding.js";
 
 export const policySchema: {
   allowedAgentIds: string[]; allowedToolActions: Record<string, string[]>;
@@ -215,9 +216,16 @@ export function validateAdapterInput(toolId: string, action: string, payload: un
   if (toolId === "hash.sha256" && action === "hash" && typeof payload === "string") return;
   throw new GovernorPolicyDeniedError("adapter or payload is not approved for deterministic validation");
 }
-export async function safeAdapter(toolId: string, action: string, payload: unknown) {
+export async function safeAdapter(toolId: string, action: string, payload: unknown, binding?: VerifiedCodecBinding) {
+  if (binding !== undefined) assertVerifiedCodecBinding(binding);
   validateAdapterInput(toolId, action, payload);
-  if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION) return runNucleusGovernedProbe(payload);
+  if (toolId === NUCLEUS_PROBE_TOOL && action === NUCLEUS_PROBE_ACTION) {
+    if (binding !== undefined) return runNucleusProbeWithProfile(payload, hostedCodecProfile(binding));
+    // Preserve the offline wrapper; hosted callers always supply a verified
+    // binding and cannot fall back to a checkout or an "unavailable" digest.
+    const { runNucleusGovernedProbe } = await import("./nucleus-governed-probe.js");
+    return runNucleusGovernedProbe(payload);
+  }
   if (toolId === "echo.record" && action === "record") return { adapter: "echo.record", deterministicValidation: true, recorded: payload };
   if (toolId === "hash.sha256" && action === "hash") {
     if (typeof payload !== "string") throw new Error("hash.sha256 requires a supplied text string");

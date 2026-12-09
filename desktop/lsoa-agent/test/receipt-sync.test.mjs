@@ -162,5 +162,6 @@ test("Hub receipt intake preserves session authorization and idempotent conflict
   assert.match(registration, /credentialInsert\.rows\[0\]/);
   const desktop = await fs.readFile(new URL("../src-main/main.ts", import.meta.url), "utf8");
   assert.match(desktop, /const verification = await verifyReceipts\(\)/);
-  assert.match(desktop, /Authorization: `Bearer \$\{state\.relayCredential\}`/);
+  assert.match(desktop, /const relayCredential = credentialForHub\(state, hubUrl\)/);
+  assert.match(desktop, /Authorization: `Bearer \$\{relayCredential\}`/);
 });

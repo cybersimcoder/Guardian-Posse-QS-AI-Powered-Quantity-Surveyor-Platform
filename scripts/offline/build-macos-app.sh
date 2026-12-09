@@ -192,7 +192,7 @@ echo
 NEW_APP_PATHS=()
 while IFS= read -r app_path; do
   NEW_APP_PATHS+=("$app_path")
-done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -print)
+done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -prune -print)
 [ "${#NEW_APP_PATHS[@]}" -eq 1 ] \
   || die "Expected exactly one app bundle created by this build; found ${#NEW_APP_PATHS[@]}."
 APP_PATH="${NEW_APP_PATHS[0]}"
@@ -250,10 +250,15 @@ else
   bold "5. Notarizing with Apple (this can take 2–10 minutes)"
   info "Submitting $DMG_PATH …"
 
-  xcrun notarytool submit "$DMG_PATH" \
+  NOTARY_OUTPUT="$(xcrun notarytool submit "$DMG_PATH" \
     --keychain-profile "$NOTARY_KEYCHAIN_PROFILE" \
     --wait \
-    --timeout 600
+    --timeout 600 2>&1)" || { printf '%s\n' "$NOTARY_OUTPUT"; die "Notarization submission failed."; }
+  printf '%s\n' "$NOTARY_OUTPUT"
+  NOTARY_ID="$(printf '%s\n' "$NOTARY_OUTPUT" | awk '/^ *id:/ {print $2; exit}')"
+  NOTARY_STATUS="$(printf '%s\n' "$NOTARY_OUTPUT" | awk '/^ *status:/ {print $2}' | tail -1)"
+  [ "$NOTARY_STATUS" = "Accepted" ] \
+    || die "Notarization status is '${NOTARY_STATUS:-unknown}', not Accepted. Run: xcrun notarytool log ${NOTARY_ID:-<id>} --keychain-profile $NOTARY_KEYCHAIN_PROFILE"
 
   ok "Notarization approved"
   echo

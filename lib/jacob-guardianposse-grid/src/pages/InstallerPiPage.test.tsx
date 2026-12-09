@@ -1,7 +1,15 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render as testingRender, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { GridClerkContext } from "@/lib/GridClerkContext";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import InstallerPiPage from "./InstallerPiPage";
+
+// These existing cases exercise hosted controls, explicitly inside the same
+// availability context that the real hosted ClerkProvider branch supplies.
+const render = (node: ReactNode) => testingRender(
+  <GridClerkContext.Provider value={true}>{node}</GridClerkContext.Provider>,
+);
 
 const clerkAuth = vi.hoisted(() => ({
   getToken: vi.fn<() => Promise<string | null>>(),

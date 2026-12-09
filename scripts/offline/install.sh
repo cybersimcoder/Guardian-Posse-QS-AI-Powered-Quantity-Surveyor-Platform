@@ -14,7 +14,8 @@
 #                                   [--update-url | --repair]
 #   On a fresh macOS checkout, the normal command installs the full Mac Hub:
 #     bash scripts/offline/install.sh
-#   Existing configured checkouts and generic repair options retain their path.
+#   Retained state in this checkout blocks the default Mac command.
+#   Explicit generic maintenance options retain their existing dispatch.
 #   bash scripts/offline/install.sh --full-hub [Mac Hub installer options]
 #     Explicit full-Mac entry point; delegates to install-mac-hub.sh
 #     with --full-platforms. Requires a reviewed complete source checkout.
@@ -62,7 +63,14 @@ if [ "$_REQUEST_FULL_HUB" = 0 ] && [ "$_GENERIC_INSTALL_OPTION" = 0 ] &&
       _fresh_mac_source=0
     fi
   done
-  if [ "$_fresh_mac_source" = 1 ]; then _REQUEST_FULL_HUB=1; fi
+  if [ "$_fresh_mac_source" = 1 ]; then
+    _REQUEST_FULL_HUB=1
+  else
+    echo "ERROR: Retained Mac Hub state detected in this checkout. Plain install.sh will not fall back to generic installation or replace a running Hub." >&2
+    echo "Follow docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md for the approved --full-hub migration, exact source pin and backup/restore requirements." >&2
+    echo "A new clone does not retarget an existing Hub service or gateway. Explicit --repair/--update-url remain separate maintenance paths." >&2
+    exit 1
+  fi
 fi
 if [ "$_REQUEST_FULL_HUB" = 1 ]; then
   _full_hub_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -842,7 +850,7 @@ if [ "$WITH_ISABELLE" = 1 ]; then
 else
   info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
   # Never enter the legacy toolchain downloader for a lightweight source check.
-  if pnpm --filter @workspace/scripts run proofs:check &&
+  if pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only &&
      pnpm --filter @workspace/scripts run proofs:smt; then
     info "Source audit and arithmetic SMT checks completed; this is not a full Isabelle proof or a signed CRTA certificate."
   else
@@ -1046,7 +1054,7 @@ bold "Setup complete."
 echo
 echo "Optional: run the full Isabelle formal verification at any time:"
 echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh"
-echo "  pnpm --filter @workspace/scripts run proofs:check  # source audit, not full Isabelle"
+echo "  pnpm --filter @workspace/scripts run proofs:check --include-rtos-pcm --source-audit-only  # source audit, not full Isabelle"
 echo "  pnpm --filter @workspace/scripts run proofs:smt    # arithmetic SMT only"
 echo "  Full installation harness requires separately provisioned Bash 4+."
 echo

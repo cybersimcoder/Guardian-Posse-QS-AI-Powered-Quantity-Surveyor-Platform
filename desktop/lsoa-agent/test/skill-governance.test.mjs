@@ -94,6 +94,21 @@ test("denied, unregistered, paused and revoked actions never execute", () => fix
   await assert.rejects(agent.run("host.processes", {}, effect, { observe: true }), /revoked/);
   assert.equal(effects, 0);
 }));
+test("automation dry runs need approval and record completed metadata without retaining a payload", () => fixture(async ({ agent, root, deny }) => {
+  let checks = 0;
+  const plan = { service: "Slack", workflow: "Zapier", action: "Send channel message", mode: "dry-run" };
+  const validate = async () => ({ validated: ++checks === 1, externalRequestSent: false, workflowCreated: false });
+  await assert.rejects(agent.run("automation.dry-run", plan, validate, { observe: true }), /read-only/);
+  const { event } = await agent.run("automation.dry-run", plan, validate, { forbidRetention: true });
+  assert.equal(event.phase, "completed");
+  assert.equal(event.retained, false);
+  assert.match(event.chainHash, /^[a-f0-9]{64}$/);
+  assert.equal((await agent.verify()).eventCount, 2);
+  assert.ok(!(await fs.readdir(root)).some(name => name.endsWith(".vault.json")));
+  deny();
+  await assert.rejects(agent.run("automation.dry-run", plan, validate, { forbidRetention: true }), /denied/);
+  assert.equal(checks, 1);
+}));
 test("corrupted ledger blocks further effects, including after process restart", () => fixture(async ({ agent, root, options }) => {
   await agent.run("host.listeners", {}, async () => ({ status: "unknown" }), { observe: true });
   const file = path.join(root, "ledger.jsonl");

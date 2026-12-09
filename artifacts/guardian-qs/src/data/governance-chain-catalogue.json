@@ -2765,19 +2765,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:OnPremDeploy",
-      "name": "On Prem Deploy — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/on-prem-deploy",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "OnPremDeploy",
-      "source": "artifacts/guardianposse-grid/src/pages/OnPremDeploy.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:OperationalRiskManagement",
       "name": "Operational Risk Management",
       "path": "/orm-dashboard",

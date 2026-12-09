@@ -11,6 +11,57 @@ concurrency:
   group: qs-platform-regressions-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  verigate-fixture-controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Transferable offline exercise packaging and boundary regressions
+        run: node --test scripts/qualification/test-transfer-exercise.mjs
+      - name: Isolated controls pass; unsupported acceptance stays blocked
+        shell: bash
+        run: |
+          set -euo pipefail
+          kit=scripts/qualification/verigate-fixtures/run.sh
+          sh "$kit" --self-test > "$RUNNER_TEMP/verigate-controls.json"
+          rc=0
+          sh "$kit" > "$RUNNER_TEMP/verigate-acceptance.json" || rc=$?
+          test "$rc" -eq 2
+          rc=0
+          sh "$kit" --probe-unexpected > "$RUNNER_TEMP/verigate-tripwire.json" || rc=$?
+          test "$rc" -eq 1
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import assert from "node:assert/strict";
+            const read = name => JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/verigate-${name}.json`));
+            const controls = read("controls"), acceptance = read("acceptance"), tripwire = read("tripwire");
+            assert.equal(controls.overall, "CONTROL_CHECKS_PASSED_NOT_ACCEPTANCE");
+            assert.equal(controls.counts.controlFail, 0);
+            assert.equal(controls.counts.controlPass, 41);
+            assert.equal(acceptance.overall, "BLOCKED");
+            assert.equal(acceptance.componentObservations.status, "PASS");
+            assert.equal(acceptance.counts.acceptancePass, 0);
+            assert.equal(acceptance.counts.acceptanceBlocked, 21);
+            assert.ok(acceptance.acceptanceCases.every(c => c.status === "BLOCKED" && c.actualResult === null));
+            assert.equal(acceptance.acceptanceReady, false);
+            assert.equal(acceptance.kernelChecked, false);
+            assert.equal(acceptance.nativeHardwareVerified, false);
+            assert.equal(tripwire.overall, "FAIL");
+            assert.equal(tripwire.boundary.violated, true);
+            assert.equal(tripwire.componentObservations.status, "NOT_RUN");
+          '
+          echo "Fixture controls verified; 21 integration cases remain BLOCKED. No proof/device/service acceptance." >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain scoped fixture reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verigate-fixture-reports
+          path: ${{ runner.temp }}/verigate-*.json
+          if-no-files-found: warn
+          retention-days: 7
   api-regressions:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -33,6 +84,12 @@ jobs:
       - run: node --test scripts/check-workspace-runtime.test.mjs
       - run: pnpm run typecheck:libs
       - run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Signed Nucleus–VeriGate host exchange and safe operator command
+        working-directory: artifacts/api-server
+        run: |
+          node node_modules/vitest/vitest.mjs run \
+            --config vitest.nucleus-verigate.config.ts --configLoader runner \
+            --maxWorkers=1 --no-file-parallelism
       - name: Compile native controller modules used by integration fixtures
         run: pnpm --filter @workspace/lsoa-agent run build:main
       - name: Disposable database prerequisites
@@ -51,6 +108,7 @@ jobs:
             --exclude src/lib/sovereignPackage.nativeDelivery.test.ts \
             --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/api-results.json"
           echo "BLOCKED: native delivered-file acceptance requires exact packages absent from this source export." >> "$GITHUB_STEP_SUMMARY"
+          echo "Isabelle sandbox: portable admission/auth controls only. Five opt-in Linux worker isolation cases are NOT RUN in CI; real kernel/RTOS acceptance remains BLOCKED." >> "$GITHUB_STEP_SUMMARY"
       - name: Retain synthetic-test result counts even on failure
         if: always()
         uses: actions/upload-artifact@v4
@@ -86,3 +144,20 @@ jobs:
           pnpm --filter @workspace/forward-plan-engine exec vitest run src/lib/hubNavigation.test.tsx src/pages/__tests__/dashboard.smoke.test.tsx
           pnpm --filter @workspace/guardian-qs exec vitest run
           pnpm --filter @workspace/guardianposse-grid exec vitest run
+      - name: Evidence download and local navigation regressions
+        run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts
+      - name: MARSSIM report titles and screening-only report regressions
+        run: |
+          pnpm --filter @workspace/kojie-tools exec vitest run \
+            src/pages/__tests__/marssimReportTitles.test.tsx \
+            src/pages/__tests__/SampleSizeCalculator.smoke.test.tsx \
+            src/pages/__tests__/ScanPlanner.smoke.test.tsx \
+            src/pages/__tests__/DcglCalculator.smoke.test.tsx
+      - name: Persistent workspace governance and hosted sign-in regressions
+        run: |
+          pnpm --filter @workspace/sovereign-wl-composer run typecheck
+          pnpm --filter @workspace/api-server exec tsx --tsconfig ../sovereign-wl-composer/tsconfig.json --test \
+            ../sovereign-wl-composer/src/pages/__tests__/governance.render.test.ts \
+            ../sovereign-wl-composer/src/pages/__tests__/launch.render.test.ts \
+            ../sovereign-wl-composer/src/lib/production-navigation.test.ts \
+            ../sovereign-wl-composer/src/lib/hosted-auth-config.test.ts

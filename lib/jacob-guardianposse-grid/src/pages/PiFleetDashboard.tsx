@@ -8,7 +8,8 @@
  *  • Expert detail (CRTA receipt, pack IDs, first boot) is accessible but collapsed by default.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useContext } from "react";
+import { GridClerkContext } from "../lib/GridClerkContext";
 import { Link }                        from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth }                     from "@clerk/react";
@@ -1119,6 +1120,7 @@ export function FleetDashboardContent({
   isSignedIn: boolean;
   ownerSubject: string | null;
 }) {
+  const clerkAvailable = useContext(GridClerkContext);
   const qc = useQueryClient();
   const [showWizard,    setShowWizard]    = useState(false);
   const [nearbyContext, setNearbyContext] = useState<{ candidate: NearbyPi; scannedAt: string } | null>(null);
@@ -1236,7 +1238,13 @@ export function FleetDashboardContent({
         <ObserverBindingRequestsPanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
         <ZoConnectionPanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
 
-        <VerigateOperationalEvidenceCard />
+        {clerkAvailable ? <VerigateOperationalEvidenceCard /> : (
+          <section className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
+            The hosted legacy evidence exchange is unavailable in this local view.
+            {" "}<Link href="/receipts" className="text-cyan-300 underline">Open the local receipt ledger</Link>
+            {" "}for this Hub&apos;s records under existing operator permissions.
+          </section>
+        )}
         <Pi1GovernancePanel
           fleet={signedFleet}
           identities={signedIdentities}
@@ -1388,9 +1396,10 @@ function LocalPiFleetDashboard() {
 }
 
 export default function PiFleetDashboard() {
+  const clerkAvailable = useContext(GridClerkContext);
   return (
     <>
-      {LOCAL_HUB_MODE ? <LocalPiFleetDashboard /> : <ClerkPiFleetDashboard />}
+      {clerkAvailable ? <ClerkPiFleetDashboard /> : <LocalPiFleetDashboard />}
       <PiOperationsBridge current="pi-fleet" />
     </>
   );

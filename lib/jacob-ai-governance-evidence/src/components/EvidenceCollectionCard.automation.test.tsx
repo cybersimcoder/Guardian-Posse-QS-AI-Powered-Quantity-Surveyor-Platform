@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EvidenceCollectionCard } from "./EvidenceCollectionCard";
@@ -6,6 +6,8 @@ import { EvidenceCollectionCard } from "./EvidenceCollectionCard";
 vi.mock("@/lib/api", () => ({
   getApiBase: () => "/proxy", apiHeaders: () => ({ Authorization: "Bearer fixture-only" }),
 }));
+vi.mock("@/lib/projectGovernanceApi", () => ({ sessionScope: () => "fixture-actor" }));
+beforeEach(() => { localStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const json = (data: unknown, status = 200) => ({ ok: status < 400, status, json: async () => data }) as Response;
 function setup(failCollection = false, failInventory = false, noProject = false) {

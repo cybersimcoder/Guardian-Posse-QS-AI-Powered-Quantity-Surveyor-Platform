@@ -1,0 +1,100 @@
+Skip to content
+
+    Pinned
+    GMI Studio
+    Recent
+    Guardian Posse QS — AI-Powered Quantity Surveyor Platform
+    Guardian Posse Cybersecurity
+    VeriGate
+    Expense spreadsheet operation
+    Private chat
+    Guardian Posse Business Plan Creation
+    Private chat
+    Arkansas Ducks and Trails
+    Trade Up Hub
+    RTOS Verifier
+    Kitchin
+    Reddit Insight Engine
+    Webapp Trend Finder
+    Kitchen Organizer
+    Secure Flow
+    GPCybersecurity
+    GPWriting
+    Guardian Posse Video
+    Cyber Relay Viz
+    Guardian Posse Relay
+    Sales Presentation Builder
+    Velocity Capital Growth
+    Sovereign 144
+
+James
+5
+James
+
+Replit Cloud
+Publish a sharable version of your App, unaffected by changes made in the project editor
+Manage custom domains for your published projectView app health, request metrics, and alerts for your published app.Find, fix, and monitor SEO and growth opportunitiesStores structured data such as user profiles, game scores, and product catalogs.Let users log in to your App using a prebuilt login pageFind, fix, and monitor security vulnerabilities and privacy issuesHost and save uploads like images, videos, and documents
+Setup
+Connect to Replit-native and external servicesVersion control for your AppStore sensitive information (like API keys) securely in your AppManage skills that extend Agent capabilities
+Republish your appConfigure how your app is published and who can access it.
+Preview
+Guardian Posse PCM^RTOS
+Guardian Posse PCM^RTOS
+https://guardian-posse-quantity-surveyor-platform.replit.app/guardianposse-grid/
+Current status
+Live
+cpweaeo
+Jamespublished 1 hour ago
+Connected domain(s)
+https://guardian-posse-quantity-surveyor-platform.replit.app
+https://kojak.works
+https://kojieai.com
+https://kojie.works
+https://guardianposse.com
+https://aigoverner.com
+Sharing
+PublicAnyone on the internet with the URL
+Infrastructure
+RegionNorth America
+ScalingAutoscale (2 vCPU / 4 GiB RAM)
+Publish history
+1072ae3c
+cpweaeo
+Jamespublished about 6 hours ago
+78bd3367
+cpweaeo
+Jamespublished 1 day ago
+e3521a24
+cpweaeo
+Jamespublished 1 day ago
+d6b44233
+cpweaeo
+Jamespublished 1 day ago
+What hardware identity does Pi 2 report?Declined.
+Worked for 22 minutes
+Checkpoint made 5 hours ago
+Providing alternative options
+Providing alternative options
+
+Understood. I won’t proceed with the Pi 2 key ceremony or installation without its verified hardware identity.
+
+Current status:
+
+    Hub-side enclave and authenticated bundle are ready.
+    All focused installer, API, typecheck, build, and freshness checks passed.
+    No credentials were exposed.
+    No connection to 10.0.0.4 was attempted.
+    No active penetration testing was launched.
+    Active testing of gpcybersecurity.com remains blocked until the test window, exclusions, stop conditions, and approved techniques are defined.
+
+When you’re at Pi 2, we can resume by confirming its hostname, serial, ARM64 architecture, and memory.
+Worked for 11 seconds
+
+For the command needed and information please provide the command to run
+1 hour ago
+
+On Pi 2 (10.0.0.4), open Terminal and run:
+printf 'hostname='; hostname
+printf 'serial='; awk '/Serial/{print $3; exit}' /proc/cpuinfo
+printf 'arch='; uname -m
+awk '/MemTotal/{print "mem_kb=" $2; exit}' /proc/meminfo

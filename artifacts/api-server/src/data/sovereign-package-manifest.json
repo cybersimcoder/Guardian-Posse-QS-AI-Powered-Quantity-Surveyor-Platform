@@ -1377,9 +1377,21 @@
             "platform": "macos",
             "architecture": "aarch64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip",
-            "sha256": "61e772fa82eab289b766f1b2fabf6aa5d1d26b77afc5013846175c290c445a30",
+            "sha256": "c22bae4d2245c846180bedf36c1694de827eb64e770ea142ff172c2b22e079b3",
             "signature": {
-              "status": "unsigned"
+              "status": "developer-id-notarized-stapled",
+              "detail": "Developer ID Application: James Collins (4QUDTVQXHN); source cf85ea4c4b8a5c785bd10bd5b9d1483be4125fcb"
+            }
+          },
+          {
+            "kind": "desktop-image",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.dmg",
+            "sha256": "bdfce5211026357bda53abb5ebb889b807447220f4c3eab067f94c69676ab83e",
+            "signature": {
+              "status": "developer-id-notarized-stapled",
+              "detail": "Developer ID Application: James Collins (4QUDTVQXHN); source cf85ea4c4b8a5c785bd10bd5b9d1483be4125fcb"
             }
           },
           {

@@ -141,8 +141,17 @@ test("exact pin, clean source and Mac case collisions are enforced", t => {
   fs.writeFileSync(path.join(f.source, "untracked"), "x");
   assert.throws(f.snapshot, /not clean/);
   fs.unlinkSync(path.join(f.source, "untracked"));
-  fs.writeFileSync(path.join(f.source, "Case"), "a"); fs.writeFileSync(path.join(f.source, "case"), "b");
-  f.git("add", "."); f.git("commit", "-qm", "Synthetic collision");
+  // Materialize identical bytes so the fixture is also clean on case-insensitive
+  // APFS. Add both names explicitly to Git's index rather than assuming the
+  // filesystem can create two distinct files.
+  fs.writeFileSync(path.join(f.source, "Case"), "a");
+  fs.writeFileSync(path.join(f.source, "case"), "a");
+  f.git("-c", "core.ignorecase=false", "add", "--", "Case");
+  const blob = f.git("rev-parse", ":Case");
+  f.git("update-index", "--add", "--cacheinfo", "100644", blob, "case");
+  f.git("commit", "-qm", "Synthetic collision");
+  const names = f.git("ls-tree", "--name-only", "HEAD").split("\n");
+  assert.ok(names.includes("Case") && names.includes("case"));
   assert.throws(() => inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), /collision/);
 });
 test("hidden index flags and working Hub destinations are refused", t => {
@@ -295,6 +304,30 @@ test("a temporary-path refusal retains a failure receipt before any package exec
   assert.equal(receipt.dependenciesInstalled, undefined);
   assert.equal(receipt.productionReady, false);
   assert.equal(f.git("status", "--porcelain"), "");
+});
+test("private short compiler temporary sibling is recorded, not inherited, and retained", t => {
+  const f = fixture(t), calls = [];
+  const r = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath, run: syntheticRunner(calls) });
+  assert.equal(path.dirname(r.buildTemporaryDirectory), fs.realpathSync(f.home));
+  assert.equal(fs.statSync(r.buildTemporaryDirectory).mode & 0o777, 0o700);
+  assert.equal(r.temporaryDirectoryPolicy, "PRIVATE_SHORT_SIBLING_RETAINED");
+  assert.ok(calls.every(c => c.env.TMPDIR === r.buildTemporaryDirectory));
+  const socket = path.join(r.buildTemporaryDirectory, "tsx-4294967295/2147483647.pipe");
+  assert.ok(Buffer.byteLength(socket, "utf8") < 104);
+  const receipt = JSON.parse(fs.readFileSync(path.join(r.stage, "build-receipt.json")));
+  assert.equal(receipt.buildTemporaryDirectory, r.buildTemporaryDirectory);
+});
+test("long UTF-8 and linked temporary parents refuse without allocating a sibling", t => {
+  const f = fixture(t), long = path.join(f.home, "é".repeat(50));
+  fs.mkdirSync(long, { mode: 0o700 });
+  const before = fs.readdirSync(long);
+  assert.throws(() => createBuildTemporaryDirectory(long), /too long/);
+  assert.deepEqual(fs.readdirSync(long), before);
+  const link = path.join(f.root, "linked-home"); fs.symlinkSync(f.home, link);
+  assert.throws(() => createBuildTemporaryDirectory(link), /operator directory/);
+  fs.chmodSync(f.home, 0o777);
+  assert.throws(() => createBuildTemporaryDirectory(f.home), /writable/);
+  fs.chmodSync(f.home, 0o700);
 });
 function fullFrontendFixture(t) {
   // Exercise retained multi-frontend source independently of today's delivery mode.

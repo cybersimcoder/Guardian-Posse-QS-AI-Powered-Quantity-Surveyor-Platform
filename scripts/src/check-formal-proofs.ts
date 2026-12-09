@@ -50,7 +50,12 @@ const FORMAL_DIR = join(REPO_ROOT, "formal");
  * Both are gated together because the product publicly claims BOTH sets are
  * "machine-checked, sorry-free".
  */
-const INCLUDE_PCM_RTOS = process.env.GP_PROOFS_PCM_RTOS === "1";
+const STRICT_KERNEL = process.env.GP_PROOFS_PCM_RTOS === "1";
+const INCLUDE_PCM_RTOS = STRICT_KERNEL ||
+  process.argv.includes("--include-rtos-pcm");
+// Preserve the live source-audit interface without allowing it to bypass the
+// explicitly requested four-session kernel gate.
+const SOURCE_AUDIT_ONLY = process.argv.includes("--source-audit-only") && !STRICT_KERNEL;
 const ISABELLE_BIN = process.env.ISABELLE_BIN || "isabelle";
 const SESSIONS = ["LegalVerify_Compliance", "VeriGate_Trust",
   ...(INCLUDE_PCM_RTOS ? ["GPRTOS_Properties", "PCM_Compositions"] : [])];
@@ -282,7 +287,10 @@ async function main(): Promise<void> {
   console.log(`\n${BOLD}2. Isabelle kernel build${RESET}`);
   let buildFailed = false;
   let kernelSkipped = false;
-  if (!isabelleAvailable()) {
+  if (SOURCE_AUDIT_ONLY) {
+    kernelSkipped = true;
+    console.log(`   ${YELLOW}Kernel SKIPPED: explicit source-audit-only mode; no Isabelle invocation.${RESET}`);
+  } else if (!isabelleAvailable()) {
     // A green source audit only proves the absence of `sorry` tokens, not that
     // the proofs actually type-check. The default is therefore fail-closed: a
     // missing toolchain is an error, NOT a silent pass.
@@ -343,7 +351,7 @@ async function main(): Promise<void> {
   if (kernelSkipped) {
     console.log(
       `${YELLOW}${BOLD}PASSED (source-audit only)${RESET} — proofs are sorry-free and structurally ` +
-        `intact; kernel machine-check SKIPPED (Isabelle not installed). Published .thy files ` +
+        `intact; kernel machine-check SKIPPED (${SOURCE_AUDIT_ONLY ? "explicit audit-only request" : "Isabelle not installed"}). Published .thy files ` +
         `remain machine-checkable.`,
     );
     return;

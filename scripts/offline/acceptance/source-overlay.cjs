@@ -1,14 +1,15 @@
 "use strict";
 const { MARKER, digest, refuse } = require("./contract.cjs");
-const SOURCE_COMMIT = "9a13ca0787b002ae3d96d820ef9bf08b664fbd06";
+// Reviewed source preimages only. This binding grants no execution authority.
+const SOURCE_COMMIT = "a0d2cb7adde3df63e13ae7ba055a0493fb43d759";
 const INPUTS = Object.freeze({
-  "artifacts/api-server/src/index.ts": "97e825a19c8e7ca1146ff8ce0231802cbde846d9cbd5a933cbb5cd76fafd28a7",
+  "artifacts/api-server/src/index.ts": "f8613c7073ef8ae06d1933081d4f1eba4b3ba8a3d5a481d6038b320224376cb8",
   "lib/db/src/index.ts": "7225cb882b04cdaadc16f9774c2a1d57b38b508e7da204813161d6bb1439ac29",
-  "artifacts/ai-governance-evidence/vite.config.ts": "04355a2878bea5ef823194ac1458dd77c03f09af96af429a8508a6ab937547f8",
+  "artifacts/ai-governance-evidence/vite.config.ts": "336259641b11fe619d02a40712e1d11d6ab6167562cd4c282272c27f64e295ed",
   "artifacts/autospec/vite.config.ts": "ca46ac7cff8ec7ef283cacb1131a56e27416a7f6c065d9d080b8c330be21ae18",
   "artifacts/forward-plan-engine/vite.config.ts": "4f7c94d802c4f2d5f5c92e051ac99f5701d62d518a8cb412b9ae094879e0a4f7",
   "artifacts/guardian-crm/vite.config.ts": "51bf274ad0697b292f45c630ebd1061f62013882bd386bf0a65daffe7afb4d13",
-  "artifacts/guardian-qs/vite.config.ts": "c64a61b2848e1a87e818683015ffc754f41e22436ef6ca2b689b273f8aa753fb",
+  "artifacts/guardian-qs/vite.config.ts": "ed6b384eb8250dbf6da7ceceaeb1dd0d63c93c5cb8a4950f2db1010177a71325",
   "artifacts/guardianposse-grid/vite.config.ts": "080b79a3cf613e69ab18c75409d8ecc9155e20a3fc9feb527b3b2f858c2e5f07",
   "artifacts/kojie-talent-scout/vite.config.ts": "c151c0d7e1b5eb5f701ee8e15e925f0ac6986d1f6c84e2ff546739fbb70f8c24",
   "artifacts/kojie-tools/vite.config.ts": "881bb5305e411684af06483c30dd701a675b8f1df07cb6bd5eae2f8fc22a8059",

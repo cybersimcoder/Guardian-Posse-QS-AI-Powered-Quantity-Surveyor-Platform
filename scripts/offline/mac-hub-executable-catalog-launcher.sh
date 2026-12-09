@@ -14,7 +14,7 @@ try{
   }
   check([fs.fstatSync(fd),fs.lstatSync(file)].every(s=>
     ["dev","ino","uid","mode","nlink","size","mtimeMs","ctimeMs"].every(k=>s[k]===before[k])));
-  check(crypto.createHash("sha256").update(bytes).digest("hex")==="e373747ef70835710c0a08ac91f9a5878a35008dba32d12b39a366bb5627bf60");
+  check(crypto.createHash("sha256").update(bytes).digest("hex")==="a6fd4ddc4c644ac8380367b2b6d39d19f8ab6b1220483c05a4f8c41265f241e7");
   fs.closeSync(fd);fd=undefined;
   new Function("require",bytes.toString("utf8"))(require);
 }catch{

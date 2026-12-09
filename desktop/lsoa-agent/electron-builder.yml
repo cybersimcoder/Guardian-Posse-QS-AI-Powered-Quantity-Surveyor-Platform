@@ -1,4 +1,5 @@
 appId: com.guardianposse.lsoa
+electronVersion: 43.8.1
 productName: Guardian Posse LSOA
 copyright: "Copyright (c) Guardian Posse"
 artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"
@@ -40,6 +41,7 @@ extraResources:
     to: "training/artifacts/api-server/src/data/sovereign-package-manifest.json"
 
 mac:
+  icon: build/icon.png
   target:
     - target: dmg
       arch: [arm64]
@@ -62,7 +64,21 @@ win:
   target:
     - target: zip
       arch: [x64]
+    - target: nsis
+      arch: [x64]
   artifactName: "GuardianPosse-LSOA-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: "Guardian Posse LSOA"
+  uninstallDisplayName: "Guardian Posse LSOA"
+  deleteAppDataOnUninstall: false
+  artifactName: "GuardianPosse-LSOA-${version}-win-${arch}-setup.${ext}"
 
 dmg:
   title: "Guardian Posse LSOA"

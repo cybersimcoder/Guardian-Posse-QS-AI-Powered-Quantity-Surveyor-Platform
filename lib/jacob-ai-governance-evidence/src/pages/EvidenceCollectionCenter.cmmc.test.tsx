@@ -13,6 +13,53 @@ const list = [
 ];
 
 describe("saved CMMC documents", () => {
+  for (const base of ["", "/ai-governance-evidence"]) {
+    it(`keeps Report Studio navigation inside the ${base || "root"} app mount`, async () => {
+      const location = memoryLocation({ path: `${base}/evidence-collection-center`, record: true });
+      const fetchFixture = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+      vi.stubGlobal("fetch", fetchFixture);
+      render(
+        <Router base={base} hook={location.hook}>
+          <SavedCmmcDocuments />
+          <Route path="/report-studio"><p>Synthetic Report Studio destination</p></Route>
+        </Router>,
+      );
+      await screen.findByText(/No saved CMMC evidence-to-document packages/);
+      const link = screen.getByRole("link", { name: "Report Studio" });
+      expect(link.getAttribute("href")).toBe(`${base}/report-studio`);
+      fireEvent.click(link);
+      expect(await screen.findByText("Synthetic Report Studio destination")).toBeTruthy();
+      expect(location.history?.at(-1)).toBe(`${base}/report-studio`);
+      expect(fetchFixture).toHaveBeenCalledTimes(1);
+    });
+    it(`preserves the encoded workspace when reopening inside the ${base || "root"} app mount`, async () => {
+      const id = "synthetic workspace/?&=+#%";
+      const location = memoryLocation({ path: `${base}/evidence-collection-center`, record: true });
+      const fetchFixture = vi.fn().mockResolvedValue({
+        ok: true, json: async () => [{ ...list[0], id }],
+      });
+      vi.stubGlobal("fetch", fetchFixture);
+      render(
+        <Router base={base} hook={location.hook}>
+          <SavedCmmcDocuments />
+          <Route path="/report-studio"><p>Synthetic saved workspace destination</p></Route>
+        </Router>,
+      );
+      await screen.findByText("Sys SSP");
+      const target = `${base}/report-studio?workspace=${encodeURIComponent(id)}`;
+      const link = screen.getByRole("link", { name: "Open" });
+      expect(link.getAttribute("href")).toBe(target);
+      fireEvent.click(link);
+      expect(await screen.findByText("Synthetic saved workspace destination")).toBeTruthy();
+      expect(location.history?.at(-1)).toBe(target);
+      const url = new URL(location.history!.at(-1)!, "https://synthetic.invalid");
+      expect(url.searchParams.get("workspace")).toBe(id);
+      expect([...url.searchParams.keys()]).toEqual(["workspace"]);
+      expect(url.hash).toBe("");
+      expect(fetchFixture).toHaveBeenCalledTimes(1);
+    });
+  }
+
   it.each(["/ai-governance-evidence", ""])("keeps Report Studio navigation inside base %s", async (base) => {
     const routeSource = readFileSync("src/App.tsx", "utf8");
     expect(routeSource).toMatch(/<Route path="\/report-studio" component=\{ReportStudio\}/);

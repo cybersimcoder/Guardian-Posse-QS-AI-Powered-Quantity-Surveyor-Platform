@@ -2,9 +2,6 @@
   "appId": "works.kojie.guardian-posse-offline",
   "productName": "Guardian Posse",
   "copyright": "Copyright © 2024 Kojie.Works",
-  "extraMetadata": {
-    "description": "Jacob · Guardian Posse unified Hub entry"
-  },
 
   "directories": {
     "buildResources": "assets",
@@ -15,12 +12,7 @@
     "main.js",
     "managed-hub.cjs",
     "owner-window.cjs",
-    "desktop-origin.cjs",
-    "native-agent.cjs",
-    "runtime-home.cjs",
-    "verify-windows-signatures.ps1",
     "owner-access-error.html",
-    "reconnecting.html",
     "preload.js",
     "setup.html",
     "model-switcher.html",
@@ -37,14 +29,19 @@
         "!node_modules/**",
       "!**/node_modules/**",
         "!.git/**",
+        "!.agents/agent_assets_metadata.toml",
+        "!.agents/memory/**",
+        "!.agents/outputs/**",
+        "!.agents/scripts/**",
+        "!.agents/skills/supercharge-a-customer/**",
         "!dist/**",
+        "!downloads/**",
         "!**/.nucleus/**",
         "!**/.guardian-posse/**",
         "!**/.env*",
         "!releases/**",
         "!attached_assets/**",
         "!.local/**",
-        "!.agents/**",
         "!.env*",
         "!**/*.log"
       ]
@@ -57,8 +54,7 @@
       { "target": "zip", "arch": ["arm64"] }
     ],
     "category": "public.app-category.productivity",
-    "extendInfo": { "CFBundleDisplayName": "Jacob" },
-    "icon": "assets/jacob.icns",
+    "icon": "assets/icon.icns",
     "hardenedRuntime": true,
     "gatekeeperAssess": false,
     "entitlements": "assets/entitlements.mac.plist",
@@ -66,8 +62,9 @@
   },
 
   "dmg": {
-    "title": "Jacob · Guardian Posse — Offline Edition",
-    "icon": "assets/jacob.icns",
+    "title": "Guardian Posse — Offline Edition",
+    "sign": true,
+    "icon": "assets/icon.icns",
     "iconSize": 80,
     "contents": [
       { "x": 130, "y": 220, "type": "file" },
@@ -84,7 +81,7 @@
 
   "win": {
     "target": ["nsis"],
-    "icon": "assets/jacob.ico",
+    "icon": "assets/icon.ico",
     "signtoolOptions": {
       "publisherName": "Kojie.Works"
     },
@@ -95,12 +92,12 @@
     "oneClick": false,
     "perMachine": false,
     "allowToChangeInstallationDirectory": true,
-    "installerIcon": "assets/jacob.ico",
-    "uninstallerIcon": "assets/jacob.ico",
-    "installerHeaderIcon": "assets/jacob.ico",
+    "installerIcon": "assets/icon.ico",
+    "uninstallerIcon": "assets/icon.ico",
+    "installerHeaderIcon": "assets/icon.ico",
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "Jacob"
+    "shortcutName": "Guardian Posse"
   },
 
   "publish": [

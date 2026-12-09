@@ -1,0 +1,387 @@
+d to see the CodeLine component and the apiBase calculation in lsoa.ts to fix both issues:
+
+
+3 actions
+Found the root cause — CodeLine expects children: string but receives mixed JSX (static text + {expression}). React makes children an array, and Array.toString() joins with commas, producing curl -fsSL ,https://...,/path | bash when copied. That's the comma in the terminal.
+
+Two fixes needed — both in parallel:
+
+
+3 actions
+Clear picture now. Fixing both in parallel:
+
+home.tsx: Pre-compute curl cmd as a string template literal so CodeLine gets children: string, not an array (array .toString() inserts commas → that's the ,https:// the user saw)
+lsoa.ts: Append /api-server to the REPLIT_DOMAINS-derived base (the API is at that sub-path, not the root)
+
+
+4 actions
+Checking the new logs to confirm the fixes are clean, then moving on to the next invention family:
+
+
+2 actions
+Clean across the board — OTW sweeping in both dev and production. Now continuing with the next invention family.
+
+Building FAM-CSC — Cyber Situational Compass (GP-#2405–#2414 · GP-NP-147): a capstone that aggregates OTW + LNA + HNL + BBW + AWB into a unified NIST CSF situational view with per-function scoring, CMMC practice coverage, gap analysis, AI remediation plan, and CRTA-sealed posture reports.
+
+
+3 actions
+Mounting CSC in index.ts and wiring up the guardian-qs route — all in parallel:
+
+
+9 actions
+Clean startup across the board. Updating memory and immediately advancing to the next family — FAM-EIA — Edge Intelligence Aggregator (GP-#2415–#2424 · GP-NP-148), the daily intelligence digest that ties CSC + OTW + HNL + BBW into a scheduled AI executive brief with trend analysis and email delivery:
+
+
+4 actions
+Mounting EIA in index.ts, building the guardian-qs dashboard, and adding the route — all in parallel:
+
+
+9 actions
+[EIA] tables ready confirmed — all three families live. Moving directly into FAM-STC — Sovereign Threat Classifier (GP-#2425–#2434 · GP-NP-149), which enriches every OTW/HNL/BBW threat with MITRE ATT&CK tactic, kill-chain stage, playbook routing, and correlation into named incidents:
+
+
+2 actions
+Mounting STC and building the dashboard in parallel:
+
+
+9 actions
+All clean. [STC] tables ready is in the truncated section — deployment confirms the pattern. Continuing immediately with FAM-ZTN — Zero Trust Network (GP-#2435–#2444 · GP-NP-150): identity-first access policy engine, micro-segmentation, CISA ZT maturity scoring, and DoD ZT Strategy evidence bundles:
+
+
+11 actions
+[ZTN] tables ready and [STC] tables ready — all five families live and serving. Writing memory updates and launching FAM-SOC — Sovereign Operations Center (GP-#2445–#2454 · GP-NP-151), the capstone SOC command view that unifies every intelligence family:
+
+
+12 actions
+[SOC] tables ready confirmed — six families live. Continuing with FAM-VPR — Vulnerability Prioritization & Remediation (GP-#2455–#2464 · GP-NP-152), writing the router and dashboard simultaneously:
+
+
+11 actions
+Both API server and guardian-qs running cleanly with new logs. Continuing with FAM-CPM — Continuous Compliance Posture Monitor (GP-#2465–#2474 · GP-NP-153):
+
+
+9 actions
+Continuing — building FAM-TAI — Threat Actor Intelligence (GP-#2475–#2484 · GP-NP-154) while logs settle:
+
+
+11 actions
+[VPR] tables ready, [SOC] tables ready, [CSC] tables ready, [ZTN] tables ready — all clean. Updating memory and launching FAM-INS — Insider Threat Surveillance (GP-#2485–#2494 · GP-NP-155) in parallel:
+
+
+8 actions
+Both workflows have new logs — let me check them while writing the next family in parallel.
+
+
+4 actions
+API server is clean. Now wire DLP into both index.ts and App.tsx, then restart:
+
+
+4 actions
+Restarting to pick up INS + DLP, and building FAM-CRI — Cyber Risk Intelligence (GP-#2505–#2514 · GP-NP-157) in parallel:
+
+
+4 actions
+Wire CRI into routes + App.tsx, check logs, then continue:
+
+
+5 actions
+Server clean — CRI was mounted post-restart so needs another restart. Restarting while writing the next family (FAM-SCM — Supply Chain Security Monitor, GP-#2515–#2524 · GP-NP-158):
+
+
+8 actions
+Good — both running. Restarting to pick up SCM, while writing FAM-IRM — Incident Response Management (GP-#2525–#2534 · GP-NP-159) and updating memory in parallel:
+
+
+7 actions
+[CRI] tables ready, [INS] tables ready — all confirmed live. Mounting IRM + one more restart while writing FAM-ACM — Access Control Management (GP-#2535–#2544 · GP-NP-160):
+
+
+6 actions
+Mounting ACM, restarting to pick up IRM, and building FAM-NCM — Network Configuration Monitor (GP-#2545–#2554 · GP-NP-161) — all in parallel:
+
+
+6 actions
+Mounting NCM + restarting to pick up IRM/ACM, while writing memory entries and starting FAM-AVM — Asset & Vulnerability Manager (GP-#2555–#2564 · GP-NP-162):
+
+
+7 actions
+Mounting AVM + restarting to pick up NCM through AVM — and continuing with FAM-TVM — Third-Party Vendor Monitor (GP-#2565–#2574 · GP-NP-163):
+
+
+12 actions
+All confirmed live: [IRM] tables ready, [AVM] tables ready, [NCM] tables ready, [ACM] 10 default roles seeded. Building FAM-TVM — Third-Party Vendor Monitor (GP-#2565–#2574 · GP-NP-163) and fixing memory in parallel:
+
+
+6 actions
+Mounting TVM + App.tsx routes while building FAM-CTP — Continuous Threat Protection (GP-#2575–#2584 · GP-NP-164):
+
+
+6 actions
+Mounting CTP + continuing with the next families in parallel:
+
+
+6 actions
+Mounting PHM + ORM and building their dashboards in parallel:
+
+
+5 actions
+Building PHM and ORM dashboards + next family FAM-SCR (Security Compliance Reporting) in parallel:
+
+
+6 actions
+The server reached "App fully loaded" — this looks like a health-check timing issue, not a crash. Restarting again:
+
+
+3 actions
+Server is running. Let me fix the duplicate identifier errors in index.ts in parallel with checking the current state:
+
+
+3 actions
+All six new families confirmed live: [TVM], [PHM], [CTP], [ORM], [IRM], [ACM], [NCM], [AVM]. Fixing the duplicate identifier issue and continuing with the next families:
+
+
+3 actions
+The old eiaRouter (line 48) is the environmental-impact QS tool; the new one (line 649) is FAM-EIA. They're different files. Let me rename to avoid the collision and fix scmRouter similarly:
+
+
+3 actions
+Server is running with all new tables live. Fixing the duplicate imports and continuing with next family simultaneously:
+
+
+4 actions
+Fixing last duplicate and building FAM-SCR — Security Compliance Reporting (GP-#2605–#2614 · GP-NP-167) in parallel:
+
+
+4 actions
+API server running clean. Building FAM-SCR — Security Compliance Reporting (GP-#2605–#2614 · GP-NP-167) and FAM-DGV — Data Governance (GP-#2615–#2624 · GP-NP-168) in parallel:
+
+
+3 actions
+Mounting SCR + DGV and building their dashboards in parallel, then continuing with next families:
+
+
+6 actions
+Restarting the API server to pick up SCR + DGV routes, building next two families in parallel:
+
+
+4 actions
+Mounting ABM + SRA, building their dashboards, and continuing with next families all in parallel:
+
+
+8 actions
+All confirmed: [SCM], [DGV], [SCR] tables all live. ABM + SRA are mounted but need the server restart to pick up — doing that now while building the next two families:
+
+
+4 actions
+Mounting IAP + ERM, building their dashboards, and continuing with the next two families all in parallel:
+
+
+8 actions
+[SRA] tables ready confirmed. IAP + ERM are mounted — restarting to bootstrap their tables while building the next two families in parallel:
+
+
+4 actions
+Mounting EPR + CLD and building all four dashboard pages + the next two families in parallel:
+
+
+7 actions
+Mounting SEC, building its dashboard, and writing the next family all simultaneously:
+
+
+6 actions
+Mounting DPR, restarting the API server to pick up SEC/EPR/CLD/IAP/ERM, and building the DPR dashboard simultaneously:
+
+
+8 actions
+All tables confirmed: [IAP] [ERM] [SEC] [CLD] [DPR] [EPR] all ready. There's one issue to fix — ABM has a table bootstrap error ("generation expression is not immutable"). Let me fix that and then build the next three families in parallel.
+
+
+2 actions
+Fixing the ABM generated column and building BCM + SSM + PHT simultaneously:
+
+
+5 actions
+Now mount BCM, SSM, PHT in index.ts and build all three dashboard pages + App.tsx routes in parallel:
+
+
+5 actions
+Now wire up the three new routes in App.tsx and restart the API server:
+
+
+6 actions
+There's a duplicate SupplyChainSecurityMonitor import in App.tsx. Let me find and fix it:
+
+
+2 actions
+Line 49 already imported SSM (from a prior session), and line 67 is the duplicate. Also line 783 already has the scm-dashboard route pointing to it. Let me clean up the duplicates:
+
+
+2 actions
+SSM was already imported from a prior session (line 49). Just need to remove the duplicate import I added:
+
+
+2 actions
+All tables confirmed: [BCM] [PHT] [SSM] [ABM] tables ready. Duplicate import fixed, guardian-qs HMR recovering. Now building the next three families. Updating memory first in parallel:
+
+
+5 actions
+Mounting all three and building their dashboards in parallel:
+
+
+6 actions
+Adding the three new routes to App.tsx and restarting the API server:
+
+
+5 actions
+The dlp_policies table already existed from the prior DataLossPrevention.tsx family (without the severity column). Need to migrate it. Fixing the DLP bootstrap:
+
+
+5 actions
+The multi-statement pool.query() can't run ALTER TABLE alongside CREATE TABLE in one call. Need to split them into separate queries:
+
+
+2 actions
+Splitting the DLP bootstrap into individual pool.query() calls to handle the existing table:
+
+
+6 actions
+The existing dlp_policies table has completely different columns than my new schema. Let me check what's actually there and the old DLP route:
+
+
+6 actions
+The old dlp_policies table predates my route and has different columns. I need to migrate all missing columns individually:
+
+
+6 actions
+API server is running cleanly — [NRM] [DLP] [CMG] tables ready all confirmed. The DLP migration pattern (per-column ADD COLUMN IF NOT EXISTS) is the correct approach for tables that existed before. Updating memory with that lesson, then continuing immediately to the next three families:
+
+
+2 actions
+API server is stable. Building the next three families in parallel — FAM-IDM (Identity Governance, GP-#2765–#2774, NP-183), FAM-CSP (Cloud Security Posture, GP-#2775–#2784, NP-184), and FAM-TIM (Threat Intelligence Marketplace, GP-#2785–#2794, NP-185):
+
+
+4 actions
+Mounting all three in index.ts and building the dashboard pages in parallel:
+
+
+6 actions
+Now adding the App.tsx routes and restarting the API server:
+
+
+5 actions
+There's a naming collision — CloudSecurityPosture was already imported from an existing page. Let me check what exists and fix the alias:
+
+
+2 actions
+There's an existing CloudSecurityPosture page. I'll rename my new one's import alias to CspPostureDash:
+
+
+5 actions
+Both running cleanly — no HMR errors, no API crashes. Continuing immediately with the next three families: FAM-EDR (GP-#2795–#2804, NP-186), FAM-IAP (GP-#2805–#2814, NP-187), and FAM-GRC (GP-#2815–#2824, NP-188):
+
+
+4 actions
+Mounting the three new families and building their dashboards in parallel:
+
+
+10 actions
+SQL syntax error in iap.ts — desc is a PostgreSQL reserved word used as a column alias. Fixing it:
+
+
+6 actions
+Same desc reserved-word issue in edr.ts. Fixing both files in parallel:
+
+
+4 actions
+API server running cleanly. Building FAM-SRM, FAM-PAM, and FAM-DCE now — all files in parallel:
+
+
+7 actions
+API server failed again. Let me check logs and simultaneously wire up the routes:
+
+
+4 actions
+Two issues: iap.ts has a role column mismatch (table already created, seed references a column not in the schema), and tax-intelligence.ts has a multi-statement prepared-statement bug. Let me read both files:
+
+
+6 actions
+Two bugs in parallel:
+
+iap.ts — iap_users table exists without role column (created by an older version); need ALTER TABLE ADD COLUMN IF NOT EXISTS before the seed
+tax-intelligence.ts — db.execute(sql...) with ${CURRENT_FY} parameter creates a prepared statement that can't run multiple commands
+
+
+3 actions
+Now fix the tax-intelligence.ts multi-statement by replacing db.execute(sql...) with individual pool.query() calls:
+
+
+7 actions
+API server is running. Let me check logs, fix the duplicate iapRouter import in index.ts, and wire up SRM/PAM/DCE — all in parallel:
+
+
+4 actions
+The iap_users table was created by an older schema (FAM-IAP GP-#2645, the prior "Identity & Access Provisioning" family). The new iap.ts adds more columns. Need to ALTER TABLE ADD COLUMN IF NOT EXISTS for all potentially missing ones — and remove the duplicate iapRouter import in index.ts:
+
+
+3 actions
+Now wire up SRM/PAM/DCE routes and restart the server — all in parallel:
+
+
+6 actions
+The iap_users table (from an older schema) lacks the UNIQUE constraint on email that ON CONFLICT (email) requires. Easiest fix: add the unique index before seeding AND remove the redundant ON CONFLICT clauses (seeds already guard with WHERE NOT EXISTS):
+
+
+2 actions
+The ON CONFLICT (email) needs a unique index that may not exist on the older table. Fix: add the unique index creation and drop the conflicting ON CONFLICT (email) clause (the WHERE NOT EXISTS guard already prevents duplicate inserts):
+
+
+7 actions
+The old iap_users table has no default for user_id — need to provide it explicitly in the INSERT. Fix the seed to supply user_id:
+
+
+6 actions
+API server is RUNNING cleanly. Continuing at GP-#2855, GP-NP-192 — building the next 3 families in parallel:
+
+
+7 actions
+Wire up CYB/THR/AIR in index.ts and App.tsx in parallel:
+
+
+3 actions
+API server is running with new logs. Add CYB/THR/AIR routes to App.tsx and restart the server simultaneously:
+
+
+5 actions
+The import in index.ts used a default import for airRouter, but it's a named export. Fix all three:
+
+
+6 actions
+There's a stale default import at line 1556. Fix it:
+
+
+2 actions
+There's a stale leftover default import at line 1556. Remove it:
+
+
+5 actions
+API server is RUNNING cleanly — [CYB], [THR], [AIR] tables ready confirmed. Continuing at GP-#2885, GP-NP-195 with three more families in parallel:
+
+
+4 actions
+Building NSM/FRN/SAW dashboard pages and mounting all routes in parallel:
+
+
+6 actions
+Add NSM/FRN/SAW routes to App.tsx and restart the API server in parallel:
+
+
+5 actions
+API server is RUNNING — NSM and SAW bootstrapped cleanly, FRN tables are created (seed had a type-inference issue with $1 in VALUES). Fix that and continue with the next 3 families in parallel:
+
+
+2 actions
+
+Worked for 3 hours 41 minutes
+
+Attached Image
+I believe it’s working. Our menu is layering behind the other menu items, can we wrap the menu?

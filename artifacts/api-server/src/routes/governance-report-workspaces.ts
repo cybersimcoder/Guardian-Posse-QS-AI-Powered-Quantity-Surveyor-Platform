@@ -62,7 +62,7 @@ function isRetainedInventory(value: unknown): boolean {
     (value as Record<string, unknown>).documentLayout === "cmmc-inventory-v1";
 }
 function renderHtml(snapshot: Record<string, unknown>): string {
-  if (snapshot.documentLayout === "cmmc-inventory-v1") return renderCmmcInventory(snapshot);
+  if (isRetainedInventory(snapshot)) return renderCmmcInventory(snapshot);
   if (snapshot.documentLayout === "governance-printable-v1") {
     if (typeof snapshot.reportType !== "string" || !REPORT_TYPES.has(snapshot.reportType)) {
       throw new ReportValidationError("Select an existing GP report format.");

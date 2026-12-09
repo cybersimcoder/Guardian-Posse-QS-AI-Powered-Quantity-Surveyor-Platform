@@ -73,6 +73,15 @@ gp_mac_bootstrap_toolchain() {
   fi
   case "$node_major" in ""|*[!0-9]*) node_major=0 ;; esac
   if [ "$node_major" -lt 22 ]; then
+    node_prefix="$("$brew_path" --prefix node@22 2>/dev/null)" || node_prefix=""
+    if [ -n "$node_prefix" ] && [ -x "$node_prefix/bin/node" ]; then
+      gp_mac_prereq_step "Using the installed keg-only node@22; no Homebrew install or upgrade needed."
+      export PATH="$node_prefix/bin:$PATH"
+      node_major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null)" || node_major=0
+      case "$node_major" in ""|*[!0-9]*) node_major=0 ;; esac
+    fi
+  fi
+  if [ "$node_major" -lt 22 ]; then
     [ "$check_only" != 1 ] || { gp_mac_prereq_error "Repair requires an existing qualified Node; provisioning is disabled."; return 1; }
     if [ "$offline" != 1 ]; then
       gp_mac_prereq_step "Installing missing qualified Node through the keg-only node@22 formula."

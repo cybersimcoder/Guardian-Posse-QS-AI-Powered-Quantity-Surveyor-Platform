@@ -4,6 +4,7 @@ export * from "./public-landing-observations";
 export * from "./rtos-timing-sources";
 export * from "./rtos-timing-receipts";
 export * from "./governance-observer";
+export * from "./public-landing-observations";
 export * from "./recruiting-pocket";
 export * from "./recruiting-staffed";
 export * from "./recruiting-vault";

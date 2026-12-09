@@ -1,0 +1,93 @@
+name: Jacob Windows private QA
+
+on:
+  push:
+    branches: [qa/jacob-windows-x64-private]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Enable long paths for Git checkout
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build Windows x86-64 desktop ZIP
+        run: pnpm --filter @workspace/lsoa-agent run dist:win:x64
+      - name: Verify package and prepare isolated QA handoff
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = 'desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip'
+          $unpacked = Join-Path $env:RUNNER_TEMP 'jacob-package-check'
+          Expand-Archive -LiteralPath $archive -DestinationPath $unpacked
+          node desktop/lsoa-agent/scripts/check-windows-x64-package.mjs $unpacked
+          if ($LASTEXITCODE -ne 0) { throw 'Windows package check failed.' }
+          $launcher = @(Get-ChildItem -LiteralPath $unpacked -Recurse -File -Filter 'Guardian Posse LSOA.exe')
+          if ($launcher.Count -ne 1) { throw 'Expected a single launcher.' }
+          $signature = (Get-AuthenticodeSignature -LiteralPath $launcher[0].FullName).Status.ToString()
+          if ($signature -ne 'NotSigned') { throw "Unexpected QA launcher signature status: $signature" }
+          $sha = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          $bundle = Join-Path $env:RUNNER_TEMP 'Jacob-Windows-x64-QA'
+          $manifest = 'artifacts/api-server/src/data/sovereign-package-manifest.json'
+          foreach ($file in @($archive, $manifest, 'scripts/offline/install-lsoa-windows.ps1')) {
+            $destination = Join-Path $bundle $file
+            New-Item -ItemType Directory -Path (Split-Path $destination) -Force | Out-Null
+            Copy-Item -LiteralPath $file -Destination $destination
+          }
+          # Bind only the isolated copy used for QA. The release registry stays unchanged.
+          $qaManifest = Join-Path $bundle $manifest
+          $data = Get-Content -LiteralPath $qaManifest -Raw | ConvertFrom-Json
+          $component = @($data.components | Where-Object id -eq 'lsoa')
+          if ($component.Count -ne 1) { throw 'Expected one LSOA component.' }
+          $pin = @($component[0].deliveryIntegrity.artifacts | Where-Object { $_.platform -eq 'windows' -and $_.architecture -eq 'x86_64' })
+          if ($pin.Count -ne 1 -or $pin[0].path -cne $archive -or $pin[0].signature.status -ne 'unsigned') {
+            throw 'Unexpected Windows manifest entry.'
+          }
+          $pin[0].sha256 = $sha
+          $data | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $qaManifest -Encoding utf8NoBOM
+          "$sha  $archive" | Set-Content -LiteralPath (Join-Path $bundle 'SHA256SUMS.txt')
+          @"
+          JACOB WINDOWS x86-64 — PRIVATE QA ONLY
+          Source: $env:GITHUB_SHA
+          Build: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID
+          Launcher Authenticode status: $signature
+          No production release, GUI acceptance, or service activation is implied.
+          The manifest in this bundle binds QA bytes only; it is not the release registry.
+          Verify the hash communicated privately by the release owner before running anything.
+          If Windows or organization policy blocks the package, stop; do not bypass it.
+          From the extracted folder, in PowerShell 5.1+ as a standard user:
+            .\scripts\offline\install-lsoa-windows.ps1
+            .\scripts\offline\install-lsoa-windows.ps1 -VerifyInstall
+          Launch from the Start Menu and record startup, local model connectivity, and startup after reboot.
+          Do not use production data or enable SpiderClaw or unattended startup for this test.
+          "@ | Set-Content -LiteralPath (Join-Path $bundle 'READ-ME-FIRST.txt') -Encoding utf8
+          "SOVEREIGN_REPO_ROOT=$bundle" >> $env:GITHUB_ENV
+      - name: Test per-user install against the QA files
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $smoke = Join-Path $env:SOVEREIGN_REPO_ROOT 'scripts/offline/test-install-lsoa-windows-package.ps1'
+          Copy-Item -LiteralPath 'scripts/offline/test-install-lsoa-windows-package.ps1' -Destination $smoke
+          try { & $smoke } finally { Remove-Item -LiteralPath $smoke }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jacob-Windows-x64-PRIVATE-QA
+          path: ${{ runner.temp }}/Jacob-Windows-x64-QA
+          if-no-files-found: error
+          retention-days: 7

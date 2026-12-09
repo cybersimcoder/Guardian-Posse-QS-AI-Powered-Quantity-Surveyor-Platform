@@ -6,7 +6,7 @@ const { MARKER, EFFECTS, digest, validateContract, buildEnvironment, assertEnvir
   verifyDatabaseObservation, evaluateReadiness } = require("./acceptance/contract.cjs");
 const { renderProfileIntent, nativeAdmissionStatus, refuseNativeExecution } = require("./acceptance/profile.cjs");
 const { claimAttempt, classifyCompletion } = require("./acceptance/attempt.cjs");
-const { INPUTS, GUARD, prepareSourceOverlay } = require("./acceptance/source-overlay.cjs");
+const { SOURCE_COMMIT, INPUTS, GUARD, prepareSourceOverlay } = require("./acceptance/source-overlay.cjs");
 const { main } = require("./acceptance/cli.cjs");
 const NOW = Date.parse("2026-11-05T23:00:00.000Z");
 function fixture(t) {
@@ -209,16 +209,54 @@ test("candidate source overlay binds exact preimages without changing the origin
   const root = path.resolve(__dirname, "../..");
   const inputs = Object.fromEntries(Object.keys(INPUTS).map(p => [p, fs.readFileSync(path.join(root, p))]));
   const overlay = prepareSourceOverlay(inputs);
-  assert.equal(overlay.fileInventory.length, 28); assert.equal(overlay.nativeLaunchAuthorized, false);
-  assert.equal(Object.keys(INPUTS).filter(name => name.endsWith("vite.config.ts")).length, 12);
+  assert.equal(Object.keys(INPUTS).length, 13);
+  assert.equal(overlay.fileInventory.length, 26);
+  assert.equal(Object.keys(INPUTS).filter(name => name.endsWith("vite.config.ts")).length, 11);
+  assert.equal(overlay.parentSourceCommit, SOURCE_COMMIT);
+  assert.match(SOURCE_COMMIT, /^[a-f0-9]{40}$/);
+  assert.equal(overlay.status, "PREPARED_NOT_APPLIED_OR_QUALIFIED");
+  assert.equal(overlay.runtimeIntegration, "REFUSAL_ONLY_NATIVE_ADAPTER_UNAVAILABLE");
+  assert.equal(overlay.nativeLaunchAuthorized, false);
+  assert.equal(overlay.productionReady, false);
+  assert.equal(overlay.newSourceCommit, null);
+  const expectedOutputs = Object.keys(INPUTS).flatMap(name =>
+    [name, name.replace(/[^/]+$/, "acceptance-startup-refusal.ts")]).sort();
+  assert.deepEqual(Object.keys(overlay.files).sort(), expectedOutputs);
   for (const [name, original] of Object.entries(inputs)) {
     const output = overlay.files[name].toString();
-    assert.ok(output.startsWith('import "./acceptance-startup-refusal'));
+    assert.ok(output.startsWith(name.endsWith("vite.config.ts")
+      ? 'import "./acceptance-startup-refusal";\n'
+      : 'import "./acceptance-startup-refusal.js";\n'));
     assert.equal(output.slice(output.indexOf("\n") + 1), original.toString());
     assert.ok(fs.readFileSync(path.join(root, name)).equals(original));
+    const guardPath = name.replace(/[^/]+$/, "acceptance-startup-refusal.ts");
+    assert.equal(overlay.files[guardPath].toString(), GUARD);
   }
-  const wrong = { ...inputs, "artifacts/api-server/src/index.ts": Buffer.from("changed") };
-  assert.throws(() => prepareSourceOverlay(wrong), /SOURCE_HASH_MISMATCH/);
+});
+test("source overlay still rejects changed bytes or a non-buffer for every pinned input", () => {
+  const root = path.resolve(__dirname, "../..");
+  const inputs = Object.fromEntries(Object.keys(INPUTS).map(p => [p, fs.readFileSync(path.join(root, p))]));
+  for (const [name, original] of Object.entries(inputs)) {
+    assert.throws(() => prepareSourceOverlay({
+      ...inputs, [name]: Buffer.concat([original, Buffer.from("\n")]),
+    }), /SOURCE_HASH_MISMATCH/, name);
+    assert.throws(() => prepareSourceOverlay({
+      ...inputs, [name]: original.toString(),
+    }), /SOURCE_HASH_MISMATCH/, name);
+  }
+});
+test("source overlay rejects missing inputs and extra retired or unknown entries", () => {
+  const root = path.resolve(__dirname, "../..");
+  const inputs = Object.fromEntries(Object.keys(INPUTS).map(p => [p, fs.readFileSync(path.join(root, p))]));
+  for (const name of Object.keys(INPUTS)) {
+    const missing = { ...inputs };
+    delete missing[name];
+    assert.throws(() => prepareSourceOverlay(missing), /INPUT_SET_MISMATCH/, name);
+  }
+  for (const name of ["artifacts/bfs-recruiter-guide-reference/vite.config.ts", "unknown.ts"])
+    assert.throws(() => prepareSourceOverlay({
+      ...inputs, [name]: Buffer.from("unapproved"),
+    }), /INPUT_SET_MISMATCH/, name);
 });
 test("real ESM fixture refuses before an imported effect for every present acceptance marker", t => {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "acceptance-esm-fixture.")));

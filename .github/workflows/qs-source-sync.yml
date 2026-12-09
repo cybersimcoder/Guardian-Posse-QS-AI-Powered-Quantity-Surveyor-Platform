@@ -28,15 +28,49 @@ jobs:
           cache: pnpm
       - name: Frozen installation without dependency or workspace hooks
         run: pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
+      - name: Deployment profile source contracts
+        run: node --test scripts/vercel/deployment-profile.test.mjs scripts/vercel/topology.test.mjs scripts/vercel/governor-profile.test.mjs scripts/vercel/build-static-site.test.mjs scripts/vercel/customer-publication.test.mjs
+      - name: Resolved dependency security and compatibility contracts
+        run: pnpm run test:security-dependency-policy
+      - name: Unactivated picomatch containment prototype in disposable copies
+        run: node --test scripts/qualification/picomatch-prototype/prototype.test.mjs
+      - name: Offline AUR source bindings including interrupted API observations
+        run: node --test scripts/offline/test-aur-integrity.mjs
+      - name: Key-free offline CM attempt structure and ambiguity checks
+        run: node --test scripts/offline/test-cm-attempts.mjs
+      - name: Prebuilt Hub static serving and build-tool exclusion (source fixtures only)
+        run: node --test scripts/offline/tests/hub-built-web.test.mjs scripts/offline/tests/hub-prebuilt-preflight.test.mjs
+      - name: Dormant customer API and packaging mocked contracts
+        run: node --test artifacts/api-server/src/customer/customer-app.test.mjs artifacts/api-server/src/customer/customer-ingress.test.mjs artifacts/api-server/src/customer/customer-vercel.test.mjs scripts/vercel/customer-function-package.test.mjs scripts/vercel/customer-production-env.test.mjs
+      - name: Isolated Composer API contracts (not production activation)
+        run: node --test artifacts/api-server/src/composer/composer-app.test.mjs artifacts/api-server/src/composer/composer-runtime.test.mjs artifacts/api-server/src/composer/composer-ingress.test.mjs artifacts/api-server/src/composer/composer-vercel.test.mjs scripts/vercel/composer-function-package.test.mjs
+      - name: Isolated Composer disposable PostgreSQL acceptance
+        run: bash scripts/qualification/test-composer-postgres.sh
+      - name: Multi-app production sign-in mocked contracts
+        run: node --experimental-strip-types --test scripts/vercel/multi-app-production-env.test.mjs artifacts/guardian-qs/src/lib/multi-app-production-config.test.mjs
+      - name: Hosted read API and deployment wiring mocked contracts
+        run: node --experimental-strip-types --test scripts/vercel/read-api-deployment.test.mjs artifacts/api-server/src/hosted/read-api/read-api.test.mjs artifacts/api-server/src/hosted/read-api/node-adapter.test.mjs artifacts/api-server/src/hosted/read-api/subscription-expiry.test.mjs artifacts/guardian-qs/src/lib/hosted-read-client.test.mjs artifacts/guardian-qs/src/hooks/use-guardian-fabric.read-api.test.mjs
       - name: Source inventory and export policy
         run: |
           node --test scripts/offline/test-cmmc-knowledge-pilot.mjs
           node --test scripts/offline/production-repository/export-source.test.mjs scripts/offline/production-repository/verify-source.test.mjs scripts/offline/production-repository/build-inventory.test.mjs scripts/offline/production-repository/release-workflow.test.mjs scripts/offline/production-repository/refresh-source-inventory.test.mjs
           node scripts/offline/production-repository/verify-source.mjs .
+      - name: Cloud package, immutable startup policy and publisher trust contracts
+        run: |
+          node --test scripts/cloud/test-cloud-release.mjs scripts/cloud/test-cloud-boot-policy.mjs \
+            scripts/cloud/test-fresh-cloud-preflight.mjs scripts/cloud/test-kms-sign-manifest.mjs \
+            scripts/cloud/test-signing-handoff.mjs scripts/cloud/test-source-routing.mjs scripts/cloud/test-cloud-inventory.mjs \
+            scripts/cloud/test-cloud-browser-auth.mjs
       - name: Shared declarations
+        # Source-only fixtures. Never substitutes for actual Mac signing/notarization.
         run: pnpm run typecheck:libs
       - name: Compile Nucleus SDK before consumer tests
         run: pnpm --filter @guardian-posse/nucleus-sdk run build
+      - name: Mac signing and packaging source regressions
+        run: |
+          python3 -B -m unittest discover -s scripts/offline/core-release/tests -p 'test_*.py'
+          node --test scripts/offline/core-release/tests/*.test.mjs
+          python3 -B scripts/offline/test-operator-manual.py
       - name: Production relay read protocol and Mac installer safeguards
         run: |
           pnpm --filter @workspace/api-server exec vitest run src/services/gpRelayReadClient.test.ts --maxWorkers=1 --no-file-parallelism

@@ -175,7 +175,7 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     expect(screen.getAllByText(/Command/i).length).toBeGreaterThan(0);
   });
 
-  it("clicking the hamburger a second time closes the mobile drawer", () => {
+  it("keeps one named close control in the sticky, opaque drawer header", () => {
     render(<GlobalNav />);
 
     // Open
@@ -184,9 +184,15 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     });
     expect(drawerIsOpen()).toBe(true);
 
-    // The hamburger button's aria-label flips to "Close menu" when open.
+    const drawer = screen.getByTestId("global-nav-mobile-drawer");
+    const close = screen.getByRole("button", { name: /close menu/i });
+    expect(drawer.contains(close)).toBe(true);
+    expect(close.parentElement?.className).toContain("sticky top-0");
+    expect(close.parentElement?.className).toContain("bg-[#050c10]");
+    expect(drawer.className).toContain("bg-[#050c10]");
+    expect(drawer.className).not.toMatch(/bg-\[#050c10\]\//);
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /close menu/i }));
+      fireEvent.click(close);
     });
     expect(drawerIsOpen()).toBe(false);
   });

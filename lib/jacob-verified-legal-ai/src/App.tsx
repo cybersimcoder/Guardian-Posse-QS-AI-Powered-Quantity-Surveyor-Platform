@@ -1,4 +1,5 @@
 import { deviceOperator } from "@/lib/device-mode";
+import { CloudLocalAccountGate, isCloudLocalAccountBuild } from "@workspace/api-client-react";
 import { DeviceAccountNotice } from "@/components/DeviceAccountNotice";
 import { ClerkProvider, SignIn, SignUp, Show } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
@@ -277,7 +278,7 @@ export function DeviceApp() {
 }
 
 function App() {
-  if (deviceOperator) return <DeviceApp />;
+  if (deviceOperator || isCloudLocalAccountBuild()) return <DeviceApp />;
   if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
     <h1 className="text-2xl font-semibold">Verified Legal AI needs cloud login</h1>
     <p>This application's protected legal evidence requires a configured Clerk identity.
@@ -296,4 +297,6 @@ function App() {
   );
 }
 
-export default App;
+export default function CloudReadyApp() {
+  return <CloudLocalAccountGate appName="Verified Legal AI" queryClient={queryClient}><App /></CloudLocalAccountGate>;
+}
