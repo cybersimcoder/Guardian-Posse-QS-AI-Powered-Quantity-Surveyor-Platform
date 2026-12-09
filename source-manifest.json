@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c5b85ee8d0e4cd9067a90e979129f3dbe5b4af69",
+  "workspaceCommit": "a267cc689ef2ad9f9eaf7bb4fcb267438cd5db57",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "47835e82fd84543a04356b4910ed5f0e426b02fdd2269a76594f417d352623c4",
+  "inventorySha256": "15ec8ce134dba6ab9c2127012cbedaf09b94a06c706df4496145fa313177872d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -24015,12 +24015,6 @@
       "sha256": "3d811994a707ff1a46405bbdffbc16a6dde4f45741958d57c94bc14766c8f3c3"
     },
     {
-      "path": "deploy/airgap/out/sbom.spdx.json",
-      "mode": "100644",
-      "bytes": 49311,
-      "sha256": "be1f9512ab225025b69893c8ee22aa00e4ab10fc2f01505216a1508482bf0df0"
-    },
-    {
       "path": "deploy/airgap/README.md",
       "mode": "100644",
       "bytes": 3740,
@@ -25203,6 +25197,18 @@
       "sha256": "8fb1c320ce10e73f86253c64810a2ff86c04c381de2890a6db900c9cecaa3aa4"
     },
     {
+      "path": "docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md",
+      "mode": "100644",
+      "bytes": 7100,
+      "sha256": "c919868035034b677739f9065256e589bc2f9c455fd5cae71c08de1eef58d522"
+    },
+    {
+      "path": "docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md",
+      "mode": "100644",
+      "bytes": 4367,
+      "sha256": "0a338b698e821404d1e3c89bb03de2c07d70995bfb16ad3ef1792b7c98ce1f0c"
+    },
+    {
       "path": "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md",
       "mode": "100644",
       "bytes": 31645,
@@ -25513,12 +25519,6 @@
       "mode": "100644",
       "bytes": 4884,
       "sha256": "b92c323c86fd0650418d59feeb289ff7a97c557cb2a3818bc868e36fc19cd732"
-    },
-    {
-      "path": "docs/offline-edition/macbook-review-source-inventory.json",
-      "mode": "100644",
-      "bytes": 2281806,
-      "sha256": "afee7ea76c62389138e4e75314b778fce2c4950f60379e21e07d78c253846d58"
     },
     {
       "path": "docs/offline-edition/MACOS_APP.md",
@@ -58385,8 +58385,8 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 9710,
-      "sha256": "b82e1982e0f09fe5058ee165f35550547c1b356590975b2fa48daaf96c60a694"
+      "bytes": 11191,
+      "sha256": "aeab422755ae4745649c0f3a5ca5923fe4325d6490e606c391293d22fa8ce879"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",
