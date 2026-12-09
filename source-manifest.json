@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e8be490d3f9181ec2882e8b7ec0493f566f66b73",
+  "workspaceCommit": "c56a7eb100b64367a1cc541b3619d5e76bead068",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "1d7d08a78c4e3529b435563e2281c5dc6f5d0cd0e450a310ea1aabebec21892f",
+  "inventorySha256": "55944b847f2cfc6f4b91985ffde95559912266b93950b7c9317e7e824e06f892",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18923,8 +18923,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/CybersecurityResponses.test.tsx",
       "mode": "100644",
-      "bytes": 2038,
-      "sha256": "338056051e6963209db864d25032aba383c20c43c43314310fc08a8b9e6a9ce0"
+      "bytes": 1999,
+      "sha256": "0220495c91282c4ea6dc1373b2261630734f521c7cba70474c9d8eb3c1f54124"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/dashboard.local-admin.test.tsx",
@@ -19493,8 +19493,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.links.test.ts",
       "mode": "100644",
-      "bytes": 3637,
-      "sha256": "e8d0a844ed05e088bb18352f21d4a3ad7b5a0c7a4ec4e537c22758b527d7024c"
+      "bytes": 3645,
+      "sha256": "e08e83f61a2e3b117024a01ea42e6821c6e6191b2b825cae50e77b029d4eeabf"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/Products.readiness.test.tsx",
@@ -56591,8 +56591,8 @@
     {
       "path": "scripts/offline/core-release/tests/locked-workspace-plan.test.mjs",
       "mode": "100644",
-      "bytes": 14480,
-      "sha256": "b1b612b3708f75fe7ee4d82e3c892cea3d11afa401d73cd203a572932954261f"
+      "bytes": 14354,
+      "sha256": "afcfa71ff9edc8387f21e62142d3fef69a73f2843fc0aa2d2ba840ca63515bd5"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-signing-follow-on.test.mjs",
@@ -56605,6 +56605,12 @@
       "mode": "100644",
       "bytes": 5512,
       "sha256": "64de85e7487dbea03ff85cadfdd433704f2bb8b242acbbb04c467e5a69c21ed3"
+    },
+    {
+      "path": "scripts/offline/core-release/tests/pnpm-fixture-tool.mjs",
+      "mode": "100644",
+      "bytes": 1012,
+      "sha256": "9f584306b4d65382015bb982253e815aff4f8a0000078071518ef385e23b50b2"
     },
     {
       "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",

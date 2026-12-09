@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { resolvePnpmFixtureTool } from "./pnpm-fixture-tool.mjs";
 import os from "node:os";
 import http from "node:http";
 import { execFileSync } from "node:child_process";
@@ -76,11 +77,7 @@ test("invalid scope, paths and implicit fetch choices are refused", () => {
 
 // Required fixture prerequisite, not an optional skipped regression.
 function qualifiedFixtureTool() {
-  const bin = execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim();
-  const version = execFileSync(bin, ["--version"], { encoding: "utf8" }).trim();
-  assert.equal(version, "10.26.1",
-    "This regression requires existing pnpm 10.26.1; do not silently skip it.");
-  return bin;
+  return resolvePnpmFixtureTool(execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim());
 }
 
 async function registryFixture(t) {
