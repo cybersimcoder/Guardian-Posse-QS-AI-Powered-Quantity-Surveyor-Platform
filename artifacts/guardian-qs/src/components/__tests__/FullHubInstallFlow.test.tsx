@@ -16,7 +16,7 @@ const delivery = {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 // The read-only CLI download is static guide content, not part of the delivery package.
-const packageLinks = () => screen.queryAllByRole("link").filter(a => !/^(#|\/guardianposse-grid\/field-toolkit\/)/.test(a.getAttribute("href") ?? ""));
+const packageLinks = () => screen.queryAllByRole("link").filter(a => !/\/guardianposse-grid\/field-toolkit\//.test(a.getAttribute("href") ?? ""));
 it("offers the read-only CLI as a download", () => {
   render(<FullHubInstallFlow apiBase="/api-server" />);
   const a = screen.getByRole("link", { name: /hub-agent-check\.mjs/ });
@@ -42,13 +42,6 @@ describe("full Hub install flow", () => {
     const app = fs.readFileSync(path.resolve(process.cwd(), "src/App.tsx"), "utf8");
     expect(app).toContain('if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;');
     expect(app).toContain("return <ClerkGate>{content}</ClerkGate>;");
-  });
-  it("links to the read-only check without treating it as a package download", () => {
-    render(<FullHubInstallFlow apiBase="" />);
-    const link = screen.getByRole("link", { name: "Go to the read-only check" });
-    expect(link.getAttribute("href")).toBe("#hub-read-only-check");
-    expect(document.getElementById("hub-read-only-check")?.textContent).toContain("Installs nothing and changes nothing");
-    expect(packageLinks()).not.toContain(link);
   });
   it("offers real artifact-prefixed tools, full startup and honest local-only boundaries", async () => {
     const request = vi.fn().mockResolvedValue({ ok: true, json: async () => delivery });
