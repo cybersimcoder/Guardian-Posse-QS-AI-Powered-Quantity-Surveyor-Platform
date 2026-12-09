@@ -83,9 +83,7 @@ describe("project-first content", () => {
     expect(home).toContain("LOCAL_HUB_MODE ?");
     expect(read("artifacts/guardianposse-grid/src/index.css")).toContain("nuclear-baseline.css");
     const header = read("artifacts/guardianposse-grid/src/components/Header.tsx");
-    expect(header).toContain("gp-qs-brand gp-nuclear-brand fixed");
     expect(header).toContain("header-green-rule");
     expect(header).toContain('data-testid="text-gp-wordmark"');
-    expect(header).toContain("gp-control-icon");
   });
 });

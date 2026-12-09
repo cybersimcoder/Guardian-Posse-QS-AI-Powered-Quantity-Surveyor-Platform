@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "bc71ca1be9aeee815c128d5dbe903cfb2f740e05",
+  "workspaceCommit": "7189a124a1d4d58708980ff5520a088b79bdd3c2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "dda768758621bc3895c2bdcf675407176ec56c2449f9fad13b2f4958d135592f",
+  "inventorySha256": "d6cf37d998e59cee842d03e93f84ab284fb2ee6e939e234d532cd33b6c788cc2",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -21299,8 +21299,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandBaseline.test.ts",
       "mode": "100644",
-      "bytes": 5374,
-      "sha256": "5ed1ec32b5ff2ea55e3458999d79dff1c23a0cb2aecf0d7a02f81d82dbfec97d"
+      "bytes": 5257,
+      "sha256": "cb802684c6e1349b89b90265630ce6442c4634843b53139bcfa9ed3bfd5084f1"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandContrast.test.ts",
@@ -24311,8 +24311,8 @@
     {
       "path": "desktop/lsoa-agent/package.json",
       "mode": "100644",
-      "bytes": 2332,
-      "sha256": "afbe72b96282930ce6022c126a251133e28541c9c10eebeab300062b0fc9a5e0"
+      "bytes": 2469,
+      "sha256": "cf02027c61a959f1ec60b53ead574ac9a559a2718c2ae740bfce34b91b187f25"
     },
     {
       "path": "desktop/lsoa-agent/README.md",
@@ -62687,8 +62687,8 @@
     {
       "path": "scripts/vercel/customer-production-env.test.mjs",
       "mode": "100644",
-      "bytes": 4917,
-      "sha256": "7acc6ea07023b6d37d18ee7b9e37e29f806cd32ecf194bb1ca3dfc282f1cb0c0"
+      "bytes": 4686,
+      "sha256": "edf4d9d0822bb4267a7ac4be148c1141c4d1d2d01a54bb2b6680b9142a10911b"
     },
     {
       "path": "scripts/vercel/customer-publication-policy.json",

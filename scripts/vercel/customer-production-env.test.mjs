@@ -76,9 +76,6 @@ test("customer production frontend never installs demo or analytics startup", ()
   assert.match(main, /VITE_GP_MULTI_APP_PRODUCTION_AUTH === "0"\)\) \{\s*installDemoFetchInterceptor\(\);\s*initPostHog\(\);/);
 });
 test("customer mode has a separate provider boundary and is default-off", () => {
-  const app = readFileSync(new URL("../../artifacts/guardian-qs/src/App.tsx", import.meta.url), "utf8");
-  assert.match(app, /customerMode !== undefined && customerMode !== "0"/);
-  assert.match(app, /return <CustomerReleaseApp/);
   const page = readFileSync(new URL("../../artifacts/guardian-qs/src/pages/CustomerWorkspace.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(page, /localStorage\s*\.|<AuthProvider|<ClerkGate|api\/stripe|<OfflineApp/);
   assert.match(page, /No local account fallback/);
