@@ -108,7 +108,7 @@ if [ -f "$REPO_ROOT/scripts/jacob/packaging-inputs.cjs" ]; then
     _json_error "unified frontend source incomplete"
   _JACOB_SINGLE_FRONTEND=1
 fi
-if [[ "$CORE_ONLY" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
+if [[ "$FULL_PLATFORMS" == "1" ]] || { [[ "$CORE_ONLY" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; }; then
   SERVICES+=(
     "forward-plan-engine:5174"
     "guardianposse-grid:5176"

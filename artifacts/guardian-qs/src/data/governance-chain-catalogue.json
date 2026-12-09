@@ -42,6 +42,45 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:AccreditationMatrix",
+      "name": "Accreditation Matrix — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/accreditation",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AccreditationMatrix",
+      "source": "artifacts/guardianposse-grid/src/pages/AccreditationMatrix.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AcousticSensorReceipt",
+      "name": "Acoustic Sensor Receipt — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/acoustic-sensor-receipt",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AcousticSensorReceipt",
+      "source": "artifacts/guardianposse-grid/src/pages/AcousticSensorReceipt.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AcousticUltrasoundChain",
+      "name": "Acoustic Ultrasound Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/acoustic-ultrasound-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AcousticUltrasoundChain",
+      "source": "artifacts/guardianposse-grid/src/pages/AcousticUltrasoundChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:AdversarialBehaviorMonitor",
       "name": "Adversarial Behavior Monitor",
       "path": "/abm-dashboard",
@@ -81,6 +120,175 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:AiExplainabilityChain",
+      "name": "Ai Explainability Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-explainability-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiExplainabilityChain",
+      "source": "artifacts/guardianposse-grid/src/pages/AiExplainabilityChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovGraphicA",
+      "name": "Ai Gov Graphic A — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-gov-graphic-a",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovGraphicA",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovGraphicA.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovGraphicB",
+      "name": "Ai Gov Graphic B — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-gov-graphic-b",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovGraphicB",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovGraphicB.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovGraphicC",
+      "name": "Ai Gov Graphic C — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-gov-graphic-c",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovGraphicC",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovGraphicC.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovKernel",
+      "name": "Ai Gov Kernel — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governance-kernel",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovKernel",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovKernel.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernanceChain",
+      "name": "Ai Governance Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governance-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernanceChain",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernanceChain.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernanceContinuity",
+      "name": "Ai Governance Continuity — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governance-continuity",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernanceContinuity",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernanceContinuity.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernancePentest",
+      "name": "Ai Governance Pentest — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governance-pentest",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernancePentest",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernancePentest.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernanceRoadmap",
+      "name": "Ai Governance Roadmap — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governance-roadmap",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernanceRoadmap",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernanceRoadmap.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGoverner",
+      "name": "Ai Governer — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governer",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGoverner",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGoverner.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernerCodec",
+      "name": "Ai Governer Codec — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governed-compression",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernerCodec",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernerCodec.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernerCyber",
+      "name": "Ai Governer Cyber — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governer-cyber",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernerCyber",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernerCyber.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernerRtos",
+      "name": "Ai Governer Rtos — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/aigoverner-rtos",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernerRtos",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernerRtos.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:AIGoverner",
       "name": "AI Governor",
       "path": "/ai-governer",
@@ -91,6 +299,58 @@
       "category": "governance",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiGovernorHub",
+      "name": "Ai Governor Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-governor",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiGovernorHub",
+      "source": "artifacts/guardianposse-grid/src/pages/AiGovernorHub.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiIncidentChain",
+      "name": "Ai Incident Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-incident-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiIncidentChain",
+      "source": "artifacts/guardianposse-grid/src/pages/AiIncidentChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiInferenceGovernance",
+      "name": "Ai Inference Governance — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-inference-governance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiInferenceGovernance",
+      "source": "artifacts/guardianposse-grid/src/pages/AiInferenceGovernance.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AiProcurementChain",
+      "name": "Ai Procurement Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ai-procurement-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AiProcurementChain",
+      "source": "artifacts/guardianposse-grid/src/pages/AiProcurementChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -120,6 +380,45 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:AirSeaEvidenceFusionReceipt",
+      "name": "Air Sea Evidence Fusion Receipt — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/air-sea-evidence-fusion",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AirSeaEvidenceFusionReceipt",
+      "source": "artifacts/guardianposse-grid/src/pages/AirSeaEvidenceFusionReceipt.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AisTrackIntegrity",
+      "name": "Ais Track Integrity — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/ais-track-integrity",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AisTrackIntegrity",
+      "source": "artifacts/guardianposse-grid/src/pages/AisTrackIntegrity.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:AlaraDoseChain",
+      "name": "Alara Dose Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/alara-dose-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AlaraDoseChain",
+      "source": "artifacts/guardianposse-grid/src/pages/AlaraDoseChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:ArcCertification",
       "name": "Arc Certification",
       "path": "/arc-certification",
@@ -143,6 +442,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ArtailsBridge",
+      "name": "Artails Bridge — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/artrails-bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ArtailsBridge",
+      "source": "artifacts/guardianposse-grid/src/pages/ArtailsBridge.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -185,6 +497,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:AutonomousVehicle",
+      "name": "Autonomous Vehicle — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/av-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "AutonomousVehicle",
+      "source": "artifacts/guardianposse-grid/src/pages/AutonomousVehicle.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:BciChain",
       "name": "Bci Chain",
       "path": "/bci-chain",
@@ -208,6 +533,45 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:BridgeChain",
+      "name": "Bridge Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/bridge-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "BridgeChain",
+      "source": "artifacts/guardianposse-grid/src/pages/BridgeChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:BridgeDemo",
+      "name": "Bridge Demo — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "BridgeDemo",
+      "source": "artifacts/guardianposse-grid/src/pages/BridgeDemo.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:BrownAiFde",
+      "name": "Brown Ai Fde — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/brown-ai-fde",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "BrownAiFde",
+      "source": "artifacts/guardianposse-grid/src/pages/BrownAiFde.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -237,6 +601,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:BvlosChain",
+      "name": "Bvlos Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/bvlos-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "BvlosChain",
+      "source": "artifacts/guardianposse-grid/src/pages/BvlosChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:C2EdgeHub",
       "name": "C2 Edge Hub",
       "path": "/c2edge-hub",
@@ -247,6 +624,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:C2LinkIntelligence",
+      "name": "C2 Link Intelligence — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/c2-link-intelligence",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "C2LinkIntelligence",
+      "source": "artifacts/guardianposse-grid/src/pages/C2LinkIntelligence.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -263,6 +653,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:ChainEvidenceExplorer",
+      "name": "Chain Evidence Explorer — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/chain-evidence",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ChainEvidenceExplorer",
+      "source": "artifacts/guardianposse-grid/src/pages/ChainEvidenceExplorer.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:CiedChain",
       "name": "Cied Chain",
       "path": "/cied-chain",
@@ -273,6 +676,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:CivilianRelayAuth",
+      "name": "Civilian Relay Auth — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/civilian-relay-auth",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CivilianRelayAuth",
+      "source": "artifacts/guardianposse-grid/src/pages/CivilianRelayAuth.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -328,6 +744,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:CmmcReadiness",
+      "name": "Cmmc Readiness — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/cmmc",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CmmcReadiness",
+      "source": "artifacts/guardianposse-grid/src/pages/CmmcReadiness.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:CodeSearcherBridge",
       "name": "Code Searcher Bridge",
       "path": "/codesearcher-bridge",
@@ -341,6 +770,71 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:CodecSovereignty",
+      "name": "Codec Sovereignty — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/codec-sovereignty",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CodecSovereignty",
+      "source": "artifacts/guardianposse-grid/src/pages/CodecSovereignty.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ColoradoRiver",
+      "name": "Colorado River — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/colorado-river-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ColoradoRiver",
+      "source": "artifacts/guardianposse-grid/src/pages/ColoradoRiver.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:CommsChainHub",
+      "name": "Comms Chain Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/comms-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CommsChainHub",
+      "source": "artifacts/guardianposse-grid/src/pages/CommsChainHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ComplianceConsole",
+      "name": "Compliance Console — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/compliance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ComplianceConsole",
+      "source": "artifacts/guardianposse-grid/src/pages/ComplianceConsole.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ComplianceHub",
+      "name": "Compliance Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/compliance-hub",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ComplianceHub",
+      "source": "artifacts/guardianposse-grid/src/pages/ComplianceHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:ComplianceManagementGateway",
       "name": "Compliance Management Gateway",
       "path": "/cmg-dashboard",
@@ -351,6 +845,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ContinuousAto",
+      "name": "Continuous Ato — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/continuous-ato",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ContinuousAto",
+      "source": "artifacts/guardianposse-grid/src/pages/ContinuousAto.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -393,6 +900,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:CrossSiteLineageImprint",
+      "name": "Cross Site Lineage Imprint — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/cross-site-lineage-imprint",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CrossSiteLineageImprint",
+      "source": "artifacts/guardianposse-grid/src/pages/CrossSiteLineageImprint.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:CrtaCertificates",
       "name": "Crta Certificates",
       "path": "/crta-certificates",
@@ -416,6 +936,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:CyberAiGovernance",
+      "name": "Cyber Ai Governance — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/cyber-ai-governance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "CyberAiGovernance",
+      "source": "artifacts/guardianposse-grid/src/pages/CyberAiGovernance.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -470,6 +1003,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:DarkMissionReceipt",
+      "name": "Dark Mission Receipt — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/dark-mission-receipt",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "DarkMissionReceipt",
+      "source": "artifacts/guardianposse-grid/src/pages/DarkMissionReceipt.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -603,6 +1149,45 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:DroneOpsHub",
+      "name": "Drone Ops Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/drone-ops",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "DroneOpsHub",
+      "source": "artifacts/guardianposse-grid/src/pages/DroneOpsHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:DroneSwarm",
+      "name": "Drone Swarm — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/drone-swarm",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "DroneSwarm",
+      "source": "artifacts/guardianposse-grid/src/pages/DroneSwarm.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:Drones",
+      "name": "Drones — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/drones",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "Drones",
+      "source": "artifacts/guardianposse-grid/src/pages/Drones.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:EdgeIntelligenceAggregator",
       "name": "Edge Intelligence Aggregator",
       "path": "/eia-dashboard",
@@ -681,6 +1266,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:ExecDeck",
+      "name": "Exec Deck — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/exec-deck",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ExecDeck",
+      "source": "artifacts/guardianposse-grid/src/pages/ExecDeck.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "ai-governance-evidence:ExecutiveReport",
       "name": "Executive Report — AI Governance Evidence",
       "path": "/ai-governance-evidence/executive-report",
@@ -746,6 +1344,45 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:FoodSafetyChain",
+      "name": "Food Safety Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/food-safety-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "FoodSafetyChain",
+      "source": "artifacts/guardianposse-grid/src/pages/FoodSafetyChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:FullChainAudit",
+      "name": "Full Chain Audit — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/full-chain-audit",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "FullChainAudit",
+      "source": "artifacts/guardianposse-grid/src/pages/FullChainAudit.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:GovernanceCoherence",
+      "name": "Governance Coherence — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/governance-coherence",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "GovernanceCoherence",
+      "source": "artifacts/guardianposse-grid/src/pages/GovernanceCoherence.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:GovrndCouncilHub",
       "name": "Governance Council",
       "path": "/govrnd-council",
@@ -785,6 +1422,45 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:GovernanceSpine",
+      "name": "Governance Spine — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/governance-spine",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "GovernanceSpine",
+      "source": "artifacts/guardianposse-grid/src/pages/GovernanceSpine.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:GovernedDistribution",
+      "name": "Governed Distribution — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/governed-distribution",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "GovernedDistribution",
+      "source": "artifacts/guardianposse-grid/src/pages/GovernedDistribution.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:GovernedEvidenceChain",
+      "name": "Governed Evidence Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/governed-evidence-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "GovernedEvidenceChain",
+      "source": "artifacts/guardianposse-grid/src/pages/GovernedEvidenceChain.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "verified-legal-ai:GovernerBridge",
       "name": "Governer Bridge — Verified Legal AI",
       "path": "/verified-legal-ai/governer-bridge",
@@ -808,6 +1484,32 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:GpNuclearRtos",
+      "name": "Gp Nuclear Rtos — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/gpnuclear-rtos",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "GpNuclearRtos",
+      "source": "artifacts/guardianposse-grid/src/pages/GpNuclearRtos.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:GpRtosCore",
+      "name": "Gp Rtos Core — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/gp-rtos",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "GpRtosCore",
+      "source": "artifacts/guardianposse-grid/src/pages/GpRtosCore.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -967,6 +1669,58 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:HumanoidBridge",
+      "name": "Humanoid Bridge — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-humanoid-bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "HumanoidBridge",
+      "source": "artifacts/guardianposse-grid/src/pages/HumanoidBridge.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:HumanoidGovernance",
+      "name": "Humanoid Governance — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-humanoid-governance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "HumanoidGovernance",
+      "source": "artifacts/guardianposse-grid/src/pages/HumanoidGovernance.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:HumanoidRobot",
+      "name": "Humanoid Robot — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-humanoid",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "HumanoidRobot",
+      "source": "artifacts/guardianposse-grid/src/pages/HumanoidRobot.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:HumanoidRobotSpec",
+      "name": "Humanoid Robot Spec — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-humanoid-spec",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "HumanoidRobotSpec",
+      "source": "artifacts/guardianposse-grid/src/pages/HumanoidRobotSpec.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:IdentityAccessGovernance",
       "name": "Identity Access Governance",
       "path": "/idm-dashboard",
@@ -1003,6 +1757,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:InferenceCrta",
+      "name": "Inference Crta — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/inference-crta",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "InferenceCrta",
+      "source": "artifacts/guardianposse-grid/src/pages/InferenceCrta.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1045,6 +1812,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:InstallerPiPage",
+      "name": "Installer Pi Page — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/installer-pi",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "InstallerPiPage",
+      "source": "artifacts/guardianposse-grid/src/pages/InstallerPiPage.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "ai-governance-evidence:Iso27001Evidence",
       "name": "Iso27001 Evidence — AI Governance Evidence",
       "path": "/ai-governance-evidence/iso-27001",
@@ -1084,6 +1864,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:LaserPhotonics",
+      "name": "Laser Photonics — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/laser-photonics",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LaserPhotonics",
+      "source": "artifacts/guardianposse-grid/src/pages/LaserPhotonics.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "kojie-tools:LaserPhotonics",
       "name": "Laser Photonics — Kojie Nuclear Tools",
       "path": "/kojie-tools/laser-photonics",
@@ -1097,6 +1890,32 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:LawComplianceBridge",
+      "name": "Law Compliance Bridge — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/law-compliance-bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LawComplianceBridge",
+      "source": "artifacts/guardianposse-grid/src/pages/LawComplianceBridge.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:Layer2TopologyForensics",
+      "name": "Layer2 Topology Forensics — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/layer2-topology-forensics",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "Layer2TopologyForensics",
+      "source": "artifacts/guardianposse-grid/src/pages/Layer2TopologyForensics.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "verified-legal-ai:Legal",
       "name": "Legal — Verified Legal AI",
       "path": "/verified-legal-ai/legal",
@@ -1104,6 +1923,32 @@
       "routeTemplates": [],
       "component": "Legal",
       "source": "artifacts/verified-legal-ai/src/pages/Legal.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:LinacOpticalLab",
+      "name": "Linac Optical Lab — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/linac",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LinacOpticalLab",
+      "source": "artifacts/guardianposse-grid/src/pages/LinacOpticalLab.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:LivePipeline",
+      "name": "Live Pipeline — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pipeline",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LivePipeline",
+      "source": "artifacts/guardianposse-grid/src/pages/LivePipeline.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -1149,6 +1994,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:LocalTrainingGovernance",
+      "name": "Local Training Governance — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/local-training-governance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LocalTrainingGovernance",
+      "source": "artifacts/guardianposse-grid/src/pages/LocalTrainingGovernance.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:LogAggPage",
       "name": "Log Agg Page",
       "path": "/log-agg",
@@ -1162,6 +2020,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:LogAggregationSuite",
+      "name": "Log Aggregation Suite — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/log-aggregation-suite",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LogAggregationSuite",
+      "source": "artifacts/guardianposse-grid/src/pages/LogAggregationSuite.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:LootCaptures",
       "name": "Loot Captures",
       "path": "/loot",
@@ -1172,6 +2043,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:LootViewer",
+      "name": "Loot Viewer — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/loot-viewer",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "LootViewer",
+      "source": "artifacts/guardianposse-grid/src/pages/LootViewer.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1198,6 +2082,84 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:Maritime",
+      "name": "Maritime — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/maritime",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "Maritime",
+      "source": "artifacts/guardianposse-grid/src/pages/Maritime.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:MaritimeChain",
+      "name": "Maritime Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/maritime-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "MaritimeChain",
+      "source": "artifacts/guardianposse-grid/src/pages/MaritimeChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:MaritimeMeshRelay",
+      "name": "Maritime Mesh Relay — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/maritime-mesh-relay",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "MaritimeMeshRelay",
+      "source": "artifacts/guardianposse-grid/src/pages/MaritimeMeshRelay.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:MaritimeOpsHub",
+      "name": "Maritime Ops Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/maritime-ops",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "MaritimeOpsHub",
+      "source": "artifacts/guardianposse-grid/src/pages/MaritimeOpsHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:MedicalDevice",
+      "name": "Medical Device — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/medical-device-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "MedicalDevice",
+      "source": "artifacts/guardianposse-grid/src/pages/MedicalDevice.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ModelDriftChain",
+      "name": "Model Drift Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/model-drift-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ModelDriftChain",
+      "source": "artifacts/guardianposse-grid/src/pages/ModelDriftChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1266,6 +2228,409 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:NuclearCap",
+      "name": "Nuclear Cap — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nuclear-cap",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NuclearCap",
+      "source": "artifacts/guardianposse-grid/src/pages/NuclearCap.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NuclearOpsHub",
+      "name": "Nuclear Ops Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nuclear-ops",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NuclearOpsHub",
+      "source": "artifacts/guardianposse-grid/src/pages/NuclearOpsHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NuclearRtosSecurity",
+      "name": "Nuclear Rtos Security — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nuclear-rtos-security",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NuclearRtosSecurity",
+      "source": "artifacts/guardianposse-grid/src/pages/NuclearRtosSecurity.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NuclearTelemetry",
+      "name": "Nuclear Telemetry — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nuclear-telemetry",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NuclearTelemetry",
+      "source": "artifacts/guardianposse-grid/src/pages/NuclearTelemetry.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NuclearWaterWells",
+      "name": "Nuclear Water Wells — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nuclear-water-wells",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NuclearWaterWells",
+      "source": "artifacts/guardianposse-grid/src/pages/NuclearWaterWells.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusAiGovernerRtos",
+      "name": "Nucleus Ai Governer Rtos — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-aigoverner-rtos",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusAiGovernerRtos",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusAiGovernerRtos.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusAiIntegrity",
+      "name": "Nucleus Ai Integrity — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-ai-integrity",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusAiIntegrity",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusAiIntegrity.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusC2Deploy",
+      "name": "Nucleus C2 Deploy — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-c2-deploy",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusC2Deploy",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusC2Deploy.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusCiGov",
+      "name": "Nucleus Ci Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-ci-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusCiGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusCiGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusCodec",
+      "name": "Nucleus Codec — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-codec",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusCodec",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusCodec.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusCodecGov",
+      "name": "Nucleus Codec Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-codec-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusCodecGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusCodecGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusCodecTelemetry",
+      "name": "Nucleus Codec Telemetry — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-telemetry",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusCodecTelemetry",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusTelemetry.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusCompression",
+      "name": "Nucleus Compression — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-compression",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusCompression",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusCompression.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusContinuousGov",
+      "name": "Nucleus Continuous Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-continuous-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusContinuousGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusContinuousGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusCybersecurity",
+      "name": "Nucleus Cybersecurity — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-cybersecurity",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusCybersecurity",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusCybersecurity.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusDeploymentEvidence",
+      "name": "Nucleus Deployment Evidence — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-deployment",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusDeploymentEvidence",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusDeploymentEvidence.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusEmbeddedAi",
+      "name": "Nucleus Embedded Ai — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-embedded-ai",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusEmbeddedAi",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusEmbeddedAi.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusFieldTopology",
+      "name": "Nucleus Field Topology — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-field-topology",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusFieldTopology",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusFieldTopology.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusFirstUseCase",
+      "name": "Nucleus First Use Case — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/verigate-first-use-case",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusFirstUseCase",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusFirstUseCase.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusHowItWorks",
+      "name": "Nucleus How It Works — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-how-it-works",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusHowItWorks",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusHowItWorks.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusHumanOversight",
+      "name": "Nucleus Human Oversight — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-human-oversight",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusHumanOversight",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusHumanOversight.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusImageGov",
+      "name": "Nucleus Image Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-image-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusImageGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusImageGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusLlmGovernance",
+      "name": "Nucleus Llm Governance — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-llm-governance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusLlmGovernance",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusLlmGovernance.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusLocalAgent",
+      "name": "Nucleus Local Agent — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-local-agent",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusLocalAgent",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusLocalAgent.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusMultiAgent",
+      "name": "Nucleus Multi Agent — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-multi-agent",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusMultiAgent",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusMultiAgent.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusNuclearRtos",
+      "name": "Nucleus Nuclear Rtos — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-nuclear-rtos",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusNuclearRtos",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusNuclearRtos.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusOtComplyBridge",
+      "name": "Nucleus Ot Comply Bridge — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-otcomply-bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusOtComplyBridge",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusOtComplyBridge.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusPostQuantum",
+      "name": "Nucleus Post Quantum — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-post-quantum",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusPostQuantum",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusPostQuantum.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusRecoverySupply",
+      "name": "Nucleus Recovery Supply — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-recovery-supply",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusRecoverySupply",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusRecoverySupply.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusRetroGov",
+      "name": "Nucleus Retro Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-retro-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusRetroGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusRetroGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusRtosSdk",
+      "name": "Nucleus Rtos Sdk — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-rtos-sdk",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusRtosSdk",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusRtosSdk.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:NucleusKissSuite",
       "name": "Nucleus Suite",
       "path": "/nucleus-kiss-suite",
@@ -1276,6 +2641,127 @@
       "category": "runtime",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusTelemetry",
+      "name": "Nucleus Telemetry — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-telemetry",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusTelemetry",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusTelemetry.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusTestbed",
+      "name": "Nucleus Testbed — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-testbed",
+      "aliases": [
+        "/guardianposse-grid/nucleus-testbed"
+      ],
+      "routeTemplates": [],
+      "component": "NucleusTestbed",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusTestbed.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusVideoCodec",
+      "name": "Nucleus Video Codec — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-video-codec",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusVideoCodec",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusVideoCodec.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusVrDomainGov",
+      "name": "Nucleus Vr Domain Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-vr-domain-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusVrDomainGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusVrDomainGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusWatchdogGov",
+      "name": "Nucleus Watchdog Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-watchdog-gov",
+      "aliases": [
+        "/guardianposse-grid/watchdog-governance"
+      ],
+      "routeTemplates": [],
+      "component": "NucleusWatchdogGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusWatchdogGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:NucleusZeroclawGov",
+      "name": "Nucleus Zeroclaw Gov — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/nucleus-zeroclaw-gov",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "NucleusZeroclawGov",
+      "source": "artifacts/guardianposse-grid/src/pages/NucleusZeroclawGov.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:OfflineBusinessOps",
+      "name": "Offline Business Ops — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/offline-business-ops",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "OfflineBusinessOps",
+      "source": "artifacts/guardianposse-grid/src/pages/OfflineBusinessOps.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:OfflineComplianceChain",
+      "name": "Offline Compliance Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/offline-compliance-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "OfflineComplianceChain",
+      "source": "artifacts/guardianposse-grid/src/pages/OfflineComplianceChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:OnPremAiInference",
+      "name": "On Prem Ai Inference — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/on-prem-ai-inference",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "OnPremAiInference",
+      "source": "artifacts/guardianposse-grid/src/pages/OnPremAiInference.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1292,6 +2778,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:OperatorTestimonyReceipt",
+      "name": "Operator Testimony Receipt — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/operator-testimony-receipt",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "OperatorTestimonyReceipt",
+      "source": "artifacts/guardianposse-grid/src/pages/OperatorTestimonyReceipt.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:OperatorThreatWatch",
       "name": "Operator Threat Watch",
       "path": "/otw-dashboard",
@@ -1305,6 +2804,32 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:OrbitalReconvergence",
+      "name": "Orbital Reconvergence — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/orbital-reconvergence",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "OrbitalReconvergence",
+      "source": "artifacts/guardianposse-grid/src/pages/OrbitalReconvergence.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PatentWall",
+      "name": "Patent Wall — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/patent-wall",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PatentWall",
+      "source": "artifacts/guardianposse-grid/src/pages/PatentWall.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "ai-governance-evidence:PciDssEvidence",
       "name": "Pci Dss Evidence — AI Governance Evidence",
       "path": "/ai-governance-evidence/pci-dss",
@@ -1313,6 +2838,19 @@
       "component": "PciDssEvidence",
       "source": "artifacts/ai-governance-evidence/src/pages/PciDssEvidence.tsx",
       "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PcmCalculators",
+      "name": "Pcm Calculators — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-calculators",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PcmCalculators",
+      "source": "artifacts/guardianposse-grid/src/pages/PcmCalculators.tsx",
+      "category": "runtime",
       "evidenceBasis": "source-reference",
       "external": true,
       "requiresContext": false
@@ -1331,6 +2869,19 @@
       "evidenceBasis": "source-reference",
       "external": false,
       "requiresContext": true
+    },
+    {
+      "id": "guardianposse-grid:PcmCybersecurity",
+      "name": "Pcm Cybersecurity — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-cybersecurity",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PcmCybersecurity",
+      "source": "artifacts/guardianposse-grid/src/pages/PcmCybersecurity.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
     },
     {
       "id": "kojie-tools:PcmEvidenceConnector",
@@ -1402,6 +2953,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:PersonalHubNetworking",
+      "name": "Personal Hub Networking — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/personal-hub-networking",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PersonalHubNetworking",
+      "source": "artifacts/guardianposse-grid/src/pages/PersonalHubNetworking.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:PhishingHumanThreat",
       "name": "Phishing Human Threat",
       "path": "/pht-dashboard",
@@ -1443,6 +3007,32 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:PiFleetDashboard",
+      "name": "Pi Fleet Dashboard — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pi-fleet",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PiFleetDashboard",
+      "source": "artifacts/guardianposse-grid/src/pages/PiFleetDashboard.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "sovereign-wl-composer:PiFleetPage",
+      "name": "Pi Fleet Page — Sovereign WL Composer",
+      "path": "/sovereign-wl-composer/pi-fleet",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PiFleetPage",
+      "source": "artifacts/sovereign-wl-composer/src/pages/pi-fleet.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:PiIdentityAttestationPanel",
       "name": "Pi Identity Attestation Panel",
       "path": "/pi-identity-attestation",
@@ -1469,6 +3059,32 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:PiUpgrades",
+      "name": "Pi Upgrades — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pi-upgrades",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PiUpgrades",
+      "source": "artifacts/guardianposse-grid/src/pages/PiUpgrades.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PipelineLeakChain",
+      "name": "Pipeline Leak Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pipeline-leak-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PipelineLeakChain",
+      "source": "artifacts/guardianposse-grid/src/pages/PipelineLeakChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-crm:PlatformAlignment",
       "name": "Platform Alignment — Guardian CRM",
       "path": "/guardian-crm/platform-alignment",
@@ -1476,6 +3092,32 @@
       "routeTemplates": [],
       "component": "PlatformAlignment",
       "source": "artifacts/guardian-crm/src/pages/PlatformAlignment.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PolicyLibrary",
+      "name": "Policy Library — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/policy-library",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PolicyLibrary",
+      "source": "artifacts/guardianposse-grid/src/pages/PolicyLibrary.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PowerGrid",
+      "name": "Power Grid — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/power-grid-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PowerGrid",
+      "source": "artifacts/guardianposse-grid/src/pages/PowerGrid.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -1492,6 +3134,71 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PqMessenger",
+      "name": "Pq Messenger — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pq-messenger",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PqMessenger",
+      "source": "artifacts/guardianposse-grid/src/pages/PqMessenger.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PqMessengerBridgePage",
+      "name": "Pq Messenger Bridge Page — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pq-messenger-bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PqMessengerBridgePage",
+      "source": "artifacts/guardianposse-grid/src/pages/PqMessengerBridgePage.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PqcManifest",
+      "name": "Pqc Manifest — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pqc-manifest",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PqcManifest",
+      "source": "artifacts/guardianposse-grid/src/pages/PqcManifest.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PqcVideoStreamHub",
+      "name": "Pqc Video Stream Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pqc-video-stream",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PqcVideoStreamHub",
+      "source": "artifacts/guardianposse-grid/src/pages/PqcVideoStreamHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:PrecisionEvidenceProtocol",
+      "name": "Precision Evidence Protocol — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/precision-evidence-protocol",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "PrecisionEvidenceProtocol",
+      "source": "artifacts/guardianposse-grid/src/pages/PrecisionEvidenceProtocol.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1573,6 +3280,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:Prosthetics",
+      "name": "Prosthetics — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-prosthetics",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "Prosthetics",
+      "source": "artifacts/guardianposse-grid/src/pages/Prosthetics.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:QuadradisicCompute",
       "name": "Quadradisic Compute",
       "path": "/quadradisic-compute",
@@ -1586,6 +3306,97 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:QuantumReadiness",
+      "name": "Quantum Readiness — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/quantum-readiness",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "QuantumReadiness",
+      "source": "artifacts/guardianposse-grid/src/pages/QuantumReadiness.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:RadconFieldReceipts",
+      "name": "Radcon Field Receipts — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/radcon-field-receipts",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "RadconFieldReceipts",
+      "source": "artifacts/guardianposse-grid/src/pages/RadconFieldReceipts.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:RailroadChain",
+      "name": "Railroad Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/railroad-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "RailroadChain",
+      "source": "artifacts/guardianposse-grid/src/pages/RailroadChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:RaptorChain",
+      "name": "Raptor Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/raptor-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "RaptorChain",
+      "source": "artifacts/guardianposse-grid/src/pages/RaptorChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:RtosCompliance",
+      "name": "Rtos Compliance — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/rtos-compliance",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "RtosCompliance",
+      "source": "artifacts/guardianposse-grid/src/pages/RtosCompliance.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:RtosGate",
+      "name": "Rtos Gate — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/rtos",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "RtosGate",
+      "source": "artifacts/guardianposse-grid/src/pages/RtosGate.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:RtosSdkCheck",
+      "name": "Rtos Sdk Check — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/rtos-sdk",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "RtosSdkCheck",
+      "source": "artifacts/guardianposse-grid/src/pages/RtosSdkCheck.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SafetyBeacon",
       "name": "Safety Beacon",
       "path": "/safety-beacon",
@@ -1596,6 +3407,58 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SatelliteRelayNode",
+      "name": "Satellite Relay Node — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/satellite-relay-node",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SatelliteRelayNode",
+      "source": "artifacts/guardianposse-grid/src/pages/SatelliteRelayNode.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SatelliteTelemetry",
+      "name": "Satellite Telemetry — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/satellite-telemetry",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SatelliteTelemetry",
+      "source": "artifacts/guardianposse-grid/src/pages/SatelliteTelemetry.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SbirCapability",
+      "name": "Sbir Capability — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/sbir-capability",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SbirCapability",
+      "source": "artifacts/guardianposse-grid/src/pages/SbirCapability.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ScadaChain",
+      "name": "Scada Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/scada-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ScadaChain",
+      "source": "artifacts/guardianposse-grid/src/pages/ScadaChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1622,6 +3485,21 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SecureCommsHub",
+      "name": "Secure Comms Hub — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/secure-comms",
+      "aliases": [
+        "/guardianposse-grid/secure-meet"
+      ],
+      "routeTemplates": [],
+      "component": "SecureCommsHub",
+      "source": "artifacts/guardianposse-grid/src/pages/SecureCommsHub.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1677,6 +3555,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:SecurityPostureBriefing",
+      "name": "Security Posture Briefing — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/security-briefing",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SecurityPostureBriefing",
+      "source": "artifacts/guardianposse-grid/src/pages/SecurityPostureBriefing.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SecurityRiskAssessment",
       "name": "Security Risk Assessment",
       "path": "/sra-dashboard",
@@ -1700,6 +3591,19 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SeismicChain",
+      "name": "Seismic Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/seismic-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SeismicChain",
+      "source": "artifacts/guardianposse-grid/src/pages/SeismicChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1742,6 +3646,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:Soc2Readiness",
+      "name": "Soc2 Readiness — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/soc2-readiness",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "Soc2Readiness",
+      "source": "artifacts/guardianposse-grid/src/pages/Soc2Readiness.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SovereignAiRouter",
       "name": "Sovereign Ai Router",
       "path": "/sovereign-ai-router",
@@ -1768,6 +3685,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:SovereignDetectionResponse",
+      "name": "Sovereign Detection Response — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/sovereign-detection-response",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SovereignDetectionResponse",
+      "source": "artifacts/guardianposse-grid/src/pages/SovereignDetectionResponse.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SovereignExchange",
       "name": "Sovereign Exchange",
       "path": "/sovereign-exchange",
@@ -1791,6 +3721,19 @@
       "category": "governance",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SovereignMessengerService",
+      "name": "Sovereign Messenger Service — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/sovereign-messenger-service",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SovereignMessengerService",
+      "source": "artifacts/guardianposse-grid/src/pages/SovereignMessengerService.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1833,6 +3776,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:SovereignPiSeries",
+      "name": "Sovereign Pi Series — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/sovereignpi-series",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SovereignPiSeries",
+      "source": "artifacts/guardianposse-grid/src/pages/SovereignPiSeries.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SovereignSiteComposer",
       "name": "Sovereign Site Composer",
       "path": "/sovereign-site-composer",
@@ -1872,6 +3828,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:SovereignVideoEngine",
+      "name": "Sovereign Video Engine — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/sovereign-video-engine",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SovereignVideoEngine",
+      "source": "artifacts/guardianposse-grid/src/pages/SovereignVideoEngine.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SovereignVulnerabilityPanel",
       "name": "Sovereign Vulnerability Panel",
       "path": "/sovereign-vulnerability",
@@ -1882,6 +3851,21 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:SpiderClaw",
+      "name": "Spider Claw — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/zeroclaw",
+      "aliases": [
+        "/guardianposse-grid/spiderclaw"
+      ],
+      "routeTemplates": [],
+      "component": "SpiderClaw",
+      "source": "artifacts/guardianposse-grid/src/pages/SpiderClaw.tsx",
+      "category": "runtime",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1911,6 +3895,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:StarshipLoading",
+      "name": "Starship Loading — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/starship-loading-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "StarshipLoading",
+      "source": "artifacts/guardianposse-grid/src/pages/StarshipLoading.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:SupplyChainSecurityMonitor",
       "name": "Supply Chain Security Monitor",
       "path": "/scm-dashboard",
@@ -1926,6 +3923,32 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:SurgicalRobot",
+      "name": "Surgical Robot — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/pcm-surgical",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "SurgicalRobot",
+      "source": "artifacts/guardianposse-grid/src/pages/SurgicalRobot.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:TamperEvidenceReceipt",
+      "name": "Tamper Evidence Receipt — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/tamper-evidence-receipt",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "TamperEvidenceReceipt",
+      "source": "artifacts/guardianposse-grid/src/pages/TamperEvidenceReceipt.tsx",
+      "category": "governance",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:TamperProofAttestationPanel",
       "name": "Tamper Proof Attestation Panel",
       "path": "/tamper-proof-attestation",
@@ -1936,6 +3959,19 @@
       "category": "governance",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:ThermalFrameChain",
+      "name": "Thermal Frame Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/thermal-frame-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "ThermalFrameChain",
+      "source": "artifacts/guardianposse-grid/src/pages/ThermalFrameChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -1991,6 +4027,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:TrainingDataChain",
+      "name": "Training Data Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/training-data-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "TrainingDataChain",
+      "source": "artifacts/guardianposse-grid/src/pages/TrainingDataChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "forward-plan-engine:Upgrades",
       "name": "Upgrades — Forward Plan Engine",
       "path": "/forward-plan-engine/upgrades",
@@ -1998,6 +4047,32 @@
       "routeTemplates": [],
       "component": "Upgrades",
       "source": "artifacts/forward-plan-engine/src/pages/upgrades.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:VcgIntegration",
+      "name": "Vcg Integration — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/vcg-integration",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VcgIntegration",
+      "source": "artifacts/guardianposse-grid/src/pages/VcgIntegration.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:VcgSdk",
+      "name": "Vcg Sdk — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/vcg-sdk",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VcgSdk",
+      "source": "artifacts/guardianposse-grid/src/pages/VcgSdk.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -2017,6 +4092,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:VerigatePiTestbed",
+      "name": "Verigate Pi Testbed — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/verigate-pi-testbed",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VerigatePiTestbed",
+      "source": "artifacts/guardianposse-grid/src/pages/VerigatePiTestbed.tsx",
+      "category": "verigate",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:VeriGateSovereignBridge",
       "name": "VeriGate Receipt Bridge",
       "path": "/verigate-sovereign-bridge",
@@ -2032,6 +4120,19 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:VerigateSovereignBridge",
+      "name": "Verigate Sovereign Bridge — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/verigate-sovereign-bridge",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VerigateSovereignBridge",
+      "source": "artifacts/guardianposse-grid/src/pages/VerigateSovereignBridge.tsx",
+      "category": "verigate",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "ai-governance-evidence:Verticals",
       "name": "Verticals — AI Governance Evidence",
       "path": "/ai-governance-evidence/verticals",
@@ -2039,6 +4140,58 @@
       "routeTemplates": [],
       "component": "Verticals",
       "source": "artifacts/ai-governance-evidence/src/pages/Verticals.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:VesselLaunchedDroneAuthorizationReceipt",
+      "name": "Vessel Launched Drone Authorization Receipt — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/vessel-launched-drone-auth",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VesselLaunchedDroneAuthorizationReceipt",
+      "source": "artifacts/guardianposse-grid/src/pages/VesselLaunchedDroneAuthorizationReceipt.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:VirtualSwitchTestbed",
+      "name": "Virtual Switch Testbed — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/virtual-switch-testbed",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VirtualSwitchTestbed",
+      "source": "artifacts/guardianposse-grid/src/pages/VirtualSwitchTestbed.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:VrAiAccountability",
+      "name": "Vr Ai Accountability — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/vr-ai-accountability",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VrAiAccountability",
+      "source": "artifacts/guardianposse-grid/src/pages/VrAiAccountability.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:VrFrameAnchor",
+      "name": "Vr Frame Anchor — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/vr-frame-anchor",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "VrFrameAnchor",
+      "source": "artifacts/guardianposse-grid/src/pages/VrFrameAnchor.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -2071,6 +4224,45 @@
       "requiresContext": false
     },
     {
+      "id": "guardianposse-grid:WaterConservation",
+      "name": "Water Conservation — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/water-conservation",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "WaterConservation",
+      "source": "artifacts/guardianposse-grid/src/pages/WaterConservation.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:WaterDeluge",
+      "name": "Water Deluge — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/water-deluge-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "WaterDeluge",
+      "source": "artifacts/guardianposse-grid/src/pages/WaterDeluge.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:WaterTreatment",
+      "name": "Water Treatment — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/water-treatment-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "WaterTreatment",
+      "source": "artifacts/guardianposse-grid/src/pages/WaterTreatment.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
       "id": "guardian-qs:WhiteLabelRegistryPage",
       "name": "White Label Registry Page",
       "path": "/white-label-registry",
@@ -2081,6 +4273,32 @@
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:WorkPermitReceiptChain",
+      "name": "Work Permit Receipt Chain — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/work-permit-receipt-chain",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "WorkPermitReceiptChain",
+      "source": "artifacts/guardianposse-grid/src/pages/WorkPermitReceiptChain.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
+      "requiresContext": false
+    },
+    {
+      "id": "guardianposse-grid:WsvContinuity",
+      "name": "Wsv Continuity — Guardian Posse PCM^RTOS",
+      "path": "/guardianposse-grid/wsv-continuity",
+      "aliases": [],
+      "routeTemplates": [],
+      "component": "WsvContinuity",
+      "source": "artifacts/guardianposse-grid/src/pages/WsvContinuity.tsx",
+      "category": "domain",
+      "evidenceBasis": "source-reference",
+      "external": true,
       "requiresContext": false
     },
     {
@@ -2117,9 +4335,6 @@
     "/forward-plan-engine/projects/:id/ai-governer",
     "/forward-plan-engine/projects/:id/export",
     "/forward-plan-engine/projects/:id/spend-forensics",
-    "/score/:token",
-    "artifacts/guardianposse-grid/src/App.tsx",
-    "artifacts/lsoa-desktop-agent/src/App.tsx",
-    "artifacts/sovereign-wl-composer/src/App.tsx"
+    "/score/:token"
   ]
 }

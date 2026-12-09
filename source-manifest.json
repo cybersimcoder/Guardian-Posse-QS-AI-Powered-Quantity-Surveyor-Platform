@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a030d867f9559fe4a60d5d1721561e026c1e7d0f",
+  "workspaceCommit": "7e4d99561e54b7a68b6ddc19a9cf0bdcfb1451f0",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a137add4a275595b10f0ea9370cba056f50fe74a49328cff3e11af08409086fd",
+  "inventorySha256": "186fdcff53f8b11aecc76b1bbe3a6a825f4cb6caaeacda66e49a61bb69e92c76",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -14309,8 +14309,8 @@
     {
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
-      "bytes": 5646,
-      "sha256": "45a237575080a1138aa6f653cfb04954d1641c7a7eec3251b146dcd3b7eba0f3"
+      "bytes": 5685,
+      "sha256": "a996a887881cf950c4d0df0510726bac47745ffa90381f3d07d960d8a613f69b"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -16961,8 +16961,8 @@
     {
       "path": "artifacts/guardian-qs/src/data/governance-chain-catalogue.json",
       "mode": "100644",
-      "bytes": 70351,
-      "sha256": "c9a2f29568cc0dcc9d375a5f8bcc429b4ff6ba2363e41108f4528d20bedc16d5"
+      "bytes": 151482,
+      "sha256": "ab6c26d93aee3b43e7a2b368d92f9988cefb065eb7588b90f23442919f1ccbd6"
     },
     {
       "path": "artifacts/guardian-qs/src/data/reg-context-map.ts",
@@ -55751,8 +55751,8 @@
     {
       "path": "scripts/offline/check-hub-port-collisions.sh",
       "mode": "100644",
-      "bytes": 8218,
-      "sha256": "2d32f11a4680844a5f756cb461d52fb0246a208785ed3fef08707b9f38528dac"
+      "bytes": 8257,
+      "sha256": "cd1dd4686e2fc99fe6a9f06650eed5c3fe175a7d8099da51af6573a7277d6c7d"
     },
     {
       "path": "scripts/offline/check-jacob-release.mjs",
