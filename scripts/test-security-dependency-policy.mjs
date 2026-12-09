@@ -97,7 +97,8 @@ test("patched matcher exports preserve representative compiler and packaging pat
   const generator = dependency(fromWorkspace("lib/api-spec"), "orval");
   const documentation = dependency(generator.require, "typedoc");
   for (const consumer of [estree, universal, appBuilder, documentation]) {
-    assert.equal(dependency(consumer.require, "minimatch").manifest.version, "11.0.4");
+    const version = dependency(consumer.require, "minimatch").manifest.version;
+    assert.match(version, /^11\.0\.(?:[4-9]|[1-9]\d+)$/, `expected patched minimatch >= 11.0.4, got ${version}`);
     const { minimatch, Minimatch } = consumer.require("minimatch");
     assert.equal(minimatch("src/pages/view.tsx", "**/*.{ts,tsx}"), true);
     assert.equal(minimatch("node_modules/pkg/index.js", "**/*.ts"), false);

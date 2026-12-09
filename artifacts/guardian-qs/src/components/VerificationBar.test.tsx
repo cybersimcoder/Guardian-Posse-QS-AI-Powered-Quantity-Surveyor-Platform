@@ -12,17 +12,16 @@ describe("company navigation", () => {
   it("exposes the same plain-language destinations from a QS workspace", () => {
     render(<VerificationBar />);
     const nav = within(screen.getByRole("navigation", { name: "Guardian Posse company" }));
-    expect(nav.getAllByRole("link").map(link => link.textContent)).toEqual(["About", "Services", "Nucleus · Data Centers", "Regulations", "Trust"]);
-    expect(nav.getByRole("link", { name: "Nucleus · Data Centers" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}nucleus`);
+    expect(nav.getAllByRole("link").map(link => link.textContent)).toEqual(["About", "Services", "Regulations", "Trust", "CMMC White Label"]);
     expect(nav.getByRole("link", { name: "Services" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}services`);
     expect(nav.getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(nav.queryByRole("link", { name: "Evidence" })).toBeNull();
   });
 
   it("keeps logo, active page and company links inside a prefixed artifact", () => {
-    render(<CompanyNav base="/kojie-tools/" current="/nucleus" />);
+    render(<CompanyNav base="/kojie-tools/" current="/services" />);
     expect(screen.getByRole("link", { name: /back to start/ }).getAttribute("href")).toBe("/kojie-tools/");
-    expect(screen.getByRole("link", { name: "Nucleus · Data Centers" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Services" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(screen.queryByRole("link", { name: "Evidence" })).toBeNull();
   });

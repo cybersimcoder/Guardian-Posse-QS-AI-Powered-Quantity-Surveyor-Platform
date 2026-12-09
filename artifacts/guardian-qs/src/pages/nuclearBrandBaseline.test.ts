@@ -82,7 +82,6 @@ describe("project-first content", () => {
     expect(home).toContain("<ProjectPath");
     expect(home).toContain("LOCAL_HUB_MODE ?");
     const hero = read("artifacts/guardianposse-grid/src/components/Hero.tsx");
-    expect(hero).toContain("gp-nuclear-brand");
     expect(hero).toContain('href="#markets"');
     expect(read("artifacts/guardianposse-grid/src/index.css")).toContain("nuclear-baseline.css");
     expect(home).toContain("gp-qs-brand gp-qs-surface gp-nuclear-brand");

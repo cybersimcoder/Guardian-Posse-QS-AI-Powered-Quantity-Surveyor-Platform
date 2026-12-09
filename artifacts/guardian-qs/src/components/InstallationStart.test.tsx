@@ -13,6 +13,7 @@ const setup = (adv = vi.fn()) => {
 describe("InstallationStart", () => {
   it("shows online and offline Mac commands by default", () => {
     setup();
+    fireEvent.click(screen.getByRole("radio", { name: /Fresh Mac/ }));
     expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
     expect(screen.getByText(hubInstallCommands.prepareOffline)).toBeTruthy();
     expect(screen.getByText(hubInstallCommands.freshOffline)).toBeTruthy();
@@ -97,6 +98,7 @@ describe("InstallationStart", () => {
     const writeText = vi.fn().mockRejectedValue(new Error("Not permitted"));
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     setup();
+    fireEvent.click(screen.getByRole("radio", { name: /Fresh Mac/ }));
     fireEvent.click(screen.getByRole("button", { name: `Copy command: ${hubInstallCommands.freshOnline}` }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("copy it manually"));
   });

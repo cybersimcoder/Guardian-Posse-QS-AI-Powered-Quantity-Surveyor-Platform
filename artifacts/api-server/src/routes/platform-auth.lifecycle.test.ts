@@ -236,6 +236,7 @@ vi.mock("../middleware/security.js", () => {
   }
   return {
     generatePlatformToken: () => "synthetic-human", generateLocalOperatorToken: () => "synthetic-installation",
+    revokePlatformUserSessions: vi.fn(),
     requirePlatformAuth: authenticated, requirePlatformAdmin: authenticated, requirePlatformSuperAdmin: authenticated,
   };
 });

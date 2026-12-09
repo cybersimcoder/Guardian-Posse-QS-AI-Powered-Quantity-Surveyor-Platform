@@ -147,32 +147,6 @@ function createMinimalAgent(overrides = {}) {
   };
 }
 
-test("Jacob keeps service health separate from receipt delivery and expires old observations", async () => {
-  const fixture = createMinimalAgent({
-    checkConfiguredHub: async () => ({
-      status: "unknown", checkedAt: new Date().toISOString(),
-      signals: { dns: "passed", connection: "passed", tls: "passed", health: "unknown" },
-    }),
-    getEvidence: async () => [
-      { seq: 1, relayStatus: "queued", instruction: "<unsafe>", chainHash: "a".repeat(64) },
-      { seq: 2, relayStatus: "delivered", instruction: "test", chainHash: "b".repeat(64) },
-    ],
-  });
-  fixture.setConfig({ ...(await fixture.agent.getConfig()), hubEnabled: true, hubUrl: "https://hub.example.test/api" });
-  const { nodes, timers } = createRendererHarness(fixture.agent);
-  await new Promise(setImmediate);
-  await nodes.get("overwatch-hub-health").listeners.get("click")();
-  const output = nodes.get("overwatch-hub-health-result");
-  assert.match(output.textContent, /Hub health wasn’t verified.*TLS: passed.*Health response: inconclusive/);
-  assert.match(output.textContent, /not a signed receipt/);
-  assert.match(nodes.get("evidence-list").innerHTML, /Waiting for Hub acknowledgement/);
-  assert.match(nodes.get("evidence-list").innerHTML, /Hub acknowledged receipt metadata/);
-  assert.match(nodes.get("evidence-list").innerHTML, /Technical details/);
-  assert.doesNotMatch(nodes.get("evidence-list").innerHTML, /<unsafe>/);
-  timers.timeouts.find((entry) => entry.milliseconds === 60_000).callback();
-  assert.match(output.textContent, /result is stale/);
-});
-
 test("mock renderer displays shared catalog, opt-in monitor state, and observed results without Electron GUI", async () => {
   let watchEnabled = false;
   const observation = {

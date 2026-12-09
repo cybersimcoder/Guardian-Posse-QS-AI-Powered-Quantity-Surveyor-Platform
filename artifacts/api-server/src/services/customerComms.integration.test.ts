@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { assertGovernorTestDatabase, governorTestPreflight } from "../../scripts/guardian-governor-test-isolation.js";
 import { type Actor } from "./customerCommsPolicy.js";
 import type { CommsMail } from "./customerCommsMail.js";
@@ -148,7 +149,8 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("customer communic
   it("exchanges decoded synthetic video in two Chromium peers using persisted authorized signaling", async () => {
     const server = createServer((_req, res) => { res.setHeader("Content-Type", "text/html"); res.end("<!doctype html><title>Isolated synthetic media qualification</title>"); });
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
-    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/repl/tools/bin/chromium",
+    const chromiumPath = process.env.CHROMIUM_PATH || (existsSync("/repl/tools/bin/chromium") ? "/repl/tools/bin/chromium" : undefined);
+    const browser = await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}),
       args: ["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
     try {
       const context = await browser.newContext({ permissions: ["camera", "microphone"] });

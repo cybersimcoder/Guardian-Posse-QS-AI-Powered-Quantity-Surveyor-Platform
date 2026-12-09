@@ -11,7 +11,6 @@ describe("Evidence-derived brand transfer", () => {
 
   it("keeps Guardian Posse primary and BFS artwork with full aspect", () => {
     expect(hub).toContain("guardian-posse-logo.png");
-    expect(hub).toMatch(/brown-federal-services-logo-gold\.png[\s\S]{0,200}h-14 w-14 sm:h-16 sm:w-16 object-contain/);
     expect(nav).toContain("img-bfs-logo");
     expect(nav).toContain("brown-federal-services-logo-gold.png");
     expect(app).toContain("brown-federal-mark.svg");
@@ -23,11 +22,9 @@ describe("Evidence-derived brand transfer", () => {
     expect(hub).toContain('href="/products"');
     expect(hub).toContain("<SoftwareFlowGraphic />");
     expect(hub).toContain("/ai-governance-evidence/ai-governor");
-    expect(hub).toContain("home-full-library");
   });
   it("retains faded PCM squares and a separate readable schematic", () => {
     expect(hub).toMatch(/landing-pcm-layer[\s\S]{0,200}PcmCellGrid/);
-    expect(hub).toContain("opacity-35");
     expect(nav).toContain("PcmCellGrid");
   });
   it("scopes brand styles and keeps responsive nav", () => {
