@@ -23,6 +23,7 @@ M = load("mode_copy_handoff", "mode_copy_preparation_handoff.py")
 sys.path.insert(0, str(HERE))
 try:
     R = load("mode_copy_renderer", "render_mode_copy_review.py")
+    from preparation_fixture_payload import fixture_payload
 finally:
     sys.path.pop(0)
 
@@ -32,7 +33,13 @@ class ModeCopyHandoffTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.home = Path(self.tmp.name).resolve()
-        self.payload = R.payload(True)  # Fixture-only approval, never a delivered enabled asset.
+        # Exercise copy-mode runner behavior with synthetic preceding metadata,
+        # not a newly self-approved copy of a consumed historical package.
+        previous_payload = patch.object(R.render_dependency_preparation, "payload",
+                                        side_effect=fixture_payload)
+        previous_payload.start()
+        self.addCleanup(previous_payload.stop)
+        self.payload = R.payload(True)
         from render_stage_plan import payload
         for name, value in payload(False)["files"].items():
             self.put(M.STAGE + "/procedure/" + name, value["text"].encode())
@@ -171,7 +178,7 @@ class ModeCopyHandoffTests(unittest.TestCase):
         self.assertEqual(self.call(wrong)["reason"], "UNEXPECTED_RESULT_PRESERVE_OUTPUT")
         self.assertTrue((self.home / M.ATTEMPT).exists())
 
-    def test_default_renderer_is_locked_and_only_authority_changes_when_enabled(self):
+    def test_fixture_renderer_is_locked_and_only_authority_changes_when_enabled(self):
         a, b = R.payload(False), R.payload(True)
         self.assertEqual(a.pop("authority"), "NOT_GRANTED")
         self.assertEqual(b.pop("authority"), "APPROVED_SINGLE_MODE_COPY_CONNECTED_PREPARATION")
@@ -179,3 +186,11 @@ class ModeCopyHandoffTests(unittest.TestCase):
         self.assertIn('type="button" disabled', R.render(False))
         self.assertIn("REVIEW ONLY — DO NOT RUN", R.render(False))
         self.assertLess(max(map(len, R.command(False).splitlines())), 256)
+
+
+class HistoricalModeRendererTests(unittest.TestCase):
+    def test_changed_procedure_cannot_reissue_a_mode_copy_grant(self):
+        for approved in (False, True):
+            with self.subTest(approved=approved):
+                with self.assertRaisesRegex(ValueError, "Previously staged procedure package changed"):
+                    R.payload(approved)
