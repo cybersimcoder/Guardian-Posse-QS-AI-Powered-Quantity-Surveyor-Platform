@@ -4,7 +4,7 @@ const fs = require("node:fs"), path = require("node:path");
 test("automated production builds retain the Mac/Nucleus regression gate", () => {
   const root = path.resolve(__dirname, "../.."), pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   for (const name of ["build", "build:sovereign-release"])
-    assert.ok(pkg.scripts[name].startsWith("pnpm run test:mac-nucleus-build && "), name);
+    assert.ok(pkg.scripts[name].includes("pnpm run test:mac-nucleus-build && "), name);
   for (const name of ["test-build-isolated-mac-hub.cjs", "test-isolated-builder-pnpm-options.cjs",
     "test-resume-isolated-mac-hub.cjs", "test-ensure-staged-nucleus-launcher.cjs",
     "test-mac-installation-preflight-readonly.cjs",

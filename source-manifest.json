@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1901e1f4c7a68f1d7e381b942b633ed11da1d0c7",
+  "workspaceCommit": "151d1ca229552e419ca5f5264d9a4691fb94cd18",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a09ec94312f6858773e8065ae0b1da8f55284b40386120d9b43bbdab98c4484f",
+  "inventorySha256": "fb6191a411b19a35ddf3a183f0ba7a28de995946aeeb08424e9e96d837be4b20",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -46559,8 +46559,8 @@
     {
       "path": "lib/jacob-kojie-tools/src/pages/__tests__/marssimReportTitles.test.tsx",
       "mode": "100644",
-      "bytes": 2984,
-      "sha256": "0bf7fd02e1e874d7f6ce5ac415c26bcfcfd03801b6a1e293efe1dcfa10c1b838"
+      "bytes": 2954,
+      "sha256": "bef2aff1e4d15d26db2801a34125578358bb81752ce179498ca5896bc96f5d6a"
     },
     {
       "path": "lib/jacob-kojie-tools/src/pages/__tests__/MathVerification.smoke.test.tsx",
@@ -57437,8 +57437,8 @@
     {
       "path": "scripts/offline/mac-generated-timestamp-guard.cjs",
       "mode": "100644",
-      "bytes": 1456,
-      "sha256": "421ce6ba926a5c004356d0c01d5240498116e38c4c15c9592cd3fc701682d1ba"
+      "bytes": 1536,
+      "sha256": "c891ee58fc8473fb1a5e49fb184fcf2dbd611ff88914fd2ee15b875e28f72f40"
     },
     {
       "path": "scripts/offline/mac-hub-api-component-log-readonly.cjs",
@@ -59441,8 +59441,8 @@
     {
       "path": "scripts/offline/test-mac-generated-timestamp-guard.cjs",
       "mode": "100644",
-      "bytes": 4099,
-      "sha256": "90b3a4264e51a75e7738bb4743edbf1bf1cc33408f152ddeeb0205385659aaae"
+      "bytes": 4117,
+      "sha256": "a8852f8aeee648fba9b54eb7d7b98c83b5109a884538215d8269fa018937e76e"
     },
     {
       "path": "scripts/offline/test-mac-hub-all-in-one.mjs",
@@ -59879,8 +59879,8 @@
     {
       "path": "scripts/offline/test-mac-nucleus-release-gate.cjs",
       "mode": "100644",
-      "bytes": 1439,
-      "sha256": "1b12fe92611f667d63ad4c3cb94fd82d81d9150d28424d9111dad80d1cf63f87"
+      "bytes": 1437,
+      "sha256": "1d03876d65218229843eb8709e095be771035757e0cc7402fb0df0d05ec08b01"
     },
     {
       "path": "scripts/offline/test-mac-nucleus-roundtrip.mjs",
