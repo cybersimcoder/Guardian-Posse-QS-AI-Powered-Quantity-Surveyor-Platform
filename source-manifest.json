@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ee7a1b2cb801c4f9fc3139254dd821906ae65fb1",
+  "workspaceCommit": "bc71ca1be9aeee815c128d5dbe903cfb2f740e05",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "82056daf5b4c9e070fac783cd0c33887d0e76fc67fdec86a92c13b300a404596",
+  "inventorySha256": "dda768758621bc3895c2bdcf675407176ec56c2449f9fad13b2f4958d135592f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -14274,7 +14274,7 @@
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
       "bytes": 5685,
-      "sha256": "a996a887881cf950c4d0df0510726bac47745ffa90381f3d07d960d8a613f69b"
+      "sha256": "e2401b3453eb75b3b99b151f48d97e7eb7c5d5ad0704b05c4937d7e5742cd86b"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -17777,8 +17777,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/frontendAcceptance.test.ts",
       "mode": "100644",
-      "bytes": 4683,
-      "sha256": "ba377b2f9cd07522effde2ce27bfa2ba771a5c6cb06d13039ec5e865e76c2c8c"
+      "bytes": 4813,
+      "sha256": "814dc50274256ab0da9b42f767bec7178fb17c70cd2e984ebf7669abf11d4128"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/frontendAcceptance.ts",
@@ -21299,8 +21299,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandBaseline.test.ts",
       "mode": "100644",
-      "bytes": 5448,
-      "sha256": "9d74cc358a21cfab13585d93464b302d69a1381561f00544e67566c3c4b58f8e"
+      "bytes": 5374,
+      "sha256": "5ed1ec32b5ff2ea55e3458999d79dff1c23a0cb2aecf0d7a02f81d82dbfec97d"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandContrast.test.ts",
@@ -24905,8 +24905,8 @@
     {
       "path": "desktop/lsoa-agent/test/jacob-qa-reconciliation.test.mjs",
       "mode": "100644",
-      "bytes": 8869,
-      "sha256": "9c6c06d957d9625782e2b7eecd42950b63bcf24dc4b9dd30c9590f2976e106e8"
+      "bytes": 8969,
+      "sha256": "2df06a0fbf4a3aab0978d0565222bda0d6b2e1fb4d49c5eb666378ebaf7812b9"
     },
     {
       "path": "desktop/lsoa-agent/test/latest-logs.test.mjs",
@@ -53820,7 +53820,7 @@
       "path": "pnpm-lock.yaml",
       "mode": "100644",
       "bytes": 730964,
-      "sha256": "aef8c113c5ffd3d4a6baddcea90439169ab5ef3404b8cd72932dbdbc3b2009cc"
+      "sha256": "ca0629d9dddedba0c3ee4ab3846bac7e9e55ff9737d4f01c01529d590f34a08c"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -56549,8 +56549,8 @@
     {
       "path": "scripts/offline/core-release/tests/production-dependencies.test.mjs",
       "mode": "100644",
-      "bytes": 38563,
-      "sha256": "563adb123bb76ccba480a80feee4182a983794b0ce3ba355478b7134bc5931d0"
+      "bytes": 38572,
+      "sha256": "c46654aec22ca8d9f1cacb828aaded34939f1de6595806671dd600ad94bb6dff"
     },
     {
       "path": "scripts/offline/core-release/tests/stage-pnpm-build-tool.test.mjs",

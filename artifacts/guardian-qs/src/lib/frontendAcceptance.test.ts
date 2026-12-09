@@ -34,9 +34,9 @@ describe("frontend acceptance isolation", () => {
       expect(html).not.toContain(external);
     const fixture = html.replace(
       "</head>",
-      `<script>!function(){fbq('track','PageView');}("https://connect.facebook.net/en_US/fbevents.js");</script>` +
-        `<link rel="preconnect" href="https://fonts.googleapis.com" />` +
-        `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /></head>`,
+      `<!-- GP_EXTERNAL_TRACKING_START --><script>!function(){fbq('track','PageView');}("https://connect.facebook.net/en_US/fbevents.js");</script><!-- GP_EXTERNAL_TRACKING_END -->` +
+        `<!-- GP_EXTERNAL_FONTS_START --><link rel="preconnect" href="https://fonts.googleapis.com" />` +
+        `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><!-- GP_EXTERNAL_FONTS_END --></head>`,
     );
     const result = stripAcceptanceHtml(fixture);
     for (const external of ["fbevents.js", "fbq(", "facebook.com/tr", "fonts.googleapis.com", "fonts.gstatic.com"])
