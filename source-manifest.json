@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "a267cc689ef2ad9f9eaf7bb4fcb267438cd5db57",
+  "workspaceCommit": "4bdcd2f286aaafa241b6189d722861d14bd6c086",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "15ec8ce134dba6ab9c2127012cbedaf09b94a06c706df4496145fa313177872d",
+  "inventorySha256": "b865caa9bf126fb1d2e072393b332e7efba8445a0d573083485dd03fb4accc54",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -24305,8 +24305,8 @@
     {
       "path": "desktop/lsoa-agent/package.json",
       "mode": "100644",
-      "bytes": 3191,
-      "sha256": "5d0324c96f9dec8625f63cf48036829898f4e8408ef00720fe86d64a3324edfe"
+      "bytes": 3201,
+      "sha256": "65dd51a953bfce0e7deee6b9f72e3818a9d12ee747c3c1907cba8dd48eb6588f"
     },
     {
       "path": "desktop/lsoa-agent/README.md",
@@ -54431,8 +54431,8 @@
     {
       "path": "scripts/cloud/test-cloud-boot-policy.mjs",
       "mode": "100644",
-      "bytes": 9604,
-      "sha256": "f5ddbe58478405519907428a62bc63af16648b3554a33a468d62925dba13ee3b"
+      "bytes": 9828,
+      "sha256": "f7bce3722ba34bac04f6a0e9ccb089be5ce6b0e47d3c015ea6817844f9d25945"
     },
     {
       "path": "scripts/cloud/test-cloud-browser-auth.mjs",
