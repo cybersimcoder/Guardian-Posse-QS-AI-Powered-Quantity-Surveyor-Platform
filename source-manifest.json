@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "bf22442995f7c9a0339557287f57d344a4657393",
+  "workspaceCommit": "3030a0328491d11b43b6c8c0fcd7b913e5c7b9ba",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a5474ba165e5a0e2fa5e9d82082ca1f14b084cf1c790768744b3101c983cc8ba",
+  "inventorySha256": "163fd4fd84fdfac3418a7263420174437c8f416f213e65fad3dc0688c2af6433",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -59081,8 +59081,8 @@
     {
       "path": "scripts/offline/test-gp-rtos-build-integration.py",
       "mode": "100644",
-      "bytes": 7925,
-      "sha256": "e322eb02c3d042945434ea48c768347d92c4aa4c20246904ca6a6d8b7f744b32"
+      "bytes": 8044,
+      "sha256": "b5087b9930f60aef0d58e7574ba460cfce5da66a055f71d9ecc4927452be699e"
     },
     {
       "path": "scripts/offline/test-gp-rtos-build-self-test.py",
@@ -60059,8 +60059,8 @@
     {
       "path": "scripts/offline/test-nucleus-mirror-env.cjs",
       "mode": "100644",
-      "bytes": 3424,
-      "sha256": "8bd3367ec97b75590b05c8824352494564f2f5a0bccddfd951c8c227dd87f6a6"
+      "bytes": 3448,
+      "sha256": "dfa88eb320e94669135dd67ec0f41fadb3b21fd51a0509e110a4dc6f73d02101"
     },
     {
       "path": "scripts/offline/test-nucleus-optional-codebook.sh",
@@ -60083,8 +60083,8 @@
     {
       "path": "scripts/offline/test-operator-setup.mjs",
       "mode": "100644",
-      "bytes": 21674,
-      "sha256": "f8d0af6fbd284f1cb98601faf7611dd66f1f38ae49101539751ac6a23732c679"
+      "bytes": 21676,
+      "sha256": "e66393423fb15a193ec832b680f857b596f611fdd9ae89fc52ccea0a1608377b"
     },
     {
       "path": "scripts/offline/test-package-cmmc-hub-acceptance.py",
