@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "151d1ca229552e419ca5f5264d9a4691fb94cd18",
+  "workspaceCommit": "bf22442995f7c9a0339557287f57d344a4657393",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fb6191a411b19a35ddf3a183f0ba7a28de995946aeeb08424e9e96d837be4b20",
+  "inventorySha256": "a5474ba165e5a0e2fa5e9d82082ca1f14b084cf1c790768744b3101c983cc8ba",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -25253,8 +25253,8 @@
     {
       "path": "docs/offline-edition/FULL_HUB_INSTALL.md",
       "mode": "100644",
-      "bytes": 64236,
-      "sha256": "c55e2db25f9f64c981e4a9066a215af43472fb0b6e1397823896f46a978db753"
+      "bytes": 64339,
+      "sha256": "c0336b2918b2a75b5b6368073c6a27ff40fe7bf9722d2ed6e97ad1bb75830a45"
     },
     {
       "path": "docs/offline-edition/GITHUB_BASELINE_VERIFICATION.md",
@@ -51185,14 +51185,14 @@
     {
       "path": "lib/jacob-sovereign-wl-composer/src/pages/__tests__/governance.render.test.ts",
       "mode": "100644",
-      "bytes": 7770,
-      "sha256": "ef0f44abebf5143d2f12fd8411ab41437a51c9c52438ec1e7141fd9c96b6c525"
+      "bytes": 7783,
+      "sha256": "b429d0275a15245314b086c820732faeabbff92cc896706e397288cf5a8d6bc0"
     },
     {
       "path": "lib/jacob-sovereign-wl-composer/src/pages/__tests__/launch.render.test.ts",
       "mode": "100644",
-      "bytes": 27151,
-      "sha256": "886f1395bac85e54c86aaa4650297be72676c4948accee03c1c0a4132c676342"
+      "bytes": 27164,
+      "sha256": "0075bae1dfb6ae462e18e5c2e3e1a6892dea5b968685720e2148a97157f7c06c"
     },
     {
       "path": "lib/jacob-sovereign-wl-composer/src/pages/__tests__/pi-fleet.render.test.ts",
@@ -57185,8 +57185,8 @@
     {
       "path": "scripts/offline/install-mac-hub.sh",
       "mode": "100755",
-      "bytes": 83183,
-      "sha256": "e2f41a8d17d847cfe53b69fc1fda6349adce0f5c68a7d1c496b4fd71964f4255"
+      "bytes": 83267,
+      "sha256": "beec8712228896ecb3b681ee86700ff12517826e32ce9f1b75a7a0dc841dea32"
     },
     {
       "path": "scripts/offline/install-mint-pi-telemetry.sh",
@@ -58391,8 +58391,8 @@
     {
       "path": "scripts/offline/production-repository/export-source.mjs",
       "mode": "100644",
-      "bytes": 11191,
-      "sha256": "aeab422755ae4745649c0f3a5ca5923fe4325d6490e606c391293d22fa8ce879"
+      "bytes": 11171,
+      "sha256": "2c475d43f98b75d090fa622e65d9ea8d8f8acc7bb360f048a2e2a162925a0f17"
     },
     {
       "path": "scripts/offline/production-repository/export-source.test.mjs",

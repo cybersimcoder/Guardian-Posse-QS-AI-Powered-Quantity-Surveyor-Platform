@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
-import { JSDOM } from '../../../../api-server/node_modules/jsdom/lib/api.js';
+import { JSDOM } from '../../../../../artifacts/api-server/node_modules/jsdom/lib/api.js';
 import LaunchPage from '../launch';
 import WorkspaceRuntime from '../../components/launch/workspace-runtime';
 import { CustomerSessionProvider, type CustomerSession } from '../../lib/customer-api';
