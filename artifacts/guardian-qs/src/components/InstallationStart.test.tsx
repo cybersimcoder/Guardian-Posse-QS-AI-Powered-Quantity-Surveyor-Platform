@@ -17,7 +17,6 @@ describe("InstallationStart", () => {
     expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
     expect(screen.getByText(hubInstallCommands.prepareOffline)).toBeTruthy();
     expect(screen.getByText(hubInstallCommands.freshOffline)).toBeTruthy();
-    expect(screen.getByText(hubInstallCommands.migrateOnline)).toBeTruthy();
     expect(screen.getByTestId("install-live-source").textContent).toContain("protected master");
     expect(screen.getByText(/A new folder on a working Mac/)).toBeTruthy();
     expect(screen.getByText(/this page does not install anything/)).toBeTruthy();

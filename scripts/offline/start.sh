@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Launch the Offline Local-Model Export Edition (API + all 12 frontends by default).
+# Launch the Offline Local-Model Export Edition (API + all configured frontends).
 #
 # Requires scripts/offline/install.sh to have been run at least once. Safe to
 # run repeatedly — this only starts services, it doesn't reinstall anything.
 #
 # Usage:
-#   bash scripts/offline/start.sh [--no-open] [--keep-running-not-ready]
+#   bash scripts/offline/start.sh [--no-open] [--keep-running-not-ready] [--prebuilt-only]
 #
 #   --no-open             Skip the automatic browser launch.  The Electron
 #                         wrapper (scripts/offline/macos-app/) passes this so
@@ -16,6 +16,8 @@
 #                         LaunchAgent-only: keep started services available
 #                         for diagnosis while the receipt remains NOT_READY.
 #                         Manual/acceptance invocations still exit 20.
+#   --prebuilt-only       Opt-in source profile: refuse build tools/missing
+#                         outputs; never compile or use Vite/tsx at startup.
 #
 # macOS users can also just double-click scripts/offline/start.command,
 # which calls this script.
@@ -25,20 +27,23 @@ set -euo pipefail
 # Parse flags
 NO_OPEN="${OFFLINE_NO_BROWSER:-0}"
 KEEP_RUNNING_NOT_READY=0
+PREBUILT_ONLY=0
 for arg in "$@"; do
   case "$arg" in
     --no-open) NO_OPEN=1 ;;
     --keep-running-not-ready) KEEP_RUNNING_NOT_READY=1 ;;
+    --prebuilt-only) PREBUILT_ONLY=1 ;;
     -h|--help)
-      sed -n '7,18p' "${BASH_SOURCE[0]}" | sed 's/^# *//'
+      sed -n '7,22p' "${BASH_SOURCE[0]}" | sed 's/^# *//'
       exit 0 ;;
     *)
       echo "ERROR: unsupported start.sh argument '$arg'." >&2
-      echo "Use only --no-open or --keep-running-not-ready; select ports with PORT/NUCLEUS_ENCODER_PORT/NUCLEUS_DECODER_PORT/GUARDIAN_PORT." >&2
+      echo "Use --no-open, --keep-running-not-ready or --prebuilt-only; select ports with PORT/NUCLEUS_ENCODER_PORT/NUCLEUS_DECODER_PORT/GUARDIAN_PORT." >&2
       exit 2 ;;
   esac
 done
 
+readonly PREBUILT_ONLY
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Interrupted migration is not a fresh installation. Block even supervised
 # diagnostic startup before loading secrets or provisioning any identity.
@@ -57,6 +62,10 @@ _CALLER_GUARDIAN_PORT="${GUARDIAN_PORT:-}"
 # without touching the real workspace root.  Normal users never set this.
 ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 cd "$REPO_ROOT"
+
+if [ "$PREBUILT_ONLY" = 1 ]; then
+  node "$REPO_ROOT/scripts/offline/hub-prebuilt-preflight.mjs" --root "$REPO_ROOT" || exit 20
+fi
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "ERROR: $ENV_FILE not found." >&2
@@ -115,12 +124,7 @@ NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
 # Fail an incomplete full-platform delivery before starting any owned service.
 # Core-only remains an explicit non-baseline profile, not a cloud fallback.
-_JACOB_SINGLE_FRONTEND=0
-if [ -f "$REPO_ROOT/scripts/jacob/packaging-inputs.cjs" ]; then
-  source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
-  gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
-  _JACOB_SINGLE_FRONTEND=1
-elif [[ "${CORE_ONLY:-0}" != "1" ]]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   source "$REPO_ROOT/scripts/offline/lib/hub-platform-sources.sh"
   gp_hub_require_platform_sources "$REPO_ROOT" || exit 20
 fi
@@ -130,6 +134,9 @@ export GQS_PORT="$GUARDIAN_PORT"
 # Native Hub identity is local regardless of optional Clerk key configuration.
 # Do not write, generate or rotate credentials during startup.
 export GP_AUTH_MODE="local"
+if [ "$PREBUILT_ONLY" = 1 ]; then
+  export NODE_ENV=production
+fi
 export GP_LOCAL_OPERATOR_ACCESS="${GP_LOCAL_OPERATOR_ACCESS:-loopback}"
 case "$GP_AUTH_MODE:$GP_LOCAL_OPERATOR_ACCESS" in
   local:loopback|local:disabled) ;;
@@ -520,6 +527,10 @@ echo
 # A copied source tree may not contain ignored build output. Do not claim API
 # readiness against an unrelated process while this required import is missing.
 if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
+  if [ "$PREBUILT_ONLY" = 1 ]; then
+    echo "ERROR: prebuilt Nucleus SDK required; no build attempted." >&2
+    exit 20
+  fi
   echo "Building required Nucleus SDK before API startup..."
   pnpm --filter @guardian-posse/nucleus-sdk run build
   [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] || {
@@ -528,7 +539,19 @@ if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
   }
 fi
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
-if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+if [ "$PREBUILT_ONLY" = 1 ]; then
+  export SOVEREIGN_RUNTIME_ENTRYPOINT="$REPO_ROOT/artifacts/api-server/dist/index.mjs"
+fi
+if [ "${GP_API_COMPONENT_CONTROL:-0}" = "1" ]; then
+  _api_control_args=(--root "$REPO_ROOT" --port "${PORT:-8080}")
+  if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+    _api_control_args+=(--entry "$SOVEREIGN_RUNTIME_ENTRYPOINT")
+  else
+    _api_control_args+=(--pnpm "$(command -v pnpm)")
+  fi
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" \
+    node "$REPO_ROOT/scripts/offline/api-component-supervisor.mjs" "${_api_control_args[@]}"
+elif [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
   start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" node "$SOVEREIGN_RUNTIME_ENTRYPOINT"
 else
   start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 GP_HUB_PRODUCT_ROOT="$REPO_ROOT" pnpm --filter @workspace/api-server run dev
@@ -605,11 +628,15 @@ fi
 (
   _nucleus_role_env encoder
   _nucleus_mirror_env encoder
+  _nucleus_command=(pnpm --filter @guardian-posse/nucleus-sdk run dev)
+  if [ "$PREBUILT_ONLY" = 1 ]; then
+    _nucleus_command=(node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js")
+  fi
   exec node "$LOG_STREAM" "$LOG_DIR/nucleus-encoder.log" -- env \
     PORT="$NUCLEUS_ENCODER_PORT" NUCLEUS_MODE=encoder \
     NUCLEUS_API_URL="$_API_BASE" NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
     DECODER_ENDPOINT_URL="$_NUCLEUS_DECODER_ENDPOINT" \
-    pnpm --filter @guardian-posse/nucleus-sdk run dev
+    "${_nucleus_command[@]}"
 ) &
 ENCODER_PID=$!
 
@@ -617,10 +644,14 @@ echo "Starting Nucleus Decoder on http://localhost:${NUCLEUS_DECODER_PORT} ..."
 (
   _nucleus_role_env decoder
   _nucleus_mirror_env decoder
+  _nucleus_command=(pnpm --filter @guardian-posse/nucleus-sdk run dev)
+  if [ "$PREBUILT_ONLY" = 1 ]; then
+    _nucleus_command=(node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js")
+  fi
   exec node "$LOG_STREAM" "$LOG_DIR/nucleus-decoder.log" -- env \
     PORT="$NUCLEUS_DECODER_PORT" NUCLEUS_MODE=decoder \
     NUCLEUS_API_URL="$_API_BASE" NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-    pnpm --filter @guardian-posse/nucleus-sdk run dev
+    "${_nucleus_command[@]}"
 ) &
 DECODER_PID=$!
 
@@ -640,16 +671,6 @@ echo "  -> Nucleus field startup attempted; the readiness receipt below determin
 GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
 GUARDIAN_BASE_MARKER="$REPO_ROOT/artifacts/guardian-qs/dist/public/.hub-base-path"
 _guardian_source_fingerprint() {
-  if [ "$_JACOB_SINGLE_FRONTEND" = 1 ]; then
-    node --input-type=module - "$REPO_ROOT" <<'JACOB_FINGERPRINT'
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-const root = process.argv[2];
-const { frontendInputDigest } = await import(pathToFileURL(path.join(root, "scripts/lib/pi-web-build-provenance.mjs")));
-console.log(frontendInputDigest(root, "guardian-qs"));
-JACOB_FINGERPRINT
-    return
-  fi
   find "$REPO_ROOT/artifacts/guardian-qs/src" \
     "$REPO_ROOT/lib/api-client-react/src" \
     "$REPO_ROOT/artifacts/guardian-qs/package.json" \
@@ -664,9 +685,12 @@ GUARDIAN_BUILD_MARKER="/|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCES
 # It is skipped on subsequent starts so the hub comes up in ~1 second instead
 # of waiting 30–60 s for Vite to JIT-compile everything.
 if [ ! -f "$GUARDIAN_DIST" ] || [ "$(cat "$GUARDIAN_BASE_MARKER" 2>/dev/null)" != "$GUARDIAN_BUILD_MARKER" ]; then
+  if [ "$PREBUILT_ONLY" = 1 ]; then
+    echo "ERROR: Guardian QS prebuilt source/auth marker is missing or stale; no build attempted." >&2
+    exit 20
+  fi
   echo "Building Guardian QS (first run — this takes ~30 s)..."
   BASE_PATH="/" \
-  VITE_GP_GRID_PORT="5176" \
   VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
     pnpm --filter @workspace/guardian-qs run build
    GUARDIAN_BUILD_MARKER="/|auth:${GP_AUTH_MODE}|operator:${GP_LOCAL_OPERATOR_ACCESS}|source:$(_guardian_source_fingerprint)"
@@ -678,8 +702,14 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # Use `vite preview` (serves the pre-built static files) instead of `vite dev`
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
-start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
-  pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1 --strictPort
+if [ "$PREBUILT_ONLY" = 1 ]; then
+  start_logged guardian-qs node "$REPO_ROOT/scripts/offline/hub-built-web.mjs" \
+    --root "$REPO_ROOT/artifacts/guardian-qs/dist/public" --base / \
+    --port "$GUARDIAN_PORT" --api-port "${PORT:-8080}"
+else
+  start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
+    pnpm --filter @workspace/guardian-qs run serve --host 127.0.0.1 --strictPort
+fi
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
@@ -705,7 +735,7 @@ WEB_PID=$!
 SIBLING_PIDS=()
 _SIBLING_COUNT=0
 
-if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # Each entry: "pkg-name:port:base-path"
   SIBLING_CONFIG=(
     "forward-plan-engine:5174:/forward-plan-engine/"
@@ -746,6 +776,10 @@ if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
     fi
 
     if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_build_marker" ]; then
+      if [ "$PREBUILT_ONLY" = 1 ]; then
+        echo "ERROR: prebuilt ${_app} source/auth marker is missing or stale; no build attempted." >&2
+        exit 20
+      fi
       echo "Building ${_app} for hub (first run — this may take ~30 s)..."
       if [ "$_app" = "guardianposse-grid" ]; then
         BASE_PATH="${_base}" \
@@ -759,7 +793,6 @@ if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
         BASE_PATH="${_base}" \
         PORT="${_port}" \
         VITE_GP_GUARDIAN_PORT="${GUARDIAN_PORT}" \
-        VITE_GP_GRID_PORT="5176" \
         VITE_GP_GUARDIAN_BASE_PATH="/" \
         VITE_GP_AUTH_MODE="$GP_AUTH_MODE" \
         VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
@@ -785,17 +818,19 @@ if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
     echo "Starting ${_app} on http://localhost:${_port}${_base} ..."
     # Vite loads this config again for `preview`; a build-time BASE_PATH alone
     # does not carry over to the serving process.
-    start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
-      pnpm --filter "${_pkg}" run serve --host 127.0.0.1 --strictPort
+    if [ "$PREBUILT_ONLY" = 1 ]; then
+      start_logged "${_app}" node "$REPO_ROOT/scripts/offline/hub-built-web.mjs" \
+        --root "$REPO_ROOT/artifacts/${_app}/dist/public" --base "$_base" \
+        --port "$_port" --api-port "${PORT:-8080}"
+    else
+      start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
+        pnpm --filter "${_pkg}" run serve --host 127.0.0.1 --strictPort
+    fi
     SIBLING_PIDS+=($!)
     _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
-  if [ "$_JACOB_SINGLE_FRONTEND" = 1 ]; then
-    echo "Jacob serves all ten integrated modules on the Guardian UI origin; no sibling frontend processes are needed."
-  else
-    echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
-  fi
+  echo "(CORE_ONLY=1: sibling applications are not started; Apps links remain local and will be unavailable unless separately running)"
 fi
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
@@ -861,7 +896,7 @@ if [ "$_web_ready" = true ]; then
     sleep 1
   done
 fi
-if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ] && [ "$_web_ready" = true ]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_web_ready" = true ]; then
   for _entry in "${SIBLING_CONFIG[@]}"; do
     _rest="${_entry#*:}"
     _port="${_rest%%:*}"
@@ -878,6 +913,16 @@ _receipt_config="$(mktemp "${TMPDIR:-/tmp}/gp-offline-start-receipt.XXXXXX.json"
 _release_version="$(git -C "$REPO_ROOT" describe --tags --always 2>/dev/null || echo "source-tree")"
 _bundle_digest="$(node -e 'const fs=require("fs"),c=require("crypto");process.stdout.write(c.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex"))' "$REPO_ROOT/pnpm-lock.yaml")"
 _platform_name="$(printf '%s' "$OS" | tr '[:upper:]' '[:lower:]')"
+_pnpm_required=true
+_pnpm_present=true
+_pnpm_version="not-used-prebuilt-profile"
+if [ "$PREBUILT_ONLY" = 1 ]; then
+  _pnpm_required=false
+  _pnpm_present=false
+  if command -v pnpm >/dev/null 2>&1; then _pnpm_present=true; fi
+else
+  _pnpm_version="$(pnpm -v)"
+fi
 cat > "$_receipt_config" <<EOF
 {
   "installer":"offline-runtime-${_platform_name}",
@@ -889,7 +934,7 @@ cat > "$_receipt_config" <<EOF
   "componentVersions":{
     "api":"${_release_version}",
     "node":"$(node -v)",
-    "pnpm":"$(pnpm -v)",
+    "pnpm":"${_pnpm_version}",
     "postgresql":"$(psql --version 2>/dev/null | head -1)",
     "nucleus":"$(node -e 'try{process.stdout.write(require(process.argv[1]).version)}catch{process.stdout.write("unknown")}' "$REPO_ROOT/lib/nucleus-sdk/package.json")",
     "ollama":"$(ollama --version 2>/dev/null | head -1)",
@@ -897,7 +942,7 @@ cat > "$_receipt_config" <<EOF
   },
   "dependencies":[
     {"name":"node","required":true,"present":true,"version":"$(node -v)"},
-    {"name":"pnpm","required":true,"present":true,"version":"$(pnpm -v)"},
+    {"name":"pnpm","required":${_pnpm_required},"present":${_pnpm_present},"version":"${_pnpm_version}"},
     {"name":"postgresql","required":true,"present":${_postgres_ready},"version":"$(psql --version 2>/dev/null | head -1)"},
     {"name":"ollama","required":true,"present":${_ollama_ready},"version":"$(ollama --version 2>/dev/null | head -1)"}
   ],
@@ -989,9 +1034,8 @@ _receipt_composer_mode="composer-unavailable"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   _receipt_composer_mode="composer-started"
 fi
-if [ "$_JACOB_SINGLE_FRONTEND" = 1 ]; then _receipt_composer_mode="composer-unified"; fi
 node "$REPO_ROOT/scripts/offline/receipt-gui-links.mjs" "$GUARDIAN_PORT" "/" "$_receipt_composer_mode"
-if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
+if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"
   echo "  Guardian CRM:           http://localhost:5177/guardian-crm/"

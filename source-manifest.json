@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ecf1324c6da48c3f70ab119461086304da14f3f8",
+  "workspaceCommit": "0d1fe9bf4bfd0d1808cf9afd2c911032e3e5a15f",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d5bfe4e94336f5c15fb9b03a152a29322affeba9d687a57d7393c99992a5c68d",
+  "inventorySha256": "ac98e11da715d3785077a4437ddbdbee5e28577ad859340e2f6001f76fa17c1e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -14711,8 +14711,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GlobalNav.sovereigntyAccess.test.tsx",
       "mode": "100644",
-      "bytes": 3826,
-      "sha256": "03db79d380f6bc736491ddaae53d7d7b132b1b176a142e870c490cd69be1be14"
+      "bytes": 3743,
+      "sha256": "89b865af73402dfaffd27ed24e18cfe37c2627c402e398514b0ac981180d3e8a"
     },
     {
       "path": "artifacts/guardian-qs/src/components/__tests__/GovernanceFlowModal.midclose.test.tsx",
@@ -15809,8 +15809,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.test.tsx",
       "mode": "100644",
-      "bytes": 6362,
-      "sha256": "84caa2bfeddbcb190eede68b6941aff37760460a2ab6d6d2b74092240b7a999b"
+      "bytes": 6285,
+      "sha256": "c86e98e12cd370606366c04a1588fec3339487fe3ec2c5d33e3568f651b0cd1e"
     },
     {
       "path": "artifacts/guardian-qs/src/components/InstallationStart.tsx",
@@ -17777,8 +17777,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/frontendAcceptance.test.ts",
       "mode": "100644",
-      "bytes": 4226,
-      "sha256": "09b3a425d7794c6519d33937994c13a023723e6d1dc9b26dacd8dded9034cf25"
+      "bytes": 4683,
+      "sha256": "ba377b2f9cd07522effde2ce27bfa2ba771a5c6cb06d13039ec5e865e76c2c8c"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/frontendAcceptance.ts",
@@ -21299,8 +21299,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandBaseline.test.ts",
       "mode": "100644",
-      "bytes": 5574,
-      "sha256": "339e4a9ff10c824c6daff1fcb02db1269a13f136a149011eb8e82f72146e30ca"
+      "bytes": 5448,
+      "sha256": "9d74cc358a21cfab13585d93464b302d69a1381561f00544e67566c3c4b58f8e"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandContrast.test.ts",
@@ -24443,8 +24443,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/chat-attachments.ts",
       "mode": "100644",
-      "bytes": 5742,
-      "sha256": "1364da9c4c3e197eccf62341d14819e137d38cf602a04cd26fecdaf96c83058d"
+      "bytes": 6106,
+      "sha256": "d771acc15671c855424bc9259a96472dcbb63407f60551f3f9250530f8eb8e6c"
     },
     {
       "path": "desktop/lsoa-agent/src-main/cmmc-answer-safety.ts",
@@ -24923,8 +24923,8 @@
     {
       "path": "desktop/lsoa-agent/test/lora-worker-wrapper.test.mjs",
       "mode": "100644",
-      "bytes": 2994,
-      "sha256": "22fcb55e5c620d6c34b73275ade72cbcce747b70a34ad4a5786215878c2f20d4"
+      "bytes": 3175,
+      "sha256": "395aa294d314122ba4af43bf5615427ddbffb2cd1dbdf4e7d3bab854982ae807"
     },
     {
       "path": "desktop/lsoa-agent/test/mcp-local-test-server.test.mjs",
@@ -24983,8 +24983,8 @@
     {
       "path": "desktop/lsoa-agent/test/observer-recovery.test.mjs",
       "mode": "100644",
-      "bytes": 12428,
-      "sha256": "011254ac7c89f6d1abe3acebe2c9468ca50272116653553882984011c1fd9545"
+      "bytes": 12474,
+      "sha256": "503a07aab3ff8839314a92a2d080d9b480975fb2dc5c4a819d643a6da9298ce2"
     },
     {
       "path": "desktop/lsoa-agent/test/operator-help.test.mjs",
@@ -56387,8 +56387,8 @@
     {
       "path": "scripts/offline/core-release/retained-build-compatibility.mjs",
       "mode": "100644",
-      "bytes": 3604,
-      "sha256": "6aef31377574b837b60e75a800f03adbd559aaac3f9c6d26bf318b8a1b352966"
+      "bytes": 3613,
+      "sha256": "7e82555ee4f0c2383b09b56e1376d5146f04855000832d657facae1382938664"
     },
     {
       "path": "scripts/offline/core-release/review_locked_public_content.py",
@@ -58835,8 +58835,8 @@
     {
       "path": "scripts/offline/start.sh",
       "mode": "100755",
-      "bytes": 48126,
-      "sha256": "7b734659b75d5f3eefff895326670a31b3533f4da610940e886a48db94ad6975"
+      "bytes": 49697,
+      "sha256": "bcb6ab0bddde47baacee2587dde37d232c34c8551257f404c1951a4010e0f3f9"
     },
     {
       "path": "scripts/offline/stop.sh",
@@ -60426,7 +60426,7 @@
       "path": "scripts/offline/test-windows-installer-flow.mjs",
       "mode": "100644",
       "bytes": 13420,
-      "sha256": "5b539b54a92ee6ac8785d0f05aeafe160a42bbe997733622578676cc7c0bac1f"
+      "sha256": "513515ffaebb03419dc046c608c3b5851410e6e4a31be171f1c064749b13e90b"
     },
     {
       "path": "scripts/offline/test-windows-job-admission.ps1",

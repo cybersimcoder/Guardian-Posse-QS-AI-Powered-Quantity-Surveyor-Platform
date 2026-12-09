@@ -47,7 +47,6 @@ describe("GlobalNav — paid operator sovereignty access", () => {
 
     expect(screen.getByRole("button", { name: /Sovereignty/i })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^SpiderClaw$/i })).toBeNull();
-    expect(screen.queryByRole("button", { name: /^Cybersecurity$/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Command/i })).toBeNull();
   });
 

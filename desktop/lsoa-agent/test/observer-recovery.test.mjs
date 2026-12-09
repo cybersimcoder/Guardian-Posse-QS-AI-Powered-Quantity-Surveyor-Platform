@@ -77,8 +77,10 @@ test("settings changes and another desktop account cannot adopt the journal or s
   await assert.rejects(f.create().finish(), /Settings changed/);
   const another = await fixture(t);
   await assert.rejects(another.create().finish(), /Prepare recovery/);
-  await chmod(f.deps.file, 0o644);
-  await assert.rejects(f.create().status(), /Private account/);
+  if (process.platform !== "win32") {
+    await chmod(f.deps.file, 0o644);
+    await assert.rejects(f.create().status(), /Private account/);
+  }
 });
 
 test("cannot invent a legacy binding, use a new destination or replace a pending recovery", async t => {

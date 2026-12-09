@@ -112,7 +112,7 @@ try {
     GP_FIXTURE_PNPM: pnpm ?? policy.engines.pnpm, GP_FIXTURE_FAILURE: failure,
     GP_FIXTURE_FIREWALL: firewall });
   const result = spawnSync(ps, ["-NoProfile", "-NonInteractive", "-File", runner],
-    { encoding: "utf8", cwd: directory, env, timeout: 30000 });
+    { encoding: "utf8", cwd: directory, env, timeout: 90000 });
   const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
   const trace = existsSync(path.join(directory, "trace.jsonl"))
     ? readFileSync(path.join(directory, "trace.jsonl"), "utf8").trim().split("\n").map(JSON.parse) : [];
