@@ -149,7 +149,13 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("customer communic
   it("exchanges decoded synthetic video in two Chromium peers using persisted authorized signaling", async () => {
     const server = createServer((_req, res) => { res.setHeader("Content-Type", "text/html"); res.end("<!doctype html><title>Isolated synthetic media qualification</title>"); });
     await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
-    const chromiumPath = process.env.CHROMIUM_PATH || (existsSync("/repl/tools/bin/chromium") ? "/repl/tools/bin/chromium" : undefined);
+    const chromiumPath = [
+      process.env.CHROMIUM_PATH,
+      "/repl/tools/bin/chromium",
+      "/usr/bin/google-chrome",
+      "/usr/bin/chromium-browser",
+      "/usr/bin/chromium",
+    ].find((p): p is string => Boolean(p) && existsSync(p));
     const browser = await chromium.launch({ ...(chromiumPath ? { executablePath: chromiumPath } : {}),
       args: ["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
     try {

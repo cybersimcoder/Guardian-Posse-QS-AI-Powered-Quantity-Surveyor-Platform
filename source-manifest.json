@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "0d1fe9bf4bfd0d1808cf9afd2c911032e3e5a15f",
+  "workspaceCommit": "ee7a1b2cb801c4f9fc3139254dd821906ae65fb1",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ac98e11da715d3785077a4437ddbdbee5e28577ad859340e2f6001f76fa17c1e",
+  "inventorySha256": "82056daf5b4c9e070fac783cd0c33887d0e76fc67fdec86a92c13b300a404596",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -10547,8 +10547,8 @@
     {
       "path": "artifacts/api-server/src/services/customerComms.integration.test.ts",
       "mode": "100644",
-      "bytes": 15472,
-      "sha256": "99a9f6679c0545b0a525dabe400d6409fd6e04a6f96d35857c2fef904ccc3389"
+      "bytes": 15584,
+      "sha256": "b90e68408a6de83a23865d67879503da048ddb13e25e3a917ea4488180d0a639"
     },
     {
       "path": "artifacts/api-server/src/services/customerCommsCloudBoot.test.ts",
