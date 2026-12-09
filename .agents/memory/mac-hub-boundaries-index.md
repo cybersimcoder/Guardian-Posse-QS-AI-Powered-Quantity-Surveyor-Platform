@@ -23,3 +23,7 @@ description: Index of native Mac Hub launch, routing, local operator evidence, a
 - [Electron startup policy](mac-hub-electron-startup-policy.md) — automatic Hub after sign-in; manual Electron never owns an installed supervisor.
 - [Critical networking scope](macbook-hub-critical-networking.md) — live MacBook Pro Hub; home LAN and Layer 3 MINT require governed changes without disrupting running tools.
 - [Stop and uninstall boundary](hub-stop-uninstall-boundary.md) — explicit scoped stop; uninstall preserves custody and is not program/data erasure.
+- [Offline Hub login-free access](offline-hub-login-free-boundary.md) — Hub computer only; automatic installation-operator access never grants human identity or privileged authority.
+- [Full Hub installation scope](full-hub-installation-scope.md) — cover KojieHub-linked apps and existing Pis; preserve the working Mac and distinguish links from workflow acceptance.
+- [MacBook to mini qualification](macbook-to-mini-qualification.md) — prepare on the MacBook; transfer verified release bytes, not owner credentials; qualify the mini independently.
+- [Full Hub source completeness](full-hub-source-completeness.md) — independently build every installed app; public generator inputs and root configuration belong in source exports.

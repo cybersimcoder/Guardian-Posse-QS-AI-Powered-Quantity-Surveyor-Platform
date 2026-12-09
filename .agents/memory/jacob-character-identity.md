@@ -37,6 +37,16 @@ operational controls, source authority, installers, release pins and qualificati
 records. A visual source update is still a new native build candidate; never
 claim it inherits exact-byte release or physical-device acceptance.
 
+The public Sovereign Desktop Agent page should also use Yellow Jacob wearing
+the Guardian Posse vest.
+
+**Why:** The operator explicitly requested the yellow/vest character on that
+public page in place of its navy-and-teal introduction image.
+
+**How to apply:** Reuse the existing yellow artwork for this page. Do not expand
+the change to unrelated pages or rebuild/requalify native packages for a web-only
+character replacement.
+
 The Hub and Jacob screens should express a coherent Jacob-branded experience,
 with larger, more legible typography and controls, rather than treating the
 character as a small decorative addition.

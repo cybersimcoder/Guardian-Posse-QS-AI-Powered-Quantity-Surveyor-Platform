@@ -1,11 +1,13 @@
 import introduceSrc from "./assets/jacob-introduce.webp";
 import waveSrc from "./assets/jacob-wave.webp";
+import nuclearSrc from "./assets/jacob-nuclear.webp";
 
-export type JacobPose = "introduce" | "wave";
+export type JacobPose = "introduce" | "wave" | "nuclear";
 
 const SOURCES: Record<JacobPose, { src: string; w: number; h: number }> = {
   introduce: { src: introduceSrc, w: 451, h: 766 },
   wave: { src: waveSrc, w: 294, h: 544 },
+  nuclear: { src: nuclearSrc, w: 396, h: 700 },
 };
 
 const CSS = `
@@ -43,7 +45,9 @@ export function JacobCharacter({
   "data-testid": testId,
 }: JacobCharacterProps) {
   const s = SOURCES[pose];
-  const label = alt ?? (pose === "wave"
+  const label = alt ?? (pose === "nuclear"
+    ? "Jacob in yellow workwear and a Guardian Posse vest"
+    : pose === "wave"
     ? "Jacob, the Guardian Posse desktop companion, waving hello"
     : "Jacob, the Guardian Posse desktop companion, gesturing as he introduces himself");
   return (

@@ -32,6 +32,20 @@ Original files are never copied into app storage or modified. Cloud receipt
 relay remains metadata-only. This change requires a new reviewed native build;
 it does not update an installed Windows app or approve a customer release.
 
+For a fresh, isolated unsigned Windows attachment QA candidate and the required
+native evidence matrix, see
+[`LSOA_WINDOWS_ATTACHMENT_QA.md`](../../docs/offline-edition/LSOA_WINDOWS_ATTACHMENT_QA.md).
+`pnpm run prepare:windows:attachment-qa` uses the maintained Windows build without
+overwriting release media. Independent review and actual Windows execution remain
+required; generated evidence starts **NOT_RUN**, never accepted from source tests.
+
+After approval of the exact candidate, the separate
+[`Windows evidence collector`](../../docs/offline-edition/LSOA_WINDOWS_ATTACHMENT_COLLECTOR.md)
+checks its ZIP, full extracted file inventory and fixtures without launching,
+installing or rebuilding it. It can retain prior same-package observations and
+optionally read loopback model metadata; neither capability promotes native
+acceptance results automatically.
+
 ### Dedicated spreadsheet tools
 
 The native GUI accepts **.xlsx and .csv** through the OS file picker. Select a

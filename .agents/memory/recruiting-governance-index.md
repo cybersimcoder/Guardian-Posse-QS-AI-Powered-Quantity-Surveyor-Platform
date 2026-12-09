@@ -14,3 +14,7 @@ description: Topic index for candidate ownership, evidence provenance, proposal 
 - [NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not registry confirmation.
 - [Admin email identity](recruiter-admin-email-identity.md) — only verified secondary addresses may establish admin identity.
 - [Company website brief](company-website-brief-provenance.md) — source-backed six-question briefs keep website claims, missing details, dates and recruiting analysis distinct.
+- [Talent Scout business KPIs](talent-scout-business-kpis.md) — operator-supplied staffing measures; define wins explicitly and require actual contact, submission, and cost evidence.
+- [Talent Scout demo policy](talent-scout-demo-policy.md) — live recruiting starts without auto-created demos; resets preserve history and are environment-scoped.
+- [Resume Vault custody](resume-vault-custody.md) — display aliases and private notes stay separate from submissions; deletions preserve history and disclose pending file cleanup.
+- [Talent Scout resume-first baseline](talent-scout-resume-first-baseline.md) — bulk resume intake must connect to job-specific candidate history and preserve historical evidence.

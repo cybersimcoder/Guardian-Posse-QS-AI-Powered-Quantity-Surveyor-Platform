@@ -16,3 +16,8 @@ description: Index of native LSOA release, local-model, compression, enrollment 
 - [Desktop GUI evidence](desktop-gui-status-evidence.md) — recent authenticated reporting does not prove the GUI is running.
 - [Desktop recovery](lsoa-desktop-recovery-boundary.md) — recover only verifiable receipts without inference replay; Hub credentials stay destination-bound.
 - [Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — planning receipts never authorize live connector payloads.
+- [Windows Jacob QA handoff](windows-jacob-qa-handoff.md) — preserve exact-package approval; collect missing evidence without restarting the same review.
+- [LSOA inside/outside governance](lsoa-inside-outside-governance.md) — inside observations, outside Hub execution, GP_RTOS evidence and optional cloud relay remain distinct.
+- [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.
+- [Jacob and Kojie CMMC specialization](jacob-kojie-cmmc-specialization.md) — LSOA is Jacob; preserve collection while developing source-grounded CCP and lead-assessor support.
+- [Jacob character identity](jacob-character-identity.md) — approved cartoon companion and Yellow Jacob vest variant; keep changes presentation-only without implying authority.

@@ -20,3 +20,4 @@ description: Topic pointers for dependency compatibility, source-control access,
 - [Release build profile evidence](release-build-profile-evidence.md) — successful builds do not establish a unique timeout cause or native acceptance.
 - [Native handoff container identity](native-handoff-container-identity.md) — downloaded ZIP identity differs from pinned tar and delivered member bytes.
 - [Native test temporary storage](native-test-temporary-storage.md) — temp-volume capacity and ancestor workspace discovery affect fixtures.
+- [Retained build recovery](retained-build-recovery-boundary.md) — automatic cache-preserving retries stop before compiler-phase recovery; later phases need separate evidence.

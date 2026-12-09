@@ -5991,6 +5991,20 @@ storage_version_token = "1795919734992496"
 content_type = "text/html"
 
 [[outputs]]
+id = "ECiqdumzP5XN2Hg61xEYp"
+uri = "file://generated-artifacts/lsoa-windows-operator-handoff/files/OPERATOR-START-HERE.html"
+type = "html"
+title = "Windows Jacob QA — start here"
+description = "Read the review gate, state-preserving transfer steps and Windows evidence requirements before running the app."
+logical_id = "e6ca015a-2b47-4e90-b533-fa6b76537c7d"
+content_hash = "sha256:6ee643fa69d26451b4651699d2fd58a8e7c2ebc2f7747375dd3b00835808de47"
+size = 5763
+mtime_ms = 1795837451063
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e6ca015a-2b47-4e90-b533-fa6b76537c7d/33104f15-2994-4313-8a4a-4cbd7fb518c2"
+storage_version_token = "1795837459754598"
+content_type = "text/html"
+
+[[outputs]]
 id = "gw0JIkR94OFkBt5aMp4Cq"
 uri = "file://generated-artifacts/nucleus-pcm-qualification-JSM4m6/qualification.html"
 type = "html"
@@ -6003,6 +6017,20 @@ mtime_ms = 1795923323091
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7365915-7d5a-48fe-a20e-4e50b8994b1f/66357c71-8895-4e6a-ae6f-bba81776912f"
 storage_version_token = "1795923323707495"
 content_type = "text/html"
+
+[[outputs]]
+id = "Ea2I-N8O-m6PM40BHVrUa"
+uri = "file://generated-artifacts/lsoa-windows-operator-handoff/files/Jacob-Windows-QA-Review-Kit.zip"
+type = "unspecified"
+title = "Windows Jacob QA — review kit"
+description = "Exact candidate record, source-review snapshot, synthetic files, test logs and NOT_RUN evidence template."
+logical_id = "f545cd7c-2dfa-4976-a1e0-9e67bf75a9d1"
+content_hash = "sha256:761b96219e59283ec986e9e40b651038e38e2adcde27dee187b12c0bcb190e50"
+size = 420375
+mtime_ms = 1795837451096
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f545cd7c-2dfa-4976-a1e0-9e67bf75a9d1/cd2b9b3d-d4be-4e3e-89ec-328254c0f95d"
+storage_version_token = "1795837460515243"
+content_type = "application/octet-stream"
 
 [[outputs]]
 id = "_plC9H9ud_VUVrzb_Gu-D"
@@ -6019,6 +6047,76 @@ storage_version_token = "1795997566616238"
 content_type = "text/html"
 
 [[outputs]]
+id = "tvnONnaCygWH5ClnxRqLc"
+uri = "file://generated-artifacts/lsoa-windows-operator-handoff/files/windows-evidence.operator-run.json"
+type = "unspecified"
+title = "Windows Jacob QA — operator run sheet"
+description = "Records your exact-package approval for isolated testing. All nine native cases remain NOT_RUN; original preparation evidence is unchanged."
+logical_id = "f07770ff-8938-41f1-85e3-f8c0c98e5132"
+content_hash = "sha256:3ac8f7533cfe3ff3d34c4290bf2d767ded76a06a057b62c424b15b50196b7a2d"
+size = 2994
+mtime_ms = 1795838775394
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f07770ff-8938-41f1-85e3-f8c0c98e5132/8483269a-0b0d-482c-9df3-c110742e1ddb"
+storage_version_token = "1795838775966239"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "zpIJX6hPeZWtcMiNqGSID"
+uri = "file://generated-artifacts/jacob-main-transfer-_uiwsavc/Yellow-Jacob-Main-Project-Transfer.zip"
+type = "unspecified"
+title = "Yellow Jacob — main-project transfer"
+description = "Small, verified four-file patch plus main-agent instructions. Contains no Windows QA package or installer changes. Not yet applied to main."
+logical_id = "c5c1825d-4d80-438d-ace8-2f80584a3dda"
+content_hash = "sha256:c207d35a7b18f40de29ef7173fe553327ce09cc4424aa9465222d0ca78ff7a5b"
+size = 61956
+mtime_ms = 1795839020738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5c1825d-4d80-438d-ace8-2f80584a3dda/f4bbaad6-e6e1-4e92-aedf-2d8ff7909b44"
+storage_version_token = "1795839028889960"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "tu5J6KCXsVSEfoGP0jaqX"
+uri = "file://generated-artifacts/windows-attachment-collector/operator-kit-38azxmby/Windows-Jacob-Attachment-Collector.zip"
+type = "unspecified"
+title = "Windows Jacob attachment collector"
+description = "Read-only PowerShell kit for the already-approved package. Checks all extracted files and fixtures, optionally reads local model metadata, and imports prior same-package observations without automatically passing native tests."
+logical_id = "a8f6b19b-1ad8-4d1e-973c-7f2c2a057d53"
+content_hash = "sha256:fa1e173d5b38dd721199b4cc6a493e0711dd70109c6c4c5cb77754b087919f06"
+size = 34867
+mtime_ms = 1795839992642
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a8f6b19b-1ad8-4d1e-973c-7f2c2a057d53/a065f164-917d-41d0-9e4e-4e1c525c5ce7"
+storage_version_token = "1795840004134103"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "2hO5R8P60VxtYfJoZF42D"
+uri = "file://generated-artifacts/lsoa-windows-operator-handoff/files/Jacob-Windows-QA-Part-1-of-2.zip"
+type = "unspecified"
+title = "Windows Jacob QA — package part 1 of 2"
+description = "Unsigned QA transport only. Download both parts and follow the hash-checked assembly instructions."
+logical_id = "d2df6fc3-5b21-4609-90c7-7793078be246"
+content_hash = "sha256:9047ef296eabfd7865b603028b96ba6a3f4e9fe25b22ae84adcc14fa87f97d98"
+size = 83886262
+mtime_ms = 1795837450578
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2df6fc3-5b21-4609-90c7-7793078be246/2bba7b90-8308-4fed-9b63-7cd3041be001"
+storage_version_token = "1795837462208095"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "kJKdzSFCOub8zGe4ex2ft"
+uri = "file://generated-artifacts/windows-attachment-collector/operator-kit-38azxmby/START-HERE.html"
+type = "html"
+title = "Windows attachment collector — start here"
+description = "One-command instructions. No app rebuild, installation, repeated package approval or execution-policy bypass."
+logical_id = "63f60acb-41f5-4b5d-a777-09fb7ec076a7"
+content_hash = "sha256:16b38d6b4cdda434e40fea5567af4e880b98943f99a3246cf34bb99739c5b96c"
+size = 2954
+mtime_ms = 1795839992644
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/63f60acb-41f5-4b5d-a777-09fb7ec076a7/467bdc80-a283-4563-a137-65575d049ac1"
+storage_version_token = "1795840004756532"
+content_type = "text/html"
+
+[[outputs]]
 id = "z3XJf9c0MZJ-P739iZeZr"
 uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-api-listener-baseline.html"
 type = "html"
@@ -6031,6 +6129,20 @@ mtime_ms = 1795997803904
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1c988b47-e2cf-4b7f-934f-f33c43a4ffc1/2b6ff8c8-b6e8-4d93-8560-fd55875ebff6"
 storage_version_token = "1795997828023024"
 content_type = "text/html"
+
+[[outputs]]
+id = "xixrAjK0EFXRWVpxh99w5"
+uri = "file://generated-artifacts/lsoa-windows-operator-handoff/files/Jacob-Windows-QA-Part-2-of-2.zip"
+type = "unspecified"
+title = "Windows Jacob QA — package part 2 of 2"
+description = "Unsigned QA transport only. Not a standalone installer; independent review and Windows acceptance remain pending."
+logical_id = "934327f1-de40-492e-a660-2ea6113d3557"
+content_hash = "sha256:a7ca91d1dffb7fb9a8d4244521e930baa255740fa42778073d09ab06eefab564"
+size = 65830899
+mtime_ms = 1795837450852
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/934327f1-de40-492e-a660-2ea6113d3557/d6c2f780-1a2e-435d-a11a-bbdbf4dd73fe"
+storage_version_token = "1795837463595209"
+content_type = "application/octet-stream"
 
 [[outputs]]
 id = "t_0jhSfEaS7HgGK_Opv5T"
