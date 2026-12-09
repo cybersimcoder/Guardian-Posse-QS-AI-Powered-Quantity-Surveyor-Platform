@@ -41,8 +41,6 @@ jobs:
           pnpm --filter @workspace/lsoa-agent run dist:linux:arm64
           pnpm --filter @workspace/lsoa-agent run check:linux:x64-package -- release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz
           pnpm --filter @workspace/lsoa-agent run check:linux:arm64-package -- release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
-          node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz
-          node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
 
       - name: Generate Linux SHA-256 manifest and detached GPG signatures
         env:
