@@ -208,3 +208,4 @@ clicks the banner on the published CRM. Leads require an email, so entries
 without one are reported, not fabricated.
 
 On 2026-12-09 the operator said future convention contacts will be entered in Contacts; no add-lead form is wanted on Lead Pipeline.
+The same admin action also puts each named convention person in Contacts (shared convention matching rules) and links the lead, because Meetings and Opportunities pick from Contacts. Operator flow: contact → meeting → opportunity; nav is ordered that way and "Deals" is labelled Opportunities.

@@ -97,18 +97,22 @@ describe('Layout component responsive behavior', () => {
 
     expect(Array.from(nav.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
       '/',
-      '/leads', '/contacts', '/clients',
-      '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
-      '/doc-intelligence', '/work-orders',
+      '/contacts', '/leads', '/clients',
+      '/meetings', '/sales-ai',
+      '/deals', '/pipeline',
+      '/projects', '/work-orders', '/doc-intelligence',
       '/communications', '/secure-comms',
       '/platform-alignment',
       '/audit',
     ]);
     expect(Array.from(nav.querySelectorAll('h2'), heading => heading.textContent?.trim())).toEqual([
-      '01 Discover & qualify',
-      '02 Execute & coordinate',
-      '03 Review the record',
+      '01 Contacts',
+      '02 Meet',
+      '03 Opportunities',
+      '04 Deliver',
+      '05 Review the record',
     ]);
+    expect(screen.getByRole('link', { name: 'Opportunities' })).toHaveAttribute('href', '/deals');
     expect(nav).not.toHaveTextContent('AI-assisted meeting prep');
     expect(nav).toHaveTextContent('Governed sales-note intake');
     expect(nav).toHaveTextContent('Review and route one document');

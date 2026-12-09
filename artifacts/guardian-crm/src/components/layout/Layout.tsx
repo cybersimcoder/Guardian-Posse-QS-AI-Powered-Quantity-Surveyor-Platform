@@ -34,39 +34,53 @@ import { useState, useEffect } from "react";
 
 const dashboard = { name: "Dashboard", href: "/", icon: LayoutDashboard };
 
-// Follow the operating sequence: discover opportunities, carry out the work,
-// and finally inspect the record. AI tools stay beside the human step
-// they support rather than in a separate "AI" bucket.
+// Follow the sales sequence the team uses: start from a contact, log a
+// meeting, then create an opportunity; delivery and the audit record follow.
+// AI tools stay beside the human step they support.
 const navigationGroups = [
   {
     step: "01",
-    name: "Discover & qualify",
-    purpose: "Find and understand opportunities",
+    name: "Contacts",
+    purpose: "Start from the person",
     items: [
-      { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
       { name: "Contacts", href: "/contacts", icon: Users },
+      { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
       { name: "Clients", href: "/clients", icon: Building2 },
     ],
   },
   {
     step: "02",
-    name: "Execute & coordinate",
-    purpose: "Do the work and manage operations",
+    name: "Meet",
+    purpose: "Log the conversation",
     items: [
       { name: "Meetings", href: "/meetings", icon: Video },
       { name: "Sales AI", href: "/sales-ai", icon: Brain, description: "Governed sales-note intake" },
-      { name: "Deals", href: "/deals", icon: Briefcase },
+    ],
+  },
+  {
+    step: "03",
+    name: "Opportunities",
+    purpose: "Create and track the opportunity",
+    items: [
+      { name: "Opportunities", href: "/deals", icon: Briefcase },
       { name: "Pipeline", href: "/pipeline", icon: Kanban },
+    ],
+  },
+  {
+    step: "04",
+    name: "Deliver",
+    purpose: "Do the work and manage operations",
+    items: [
       { name: "Projects", href: "/projects", icon: FolderOpen },
-      { name: "Doc Intelligence", href: "/doc-intelligence", icon: Search, description: "Review and route one document" },
       { name: "Work Orders", href: "/work-orders", icon: ClipboardList },
+      { name: "Doc Intelligence", href: "/doc-intelligence", icon: Search, description: "Review and route one document" },
       { name: "Communications", href: "/communications", icon: Mail },
       { name: "Secure Comms", href: "/secure-comms", icon: Lock },
       { name: "GP Platform Sync", href: "/platform-alignment", icon: Globe },
     ],
   },
   {
-    step: "03",
+    step: "05",
     name: "Review the record",
     purpose: "Compare activity with the plan",
     items: [
