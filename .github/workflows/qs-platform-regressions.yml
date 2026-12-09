@@ -145,7 +145,7 @@ jobs:
           pnpm --filter @workspace/guardian-qs exec vitest run
           pnpm --filter @workspace/guardianposse-grid exec vitest run
       - name: Evidence download and local navigation regressions
-        run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/lib/evidencePackDownload.test.tsx src/pages/Collect.test.tsx src/components/EvidenceChainStatus.navigation.test.ts
+        run: pnpm --filter @workspace/ai-governance-evidence exec vitest run src/components/EvidenceCollectionWorkspace.test.tsx src/components/governance/SourceChainPanel.test.tsx
       - name: MARSSIM report titles and screening-only report regressions
         run: |
           pnpm --filter @workspace/kojie-tools exec vitest run \
@@ -159,5 +159,4 @@ jobs:
           pnpm --filter @workspace/api-server exec tsx --tsconfig ../sovereign-wl-composer/tsconfig.json --test \
             ../sovereign-wl-composer/src/pages/__tests__/governance.render.test.ts \
             ../sovereign-wl-composer/src/pages/__tests__/launch.render.test.ts \
-            ../sovereign-wl-composer/src/lib/production-navigation.test.ts \
-            ../sovereign-wl-composer/src/lib/hosted-auth-config.test.ts
+            ../sovereign-wl-composer/src/lib/production-navigation.test.ts

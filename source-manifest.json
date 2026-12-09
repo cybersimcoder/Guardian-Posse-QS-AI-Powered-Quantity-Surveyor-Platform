@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7189a124a1d4d58708980ff5520a088b79bdd3c2",
+  "workspaceCommit": "6eca589b021c2716bacd88da667caddad682b686",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d6cf37d998e59cee842d03e93f84ab284fb2ee6e939e234d532cd33b6c788cc2",
+  "inventorySha256": "f7d8c36b4de097ec5751ed9810ebd671ed32da4edc13127a76cf45fc61305a5f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -18179,8 +18179,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/multi-app-production-config.test.mjs",
       "mode": "100644",
-      "bytes": 5386,
-      "sha256": "4522183724399c24e7ba4a6028d31baf53c0914875d1c71ca01a8479c1d1d446"
+      "bytes": 4943,
+      "sha256": "fd169aa001c35313418e07669b2fdd40b140c21c5348c5f5ec5c9af478883dbe"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/multi-app-production-config.ts",
@@ -55613,8 +55613,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 27720,
-      "sha256": "aa5295ab1d1c9753f08e55ec44834843e49d2b4321a257415e845b6ea607d988"
+      "bytes": 28046,
+      "sha256": "2a248c24d401f211d9bd5334d7699e219d970b9c80df688941fad5a21a614c26"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",

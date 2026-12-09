@@ -31,7 +31,7 @@ GPJACOB_MAC_PROFILE = "config/gpjacob-existing-mac-upgrade.json"
 
 def platform_guidance():
     """Render the same reviewed command/prose records consumed by the online UI."""
-    guides = json.loads((ROOT / PLATFORM_GUIDANCE).read_text())
+    guides = json.loads((ROOT / PLATFORM_GUIDANCE).read_text(encoding="utf-8"))
     parts = ["## Cross-platform installation and updates",
              "Mac installation and migration use the numbered Mac procedure in this manual. "
              "The Windows and Linux paths below are separate and do not grant Mac parity."]
@@ -47,7 +47,7 @@ def platform_guidance():
     return "\n\n".join(parts)
 
 def mac_upgrade_preparation():
-    profile = json.loads((ROOT / GPJACOB_MAC_PROFILE).read_text())
+    profile = json.loads((ROOT / GPJACOB_MAC_PROFILE).read_text(encoding="utf-8"))
     if profile["schema"] != "gp.gpjacob.existing-mac-preparation.v1" or profile["status"] != "PREPARATION_ONLY":
         raise ValueError("Review the GPJacob existing-Mac preparation profile")
     parts = [f'**Target:** {profile["target"]}. **Product:** {profile["product"]}.',
@@ -62,7 +62,7 @@ def mac_upgrade_preparation():
 
 def approval_export_block():
     return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
-            + (ROOT / RTOS_APPROVAL).read_text()
+            + (ROOT / RTOS_APPROVAL).read_text(encoding="utf-8")
             + "GP_RTOS_APPROVAL_EXPORT\n```")
 
 def publisher_readonly_block():
@@ -72,7 +72,7 @@ def publisher_readonly_block():
         "-u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy "
         "node --input-type=commonjs <<'GP_MAC_PUBLISHER_READONLY'\n"
         "const helper={exports:{}};\n(function(require,module,exports){\n"
-        + (ROOT / PUBLISHER_READONLY).read_text()
+        + (ROOT / PUBLISHER_READONLY).read_text(encoding="utf-8")
         + "\n})(require,helper,helper.exports);\n"
         "// Optional: specify the EXISTING runtime and actual ports here; never use a fresh build as identity custody.\n"
         "const options={};\n"
@@ -84,19 +84,19 @@ def publisher_readonly_block():
 
 
 def assemble():
-    source = (ROOT / MASTER).read_text()
-    installation = (ROOT / INSTALL).read_text()
+    source = (ROOT / MASTER).read_text(encoding="utf-8")
+    installation = (ROOT / INSTALL).read_text(encoding="utf-8")
     staging = re.search(r"^```sh\nGP_SOURCE_ROOT=.*?^```", installation, re.M | re.S)
     if not staging:
         raise ValueError("Maintained source-staging block missing")
-    daily = (ROOT / DAILY).read_text()
+    daily = (ROOT / DAILY).read_text(encoding="utf-8")
     # Preserve the actual SOP, nesting its headings under the manual's Part II.
     daily = re.sub(
         r"^(#{1,6}) (.*)$",
         lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
         daily, flags=re.M,
     )
-    apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
+    apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text(encoding="utf-8"))
     if len(apps) != 11 or len({app[0] for app in apps}) != 11:
         raise ValueError("Review changed Hub application inventory before issuing manual")
     inventory = "\n".join([
@@ -106,20 +106,20 @@ def assemble():
     ])
     for marker, value in {
         "{{HUB_PLATFORM_GUIDANCE}}": platform_guidance(),
-        "{{HUB_STOP_UNINSTALL}}": (ROOT / "scripts/offline/HUB-STOP-UNINSTALL.md").read_text(),
+        "{{HUB_STOP_UNINSTALL}}": (ROOT / "scripts/offline/HUB-STOP-UNINSTALL.md").read_text(encoding="utf-8"),
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
-        "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(),
-        "{{GOVERNANCE_CUSTOMER_ALPHA}}": (ROOT / "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md").read_text(),
+        "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(encoding="utf-8"),
+        "{{GOVERNANCE_CUSTOMER_ALPHA}}": (ROOT / "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md").read_text(encoding="utf-8"),
         "{{AUDIT_SIGNING_QUALIFICATION}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
-            (ROOT / AUDIT_SIGNING).read_text(), flags=re.M,
+            (ROOT / AUDIT_SIGNING).read_text(encoding="utf-8"), flags=re.M,
         ),
         "{{CLOUD_REPORTING_DOMAIN_MIGRATION}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
-            (ROOT / CLOUD_REPORTING).read_text(), flags=re.M,
+            (ROOT / CLOUD_REPORTING).read_text(encoding="utf-8"), flags=re.M,
         ),
         "{{PI2_CLOUD_PROBE_COMMAND}}": subprocess.run(
             ["node", str(ROOT / PI2_CLOUD_PROBE), "--render"],
@@ -139,7 +139,7 @@ def assemble():
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
-            (ROOT / PRESERVATION_PLAN).read_text().replace(
+            (ROOT / PRESERVATION_PLAN).read_text(encoding="utf-8").replace(
                 "{{GPJACOB_EXISTING_MAC_PROFILE}}", mac_upgrade_preparation()), flags=re.M,
         ),
     }.items():
@@ -148,7 +148,7 @@ def assemble():
         source = source.replace(marker, value)
     if re.search(r"\{\{[A-Z_]+\}\}", source):
         raise ValueError("Unresolved manual assembly marker")
-    return source.rstrip() + "\n\n" + (ROOT / DESKTOP).read_text()
+    return source.rstrip() + "\n\n" + (ROOT / DESKTOP).read_text(encoding="utf-8")
 
 
 def slug(text):
@@ -284,8 +284,8 @@ def build():
         raise ValueError("Cannot identify the controlled manual edition")
     edition = f"GP-OPS-001 · Rev {revision[1]} · {revision[2]}"
     build_id = hashlib.sha256(markdown.encode()).hexdigest()[:12]
-    yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
-    forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
+    yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text(encoding="utf-8"))[1]
+    forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text(encoding="utf-8"))[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
     inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, GPJACOB_MAC_PROFILE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
@@ -430,12 +430,12 @@ if (copyButton) copyButton.addEventListener('click', async () => {
 </script>'''
     document += '<footer>Guardian Posse, LLC · GP-OPS-001 · Installation, daily SOPs and targeted work instructions · No physical acceptance implied</footer></body></html>'
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown)
+    (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown, encoding="utf-8")
     (OUT / "manual-contents.json").write_text(json.dumps({
         "edition": edition, "assembly": build_id, "contents": toc,
-    }, ensure_ascii=False, indent=2) + "\n")
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     target = OUT / "Guardian-Posse-Operator-Manual.html"
-    target.write_text(document)
+    target.write_text(document, encoding="utf-8")
     subprocess.run(["python3", str(ROOT / "scripts/release-content-gate.py"), str(target),
                     str(OUT / "Guardian-Posse-Operator-Manual.md"),
                     str(OUT / "manual-contents.json")],
