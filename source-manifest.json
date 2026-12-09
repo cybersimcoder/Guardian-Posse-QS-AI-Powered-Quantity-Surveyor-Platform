@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b75c0ae572a5d935c7726213d933f70a5bbbb660",
+  "workspaceCommit": "6484b575c432c29dd10cd6e4489d9e90cffdc030",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a1776ee0b6ba5dbfd25bba5052f6988c55e75fa20d0b96e94d6228f0e6b763af",
+  "inventorySha256": "52713b5fb7556341c911e1ad95985ea118334a57f78953d1eb78bebc0287ca2b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15947,8 +15947,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/layout/branding.test.ts",
       "mode": "100644",
-      "bytes": 906,
-      "sha256": "4cf3a43be2e2c97bd53f24bd2be0009c311266d98720b6e8a38699e08636e684"
+      "bytes": 908,
+      "sha256": "7faf8895ac9bd3e173b585783d4319c31e144d5afc07546deb9f853b8db6673b"
     },
     {
       "path": "artifacts/guardian-qs/src/components/layout/BreadcrumbBar.tsx",
@@ -20849,8 +20849,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/evidenceBranding.test.ts",
       "mode": "100644",
-      "bytes": 2243,
-      "sha256": "1e12e49a823773899f3176a5b42538953702bc147cdd03d469d5df7285ed40dd"
+      "bytes": 2067,
+      "sha256": "47d89f52e0eaec42ee67aa1e6a727e6ef2b275592d0299549bbc112cb3258a9f"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/EvidenceCollectionCenter.tsx",
@@ -21347,8 +21347,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandBaseline.test.ts",
       "mode": "100644",
-      "bytes": 5804,
-      "sha256": "746427ba002baef053c2e94f269e86817889f0a3ad67175597504a23fd9265b6"
+      "bytes": 5622,
+      "sha256": "c12ccbc87ee616891f4a7abba28f92a3611df67763eb449b62c391ee820279ec"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/nuclearBrandContrast.test.ts",
@@ -62387,8 +62387,8 @@
     {
       "path": "scripts/test-security-dependency-policy.mjs",
       "mode": "100644",
-      "bytes": 7695,
-      "sha256": "f14df7ea35ec824a3efa258adc276a1dfe4ec8d98ba1395dead780316861c021"
+      "bytes": 7689,
+      "sha256": "034312e6bc3617fa18e097b1e80ccc795a2c774bb01a8af9e2a842a8bb43eee5"
     },
     {
       "path": "scripts/test-stage-api-production-runtime.mjs",

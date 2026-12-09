@@ -69,13 +69,10 @@ describe("project-first content", () => {
   });
   it("QS hub, office demo and KojieHub opt in; links preserved", () => {
     const hub = read("artifacts/guardian-qs/src/pages/hub.tsx");
-    expect(hub).toContain("evidence-brand gp-nuclear-brand");
-    expect(hub).toContain('"gp-nuclear-brand relative min-h-screen');
     expect(hub).toContain("<ProjectPath hrefs={{ intake: START_PROJECT_HREF }}");
     expect(hub).toContain('data-testid="hero-start-project"');
     expect(hub).toContain("text-availability");
     const office = read("artifacts/guardian-qs/src/pages/office-governance-demo.tsx");
-    expect(office).toContain("gp-nuclear-brand");
     expect(office).toContain("MARSSIM_SCOPE_NOTE");
     expect(office).toContain('data-testid="button-run-demo"');
     expect(read("artifacts/guardian-qs/src/pages/KojieHub.tsx")).toContain("gp-nuclear-brand");

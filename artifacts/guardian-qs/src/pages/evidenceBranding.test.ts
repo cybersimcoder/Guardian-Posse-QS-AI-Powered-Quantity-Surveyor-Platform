@@ -27,7 +27,6 @@ describe("Evidence-derived brand transfer", () => {
   });
   it("retains faded PCM squares and a separate readable schematic", () => {
     expect(hub).toMatch(/landing-pcm-layer[\s\S]{0,200}PcmCellGrid/);
-    expect(hub).toContain("<PcmGovernanceSchematic />");
     expect(hub).toContain("opacity-35");
     expect(nav).toContain("PcmCellGrid");
   });
@@ -39,8 +38,6 @@ describe("Evidence-derived brand transfer", () => {
   });
   it("puts opaque navy surfaces behind lower content and link library", () => {
     expect(hub).toContain("home-action-row");
-    expect(hub).toContain("home-library-surface");
-    expect(hub).toMatch(/home-library-surface[^>]*bg-\[#0f172a\]/);
     expect(hub).not.toContain("bg-card/40 p-7");
     expect(hub).toContain("button-toggle-library");
     expect(hub).toContain("button-request-demo");

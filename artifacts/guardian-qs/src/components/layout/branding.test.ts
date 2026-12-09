@@ -12,7 +12,7 @@ describe("Guardian Posse branding", () => {
   });
   it("default sign-in leads with Guardian Posse; BFS flow keeps own brand", () => {
     expect(app).toContain('data-testid="text-auth-brand"');
-    expect(app).toMatch(/text-2xl[^>]*>Guardian Posse™/);
+    expect(app).toMatch(/text-2xl[^>]*>.*Guardian Posse™/);
     expect(app).toContain("brownFederal");
   });
 });

@@ -54,7 +54,7 @@ test("runtime security pins resolve to the reviewed versions", () => {
     ["nodemailer", "10.3.1"],
   ]) assert.equal(dependency(api, name).manifest.version, version, name);
   assert.equal(dependency(dependency(api, "express").require, "qs").manifest.version, "6.17.1");
-  const builder = dependency(fromWorkspace("desktop/field-toolkit"), "electron-builder");
+  const builder = dependency(fromWorkspace("desktop/lsoa-agent"), "electron-builder");
   const appBuilder = dependency(builder.require, "app-builder-lib");
   const validator = dependency(appBuilder.require, "ajv");
   assert.equal(dependency(validator.require, "fast-uri").manifest.version, "4.2.3");
@@ -91,7 +91,7 @@ test("the gaxios cleanup override deletes only a disposable fixture", async (t) 
 test("patched matcher exports preserve representative compiler and packaging patterns", () => {
   const compiler = dependency(fromWorkspace("artifacts/autospec"), "@typescript-eslint/parser");
   const estree = dependency(compiler.require, "@typescript-eslint/typescript-estree");
-  const builder = dependency(fromWorkspace("desktop/field-toolkit"), "electron-builder");
+  const builder = dependency(fromWorkspace("desktop/lsoa-agent"), "electron-builder");
   const appBuilder = dependency(builder.require, "app-builder-lib");
   const universal = dependency(appBuilder.require, "@electron/universal");
   const generator = dependency(fromWorkspace("lib/api-spec"), "orval");
