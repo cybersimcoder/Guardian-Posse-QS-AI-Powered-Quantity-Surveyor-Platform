@@ -206,3 +206,5 @@ so the move must run through the signed-in admin path after publishing.
 **How to apply:** Do not claim production leads were moved until an admin
 clicks the banner on the published CRM. Leads require an email, so entries
 without one are reported, not fabricated.
+
+On 2026-12-09 the operator said future convention contacts will be entered in Contacts; no add-lead form is wanted on Lead Pipeline.
