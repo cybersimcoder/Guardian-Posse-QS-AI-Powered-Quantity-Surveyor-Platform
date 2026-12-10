@@ -1839,6 +1839,40 @@ function installIpcHandlers(): void {
       (url, init) => fetchJson(url, init, 8_000),
     );
   });
+  ipc.handle("agent:deps:setup", async () => {
+    const packagedScript = path.join(process.resourcesPath, "scripts", "setup-local-dependencies.sh");
+    const devScript = path.resolve(__dirname, "..", "scripts", "setup-local-dependencies.sh");
+    const scriptPath = fs.existsSync(packagedScript) ? packagedScript : devScript;
+    if (!fs.existsSync(scriptPath)) {
+      throw new Error("Bundled dependency setup script was not found.");
+    }
+    const confirmed = await dialog.showMessageBox({
+      type: "question",
+      title: "Jacob · Install Ollama & default model",
+      message: "Open Terminal to check/install Ollama and download the default local model (qwen2.5:7b)?",
+      detail: `Script: ${scriptPath}\n\nThis runs locally in Terminal so you can see every step. It checks for Ollama, starts the local loopback service (127.0.0.1:11434), and pulls qwen2.5:7b if no model is installed. No cloud API keys or telemetry are added.`,
+      buttons: ["Cancel", "Open setup in Terminal"],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (confirmed.response !== 1) return { launched: false, scriptPath };
+    if (process.platform === "darwin") {
+      await ensureLocalHome();
+      const launcher = path.join(paths().root, "run-setup-deps.command");
+      const escaped = scriptPath.replace(/'/g, "'\\''");
+      await fsp.writeFile(launcher, `#!/usr/bin/env bash\nbash '${escaped}'\n`, { mode: 0o700 });
+      await fsp.chmod(launcher, 0o700);
+      await shell.openPath(launcher);
+      return { launched: true, scriptPath, platform: "darwin" };
+    }
+    return { launched: false, scriptPath, command: `bash "${scriptPath}"`, platform: process.platform };
+  });
+  ipc.handle("agent:skill-key:reseal", async () => {
+    const res = await skills.resealProtectedKey();
+    const state = await readState();
+    await writeState({ ...state, hubLastError: undefined });
+    return res;
+  });
   ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
   ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");

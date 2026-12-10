@@ -77,6 +77,12 @@
 
       <section class="status-grid" aria-label="Agent status">
         <article class="status-card">
+          <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
+          <strong id="ollama-status">Checking Ollama…</strong>
+          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
+          <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
+        </article>
+        <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
           <strong id="evidence-status">Checking receipts…</strong>
           <p id="evidence-detail">Hash-linked local receipts.</p>
@@ -136,6 +142,7 @@
             <p id="hub-url-help" class="privacy-note">Use the API listener from the Hub configuration, ending in /api — not UI ports 5173/5176 or Ollama port 11434. On this same computer HTTP loopback is allowed; remote Hubs require HTTPS. An HTTP 500 can come from the server or a misrouted gateway: verify the saved API/upstream port and Hub logs/schema. Do not move a working listener or add Clerk keys to guess around it.</p>
             <div class="hub-actions">
               <button id="hub-connect" class="secondary-button" type="button">Connect</button>
+              <button id="hub-reseal-key" class="secondary-button" type="button" hidden>Re-seal Keychain key</button>
               <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
             </div>
             <p id="hub-message" class="form-message" role="status"></p>

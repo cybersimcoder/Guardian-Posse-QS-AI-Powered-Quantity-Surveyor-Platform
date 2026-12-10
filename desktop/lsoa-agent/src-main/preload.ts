@@ -67,6 +67,8 @@ const lsoaAgent = {
     ipcRenderer.on("agent:hub:setup-requested", listener);
     return () => ipcRenderer.removeListener("agent:hub:setup-requested", listener);
   },
+  resealSkillKey: () => ipcRenderer.invoke("agent:skill-key:reseal"),
+  setupLocalDependencies: () => ipcRenderer.invoke("agent:deps:setup"),
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
   openHubDashboard: (url: string) => ipcRenderer.invoke("agent:hub:open-dashboard", url),
   runHubPreflight: (hubUrl: string) => ipcRenderer.invoke("agent:hub:preflight", hubUrl),
