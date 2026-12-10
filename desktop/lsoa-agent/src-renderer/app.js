@@ -549,6 +549,8 @@ async function refresh() {
     $("ollama-detail").textContent = status.ollama.reachable
       ? (status.ollama.error || `${status.ollama.models.length} local model${status.ollama.models.length === 1 ? "" : "s"} detected · ${status.ollama.endpoint}`)
       : (status.ollama.error || "Start Ollama, then refresh.");
+    const setupBtn = $("local-model-setup");
+    if (setupBtn) setupBtn.hidden = Boolean(status.ollama.reachable && Array.isArray(status.ollama.models) && status.ollama.models.length > 0);
     renderLocalModels(config, status.ollama);
 
     setDot("hub-dot", status.hubConnected);
@@ -558,6 +560,7 @@ async function refresh() {
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
     $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
+    updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || ""));
     $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
       ? status.receiptRecovery.detail
       : status.evidenceValid
@@ -635,6 +638,37 @@ async function exportEvidence() {
   } catch (error) {
     $("verification-message").textContent = cleanError(error) || "Export failed.";
     $("verification-message").className = "verification-message bad";
+  }
+}
+
+function isSealedKeyMismatch(text) {
+  return /OS_SEALED_KEY_MISMATCH|safeStorage\.decryptString/i.test(String(text || ""));
+}
+
+function updateResealKeyButton(errorText) {
+  const btn = $("hub-reseal-key");
+  if (!btn) return;
+  btn.hidden = !isSealedKeyMismatch(errorText);
+}
+
+async function resealKeychainKey() {
+  const message = $("hub-message");
+  message.textContent = "Awaiting confirmation to back up and re-seal Keychain key…";
+  message.className = "form-message";
+  try {
+    const res = await lsoaAgent.resealSkillKey();
+    updateResealKeyButton("");
+    const backupNote = res?.backupName ? ` (old key backed up as ${res.backupName})` : "";
+    message.textContent = `Keychain key re-sealed${backupNote}.`;
+    message.className = "form-message success";
+    if ($("hub-url").value.trim()) {
+      await connectHub();
+    } else {
+      await refresh();
+    }
+  } catch (error) {
+    message.textContent = cleanError(error) || "Keychain re-seal cancelled.";
+    message.className = "form-message error";
   }
 }
 
@@ -734,6 +768,21 @@ $("verify-btn").addEventListener("click", verify);
 $("export-btn").addEventListener("click", exportEvidence);
 $("hub-connect").addEventListener("click", connectHub);
 $("hub-disconnect").addEventListener("click", disconnectHub);
+$("hub-reseal-key")?.addEventListener("click", resealKeychainKey);
+$("local-model-setup")?.addEventListener("click", async () => {
+  const detail = $("ollama-detail");
+  try {
+    const res = await lsoaAgent.setupLocalDependencies();
+    if (!detail) return;
+    if (res?.launched) {
+      detail.textContent = "Setup opened in Terminal. When it finishes pulling qwen2.5:7b, click Refresh.";
+    } else if (res?.command) {
+      detail.textContent = `Run in terminal: ${res.command}`;
+    }
+  } catch (error) {
+    if (detail) detail.textContent = cleanError(error) || "Could not launch dependency setup.";
+  }
+});
 $("overwatch-scan").addEventListener("click", scanOverwatch);
 $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWatch(true));
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));

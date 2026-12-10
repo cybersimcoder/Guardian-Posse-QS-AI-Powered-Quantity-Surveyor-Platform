@@ -47,6 +47,8 @@ const lsoaAgent = {
   saveHubConfig: (payload: { hubUrl: string; enabled: boolean }) =>
     ipcRenderer.invoke("agent:hub:config", payload),
   connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
+  resealSkillKey: () => ipcRenderer.invoke("agent:skill-key:reseal"),
+  setupLocalDependencies: () => ipcRenderer.invoke("agent:deps:setup"),
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
     ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
