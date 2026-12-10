@@ -1,0 +1,135 @@
+name: Release GPJacob Raspberry Pi 1 & Pi 2 Bundles (GPG-signed)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "gpjacob-pi-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  pi-bundles:
+    name: Build, verify, and GPG-sign Pi 1 (Sovereign) + Pi 2 (Pentest) bundles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Pi 1 Sovereign bundle (API + web apps + installer)
+        env:
+          PORT: "21380"
+          SPIDERCLAW_VERSION: "1.1.0"
+        run: |
+          set -euo pipefail
+          bash scripts/spiderclaw-pi/bundle-app.sh
+          mkdir -p dist/pi-release
+          cp scripts/spiderclaw-pi/dist/spiderclaw-bundle-1.1.0.tar.gz \
+            dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz
+          cp scripts/spiderclaw-pi/dist/spiderclaw-bundle-1.1.0.manifest.json \
+            dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0.manifest.json
+          tar -tzf dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz > /tmp/pi1-list.txt
+          grep -q 'installer/install.sh$' /tmp/pi1-list.txt
+          grep -q 'dist/index\.mjs$' /tmp/pi1-list.txt
+          rm -f /tmp/pi1-list.txt
+          ls -lh dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz
+
+      - name: Build Pi 2 Pentest / HAK5 bundle
+        run: |
+          set -euo pipefail
+          bash scripts/spiderclaw-pi/build-pentest-bundle.sh
+          mkdir -p dist/pi-release
+          cp scripts/spiderclaw-pi/dist/pentest-bundle.tar.gz \
+            dist/pi-release/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz
+          tar -tzf dist/pi-release/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz > /tmp/pi2-list.txt
+          grep -q 'install-pentest-pi.sh$' /tmp/pi2-list.txt
+          grep -q 'sha256-manifest.txt$' /tmp/pi2-list.txt
+          rm -f /tmp/pi2-list.txt
+          ls -lh dist/pi-release/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz
+
+      - name: Generate SHA-256 manifest and detached GPG signatures
+        env:
+          GPG_PRIVATE_KEY_BASE64: ${{ secrets.GPG_PRIVATE_KEY_BASE64 }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+          test -n "${GPG_PRIVATE_KEY_BASE64:-}"
+          test -n "${GPG_PASSPHRASE:-}"
+          test -n "${GPG_KEY_ID:-}"
+
+          cd dist/pi-release
+          sha256sum \
+            GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz \
+            GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz \
+            > PI-SHA256SUMS.txt
+          cat PI-SHA256SUMS.txt
+
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          trap 'gpgconf --kill gpg-agent >/dev/null 2>&1 || true; rm -rf "$GNUPGHOME"' EXIT
+
+          printf '%s' "$GPG_PRIVATE_KEY_BASE64" | tr -d '[:space:]' | base64 -d | gpg --batch --import >/dev/null
+
+          for target in \
+            GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz \
+            GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz \
+            PI-SHA256SUMS.txt; do
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+              --local-user "$GPG_KEY_ID" --armor --detach-sign \
+              --output "${target}.asc" "$target"
+            gpg --batch --verify "${target}.asc" "$target"
+          done
+
+          gpg --batch --armor --export "$GPG_KEY_ID" > GUARDIAN-POSSE-RELEASE-KEY.asc
+          test -s GUARDIAN-POSSE-RELEASE-KEY.asc
+
+      - name: Upload Pi release workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpjacob-pi-bundles
+          path: dist/pi-release/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GPG-signed Pi 1 & Pi 2 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          tag_name: ${{ github.ref_name }}
+          name: Guardian Posse Raspberry Pi 1 & Pi 2 Bundles (${{ github.ref_name }})
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz
+            dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz.asc
+            dist/pi-release/GuardianPosse-Pi1-Sovereign-1.1.0.manifest.json
+            dist/pi-release/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz
+            dist/pi-release/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz.asc
+            dist/pi-release/PI-SHA256SUMS.txt
+            dist/pi-release/PI-SHA256SUMS.txt.asc
+            dist/pi-release/GUARDIAN-POSSE-RELEASE-KEY.asc
+          body: |
+            Guardian Posse Raspberry Pi ARM64 role bundles (`v1.1.0`), GPG-signed:
+            - **Pi 1 — Sovereign Pi (`GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz`):** Self-contained API server, web surfaces, nginx/systemd templates, and `installer/install.sh`. Keeps its own role, enrollment, and credentials.
+            - **Pi 2 — Pentest / HAK5 Pi (`GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz`):** `install-pentest-pi.sh`, HAK5 udev receipt hooks, bounded PCAP metadata watcher, signed evidence upload helper, and runbook. Active assessments require separate scoped campaign approval.
+
+            ### Verify your download before extracting on an approved Pi
+            ```bash
+            gpg --import GUARDIAN-POSSE-RELEASE-KEY.asc
+            gpg --verify PI-SHA256SUMS.txt.asc PI-SHA256SUMS.txt
+            sha256sum -c PI-SHA256SUMS.txt
+            ```
