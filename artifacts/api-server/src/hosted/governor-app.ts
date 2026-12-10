@@ -49,7 +49,7 @@ async function productionDependencies(configuration: Pick<HostedGovernorConfigur
   return {
     decorate: clerk.createHostedClerkMiddleware(configuration.origins),
     guardLocalOperator: security.guardLocalOperatorToken,
-    exchange: exchange.clerkExchange, governor: governor.default,
+    exchange: exchange.clerkExchange, governor: governor.createGuardianGovernorRouter(binding),
   };
 }
 
