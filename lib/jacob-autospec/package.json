@@ -72,7 +72,7 @@
     "embla-carousel-react": "^8.6.0",
     "eslint": "^9.39.4",
     "framer-motion": "catalog:",
-    "i18next": "^26.0.8",
+    "i18next": "^26.3.4",
     "input-otp": "^1.4.2",
     "jsdom": "^25.0.1",
     "lucide-react": "catalog:",
