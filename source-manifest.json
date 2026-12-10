@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "00e763244766177e4b09b34c430de2f0c699dd9b",
+  "workspaceCommit": "8349a04e74d5ed6603152b57d7123f88719b64d0",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "3aeab32c17c0b072343f1eae46fe2ec86c11d022c96fddf5735f3ca18f3bf40b",
+  "inventorySha256": "cc8e49567bfb4062e12a195477873cdc6e4e7d9ca0f824ed05194e71efca972f",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40193,8 +40193,8 @@
     {
       "path": "desktop/lsoa-agent/src-main/skill-native.ts",
       "mode": "100644",
-      "bytes": 13296,
-      "sha256": "9a9602249d57add2486eaabd992a3f969ee86d3e343ed2f12dc4838d52deb5c1"
+      "bytes": 13295,
+      "sha256": "d1d67d6b48215e9c1ab1937bf35f00e9fb9c4a6ee2437764c5284529b138a685"
     },
     {
       "path": "desktop/lsoa-agent/src-main/spiderclaw-dashboard-preload.ts",

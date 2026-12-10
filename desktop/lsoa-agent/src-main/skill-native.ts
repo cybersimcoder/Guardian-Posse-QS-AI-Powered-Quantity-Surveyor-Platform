@@ -24,7 +24,7 @@ const READS = new Set(["app:info", "agent:status", "agent:config", "agent:eviden
 // Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.
 const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
-  "agent:spreadsheet:status", "agent:spreadsheet:clear"], "agent:skill-key:reseal", "agent:deps:setup"]);
+  "agent:spreadsheet:status", "agent:spreadsheet:clear", "agent:skill-key:reseal", "agent:deps:setup"]);
 const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster", "agent:spiderclaw:enroll", "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:hub:config", "training:select",
   "agent:overwatch:hub-health", "agent:overwatch:spiderclaw-latest"]);
 
