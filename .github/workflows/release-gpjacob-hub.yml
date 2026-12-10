@@ -43,12 +43,16 @@ jobs:
           test -n "${APPLE_APP_SPECIFIC_PASSWORD:-}"
           test -n "${APPLE_TEAM_ID:-}"
 
+          if [[ ! -f scripts/offline/macos-app/assets/icon.icns && -d scripts/offline/macos-app/assets/icon.iconset ]]; then
+            iconutil -c icns scripts/offline/macos-app/assets/icon.iconset -o scripts/offline/macos-app/assets/icon.icns
+          fi
+
           pnpm --filter guardian-posse-offline exec electron-builder \
             --mac dmg zip --arm64 \
             --config electron-builder.json \
             --publish never \
             -c.mac.notarize=true \
-            '-c.artifactName=GuardianPosse-GPJacob-Hub-${version}-mac-${arch}.${ext}'
+            '-c.artifactName=GuardianPosse-GPJacob-Hub-1.1.0-mac-${arch}.${ext}'
 
           APP_PATH="$(find dist/macos-app -maxdepth 3 -type d -name '*.app' -print -quit)"
           DMG_PATH="dist/macos-app/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg"
