@@ -45,6 +45,7 @@
             <strong id="ollama-status">Checking Ollama…</strong>
             <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
             <p class="panel-copy">Selected model: <strong id="config-model">—</strong></p>
+            <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
           </div>
           <div class="local-model-controls">
             <label for="local-model-picker">Installed model</label>
@@ -76,12 +77,6 @@
       </section>
 
       <section class="status-grid" aria-label="Agent status">
-        <article class="status-card">
-          <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
-          <strong id="ollama-status">Checking Ollama…</strong>
-          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
-          <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
-        </article>
         <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
           <strong id="evidence-status">Checking receipts…</strong>

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "069fc61399e2db39400484581f8ce1d12867dc0d",
+  "workspaceCommit": "8186ca66441181de6efdd2c66c2c34007fd24b33",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "fb375481bd16e28ca6b3591e6b48fd4a9f7a5e9144d99f5dd6f4e52de03b02dc",
+  "inventorySha256": "169c6c33c73de39877a61e67a96df3794cff12d9996064d4116f53c25dbf0d35",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -24677,8 +24677,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 58595,
-      "sha256": "e3980d294caf3e9de229c5f222d4b5289ca61004e600b8388dceca6f7fa14e1b"
+      "bytes": 58409,
+      "sha256": "ee0bd557d14424c4d695387613f8c4d4e8bf49a3a6ab4c8cdb6522583f594948"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
@@ -24713,8 +24713,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/index.html",
       "mode": "100644",
-      "bytes": 47535,
-      "sha256": "b7d826885959382e41868b37468868bdf7d03a6e996f2335dd627125ac922d48"
+      "bytes": 47215,
+      "sha256": "1bf2bd17b24e7d75ceeec2b5ef3619b9a1b9cb70363f8389a8cd1c1256fcd467"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/jacob.js",

@@ -476,15 +476,12 @@ async function refresh() {
       ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
-    $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
     updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || ""));
     $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
       ? status.receiptRecovery.detail
       : status.evidenceValid
         ? (status.receiptRecovery?.detail || "Local chain verifies cleanly.")
         : "Chain needs review.";
-    renderEvidence(records);
-    await refreshOverwatch(info.platform);
   } catch (error) {
     if (sequence !== refreshSequence) return;
     setDot("ollama-dot", false);
