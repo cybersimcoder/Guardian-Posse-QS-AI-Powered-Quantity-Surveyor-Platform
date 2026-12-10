@@ -34,6 +34,7 @@ jobs:
           SPIDERCLAW_VERSION: "1.1.0"
         run: |
           set -euo pipefail
+          pnpm --filter @guardian-posse/nucleus-sdk run build
           bash scripts/spiderclaw-pi/bundle-app.sh
           mkdir -p dist/pi-release
           cp scripts/spiderclaw-pi/dist/spiderclaw-bundle-1.1.0.tar.gz \
