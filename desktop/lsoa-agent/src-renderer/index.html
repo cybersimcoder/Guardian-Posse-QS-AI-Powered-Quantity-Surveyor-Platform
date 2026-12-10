@@ -60,6 +60,7 @@
           <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
           <strong id="ollama-status">Checking Ollama…</strong>
           <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
+          <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
         </article>
         <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
@@ -122,7 +123,8 @@
               <p id="hub-url-help" class="privacy-note">Use the API address ending in /api, not the Hub website or Ollama address. Remote Hubs require HTTPS. HTTP is allowed only on this computer’s loopback.</p>
               <div class="hub-actions">
                 <button id="hub-connect" class="secondary-button" type="button">Connect</button>
-                <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
+                <button id="hub-reseal-key" class="secondary-button" type="button" hidden>Re-seal Keychain key</button>
+              <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
               </div>
               <p id="hub-message" class="form-message" role="status"></p>
             </details>

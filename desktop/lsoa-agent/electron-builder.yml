@@ -24,6 +24,8 @@ files:
   - "!**/*.ts"
 
 extraResources:
+  - from: "scripts/setup-local-dependencies.sh"
+    to: "scripts/setup-local-dependencies.sh"
   - from: "../../scripts/offline/prepare-discipline-model.sh"
     to: "training/scripts/offline/prepare-discipline-model.sh"
   - from: "../../scripts/offline/mlx-lora-finetune.sh"
