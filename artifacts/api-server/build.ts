@@ -156,7 +156,7 @@ async function buildAll() {
       "__GP_CLOUD_PILOT__": process.argv.includes("--cloud-pilot") ? "true" : "false",
     },
     minify: true,
-    external: [...externals, ...alwaysExternal],
+    external: ["@aws-sdk/client-s3", ...externals, ...alwaysExternal],
     logLevel: "info",
   });
   // An ignored build artifact, signed inside the API payload when assembled.

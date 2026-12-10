@@ -22,7 +22,7 @@ function options() {
       sourceCommit: "1".repeat(40), buildSourceCommit: "1".repeat(40),
       sourceInventorySha256: pin, rootManifestSha256: pin,
       workspaceConfigurationSha256: pin, workspaceManifestInventorySha256: pin,
-      rootLockSha256: "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf",
+      rootLockSha256: "112dd79a798e1ab1ed508fa45c532397bff6a61eb55610bfb01b95127f647dcc",
       buildReceiptSha256: pin, buildArtifactInventorySha256: pin,
       postbuildSourceInventorySha256: pin, compatibilityPolicySha256: pin,
       nodePolicySha256: "e2c8edb637b0296ec4c89b59b50949a8699b3e4f9774fd81faa8202aa6e6c226",

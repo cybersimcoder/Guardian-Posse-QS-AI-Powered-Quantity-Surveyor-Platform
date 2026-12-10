@@ -8,5 +8,7 @@ await build({
   entryPoints: [path.join(root, "src-main/spreadsheet-parser.ts")],
   outfile: path.join(root, "dist/spreadsheet-parser-worker.cjs"),
   bundle: true, platform: "node", format: "cjs", target: "node20",
+  // @aws-sdk/client-s3 is an optional runtime require inside unzipper@0.12.5.
+  external: ["@aws-sdk/client-s3"],
   legalComments: "inline", sourcemap: false,
 });

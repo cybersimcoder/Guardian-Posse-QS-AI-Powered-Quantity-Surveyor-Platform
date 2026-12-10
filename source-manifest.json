@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "833a5d799d95b9ac81f416978b23f00cc64d539b",
+  "workspaceCommit": "0a3120a1c428b6269d2f6df12360279b32b80b7a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e98066b576470fda8d0ac734f9bf620dec0a803ab8b41e80e8e5829fb07ba593",
+  "inventorySha256": "699fd4fd644a85e27297a624c61be93a4851fed4fa7dd191061ef816d475a278",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1529,8 +1529,8 @@
     {
       "path": "artifacts/api-server/build.ts",
       "mode": "100644",
-      "bytes": 8980,
-      "sha256": "06f79ef6679500a06eeaa2bcf1d22a52906e30028c44cd56a504c745282b3214"
+      "bytes": 9002,
+      "sha256": "ac20778deac06b64d1ebdcbfdb885913518b46e7ab4ef83afb46ed978fe0a577"
     },
     {
       "path": "artifacts/api-server/data/legalVerifyCalibration.json",
@@ -40023,6 +40023,12 @@
       "sha256": "510a4fd2941eb388670cbc5cf426901f2c4ced14fb384f3445c0c81f71f96760"
     },
     {
+      "path": "desktop/lsoa-agent/scripts/sign-linux-release.sh",
+      "mode": "100755",
+      "bytes": 4069,
+      "sha256": "02ce001d00587e19b5048cd89586432564027286ccf6c3cf0b3fd5e5260cff77"
+    },
+    {
       "path": "desktop/lsoa-agent/scripts/smoke-macos-release.sh",
       "mode": "100644",
       "bytes": 3301,
@@ -40043,8 +40049,8 @@
     {
       "path": "desktop/lsoa-agent/scripts/stage-spreadsheet-worker.mjs",
       "mode": "100644",
-      "bytes": 606,
-      "sha256": "77839093817687e778c0742610029d3c8ccca420355a884ebdf28f113d5a95ff"
+      "bytes": 721,
+      "sha256": "f918d13fdcf1921c4fd58d3a761178c8d2d088a8438233a41490ac7fbceb0a52"
     },
     {
       "path": "desktop/lsoa-agent/scripts/verify-release-hash.mjs",
@@ -49265,14 +49271,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8939,
-      "sha256": "abac0475a9681595a7d72b25f0f6c2db9accbe809d5e5ee7e874724cd1e7f855"
+      "bytes": 8979,
+      "sha256": "8bb6ef02179712c480abc7c4c6f622645cfad0abedb3efd6332dc7761ae18e76"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 627075,
-      "sha256": "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf"
+      "bytes": 623689,
+      "sha256": "112dd79a798e1ab1ed508fa45c532397bff6a61eb55610bfb01b95127f647dcc"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -50706,7 +50712,7 @@
       "path": "scripts/offline/core-release/isolated-content-policy.mjs",
       "mode": "100644",
       "bytes": 3598,
-      "sha256": "a09397a39bf7f5b6d95c73164f8f9a75d94cbcf01272bc7f5dc7e8b9d71a48d2"
+      "sha256": "74a8251bd0e7b62955913cda0eba0adb17ea8eb2e78653dd479c9c75cf20dcd2"
     },
     {
       "path": "scripts/offline/core-release/isolated-native-prototype.mjs",
@@ -50790,7 +50796,7 @@
       "path": "scripts/offline/core-release/mac-arm64-dependency-plan.mjs",
       "mode": "100644",
       "bytes": 5369,
-      "sha256": "9ce6bb8dcede1dfe60759c694a5c7aba5d54939f2bf719d5318bb1bcd9b4e22d"
+      "sha256": "c652844bb69016c66ea6a5ed9d0b1437dc78ec4511141ebdaa293b88e73c77c7"
     },
     {
       "path": "scripts/offline/core-release/mac-arm64-evidence-preflight.mjs",
@@ -51312,7 +51318,7 @@
       "path": "scripts/offline/core-release/tests/mac-arm64-dependency-plan.test.mjs",
       "mode": "100644",
       "bytes": 12400,
-      "sha256": "4a18f012c9ccaa03d819f37f035989732035be9c82dcc66a05804522c4542df5"
+      "sha256": "fd1cdf5bad0778c6de8a2f50a575485473ef0d929b73bbd0d98349e6cb9822a8"
     },
     {
       "path": "scripts/offline/core-release/tests/mac-arm64-evidence-preflight.test.mjs",
