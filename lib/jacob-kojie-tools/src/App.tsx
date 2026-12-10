@@ -432,7 +432,7 @@ function Router() {
       <main>
         <Switch>
           <Route path="/" component={Home} />
-          <Route path="/nuclear-suite" component={NuclearSuite} />
+          <Route path="/nuclear-suite">{() => <NuclearSuite />}</Route>
           <Route path="/rp" component={RpKnowledge} />
           <Route path="/timecard-ai" component={TimecardAI} />
           <Route path="/expense-ai" component={ExpenseAI} />
