@@ -126,10 +126,11 @@ jobs:
             --exclude='./desktop/lsoa-agent/release' \
             --exclude='*.log' \
             .
-          LIST="$(tar -tzf "$ARCHIVE")"
-          printf '%s\n' "$LIST" | grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/scripts/offline/install.sh$'
-          printf '%s\n' "$LIST" | grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/scripts/offline/start.sh$'
-          printf '%s\n' "$LIST" | grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/package.json$'
+          tar -tzf "$ARCHIVE" > /tmp/hub-linux-list.txt
+          grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/scripts/offline/install.sh$' /tmp/hub-linux-list.txt
+          grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/scripts/offline/start.sh$' /tmp/hub-linux-list.txt
+          grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/package.json$' /tmp/hub-linux-list.txt
+          rm -f /tmp/hub-linux-list.txt
           ls -lh "$ARCHIVE"
 
       - name: Generate SHA-256 manifest and detached GPG signatures
