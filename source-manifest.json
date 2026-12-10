@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "833a5d799d95b9ac81f416978b23f00cc64d539b",
+  "workspaceCommit": "554c48ba0329c35bfb4b85e34f13fcf502049948",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "e98066b576470fda8d0ac734f9bf620dec0a803ab8b41e80e8e5829fb07ba593",
+  "inventorySha256": "7dbff70a08aaaf3f4bf1c15174b87f7bfbf7fb6db810e5cd8d549b6886ff75da",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -40023,6 +40023,12 @@
       "sha256": "510a4fd2941eb388670cbc5cf426901f2c4ced14fb384f3445c0c81f71f96760"
     },
     {
+      "path": "desktop/lsoa-agent/scripts/sign-linux-release.sh",
+      "mode": "100755",
+      "bytes": 4069,
+      "sha256": "02ce001d00587e19b5048cd89586432564027286ccf6c3cf0b3fd5e5260cff77"
+    },
+    {
       "path": "desktop/lsoa-agent/scripts/smoke-macos-release.sh",
       "mode": "100644",
       "bytes": 3301,
@@ -40043,8 +40049,8 @@
     {
       "path": "desktop/lsoa-agent/scripts/stage-spreadsheet-worker.mjs",
       "mode": "100644",
-      "bytes": 606,
-      "sha256": "77839093817687e778c0742610029d3c8ccca420355a884ebdf28f113d5a95ff"
+      "bytes": 721,
+      "sha256": "f918d13fdcf1921c4fd58d3a761178c8d2d088a8438233a41490ac7fbceb0a52"
     },
     {
       "path": "desktop/lsoa-agent/scripts/verify-release-hash.mjs",
@@ -49265,14 +49271,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 8939,
-      "sha256": "abac0475a9681595a7d72b25f0f6c2db9accbe809d5e5ee7e874724cd1e7f855"
+      "bytes": 8979,
+      "sha256": "8bb6ef02179712c480abc7c4c6f622645cfad0abedb3efd6332dc7761ae18e76"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 627075,
-      "sha256": "9a23ef705ee942d63bf431322432ca5175e096c6eb00e80145133e665b2c69cf"
+      "bytes": 623689,
+      "sha256": "112dd79a798e1ab1ed508fa45c532397bff6a61eb55610bfb01b95127f647dcc"
     },
     {
       "path": "pnpm-workspace.yaml",
