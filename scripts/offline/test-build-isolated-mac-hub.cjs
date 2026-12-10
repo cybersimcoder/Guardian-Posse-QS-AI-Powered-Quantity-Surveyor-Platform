@@ -57,12 +57,41 @@ function syntheticRunner(calls, failure, mutate) {
     return "";
   };
 }
-test("two exact generated inputs accept only timestamp drift, record hashes, and preserve pinned originals", t => {
-  const names = ["artifacts/guardianposse-grid/src/data/oscalExport.generated.json",
-    "artifacts/guardianposse-grid/src/data/whitepaperSource.generated.json"];
+test("excluded tracked history stays in the checkout but not either staged custody inventory", t => {
+  const excluded = {
+    ".agents/memory/private-history.md": "synthetic historical metadata\n",
+    "retained/source/old.md": "synthetic retained copy\n",
+    "testbed/nucleus-harness/out/history.jsonl": "synthetic historical record\n",
+  };
+  const f = fixture(t, excluded), snapshot = f.snapshot();
+  const result = build({ snapshot, home: f.home, pnpm: process.execPath, run: syntheticRunner([]) });
+  assert.equal(result.status, "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED");
+  assert.equal(result.originalSourceReverification, "PASS");
+  const before = JSON.parse(fs.readFileSync(path.join(result.stage, "source-inventory.json")));
+  const after = JSON.parse(fs.readFileSync(path.join(result.stage, "postbuild-source-inventory.json")));
+  for (const [name, bytes] of Object.entries(excluded)) {
+    assert.ok(snapshot.rows.some(row => row.path === name));
+    assert.equal(fs.existsSync(path.join(result.stage, "source", name)), false);
+    assert.equal(before.some(row => row.path === name), false);
+    assert.equal(after.some(row => row.path === name), false);
+    assert.equal(fs.readFileSync(path.join(f.source, name), "utf8"), bytes);
+  }
+});
+
+test("excluded original files still participate in complete checkout reverification", t => {
+  const name = ".agents/memory/private-history.md";
+  const f = fixture(t, { [name]: "synthetic original\n" }), snapshot = f.snapshot();
+  assert.throws(() => build({ snapshot, home: f.home, pnpm: process.execPath,
+    run: syntheticRunner([], undefined, options => {
+      if (options.step === "governance-monitor-build")
+        fs.writeFileSync(path.join(f.source, name), "synthetic unauthorized edit\n");
+    }) }), /source bytes differ from pinned Git/);
+});
+
+test("current OSCAL metadata accepts only timestamp drift and preserves the pinned original", t => {
+  const names = ["artifacts/guardianposse-grid/src/data/oscalExport.generated.json"];
   const originals = {
     [names[0]]: JSON.stringify({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14, bytes: 56688 }, null, 2) + "\n",
-    [names[1]]: JSON.stringify({ markdownSha256: "a".repeat(64), generatedAt: "2026-10-01T21:01:25Z" }, null, 2) + "\n",
   };
   const f = fixture(t, originals), snapshot = f.snapshot();
   const result = build({ snapshot, home: f.home, pnpm: process.execPath,
@@ -74,7 +103,7 @@ test("two exact generated inputs accept only timestamp drift, record hashes, and
     }
   }) });
   assert.equal(result.status, "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED");
-  assert.equal(result.generatedSourceChanges.length, 2);
+  assert.equal(result.generatedSourceChanges.length, 1);
   for (const r of result.generatedSourceChanges) {
     assert.equal(r.validation, "TIMESTAMP_ONLY_EXACT_PINNED_PREIMAGE");
     assert.equal(r.beforeSha256, snapshot.rows.find(row => row.path === r.path).sha256);
@@ -198,8 +227,11 @@ test("child environment has private HOME/cache, no credentials, and no inherited
     DATABASE_URL: "synthetic", SSH_AUTH_SOCK: "synthetic", ADMIN_KEY: "synthetic",
     VITE_CLERK_PUBLISHABLE_KEY: "synthetic", NODE_OPTIONS: "synthetic", BASE_PATH: "/wrong/",
     COREPACK_HOME: "/explicit/tool/cache" });
-  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "NODE_OPTIONS"])
+  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "NODE_OPTIONS"])
     assert.equal(k in e, false);
+  assert.equal(e.VITE_CLERK_PUBLISHABLE_KEY, "");
+  assert.equal(e.VITE_GP_AUTH_MODE, "local");
+  assert.equal(e.VITE_GP_LOCAL_OPERATOR_ACCESS, "loopback");
   assert.equal(e.HOME, "/synthetic/stage/build-home");
   assert.equal(e.LC_ALL, "C"); assert.equal(e.LANG, "C");
   assert.equal(e.COREPACK_HOME, "/explicit/tool/cache"); assert.equal(e.COREPACK_ENABLE_NETWORK, "0");
@@ -298,7 +330,12 @@ test("long UTF-8 and linked temporary parents refuse without allocating a siblin
   fs.chmodSync(f.home, 0o700);
 });
 function fullFrontendFixture(t) {
-  const apps = products(path.resolve(__dirname, "../.."));
+  // Exercise retained multi-frontend source independently of today's delivery mode.
+  const apps = ["guardian-qs", ...require("../jacob/module-ids.json")].map(dir => ({
+    dir, name: `@workspace/${dir}`, basePath: dir === "guardian-qs" ? "/" :
+      dir === "kojie-talent-scout" ? "/talent-scout/" : `/${dir}/`,
+    output: `artifacts/${dir}/dist/public`,
+  }));
   const extra = Object.fromEntries(apps.flatMap(app => [
     [`artifacts/${app.dir}/package.json`, JSON.stringify({ name: app.name, scripts: { build: "vite build" } })],
     [`artifacts/${app.dir}/vite.config.ts`, "// synthetic twelve-frontend fixture\n"],

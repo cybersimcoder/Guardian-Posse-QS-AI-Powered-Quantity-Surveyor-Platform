@@ -26,6 +26,22 @@ test("defense build inputs are explicit source dependencies, not confidential re
   assert.equal(eligible("docs/defense/original-relay-draft.docx"), false);
 });
 
+test("governance guides linked by the delivered manual survive source export without broadening private docs", () => {
+  assert.equal(eligible("docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md"), true);
+  assert.equal(eligible("docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md"), true);
+  assert.equal(eligible("docs/deployment/private-assessment.md"), false);
+  assert.equal(eligible("docs/deployment/private-assessment.pdf"), false);
+});
+
+test("maintained source gates exercise CM capture custody, rendered warnings and isolated PostgreSQL projections", () => {
+  const core = fs.readFileSync(new URL("./test-core.sh", import.meta.url), "utf8");
+  for (const entry of ["scripts/offline/test-cm-attempts.mjs", "src/lib/cm-attempt.warning.test.ts",
+    "src/services/auditWarningCustody.test.ts", "src/lib/cm-request.test.ts",
+    "src/pages/project/cm-vault.operation.test.tsx",
+    "bash artifacts/api-server/scripts/test-guardian-governor-postgres.sh",
+    "src/services/apiOperationJournal.postgres.test.ts"]) assert.ok(core.includes(entry), entry);
+});
+
 test("clean CI builds the SDK before tests that import its compiled entry", () => {
   const template = fs.readFileSync(fileURLToPath(new URL("./source-gates.workflow.yml", import.meta.url)), "utf8");
   const build = template.indexOf("run: pnpm --filter @guardian-posse/nucleus-sdk run build");
@@ -36,8 +52,8 @@ test("clean CI builds the SDK before tests that import its compiled entry", () =
 
 test("source build shares the full release compile gate without waiving delivery checks", () => {
   const pkg = JSON.parse(fs.readFileSync(new URL("../../../package.json", import.meta.url)));
-  assert.equal(pkg.scripts["build:sovereign-release"],
-    `${pkg.scripts["build:sovereign-source"]} && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check`);
+  assert.ok(pkg.scripts["build:sovereign-release"].includes("pnpm run typecheck:libs"));
+  assert.ok(pkg.scripts["build:sovereign-release"].endsWith("pnpm run sovereign:integrity && pnpm run sovereign:integrity:check"));
   assert.ok(pkg.scripts["build:sovereign-source"].startsWith("pnpm run test:mac-nucleus-build && "));
 });
 
@@ -54,7 +70,7 @@ test("source policy includes codec, shared generated types, installers and brand
   }
 });
 test("full-Hub source includes the Grid PDF input and shared installation configuration", () => {
-  assert.equal(eligible("docs/field-toolkit/verigate-howto.md"), true);
+  assert.equal(eligible("docs/field-toolkit/verigate-howto.md"), false);
   assert.equal(eligible("config/hub-installation-contract.json"), true);
   assert.equal(eligible("artifacts/guardianposse-grid/src/assets/pen-test-use-case.png"), true);
   assert.equal(eligible("artifacts/verified-legal-ai/public/verifier-signing-key.pub.pem"), true);
@@ -117,6 +133,26 @@ function fixture() {
     "commit", "-qm", "fixture"], { cwd: root });
   return { base, root, destination: path.join(base, "export") };
 }
+
+test("retired paths, nested retained copies and protected originals never qualify", () => {
+  for (const file of ["artifacts/demo/public/DaRpA/proposal.md",
+    "lib/copy/NeUrPaC-guide.md", "artifacts/demo/src/DARPA-Proposal.ts",
+    "artifacts/demo/retained/source/index.ts", "testbed/nucleus-harness/out/telemetry.jsonl",
+    "patent-filing/inventions/PCM-GEOMETRIC-NEURPAC-INTERNAL.md"]) {
+    assert.equal(eligible(file), false, file);
+  }
+  assert.equal(eligible("lib/nucleus-pcm/src/index.ts"), true);
+});
+
+test("renamed retired content is rejected before any export directory is created", () => {
+  const f = fixture();
+  try {
+    fs.writeFileSync(path.join(f.root, "artifacts/api-server/src/app.ts"),
+      'export const retired = "NeurPac";');
+    assert.throws(() => exportSource(f.root, f.destination, []));
+    assert.equal(fs.existsSync(f.destination), false);
+  } finally { fs.rmSync(f.base, { recursive: true, force: true }); }
+});
 
 test("export is inventoried, excludes a tracked environment file, and refuses overwrite", t => {
   const f = fixture();

@@ -21,6 +21,28 @@ The user explicitly requires FedRAMP when selecting the hosting provider.
 
 **How to apply:** Prefer documented FedRAMP-authorized service offerings and verify exact service/region scope. Do not substitute a general security claim or an equivalency assertion without confirming the contract permits it. Clarify whether the requirement applies to underlying hosting or the application service itself; a provider's authorization does not automatically authorize the user's software.
 
+A successful cloud MAC response is not evidence of the deployed module's
+certificate/security policy, Government regional feature availability or
+contract authorization. Keep service-operation success distinct from deployment
+qualification.
+
+**Why:** Enabling a cloud audit provider must not turn the platform's FIPS/CUI
+posture green before independent target evidence exists.
+
+**How to apply:** Qualify the actual service/region, module, identity, network and
+operating scope before changing readiness claims; preserve offline limitations.
+
+Azure SDK transport simulations must represent the authentication challenge,
+including an initial request with its body withheld. A denied key-metadata read
+can precede an authorized remote cryptographic operation.
+
+**Why:** Constructor-level cryptography mocks omit these SDK behaviors and cannot
+establish which message bytes actually reach the service operation.
+
+**How to apply:** Test the real SDK pipeline with intercepted Government challenge
+and response fixtures in addition to provider unit tests. Keep those simulations
+distinct from live identity, HSM and FIPS acceptance.
+
 The user confirmed that the existing migration source is an Ubuntu LTS environment deployed from Replit to Vercel Sandbox using the same repository as this project, not merely a conventional Vercel application deployment. A supplied screenshot shows an “Ubuntu LTS” environment entry; its account, deployed commit, exact OS/runtime versions, and persistent state have not been independently inspected.
 
 **Why:** The user clarified the existing Ubuntu deployment repeatedly. Do not ask them to establish a replacement source environment or infer that it does not exist because a Sandbox SDK reference is absent from this repository. Assuming the Replit and Vercel copies have identical code, state, or export capabilities could migrate the wrong system.

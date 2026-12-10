@@ -26,9 +26,9 @@ const MODULES = [
     title: "Local AI Engine",
     color: primary,
     icon: "⚡",
-    tagline: "Your models, your hardware, no cloud required.",
-    desc: "Routes every agent conversation to a local model first — Ollama, LM Studio, GPT4All, or any OpenAI-compatible server on localhost. Falls back to cloud (GPT, Claude, Gemini) only if the local model is unavailable and you explicitly allow it. You choose the model per task.",
-    bullets: ["Ollama · LM Studio · GPT4All bridge", "Per-task model selection", "Cloud fallback opt-in only", "Model health + context-window monitor"],
+    tagline: "Implemented in native source · loopback Ollama only.",
+    desc: "Select an installed local Ollama model and review its exact tag and reported SHA-256. Identity mismatches block inference. Model answers remain advisory.",
+    bullets: ["No cloud fallback", "No LM Studio, GPT4All or OpenAI-compatible bridge"],
   },
   {
     code: "LSOAM",
@@ -36,9 +36,9 @@ const MODULES = [
     title: "Microsoft 365 Sovereignty",
     color: blue,
     icon: "☁",
-    tagline: "The agent reads, drafts, and governs your M365 workspace.",
-    desc: "Connects via Microsoft Graph API with delegated user consent — not admin credentials. Covers Outlook (read, draft, send), Teams (meeting summaries, message governance), SharePoint (document search, version audit), OneDrive (file watcher, change alerts), and Calendar (meeting context injection into agent conversations).",
-    bullets: ["Graph API + delegated consent", "Outlook · Teams · SharePoint · OneDrive · Calendar", "Meeting transcript summarizer", "Document change alert → agent trigger"],
+    tagline: "Unavailable in native Jacob.",
+    desc: "No verified Microsoft Graph connector or delegated Office access is offered here.",
+    bullets: ["Outlook, Teams, SharePoint and OneDrive are not enabled by installation"],
   },
   {
     code: "LSOAZ",
@@ -46,9 +46,9 @@ const MODULES = [
     title: "Zapier Automation Relay",
     color: orange,
     icon: "⚡",
-    tagline: "Tell the agent what to automate. It builds and runs the Zap.",
-    desc: "The agent can inspect your existing Zaps, trigger them by name, create new ones from a conversation ('when a new row is added to this sheet, summarize it and post to Teams'), and monitor run history. All automation actions are CRTA-sealed for audit.",
-    bullets: ["Natural language → Zap creation", "Trigger existing Zaps by name", "Run history + failure alerts", "CRTA seal on every automation trigger"],
+    tagline: "Web planning dry run only.",
+    desc: "The separate web console can record and validate an intended app and event. It does not create or fire live Zaps.",
+    bullets: ["Native Zapier execution unavailable"],
   },
   {
     code: "LSOAC",
@@ -56,19 +56,19 @@ const MODULES = [
     title: "MCP Command Bridge",
     color: violet,
     icon: "◈",
-    tagline: "Every MCP tool on the network, available to the agent.",
-    desc: "Acts as both an MCP server (exposing local machine tools to remote clients) and an MCP client (consuming tools from any MCP server on your network). Autodiscovers available MCP servers via mDNS. The agent can list, describe, and call any tool in the catalog — with a confirmation step for destructive actions.",
-    bullets: ["MCP server + client in one process", "mDNS tool catalog autodiscovery", "Confirmation gate on destructive tools", "Tool call log in the audit chain"],
+    tagline: "Live native connector unavailable.",
+    desc: "Jacob does not offer automatic MCP discovery or arbitrary tool execution.",
+    bullets: ["No tool authority from model output"],
   },
   {
     code: "LSOAP",
     gp: "GP-#2254",
-    title: "Pi Network Scanner — Inside View",
+    title: "SpiderClaw network evidence",
     color: red,
     icon: "◉",
-    tagline: "The Hub sees the Pi fleet from outside. This sees it from inside.",
-    desc: "The cloud Hub watches Pi devices from the internet — it sees what they expose outward. The Desktop Agent scans the local LAN from inside — it sees what each Pi broadcasts to neighboring machines, what ports are open on the inside, and traffic patterns that only exist within the subnet. Cross-referencing both views surfaces threats neither can catch alone.",
-    bullets: ["LAN-side Pi discovery via ARP + mDNS", "Inside-out port + service fingerprint", "Cross-reference with Hub's outside view", "New Pi detection → immediate alert", "Rogue device flagging", "CRTA-sealed scan receipts"],
+    tagline: "Separate evidence source, not a Jacob scanner.",
+    desc: "SpiderClaw has a separate installation and evidence lifecycle. Jacob does not provide a complete Pi network map or take corrective action on SpiderClaw findings.",
+    bullets: ["Collection does not grant action authority"],
   },
   {
     code: "LSOAG",
@@ -76,9 +76,9 @@ const MODULES = [
     title: "Local Machine Governance",
     color: gold,
     icon: "▣",
-    tagline: "The agent can do anything on your machine — and prove what it did.",
-    desc: "Gives the agent governed access to the local filesystem, running processes, clipboard, and applications. Every action is presented to you for confirmation first, then executed and sealed into the CRTA audit chain. The agent can read files, create documents, open applications, run scripts, monitor resource usage — all with a tamper-evident trail.",
-    bullets: ["Filesystem read/write with confirmation gate", "Process monitor + lifecycle management", "Clipboard governance + OCR pipeline", "Script execution with sandboxed runner", "Every action CRTA-sealed before execution"],
+    tagline: "The Local Machine Governor controls supported native actions only.",
+    desc: "Changing Jacob’s installed model selection requires a native approval for the exact Ollama origin, tag and digest. Denial, expiry or revocation before commitment leaves the selection unchanged.",
+    bullets: ["No arbitrary command execution", "No operating-system-wide or privilege enforcement"],
   },
   {
     code: "LSOAUI",
@@ -86,9 +86,9 @@ const MODULES = [
     title: "Sovereign Desktop Console",
     color: primary,
     icon: "▦",
-    tagline: "A persistent sidebar that lives alongside your work.",
-    desc: "An Electron/Tauri desktop app with a persistent sidebar you can pin to any edge of the screen. Natural language command bar at the top. Conversation thread below. Tool execution visualized in real time — you see exactly what the agent is doing, each step, before it commits. Local model status indicator. GP platform sync status.",
-    bullets: ["Electron or Tauri (your choice at install)", "Pinnable sidebar — any screen edge", "Tool execution step visualizer", "Local model status + temperature indicator", "GP platform sync badge"],
+    tagline: "Native Electron interface.",
+    desc: "The Electron app provides a local question panel, model status and native consent, plus a governor ledger view. The browser guide cannot verify an installed copy.",
+    bullets: ["Physical acceptance pending for the model and governor flow"],
   },
   {
     code: "LSOAD",
@@ -96,9 +96,9 @@ const MODULES = [
     title: "Attestation & Audit Chain",
     color: gold,
     icon: "◆",
-    tagline: "Every agent action, provably recorded. Nothing silently executes.",
-    desc: "Every command the agent issues — read a file, send an email, trigger a Zap, scan the network, call an MCP tool — is hash-chained into a CRTA-sealed receipt before execution. The receipt includes the exact instruction, the model that generated it, the timestamp, the result, and a sha256 link to the prior action. The full chain is exportable as a compliance package.",
-    bullets: ["Pre-execution CRTA seal on every action", "sha256 chain links prior action", "Model provenance in every receipt", "Compliance package export (NIST SP 800-53 AU)"],
+    tagline: "Verify supported native records without replaying an effect.",
+    desc: "The keyed local ledger binds a model selection to scope, policy, installation-operator role, outcome and time. This is local keyed integrity, not a third-party signature, personal identity proof or compliance certification.",
+    bullets: ["Verify-only selection receipts", "Historical evidence is not fresh permission"],
   },
   {
     code: "LSOANC2",
@@ -107,7 +107,7 @@ const MODULES = [
     color: primary,
     icon: "▤",
     tagline: "Compress local data only after the codec and evidence chain agree.",
-    desc: "When LSOA is connected to its own loopback Hub, it can use the approved Nucleus Embedded NC2 codec for lossless local compression. Every run checks the approved codec fingerprint, verifies byte-for-byte restoration before releasing compressed output, and seals only the operation metadata and content hashes into the LSOA audit chain. The codebook-driven Nucleus Full path remains unavailable until it passes its independent round-trip acceptance gate.",
+    desc: "A separate native ingress path requires an approved Nucleus Embedded NC2 codec on a configured loopback Hub. Its source checks bind codec identity, byte-for-byte restoration and receipt metadata. This does not establish receiver or installed-device acceptance. The codebook-driven Nucleus Full path remains unavailable pending its independent gate.",
     bullets: ["Loopback Hub only — source data never enters the hosted service", "Lossless-only policy with verified round trip", "Codec fingerprint + source/output hashes in every receipt", "Codebook-driven Full mode fails closed pending acceptance"],
   },
   {
@@ -116,9 +116,9 @@ const MODULES = [
     title: "GP Platform Relay Bridge",
     color: blue,
     icon: "⇄",
-    tagline: "Local intelligence feeds back into the platform — both views, one picture.",
-    desc: "The Desktop Agent relays its Pi scan results, audit receipts, and compliance evidence back to your Guardian Posse account. The Cluster Control Center then shows both the Hub's outside view and the Desktop Agent's inside view on the same Pi — giving you the complete picture. Evidence packages automatically sync to the compliance vault.",
-    bullets: ["Pi scan results → Hub merges inside+outside view", "Audit receipts → compliance vault", "Evidence packages → CRTA relay", "Dormant by default — activates on explicit credential entry"],
+    tagline: "Optional native Hub connection.",
+    desc: "The app can register its session and sync completed-chat receipt metadata to an explicitly configured Hub. It does not sync the local model selection ledger or automatically merge Pi observations.",
+    bullets: ["Opt in from the installed app", "Hub acknowledgment does not attest hardware or GUI availability"],
   },
   {
     code: "LSOAQ",
@@ -126,9 +126,9 @@ const MODULES = [
     title: "Agent Qualification Receipt",
     color: violet,
     icon: "✦",
-    tagline: "The agent itself has a posture. You can see it and prove it.",
-    desc: "On first launch and after any update, the Desktop Agent generates its own qualification receipt — model provenance, tool attestation, MCP catalog hash, M365 permission scope, and compliance posture. This receipt is signed and relayed to the platform. It answers: 'What version of the agent am I running, what can it do, and what has it been authorized to do?'",
-    bullets: ["Model provenance + hash at startup", "Tool catalog snapshot + MCP server fingerprints", "M365 permission scope declaration", "CRTA-signed qualification receipt on every update"],
+    tagline: "Independent installed-device qualification is not available here.",
+    desc: "Model manifest and local ledger checks cover the bounded workflow. Neither proves release acceptance, device identity, external tool availability or compliance posture.",
+    bullets: ["Witness the exact package and target separately"],
   },
 ];
 
@@ -136,26 +136,26 @@ const MODULES = [
 const STEPS = [
   {
     num: "01",
-    title: "Download the console",
-    desc: "One installer. Windows 11 (x64), macOS (Apple Silicon + Intel), Ubuntu 22+. No admin rights required for install — only for Pi network scanning.",
+    title: "Verify the approved desktop package",
+    desc: "Apple Silicon macOS is the initial acceptance target. Windows and Linux build paths do not establish deployment support. Bootstrap scripts do not install Jacob.",
     color: primary,
   },
   {
     num: "02",
     title: "Point it at a local model",
-    desc: "Install Ollama (free, one command), pull any model (llama3, mistral, phi-3), and the console finds it automatically. No API key. No cloud. Your hardware, your compute.",
+    desc: "Run Ollama locally with cloud features disabled, install a local model, and review and approve its reported SHA-256 in Jacob.",
     color: blue,
   },
   {
     num: "03",
-    title: "Sign in to your GP account",
-    desc: "One click connects the console to your Guardian Posse workspace. Pi scan results, audit receipts, and compliance evidence sync to your Cluster Control Center automatically.",
+    title: "Ask a local question",
+    desc: "Jacob checks the selected model and separately asks for inference consent. Answers do not authorize execution.",
     color: gold,
   },
   {
     num: "04",
-    title: "Tell the agent what to do",
-    desc: "Type in plain English. 'Find all Pis on my network and check their open ports.' 'Summarize my Teams messages from today and draft replies.' 'Set up a Zap that alerts me when this file changes.'",
+    title: "Verify the receipt",
+    desc: "Check the selection receipt in the native governor. Quit and relaunch to confirm the saved identity and re-verify the receipt.",
     color: violet,
   },
 ];
@@ -193,7 +193,7 @@ export default function SovereignDesktopAgent() {
     <div style={{ background: bg, minHeight: "100vh", fontFamily: "'Raleway', system-ui, sans-serif", color: fg, position: "relative" }}>
       <SiteMeta
         title="GP Sovereign Desktop Agent — Guardian Posse"
-        description="A local-first AI governance agent for your workstation. Full machine access, Microsoft 365 integration, Zapier automation, MCP tools, and inside-view Pi network security — all attested by CRTA."
+        description="Jacob uses loopback Ollama for local advice and a keyed native ledger for scoped model selection receipts. Desktop qualification is separate."
       />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
 
@@ -210,7 +210,7 @@ export default function SovereignDesktopAgent() {
         {/* ── HERO ──────────────────────────────────────────────────────────── */}
         <div style={{ textAlign: "center", marginBottom: 64 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "5px 16px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: "1px solid rgba(0,200,160,0.28)", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.18em", fontWeight: 700, marginBottom: 20 }}>
-            ◉ LOCAL SOVEREIGN OPERATOR AGENT — PRODUCTION CAPABILITY MAP
+            JACOB · LOCAL SOVEREIGN OPERATOR AGENT — CAPABILITY MAP
           </div>
 
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(42px, 6.5vw, 78px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 18px", letterSpacing: "-0.025em", maxWidth: 1000 }}>
@@ -219,15 +219,15 @@ export default function SovereignDesktopAgent() {
           </h1>
 
           <p style={{ fontSize: 18, color: mutedHi, lineHeight: 1.6, margin: "0 auto 28px", maxWidth: 740 }}>
-            LSOA connects to your files, Microsoft 365, Zapier, your local AI models, and your Pi network — all from one agent on your desktop. Every action it takes is sealed and mapped to your compliance evidence automatically.
+            Jacob is the native app for loopback Ollama and scoped approvals. SpiderClaw remains a separate network evidence source. Neither browser page verifies this workstation.
           </p>
 
           <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
             {[
-              { label: "Local models first", color: primary },
-              { label: "No cloud required", color: blue },
-              { label: "Every action CRTA-attested", color: gold },
-              { label: "Windows · macOS · Linux", color: violet },
+              { label: "Loopback Ollama only", color: primary },
+              { label: "No cloud fallback", color: blue },
+              { label: "Keyed local governor receipts", color: gold },
+              { label: "Native qualification separate", color: violet },
             ].map(b => (
               <span key={b.label} style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: b.color, background: `${b.color}14`, border: `1px solid ${b.color}35`, borderRadius: 999, padding: "5px 14px", fontWeight: 700, letterSpacing: "0.08em" }}>
                 {b.label}
@@ -251,9 +251,9 @@ export default function SovereignDesktopAgent() {
           </div>
 
           <div style={{ marginTop: 18, display: "inline-flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 14, padding: "13px 22px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 14, cursor: "default" }}>
-            <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.06em" }}>● CORE SERVICES OPERATIONAL</span>
+            <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.06em" }}>NATIVE SOURCE IMPLEMENTED</span>
             <span style={{ color: muted }}>·</span>
-            <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>DESKTOP DISTRIBUTION · CONTROLLED RELEASE</span>
+            <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 700, letterSpacing: "0.06em" }}>PHYSICAL ACCEPTANCE NOT VERIFIED HERE</span>
           </div>
         </div>
 
@@ -267,12 +267,11 @@ export default function SovereignDesktopAgent() {
 
           <div style={{ background: cardDeep, border: `1px solid ${border}`, borderRadius: 20, padding: "36px 36px", textAlign: "center" }}>
             <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(26px, 3.5vw, 42px)", fontWeight: 700, lineHeight: 1.1, margin: "0 auto 16px", maxWidth: 780 }}>
-              Your Hub sees the network from the <span style={{ color: blue }}>outside</span>.<br />
-              The Desktop Agent sees it from the <span style={{ color: primary }}>inside</span>.<br />
-              <span style={{ color: gold }}>Neither view is complete without the other.</span>
+              The Hub receives reports from <span style={{ color: blue }}>outside</span> the desktop.<br />
+              Jacob records supported activity <span style={{ color: primary }}>inside</span> its native runtime.
             </h2>
             <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.65, margin: "0 auto 32px", maxWidth: 720 }}>
-              Your Cluster Control Center monitors the Pi fleet from the cloud — it sees what each device exposes to the internet, what ports respond from outside, and what the device reports in. But a compromised device can appear healthy from the outside while behaving abnormally inside the LAN. The Desktop Agent runs on a machine that shares the same local network as the Pis — it sees the inside traffic, the ARP broadcasts, the services Pis offer to neighboring machines. Cross-referencing both views is how you catch what neither can see alone.
+              Hub telemetry, Jacob’s local receipts and SpiderClaw observations have distinct sources and limitations. Review each on its own; together they do not prove comprehensive detection or grant authority to take an action.
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 14 }}>
@@ -281,19 +280,19 @@ export default function SovereignDesktopAgent() {
                   label: "Cloud Hub — Outside View",
                   color: blue,
                   icon: "☁",
-                  points: ["What the Pi exposes to the internet", "Reported health + telemetry", "GP relay credentials + token validity", "Command & control channel status"],
+                  points: ["Reported telemetry and receipt metadata, where configured", "Reachability is not desktop identity"],
                 },
                 {
                   label: "Desktop Agent — Inside View",
                   color: primary,
                   icon: "◉",
-                  points: ["What the Pi broadcasts on the LAN", "Inside-facing ports + services", "ARP presence + hostname resolution", "Traffic patterns within the subnet"],
+                  points: ["Local model status and consent", "Bounded local host observations"],
                 },
                 {
-                  label: "Combined — Complete Picture",
+                  label: "SpiderClaw — Separate Evidence",
                   color: gold,
                   icon: "◆",
-                  points: ["Device looks healthy outside but acts rogue inside", "Pi absent from Hub but active on LAN", "New unregistered device appears", "Inside traffic anomaly before outside alert fires"],
+                  points: ["Separate collector and provenance", "No automatic effect or authority from findings"],
                 },
               ].map(col => (
                 <div key={col.label} style={{ padding: "20px 22px", background: card, border: `1px solid ${border}`, borderTop: `2px solid ${col.color}`, borderRadius: 14, textAlign: "left" }}>
@@ -338,21 +337,19 @@ export default function SovereignDesktopAgent() {
         <div style={{ marginBottom: 64, padding: "28px 32px", background: cardDeep, border: `1px solid ${primaryBorder}`, borderRadius: 18 }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 24, flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 320px" }}>
-              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.20em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Local AI models — no account needed, no data leaves your machine</div>
+              <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.20em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Local inference · no cloud fallback</div>
               <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700, color: fg, margin: "0 0 12px", lineHeight: 1.1 }}>
                 Your compute. Your data. <span style={{ color: primary }}>Your choice.</span>
               </h3>
               <p style={{ fontSize: 13.5, color: mutedHi, lineHeight: 1.7, margin: 0 }}>
-                The agent routes every conversation to a local model by default. If you have Ollama running on localhost, it finds it automatically. You pick the model per task — use a fast 7B model for quick actions and a larger 70B for complex reasoning. Cloud models are available as an opt-in fallback only, and every model call — local or cloud — records the model name and version in the audit chain.
+                Jacob sends inference only to the configured HTTP loopback Ollama origin. Compare the exact reported manifest digest before approving a selection. Use a local Ollama runtime with cloud features disabled.
               </p>
             </div>
             <div style={{ flex: "1 1 280px", display: "flex", flexDirection: "column", gap: 10 }}>
               {[
-                { name: "Ollama", models: "Llama 3.3 · Mistral · Phi-4 · Qwen · Gemma", status: "Supported", color: primary },
-                { name: "LM Studio", models: "Any GGUF model from Hugging Face", status: "Supported", color: primary },
-                { name: "GPT4All", models: "Falcon · MPT · Replit Code · Wizard", status: "Supported", color: primary },
-                { name: "OpenAI-compatible", models: "Any server exposing /v1/chat/completions", status: "Supported", color: primary },
-                { name: "Cloud fallback", models: "GPT-4o · Claude · Gemini · Grok", status: "Opt-in only", color: gold },
+                { name: "Ollama", models: "Installed local model with a reported manifest", status: "Native source", color: primary },
+                { name: "Other local providers", models: "LM Studio, GPT4All and OpenAI-compatible endpoints", status: "Unavailable", color: gold },
+                { name: "Cloud fallback", models: "OpenAI, Anthropic, Gemini and other cloud providers", status: "Unavailable", color: gold },
               ].map(m => (
                 <div key={m.name} style={{ padding: "10px 14px", background: card, border: `1px solid ${border}`, borderLeft: `2px solid ${m.color}`, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
                   <div>
@@ -370,7 +367,7 @@ export default function SovereignDesktopAgent() {
         <div style={{ marginBottom: 64 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
             <div style={{ height: 1, flex: 1, background: border }} />
-            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>What the agent can do — ten built-in capabilities</p>
+            <p style={{ fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: muted, textTransform: "uppercase", letterSpacing: "0.18em", margin: 0 }}>Native capabilities and unavailable features</p>
             <div style={{ height: 1, flex: 1, background: border }} />
           </div>
 
@@ -400,24 +397,24 @@ export default function SovereignDesktopAgent() {
           </div>
         </div>
 
-        {/* ── ATTESTATION — every action provably recorded ───────────────────── */}
+        {/* ── MODEL SELECTION APPROVAL AND EVIDENCE ────────────────────────── */}
         <div style={{ marginBottom: 64, background: cardDeep, border: `1px solid ${border}`, borderRadius: 18, padding: "32px 32px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
             <span style={{ fontFamily: "'JetBrains Mono', monospace", color: gold, fontSize: 22, fontWeight: 700 }}>◆</span>
             <div>
-              <div style={{ fontSize: 10, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700, marginBottom: 4 }}>Nothing runs without your knowledge</div>
-              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, margin: 0, lineHeight: 1.1 }}>Every action the agent takes is recorded before it happens — not after.</h3>
+              <div style={{ fontSize: 10, color: gold, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 700, marginBottom: 4 }}>Local Machine Governor · model selection</div>
+              <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 700, color: fg, margin: 0, lineHeight: 1.1 }}>Approve an exact scope, then verify the outcome.</h3>
             </div>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 10, marginBottom: 20 }}>
             {[
-              { step: "01", label: "Instruction received", detail: "Natural language command captured + timestamped", color: primary },
-              { step: "02", label: "Model resolves action", detail: "Local model determines which tool to call + with what parameters", color: blue },
-              { step: "03", label: "You confirm (if needed)", detail: "Destructive or sensitive actions pause and wait for your approval", color: orange },
-              { step: "04", label: "Sealed before it runs", detail: "A tamper-evident record is created: what, who asked, which model, when", color: gold },
-              { step: "05", label: "Action executes", detail: "The tool runs. Result captured.", color: violet },
-              { step: "06", label: "Locked into the chain", detail: "Result is cryptographically linked to every prior action — the record cannot be altered", color: red },
+              { step: "01", label: "Installed model chosen", detail: "Jacob resolves the exact loopback origin, tag and manifest digest", color: primary },
+              { step: "02", label: "Scope reviewed", detail: "The operator sees the full fingerprint in a native dialog", color: blue },
+              { step: "03", label: "Native consent", detail: "Approval is short-lived and remains subject to pause and revocation", color: orange },
+              { step: "04", label: "Admission recorded", detail: "The keyed ledger records the scope and policy before committing the selection", color: gold },
+              { step: "05", label: "Outcome recorded", detail: "Only a completed record updates the configured selection", color: violet },
+              { step: "06", label: "Verify, do not repeat", detail: "Verify the receipt without authorizing or running another effect", color: red },
             ].map(s => (
               <div key={s.step} style={{ padding: "14px 16px", background: card, border: `1px solid ${border}`, borderLeft: `2px solid ${s.color}`, borderRadius: 10 }}>
                 <div style={{ fontSize: 9, color: s.color, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.12em", marginBottom: 4 }}>STEP {s.step}</div>
@@ -428,7 +425,7 @@ export default function SovereignDesktopAgent() {
           </div>
 
           <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.65, margin: 0, maxWidth: 780 }}>
-            The full action chain — from your first instruction to the last tool call — is exportable as a compliance evidence package. If you ever need to answer "what did the agent do and when?", you have a provable, timestamped answer that auditors accept.
+            The keyed chain can be checked locally. A receipt does not prove auditor acceptance, compliance or operating-system-wide enforcement.
           </p>
         </div>
 
@@ -455,8 +452,7 @@ export default function SovereignDesktopAgent() {
               { label: "Family", value: "FAM-LSOA · Local Sovereign Operator Agent" },
               { label: "Patent application", value: "GP-NP-134 · preparing" },
               { label: "Invention range", value: "GP-#2250 – GP-#2259" },
-              { label: "Filing date", value: "2026-08-15" },
-              { label: "Status", value: "Core operational · desktop distribution controlled release" },
+              { label: "Status", value: "Native source · target verification separate" },
             ].map(item => (
               <div key={item.label} style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
                 <span style={{ fontSize: 9, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, flexShrink: 0 }}>{item.label}</span>
@@ -470,11 +466,11 @@ export default function SovereignDesktopAgent() {
         <div style={{ textAlign: "center", padding: "40px 32px", background: primaryDim, border: `1px solid ${primaryBorder}`, borderRadius: 20 }}>
           <div style={{ fontSize: 9, color: primary, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.22em", textTransform: "uppercase", fontWeight: 700, marginBottom: 14 }}>Guardian Posse, LLC · Russellville, AR</div>
           <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(26px, 3.5vw, 40px)", fontWeight: 700, color: fg, margin: "0 auto 12px", lineHeight: 1.1, maxWidth: 640 }}>
-            Local models. Full governance.<br />
+            Local models. Scoped approvals.<br />
             <span style={{ color: primary }}>Your machine, your rules.</span>
           </h2>
           <p style={{ fontSize: 14, color: mutedHi, lineHeight: 1.65, margin: "0 auto 24px", maxWidth: 560 }}>
-            The GP Sovereign Desktop Agent operating core is implemented. Desktop binaries and the Microsoft 365 Graph bridge remain in controlled release validation. No cloud lock-in. Local operation remains the default.
+            Check the install guide for separately approved media. Microsoft 365 is unavailable in this native flow, and there is no cloud-model fallback.
           </p>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
             <button
@@ -500,7 +496,7 @@ export default function SovereignDesktopAgent() {
               onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,200,160,0.18)")}
               onMouseLeave={e => (e.currentTarget.style.background = primaryDim)}
             >
-              <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.06em" }}>Launch to Hub →</span>
+              <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, letterSpacing: "0.06em" }}>Open Guardian Hub →</span>
             </a>
           </div>
           <div style={{ marginTop: 16, fontSize: 11, color: muted, fontFamily: "'JetBrains Mono', monospace" }}>
@@ -525,7 +521,7 @@ export default function SovereignDesktopAgent() {
               <div style={{ fontSize: 32, marginBottom: 16 }}>✓</div>
               <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 700, color: fg, margin: "0 0 10px" }}>You're on the list.</h3>
               <p style={{ fontSize: 13, color: mutedHi, lineHeight: 1.6, margin: "0 0 24px" }}>
-                Your installer request is recorded. We will follow up with the appropriate controlled release and activation path.
+                Your contact request is recorded. This does not grant installer access, enroll a device or activate Jacob.
               </p>
               <button onClick={() => setShowModal(false)} style={{ padding: "10px 24px", background: primaryDim, border: `1px solid ${primary}`, borderRadius: 10, color: primary, fontSize: 13, fontFamily: "'JetBrains Mono', monospace", cursor: "pointer", fontWeight: 700 }}>
                 Close
@@ -575,7 +571,7 @@ export default function SovereignDesktopAgent() {
                 <div style={{ width: 18, height: 18, borderRadius: 4, border: `1px solid ${formOllama ? primary : border}`, background: formOllama ? primaryDim : cardDeep, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   {formOllama && <span style={{ color: primary, fontSize: 11, fontWeight: 700 }}>✓</span>}
                 </div>
-                <span style={{ fontSize: 12, color: mutedHi }}>I already run Ollama or LM Studio locally</span>
+                <span style={{ fontSize: 12, color: mutedHi }}>I already run Ollama locally</span>
               </div>
 
               {submitError && (

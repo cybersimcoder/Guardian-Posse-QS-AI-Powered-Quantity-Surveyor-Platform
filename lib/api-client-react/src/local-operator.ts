@@ -87,8 +87,9 @@ async function readback(apiUrl: string, token: string): Promise<{ ok: boolean; s
   return { ok: true, status: r.status, user: checked(data.user) };
 }
 
-let inflight: Promise<LocalOperatorUser> | null = null;
+let inflight: { base: string; epoch: number; promise: Promise<LocalOperatorUser> } | null = null;
 let sessionEpoch = 0;
+let accountAttempt = 0;
 
 function checkedApiBase(apiUrl: string): string {
   const base = apiUrl.replace(/\/+$/, "");
@@ -144,7 +145,8 @@ async function localAccountGrant(apiUrl: string, action: string,
   fields: Record<string, string>, handoff = false): Promise<LocalOperatorUser> {
   if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
   const base = checkedApiBase(apiUrl);
-  const revision = ++sessionEpoch;
+  const attempt = ++accountAttempt;
+  const revision = sessionEpoch;
   const response = await timed(`${base}/platform/${action}`, {
     method: "POST", credentials: "omit", cache: "no-store",
     headers: { "Content-Type": "application/json", ...(handoff ? { "X-GP-Local-Operator": "1" } : {}) },
@@ -156,11 +158,12 @@ async function localAccountGrant(apiUrl: string, action: string,
   const data = await response.json();
   if (typeof data?.token !== "string" || !data.token) throw new Error("No verified local session was issued.");
   const verified = await readback(base, data.token);
-  if (!verified.ok || !verified.user ||
+  if (!verified.ok) throw new Error(`The local account could not be verified (HTTP ${verified.status}). No privileges have been granted.`);
+  if (!verified.user ||
       (handoff && verified.user.identityKind !== "authenticated-local-owner") ||
       (!handoff && verified.user.identityKind === "installation-local-operator"))
     throw new Error("The local account could not be verified. No privileges have been granted.");
-  if (revision !== sessionEpoch) throw new Error("Another account verification replaced this attempt.");
+  if (attempt !== accountAttempt || revision !== sessionEpoch) throw new Error("Another account verification replaced this attempt.");
   ++sessionEpoch; // Invalidate older automatic grants before committing this identity.
   storeVerifiedToken(data.token);
   return verified.user;
@@ -216,15 +219,15 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
   try {
     base = checkedApiBase(apiUrl);
   } catch (error) { return Promise.reject(error); }
-  if (inflight) return inflight;
   const revision = sessionEpoch;
+  if (inflight?.base === base && inflight.epoch === revision) return inflight.promise;
   let expectedToken: string | null = null;
   try { expectedToken = localStorage.getItem("platform_token"); } catch { /* handled by storage checks below */ }
   const current = () => {
     if (revision !== sessionEpoch || localStorage.getItem("platform_token") !== expectedToken)
       throw new Error("Local account changed; recheck the current session.");
   };
-  inflight = (async () => {
+  const promise = (async () => {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     const code = fragment.get("gp_mac_owner");
     if (code !== null) {
@@ -309,8 +312,9 @@ export function ensureLocalOperatorSession(apiUrl: string, opts: { renew?: boole
     } catch { clearTokens(); throw new Error("Unable to store the installation-operator session in this browser."); }
     try { window.dispatchEvent(new Event(LOCAL_OPERATOR_CHANGED_EVENT)); window.dispatchEvent(new CustomEvent("gp-auth-changed")); } catch { /* non-browser */ }
     return v.user;
-  })().finally(() => { inflight = null; });
-  return inflight;
+  })().finally(() => { if (inflight?.promise === promise) inflight = null; });
+  inflight = { base, epoch: revision, promise };
+  return promise;
 }
 
 /** Re-verify periodically; calls onChange(user|null, error). Returns a stop fn. */

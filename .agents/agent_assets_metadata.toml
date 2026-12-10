@@ -397,13 +397,6 @@ type = "image"
 title = "talent scout worthy performance"
 
 [[outputs]]
-id = "4ZbGlFAvrDV0xRBmd7ig8"
-uri = "file://exports/linkedin-post.md"
-type = "text"
-title = "Kojie.works LinkedIn Post — 3 Variations + Posting Tips"
-logical_id = "616ecf3e-4628-4ebc-8738-1f5844ca10ae"
-
-[[outputs]]
 id = "m63j8Mm-3v6N_Nozu8qMa"
 uri = "file://attached_assets/screenshots/dab40d80-630e-4461-a5bf-3f8950a96b5b-00-sd7zm5w68ash_janeway_replit_dev_mockup_preview_kojie-hero_MathVerificationLayer.png"
 type = "image"
@@ -2804,3 +2797,3349 @@ mtime_ms = 1792983009355
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/06f71a6c-b46c-4d19-8ecc-e90ec5b01c82/fe5a61e0-cb53-40bc-b4d5-2a6892e85a45"
 storage_version_token = "1792983071082214"
 content_type = "text/html"
+
+[[outputs]]
+id = "um4SfrxxM1nqg02Y1tDaN"
+uri = "file://generated-artifacts/eteba-2026/crm-contacts.csv"
+type = "table"
+title = "ETEBA — 63-contact recovery import"
+description = "Validated CSV for the signed-in production CRM importer. Preserves all 63 contacts, six Needs review flags, source references and outreach notes. Not yet imported into production."
+logical_id = "39606d07-2eb7-424d-be87-bc59487ea6c9"
+content_hash = "sha256:8cf9dbb05a925235a7a82d2c0de805a0d09edc894eaffb174cd160352aba93c2"
+size = 121708
+mtime_ms = 1793717206469
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39606d07-2eb7-424d-be87-bc59487ea6c9/5ebdb49d-4744-4bfa-8fb7-fc03b74103c3"
+storage_version_token = "1793729919785566"
+content_type = "text/csv"
+
+[[outputs]]
+id = "ZbAo_PwWYz9CJ72xVgEyG"
+uri = "file://generated-artifacts/mac-hub-live-master-installation.html"
+type = "html"
+title = "Mac Hub — Merged Installation & Startup Guide"
+description = "Updated guide reflecting the completed PR 48 merge. Hosted publication and physical Mac/Pi acceptance remain separate."
+logical_id = "4f6230dc-fe93-492b-a2f4-5a23f0404824"
+content_hash = "sha256:a8197bdcf9b4d22ff2e447781e9c6362fd5502b18daac888e071866d1292dfc3"
+size = 81998
+mtime_ms = 1793645003341
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4f6230dc-fe93-492b-a2f4-5a23f0404824/2f56badb-7526-44f9-8aea-35a51ac82690"
+storage_version_token = "1793645007965380"
+content_type = "text/html"
+
+[[outputs]]
+id = "zcg0H9qbrWC_DWU4fSjdb"
+uri = "file://generated-artifacts/guardian-posse-capability-card/Guardian-Posse-Capability-Card.pdf"
+type = "pdf"
+title = "Updated Guardian Posse Capability Statement"
+description = "One-page PDF with the BUILT badges and capability numbers removed, and the footnote replaced by NAICS 541511 — Custom Computer Programming Services."
+logical_id = "a818feb0-6bb3-4097-a500-d0ad81c02489"
+content_hash = "sha256:12f17953ab77e39071858153e0568de982e91d3d7fde5b9b9450c3c04444836f"
+size = 411161
+mtime_ms = 1793747497050
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a818feb0-6bb3-4097-a500-d0ad81c02489/a485b131-d650-4b91-bda1-a4ad187bec13"
+storage_version_token = "1793747725318865"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "ck_1z0PJoAaXhbMmbOxf8"
+uri = "file://generated-artifacts/guardian-posse-capability-card/Guardian-Posse-Capability-Card.png"
+type = "image"
+title = "Capability Statement Image"
+description = "Updated capability statement as a PNG image."
+logical_id = "c876222f-d75c-4a08-af26-4a57ff8432b6"
+content_hash = "sha256:ba3353073789a9cfe94ca1cb7b744559b8b49ef241f16099c6f6dbbcbeeb508c"
+size = 266322
+mtime_ms = 1793747499878
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c876222f-d75c-4a08-af26-4a57ff8432b6/6a3cff55-789c-432e-9dc7-b1343b4296d2"
+storage_version_token = "1793747726048168"
+content_type = "image/png"
+
+[[outputs]]
+id = "CBKU1PPJU8iMSF_sJaqsa"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
+type = "html"
+title = "Guardian Posse Operator Manual — Offline HTML"
+description = "Self-contained browser edition with embedded branding and linked navigation. Save this file for offline reading; no external fonts or images are required."
+logical_id = "0de195c4-ae3a-454a-aa87-9551f7f2f279"
+content_hash = "sha256:914cef4bb514dd2097f162d2b7a253ad74b7045c0856a76b5d6a0cb2de2b0ac3"
+size = 1380614
+mtime_ms = 1796486186907
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/0de195c4-ae3a-454a-aa87-9551f7f2f279/dbc88fa4-5d7d-44be-81c3-612d034eb01b"
+storage_version_token = "1796486263105922"
+content_type = "text/html"
+
+[[outputs]]
+id = "KAJX9qDDW8bbR2MsDFMXY"
+uri = "file://docs/native-admission-authority-checklist.html"
+type = "html"
+title = "Printable authority checklist template"
+description = "Unsigned review template; use prepare to generate the exact job-bound form for printing and signature. This template grants no authority."
+logical_id = "75f050c4-3e10-4659-9ee6-826e316197c3"
+content_hash = "sha256:4daf7e4691debaf5aed800a86bed581f2db1ea93842c4f2920abc674729b8996"
+size = 2852
+mtime_ms = 1793661388494
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/75f050c4-3e10-4659-9ee6-826e316197c3/ed1fa855-96d8-4182-a1ba-39254fe1d87d"
+storage_version_token = "1793661415205965"
+content_type = "text/html"
+
+[[outputs]]
+id = "7REFZee3syUd3S4BwQ8UG"
+uri = "file://generated-artifacts/crm/ETEBA_2026_CRM_Import.csv"
+type = "table"
+title = "ETEBA 2026 — CRM Import"
+description = "Validated 63-contact CSV for the signed-in production CRM importer. Preserves all source columns, 61 supplied phone numbers, six review flags and verification-queue notes. No production records have been imported yet."
+logical_id = "e9fd97fa-a6fa-4cea-9b26-a2c8e920e33c"
+content_hash = "sha256:63f5701d7799608e74a5a714be04e077f9cf71578d1e6ddf56155c44a3026448"
+size = 32420
+mtime_ms = 1793740890931
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e9fd97fa-a6fa-4cea-9b26-a2c8e920e33c/ab210644-7805-4585-9c95-00a627e0e497"
+storage_version_token = "1793740916948337"
+content_type = "text/csv"
+
+[[outputs]]
+id = "VhRmVZCOkb50T4LF3zc0N"
+uri = "file://generated-artifacts/gp-enterprise-deployment/architecture-desktop.png"
+type = "image"
+title = "Guardian Posse — connected and air-gapped architecture"
+description = "Side-by-side proposed trust boundaries, desktop intelligence, Pi 1/Pi 2 roles and evidence custody. Not a live device-status display."
+logical_id = "6e2c42d4-42d7-495a-a091-5753e4cc1939"
+content_hash = "sha256:6ab389ceae984e20656ea97a7c32959922518ada48b17414c8865053e9f8bb72"
+size = 247911
+mtime_ms = 1793759605546
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e2c42d4-42d7-495a-a091-5753e4cc1939/b58092d8-4abf-4d62-adae-3095deea10da"
+storage_version_token = "1793759665797338"
+content_type = "image/png"
+
+[[outputs]]
+id = "5f3o6kZN__Ndqpnq7ME6J"
+uri = "file://generated-artifacts/gp-enterprise-deployment/guardian-posse-deployment-brief.html"
+type = "html"
+title = "Guardian Posse — enterprise deployment and cost analysis"
+description = "Five deployment scenarios, interactive first-year cost comparison, three-year subtotals, enterprise AI terms, governance evidence flow, acceptance checks and official sources. GP suite and applicable local-model quotes remain additional."
+logical_id = "e90f154f-9d02-492a-a13e-50c7108e4f01"
+content_hash = "sha256:c191bddaefcf8a4422ffee8785fb6d0ab08c54e7294bb4209b20a25d220d6f81"
+size = 38751
+mtime_ms = 1793759470490
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e90f154f-9d02-492a-a13e-50c7108e4f01/4ea75d71-3111-4049-b3ad-ccbaa95bcceb"
+storage_version_token = "1793759666402668"
+content_type = "text/html"
+
+[[outputs]]
+id = "pFRyBqC-PsuGz4Ecm9PC-"
+uri = "file://generated-artifacts/mac-hub/postbuild-U8EL5U-readonly.html"
+type = "html"
+title = "Mac Hub — read-only build verification"
+description = "Self-contained operator guide with a Copy command button. Bound to the returned receipt and inventory hashes for stage U8EL5U; verifies 1,161 inventoried outputs without executing candidate code or changing the Mac."
+logical_id = "5d219fdb-ead7-4ca3-917b-f8cb7ce35f4f"
+content_hash = "sha256:5005c85319fb275a02f8450ab0ab8856d24568a11b1c4a0a5b16fc75fcfe4268"
+size = 23218
+mtime_ms = 1793916296206
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5d219fdb-ead7-4ca3-917b-f8cb7ce35f4f/72c634c9-57c1-4f45-810d-5ad6b5593008"
+storage_version_token = "1793916344764259"
+content_type = "text/html"
+
+[[outputs]]
+id = "1cXmKMtKQXvKU6CIra5Ic"
+uri = "file://generated-artifacts/mac-hub/postbuild-U8EL5U-completeness-readonly.html"
+type = "html"
+title = "Mac Hub — remaining read-only integrity checks"
+description = "Self-contained Copy-command guide for retained stage U8EL5U. Rehashes inventoried source files, verifies the approved source link and executable modes, and checks declared compiled-output folders for unlisted files. No writes, subprocesses, rebuilds or service changes."
+logical_id = "899defc6-c066-48e1-8ada-f018758f9858"
+content_hash = "sha256:4f8485f04d736cbe1fa4700ab7b44bad88bacbe588272e7cef6fad2ed77f9295"
+size = 30710
+mtime_ms = 1793917080217
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/899defc6-c066-48e1-8ada-f018758f9858/d9d62b81-6d99-4018-a064-07e656e0385b"
+storage_version_token = "1793917100606221"
+content_type = "text/html"
+
+[[outputs]]
+id = "wESqQ3kdl2K9ijUVcyGdR"
+uri = "file://generated-artifacts/mac-hub/runtime-preflight-U8EL5U-readonly.html"
+type = "html"
+title = "Mac Hub — read-only runtime preflight"
+description = "Self-contained Copy-command guide for the verified U8EL5U candidate. Observes process-directory associations and visible TCP listeners, checks four bound source files, and reports unresolved runtime-isolation requirements. No application startup, database contact or service changes."
+logical_id = "8fe90c45-2f17-4c61-9019-8c7cb6d2fe53"
+content_hash = "sha256:78737172d5378c5b0ad8fe32b46ab730ea81b7072bfa9debf4ee88c79ce2a20f"
+size = 22385
+mtime_ms = 1793917964269
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8fe90c45-2f17-4c61-9019-8c7cb6d2fe53/5c6062e7-434a-45f1-b8bd-3d1c37d9573e"
+storage_version_token = "1793918004747515"
+content_type = "text/html"
+
+[[outputs]]
+id = "15CxBLCeqH9vGwwYTlF1x"
+uri = "file://generated-artifacts/mac-hub/process-metadata-diagnostic-readonly.html"
+type = "html"
+title = "Mac Hub — process-only collector diagnostic"
+description = "One bounded read-only ps query. Returns sanitized command outcome and aggregate parser counts only. No candidate-file reads, repeated byte audits, lsof scan, database access, application startup or service changes."
+logical_id = "d2fdc81c-6680-40b2-9c24-c46c4599fd0e"
+content_hash = "sha256:892be76f6a9fa0ba170161d0b271d11626fb07553b07e199d0a4e31bd4b15f36"
+size = 23633
+mtime_ms = 1793918208761
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2fdc81c-6680-40b2-9c24-c46c4599fd0e/7d55f7e6-ec39-4421-a925-fb8902581dc7"
+storage_version_token = "1793918227411157"
+content_type = "text/html"
+
+[[outputs]]
+id = "U6vEjqjnqjJ2fT-BA_81S"
+uri = "file://generated-artifacts/mac-hub/os-metadata-recheck-U8EL5U-readonly.html"
+type = "html"
+title = "Mac Hub — corrected OS metadata recheck"
+description = "Fresh process/listener metadata only. Counts and excludes well-formed rows reporting another UID, while retaining strict parsing and ownership checks. No candidate-file contents, repeated hashing, database contact, application startup or service changes."
+logical_id = "e714b762-bc59-4f72-b2e7-216d918275ec"
+content_hash = "sha256:7ac486b65c64e2e9be1c654538eed31ec9c467ad916b21746c9384c39f719879"
+size = 27389
+mtime_ms = 1793918524413
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e714b762-bc59-4f72-b2e7-216d918275ec/a30336a4-0b67-44c9-85f7-47ccf0ba95ff"
+storage_version_token = "1793918535963878"
+content_type = "text/html"
+
+[[outputs]]
+id = "11AN_ixXIWI9wLe43cjQK"
+uri = "file://generated-artifacts/mac-hub/containment-source-preparation/review-report.html"
+type = "html"
+title = "Mac containment — source preparation review"
+description = "Review of 28 unapplied source-overlay files and 72 passing focused tests. Includes scope controls, refusal guards, sandbox-policy intent and explicit remaining blockers. No native launch commands; not a qualified release."
+logical_id = "c9558e71-afb9-4e58-a4ae-41b073bb903f"
+content_hash = "sha256:87c68e792a300589770dad6f1b2965b5fc3500fabecd2ebb076d1b5ce2ee9fd1"
+size = 7586
+mtime_ms = 1793919672612
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c9558e71-afb9-4e58-a4ae-41b073bb903f/ea96b25d-caab-4482-9124-21647775bb1c"
+storage_version_token = "1793919701388700"
+content_type = "text/html"
+
+[[outputs]]
+id = "U1ApjLEQLJqvjlVq1zTeA"
+uri = "file://generated-artifacts/mac-hub/twelve-rebuild-handoff/review-report.html"
+type = "html"
+title = "Twelve-frontend Mac rebuild — handoff review"
+description = "Compilation-only scope for 12 frontends and 15 targets, verified source identities and scoped hashes. Explicitly blocked pending source publication; no executable Mac command, service change or cutover."
+logical_id = "78106d0e-08f8-45f9-9ffd-ddaf0cf5dae7"
+content_hash = "sha256:856cc07c73d640b9e5ac0a46e76a1150c148f7d6e55a8e0861be11c0716ffee4"
+size = 11797
+mtime_ms = 1793921577533
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/78106d0e-08f8-45f9-9ffd-ddaf0cf5dae7/8155c708-313d-4786-aa95-331050de6109"
+storage_version_token = "1793921595917320"
+content_type = "text/html"
+
+[[outputs]]
+id = "wCvPH28fpNRSJWWN7xB-L"
+uri = "file://generated-artifacts/mac-hub/twelve-review-ccbab141b6e1/source-review.html"
+type = "html"
+title = "Published twelve-frontend review source"
+description = "Verified private GitHub branch, exact commit/tree, 21-file inventory and candidate test results. Master unchanged; no Mac build, installation, merge or cutover."
+logical_id = "f581e006-eb58-4c83-9da5-c4f163c8e595"
+content_hash = "sha256:72582fb31d8af8d32339738ebd152251754593997b02da2e009957f13444fe27"
+size = 7284
+mtime_ms = 1793922287137
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f581e006-eb58-4c83-9da5-c4f163c8e595/1d9fb9d3-9d22-4ad5-9732-7125909892b1"
+storage_version_token = "1793922305471040"
+content_type = "text/html"
+
+[[outputs]]
+id = "PEsIIpTrO_5oJkMA9HUus"
+uri = "file://generated-artifacts/mac-hub/twelve-compile-ccbab141b6e1/compilation-handoff.html"
+type = "html"
+title = "Final Mac Hub compilation-only handoff"
+description = "Copyable command pinned to ccbab141b6e1101fefea2924ebe296e42d53d053. Fresh isolated source/build destinations; twelve frontends and fifteen expected targets. Includes prerequisites, numbered procedure and evidence checklist. Prepared and fixture-tested; not executed on the Mac."
+logical_id = "6f5b76d3-f0db-474c-a88f-c1a00f8b39f0"
+content_hash = "sha256:832fdd1c5c4a773494ac9b6dffd90deef7a73a38a00ff75076def8814d59a30f"
+size = 44141
+mtime_ms = 1793926640746
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6f5b76d3-f0db-474c-a88f-c1a00f8b39f0/da819bc7-4594-4a80-88e3-2c8a36871729"
+storage_version_token = "1793926808961806"
+content_type = "text/html"
+
+[[outputs]]
+id = "B8wc6ZenNIwSh8MJz4CFz"
+uri = "file://generated-artifacts/mac-hub/twelve-tool-presence-ccbab141b6e1/read-only-check.html"
+type = "html"
+title = "Read-only Mac build-tool check"
+description = "Copyable diagnostic for the pnpm-location refusal. Checks three explicit tool locations and the source-staging receipt without executing pnpm, downloading, building, writing files or changing services. Returns bounded JSON without personal paths."
+logical_id = "ba7253ff-2a09-42f2-852d-e7a6a31cde1e"
+content_hash = "sha256:bb8e0a335abd2a07e55a32b5f65579cb9c6ae8ad8fbbfd21c7b21df6c5ad8cd5"
+size = 6886
+mtime_ms = 1793927654451
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ba7253ff-2a09-42f2-852d-e7a6a31cde1e/f4be512a-bb0c-42b2-b548-1bdf9befde72"
+storage_version_token = "1793927665645054"
+content_type = "text/html"
+
+[[outputs]]
+id = "YsxqxoKL8hle0SlTTlm0m"
+uri = "file://generated-artifacts/mac-hub/twelve-cached-pnpm-ccbab141b6e1/compilation-handoff.html"
+type = "html"
+title = "Compile staged Mac Hub with verified cached pnpm"
+description = "Replacement compilation-only command. Rechecks the existing source and 1,068 cached pnpm files, then uses a fresh build stage. No source staging, tool installation, Corepack activation or service changes. Prepared and tested; not executed on the Mac."
+logical_id = "b8cffcd6-1305-48eb-9446-d6aeb6742b80"
+content_hash = "sha256:e67fea6aaf704c07c5566856281454cd1248a8865e1bc1924890a3d422b33e06"
+size = 110683
+mtime_ms = 1793928291802
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b8cffcd6-1305-48eb-9446-d6aeb6742b80/2fb189fa-7609-41d4-b12d-949a3641887d"
+storage_version_token = "1793928365577704"
+content_type = "text/html"
+
+[[outputs]]
+id = "eX9eJToE4DscvOTCzKv45"
+uri = "file://generated-artifacts/mac-hub/postbuild-v8Lsk5-output-readonly/verification-handoff.html"
+type = "html"
+title = "Read-only verification for the completed Mac build"
+description = "Copyable command bound to stage v8Lsk5, the exact source commit and reported inventory checksum. Checks all 1,161 inventoried output files without rebuilding, launching applications, writing files or changing services. Prepared and tested; not executed on the Mac."
+logical_id = "a3abb0de-7d76-485d-8fc8-d777f7685fed"
+content_hash = "sha256:0d948dae29858f5386212af073173f8522f3bbbb81f4c72f4b1bbede49c7c15f"
+size = 29651
+mtime_ms = 1793930045682
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3abb0de-7d76-485d-8fc8-d777f7685fed/25fc3778-d23b-4e17-9426-5cddde32a299"
+storage_version_token = "1793930072650539"
+content_type = "text/html"
+
+[[outputs]]
+id = "Rip-GoalwbFl9K_SIsr-I"
+uri = "file://generated-artifacts/mac-hub/postbuild-v8Lsk5-binding-capture/metadata-capture.html"
+type = "html"
+title = "Completeness checks — capture the missing hashes"
+description = "First read-only step for retained build v8Lsk5. Reads only four metadata files and returns the three hashes needed for the approved completeness check. No source/output payload reads, file writes, subprocesses or service changes. Prepared and tested; not executed on the Mac."
+logical_id = "04151284-e65e-456b-8691-f809aa074e7e"
+content_hash = "sha256:a51f3653f98149f72a7dd06e989de38008645b0909745ef816d58135597429f1"
+size = 32494
+mtime_ms = 1793930592191
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04151284-e65e-456b-8691-f809aa074e7e/a009ad04-45da-450c-b0a8-d1eadb906c54"
+storage_version_token = "1793930645108918"
+content_type = "text/html"
+
+[[outputs]]
+id = "iSmoJgc0XcJmYLKggzh12"
+uri = "file://generated-artifacts/mac-hub/postbuild-v8Lsk5-completeness-readonly/completeness-handoff.html"
+type = "html"
+title = "Read-only source and output completeness check"
+description = "Bound to your returned receipt and source-inventory hashes for retained build v8Lsk5. Rehashes inventoried source files and scans declared compiled-output folders. No writes, rebuilds, application launches, dependency scans or service changes. Prepared and tested; not executed on the Mac."
+logical_id = "4afb9155-8597-426c-be01-d661b64d13bd"
+content_hash = "sha256:f8c612ec099f6f0f049ae75c99fe38bc6856daad340450601abca3bba295b82a"
+size = 32534
+mtime_ms = 1793930900475
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4afb9155-8597-426c-be01-d661b64d13bd/46ef7260-09d6-4598-b445-270fbfe3792b"
+storage_version_token = "1793930937372682"
+content_type = "text/html"
+
+[[outputs]]
+id = "ToLQTN1irlNYiTnmvl5Mf"
+uri = "file://generated-artifacts/mac-hub/install-preflight-v8Lsk5/installation-preflight.html"
+type = "html"
+title = "Local installation preflight — read only"
+description = "Bound to verified build v8Lsk5 and your returned metadata hashes. Checks build metadata, conventional Hub folder permissions, disk space, FileVault, Git identity and reference-port listeners. No installation, database connection, application startup or service changes. Includes the complete copyable command."
+logical_id = "755bf1bf-2c03-44ad-951e-caefc8556c07"
+content_hash = "sha256:39d85c179e55a640d1693439935e514e6004e5ba190d3f069e4858774f0b5513"
+size = 53270
+mtime_ms = 1793931762875
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/755bf1bf-2c03-44ad-951e-caefc8556c07/84abf9d3-6f9d-49cc-8ccc-fab0814b54a3"
+storage_version_token = "1793931813271030"
+content_type = "text/html"
+
+[[outputs]]
+id = "MWXKy1C4O6IeSBI_E0t_I"
+uri = "file://generated-artifacts/mac-hub/ownership-diagnostic/ownership-check.html"
+type = "html"
+title = "Mac — focused read-only ownership check"
+description = "Numbered instructions and a copyable self-contained command for folder refusal reasons and sanitized 8080/18080 listener observations. No installation, repairs, launches or repeated build audit."
+logical_id = "0759084b-2a8f-410c-8db3-c7850a4f0c3e"
+content_hash = "sha256:f35bd59df432e288a50a73100cbf6e0a257bd101b2332e4a793831b8051ade56"
+size = 12454
+mtime_ms = 1793975733349
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0759084b-2a8f-410c-8db3-c7850a4f0c3e/b8e9efaf-9809-453b-bb23-af6cb521372d"
+storage_version_token = "1793975739090576"
+content_type = "text/html"
+
+[[outputs]]
+id = "l294Q5TzTKT7Pha8N0sqg"
+uri = "file://generated-artifacts/mac-hub/listener-identity/listener-identity.html"
+type = "html"
+title = "Mac — read-only 8080 listener identity"
+description = "Numbered instructions and a self-contained copyable command. Observes executable class and coarse working-directory association without arguments, environments, configuration reads or service changes."
+logical_id = "b4c64f5c-1074-4345-8c40-97779999f680"
+content_hash = "sha256:8df8523ad26c5936bb7c5fb8520edbfa6e501b38e8b44b2462945a31e9446e17"
+size = 13405
+mtime_ms = 1793976079709
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4c64f5c-1074-4345-8c40-97779999f680/5202be00-1577-40b7-9b22-2ee372c10497"
+storage_version_token = "1793976085218155"
+content_type = "text/html"
+
+[[outputs]]
+id = "hO8WlXA0zc6QrcuDumdiJ"
+uri = "file://generated-artifacts/mac-hub/listener-identity/listener-identity-refined.html"
+type = "html"
+title = "Mac — refined read-only 8080 listener check"
+description = "Replacement command with sanitized text-mapping filename classifications. No file-content reads, service changes, application launches or repeated build audit."
+logical_id = "25624928-4fae-45b3-b428-dbb98d006b4d"
+content_hash = "sha256:dc52f37b696fa5441db183abd6bd906348dcdbe38a0490e1e2606e9d355e533e"
+size = 16435
+mtime_ms = 1793976264128
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/25624928-4fae-45b3-b428-dbb98d006b4d/c34b86b1-4e1b-42af-9889-cf28fa7af33b"
+storage_version_token = "1793976268256900"
+content_type = "text/html"
+
+[[outputs]]
+id = "CpFu05YzuWaqjYeMNRNcH"
+uri = "file://generated-artifacts/mac-hub/preservation-first-plan/preservation-first-plan.html"
+type = "html"
+title = "Mac — preservation-first installation and rollback plan"
+description = "Plan-only supplement with eight gated steps, protected baseline, rollback branches and evidence checklist. No executable commands or Mac changes authorized."
+logical_id = "4144cb1d-7b11-4d58-8229-a430ce4afaf5"
+content_hash = "sha256:fbea9ff9c458ac0e6219f1c2da453e9e6244d589a21fcfd6259336db41bfc42b"
+size = 21072
+mtime_ms = 1793976621708
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4144cb1d-7b11-4d58-8229-a430ce4afaf5/32844ba2-ea07-433b-8a21-324e76661273"
+storage_version_token = "1793976640386226"
+content_type = "text/html"
+
+[[outputs]]
+id = "C8bMxh6FqQ13obS5wrbRV"
+uri = "file://generated-artifacts/isabelle-2026-11-06/verification.html"
+type = "html"
+title = "Isabelle2024 — fresh kernel verification"
+description = "PASS for four selected sessions, with the retained build log, input hashes, repeat command and explicit limits on patent and hardware claims."
+logical_id = "03b23f23-dbe0-4428-ab62-b23547ecdb3d"
+content_hash = "sha256:edd5e02f7c1ee36711405442377d75ff4c97b5aa922df801057f60443955907e"
+size = 12007
+mtime_ms = 1793992959076
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03b23f23-dbe0-4428-ab62-b23547ecdb3d/84c60f70-eaa0-4851-8aac-226c7f3c4ece"
+storage_version_token = "1793992964688354"
+content_type = "text/html"
+
+[[outputs]]
+id = "EagMTHhBjNwxavZW7mwWR"
+uri = "file://generated-artifacts/github-source-baseline-2026-11-06/baseline.html"
+type = "html"
+title = "GitHub source baseline and cleanup record"
+description = "Pinned master commit and annotated source tag, completed PR qualification, four-session Isabelle result, dependency closures, remaining PRs and explicit deployment/hardware limits."
+logical_id = "39e112d4-ec1d-4e59-948f-cb09480f36ea"
+content_hash = "sha256:6a83947a86797ea2c5117a12103df4868db88e9b2f6c5c37b2f7dac0683958e3"
+size = 17834
+mtime_ms = 1793994659443
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/39e112d4-ec1d-4e59-948f-cb09480f36ea/73fcf4ce-bd51-49cd-8bc1-84367f63b26c"
+storage_version_token = "1793994678075320"
+content_type = "text/html"
+
+[[outputs]]
+id = "VlSraFziN2xikd4xUIZi9"
+uri = "file://.local/reviews/pqc-logic-check-20261106/report.html"
+type = "html"
+title = "PQC logic and evidence review — November 6, 2026"
+description = "Fresh test results, read-only production receipt counts, reproduced logic gaps, standards references and recommended corrections. Overall assessment: AMBER."
+logical_id = "9d1abaea-1a8b-4622-93ac-dcb3422e999c"
+content_hash = "sha256:96325aa0f5eab4d2adb05a3614fe90095efc132dd09a9ebf2c61d9a6cb7e4805"
+size = 8503
+mtime_ms = 1793996484756
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9d1abaea-1a8b-4622-93ac-dcb3422e999c/93331684-75c1-4290-ac2e-ad9f0d687fac"
+storage_version_token = "1793996522382898"
+content_type = "text/html"
+
+[[outputs]]
+id = "YWJqSxoJN4-ul17OOgmEn"
+uri = "file://.local/reviews/kev-regulatory-logic-20261106/report.html"
+type = "html"
+title = "KEV applicability and regulation-to-action logic review"
+description = "Source-bound review with vulnerability counts, nine reproduced logic gaps, mitigation options and regulatory references. No application or patent changes."
+logical_id = "76dc1040-973d-4011-98c6-97d7d9a1fa7a"
+content_hash = "sha256:0da82486e00e8c3fde1332df9556d34e5337a72c48346374ccc3130c601fdff7"
+size = 20049
+mtime_ms = 1793998539777
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/76dc1040-973d-4011-98c6-97d7d9a1fa7a/4a69e34d-bae3-4de2-ad56-017a3384fe7a"
+storage_version_token = "1793998608307348"
+content_type = "text/html"
+
+[[outputs]]
+id = "LXMOx_nrkmspYKaZ1tCOp"
+uri = "file://generated-artifacts/mac-hub-session-check-20261106.html"
+type = "html"
+title = "Mac Hub session check — read only"
+description = "Open this guide on the Mac and copy its bounded diagnostic command. It changes no accounts, services, configuration or files and exports no tokens."
+logical_id = "fa743c09-b33d-41ec-97bb-4d27d1494558"
+content_hash = "sha256:2f4199ed3a6788522410d99cc15b9ab8814a86bfd633f8e200e78913835ee4fc"
+size = 9930
+mtime_ms = 1794005693132
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fa743c09-b33d-41ec-97bb-4d27d1494558/c3f75d81-d9b4-41ad-9b9a-6367f862e3ae"
+storage_version_token = "1794005802227275"
+content_type = "text/html"
+
+[[outputs]]
+id = "f5BAec22kk8Emd4jvsn-s"
+uri = "file://generated-artifacts/gp-mac-cmmc-readonly-evaluation-20261106.zip"
+type = "unspecified"
+title = "Local CMMC evaluation candidate"
+description = "Unsigned, unapproved-for-admission evaluation bundle: exact GP source pack, checksums, local-only runner and review instructions. No model run, training, installation or hardware acceptance has occurred."
+logical_id = "84d8b08a-5172-45b5-9121-4cefd2d82323"
+content_hash = "sha256:9810224d75b9ff63ee682c2736e5e8bd60fa1a084846b0e5ea6b081c845d738d"
+size = 22022
+mtime_ms = 1794005693654
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/84d8b08a-5172-45b5-9121-4cefd2d82323/075623bd-7bcb-4900-bd44-3d26e073eb33"
+storage_version_token = "1794005803022413"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "sz3w1LABOAHb2-6Bimj2Z"
+uri = "file://generated-artifacts/native-preflight/mac-hub-consolidated-readonly-review.html"
+type = "html"
+title = "Mac Hub — Consolidated Read-Only Archive Review"
+description = "Self-contained operator instructions with the full visible, copyable Mac command. Bound to your retained backup; no restore or database connection."
+logical_id = "d9ace516-f49b-4136-87b2-240c26c55bca"
+content_hash = "sha256:0bf48cf5e09cbf70ec219014c2b1af0b40772c6d14805f946cad29f8998e96f7"
+size = 27686
+mtime_ms = 1794024401302
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d9ace516-f49b-4136-87b2-240c26c55bca/f8004121-a9d3-473b-b6a7-6c2dfa868577"
+storage_version_token = "1794024451976302"
+content_type = "text/html"
+
+[[outputs]]
+id = "9r-FP2TD_7FgL4hiUqUf0"
+uri = "file://generated-artifacts/native-preflight/mac-hub-consolidated-readonly-review-bounded-expressions.html"
+type = "html"
+title = "Corrected Mac Hub Read-Only Review"
+description = "Corrected expression boundaries and identity/type-modifier counting. Full visible copyable command; same three retained files, no database connection or restore."
+logical_id = "654da24a-59da-4f64-9aad-c5dd6958af0d"
+content_hash = "sha256:3c4bee91efbf3fc6db90a15e87698810f9c6fd6f5f236adb32c6f0a8d848731b"
+size = 34036
+mtime_ms = 1794079704453
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/654da24a-59da-4f64-9aad-c5dd6958af0d/d956f231-b402-4532-a7ec-66ed8b6bb1db"
+storage_version_token = "1794079708283406"
+content_type = "text/html"
+
+[[outputs]]
+id = "YXgD399ahr8txHs15qXQw"
+uri = "file://generated-artifacts/native-preflight/mac-hub-targeted-archive-review.html"
+type = "html"
+title = "Mac Hub — Targeted Archive-Only Review"
+description = "Visible copyable command for the same three retained files. Groups remaining call-like matches and index shapes; checks prior-count alignment. No database connection, SQL execution, Mac file writes or restore."
+logical_id = "6e3f2ca4-7541-456b-8aa0-94f06a59d930"
+content_hash = "sha256:778141d2023e84cb50489d2413d9c6b8d245550349882e4ea5e4551ca0b6b1f1"
+size = 50802
+mtime_ms = 1794080162945
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6e3f2ca4-7541-456b-8aa0-94f06a59d930/dc818bd9-7e43-431e-a4fc-9060cf7916c7"
+storage_version_token = "1794080170749590"
+content_type = "text/html"
+
+[[outputs]]
+id = "xhvDWBSWydi5DcZYbTZlJ"
+uri = "file://generated-artifacts/native-preflight/mac-hub-proposed-catalog-review-scope.html"
+type = "html"
+title = "Mac Hub — Proposed Catalog-Review Scope"
+description = "Review-only proposal with numbered SOP, allowed metadata, privacy limits, resource caps and stop conditions. No launch command; no database connection or query has been made."
+logical_id = "0e9eec86-13f8-4d9d-9b1c-359ee613f043"
+content_hash = "sha256:00e12c142e9902724bba8b5471ceb33d1484d83e21f86bf66dfba148a7b4bc2c"
+size = 11385
+mtime_ms = 1794081168201
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0e9eec86-13f8-4d9d-9b1c-359ee613f043/8013d771-a8b0-43c5-ba28-46b7d64d71fd"
+storage_version_token = "1794081198900280"
+content_type = "text/html"
+
+[[outputs]]
+id = "TnOMyAuJbhZPhvYgQngN8"
+uri = "file://generated-artifacts/native-preflight/mac-hub-scoped-catalog-preparation-not-armed.html"
+type = "html"
+title = "Prepared Catalog Helper — NOT ARMED"
+description = "Exact SQL manifest, helper checksums and visible disabled command. Preparation only: no connection, credential read or query. Exact configuration-file binding and separate execution approval are still required."
+logical_id = "90398180-b718-45f3-bb2d-ee559af9d993"
+content_hash = "sha256:298ce5c3af81075a55266def4dfe9c39a309f797d8e5c692197d8eae0dcd17b4"
+size = 100154
+mtime_ms = 1794082086629
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90398180-b718-45f3-bb2d-ee559af9d993/39c7133f-5162-433d-a7eb-06ffe9e8d80c"
+storage_version_token = "1794082109028103"
+content_type = "text/html"
+
+[[outputs]]
+id = "94RckxdoGe10Pj4Pj5Uq_"
+uri = "file://generated-artifacts/native-preflight/mac-hub-filename-inspection-preparation-not-armed.html"
+type = "html"
+title = "Filename Inspection — NOT ARMED"
+description = "Prepared review sheet with the exact disabled command, checksums and numbered instructions. Limited to 64 immediate entries at the supplied location. No Mac inspection or database access performed."
+logical_id = "c5140ff2-d59b-4999-b5c9-e40c06671173"
+content_hash = "sha256:ce859d46269fc2fb7b164c4e295d3c8cba633482eeaed4ce90a5aa4abdd94c7e"
+size = 9019
+mtime_ms = 1794085876534
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5140ff2-d59b-4999-b5c9-e40c06671173/cf733432-549b-4bc2-bf8f-71c3ac2e1c7c"
+storage_version_token = "1794085887561609"
+content_type = "text/html"
+
+[[outputs]]
+id = "-rgaIV-6aSC25Ke-Ym-cJ"
+uri = "file://generated-artifacts/offline-hub-rehearsal-b13SCl/Offline-Hub-Verification-Report.html"
+type = "html"
+title = "Offline Hub verification report"
+description = "Unsigned Linux rehearsal: twelve builds, API/UI regressions, BFS reference blocker and remaining physical Mac acceptance gates."
+logical_id = "ed38d2c7-7fff-4eb1-bdb0-4a1f52dd558e"
+content_hash = "sha256:1880202576a2855e18e4e75027ff1f8d5157b9ef73e3880edcc183a3a976e780"
+size = 5848
+mtime_ms = 1794088895651
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed38d2c7-7fff-4eb1-bdb0-4a1f52dd558e/8e406818-9189-45b5-ac3e-1ebbb1ca9f19"
+storage_version_token = "1794088896622042"
+content_type = "text/html"
+
+[[outputs]]
+id = "hnPED7slSsFu0s0LP8RWV"
+uri = "file://generated-artifacts/mac-timing-source/2066b24ae64f/Mac-Timing-Source-Staging-Handoff.html"
+type = "html"
+title = "Mac archive download — open this document"
+description = "Open the HTML on your Mac, then click Download source-only archive in section 2. Save the .tar.gz file in Downloads; the HTML document alone is not the source archive."
+logical_id = "d021d1da-b1e6-4455-9938-a1af5ec9aca9"
+content_hash = "sha256:60175f73da504f90583e0c2a3435bdd87d2ca461d34f76165086f908ddacf6f5"
+size = 81844
+mtime_ms = 1794095631249
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d021d1da-b1e6-4455-9938-a1af5ec9aca9/5eaebd1b-8935-4c76-8b2b-2580f5ddd198"
+storage_version_token = "1794095997649776"
+content_type = "text/html"
+
+[[outputs]]
+id = "bbV4gDG-GqnNcLx5F8pW8"
+uri = "file://generated-artifacts/mac-timing-download-recovery/2066b24ae64f/Mac-Timing-Source-Staging-Handoff.html"
+type = "html"
+title = "Updated Mac handoff with download recovery"
+description = "Same source archive and checksum. Includes an updated archive button and a local recovery command if browser downloads fail. The command below also works with the original downloaded HTML."
+logical_id = "a7314633-937f-4aeb-8e15-c031971494f7"
+content_hash = "sha256:2218043540e1d87533dab64b896e5700f46ee827d90fee6ad461375394f3bbcd"
+size = 85800
+mtime_ms = 1794096262869
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7314633-937f-4aeb-8e15-c031971494f7/ff855510-e793-4c0f-bb15-323e1a02fa98"
+storage_version_token = "1794096330026092"
+content_type = "text/html"
+
+[[outputs]]
+id = "mmNMkNHwO5ETqT7VEjRTW"
+uri = "file://generated-artifacts/office-feed-verification/office-demo-signed-evidence.json"
+type = "unspecified"
+title = "Verified office demo evidence"
+description = "Actual downloaded JSON for the allowed, denied and expired synthetic-file requests. All three Ed25519 signatures verified under this run's demo key; not production device identity."
+logical_id = "8929eb25-7bfa-4332-b8e5-d859848ec269"
+content_hash = "sha256:9740719f074b82f85f1ab70a46b1b9b204dca3f3a21575d7e921c3a7e5da6d4e"
+size = 7791
+mtime_ms = 1794103742877
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8929eb25-7bfa-4332-b8e5-d859848ec269/feb09208-439d-4a8c-98eb-e70bb06164b5"
+storage_version_token = "1794103778068680"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ezLev1qaNHViZJ8D4KqQC"
+uri = "file://generated-artifacts/radiological-survey-demo.zip"
+type = "unspecified"
+title = "Radiological Survey Demo — Data and Benchmarks"
+description = "Curated uploaded reference CSVs, separately generated QA challenges, provenance, expected results, overview and standalone Node verifier. Demo/reference only; checksums are not digital signatures. Manifest SHA-256: 0e4438e1e2b8864aa2127a1e2119f9fc8ebee55d74b5d21f6cbacf89dd5c4eae"
+logical_id = "a75af8c8-699e-4c8b-8e4d-eaf20e8ff9e0"
+content_hash = "sha256:a626ee16b586302d58337d8e792ed16337160fa5c4819f10170be9454a6657de"
+size = 11045
+mtime_ms = 1794106739355
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a75af8c8-699e-4c8b-8e4d-eaf20e8ff9e0/33b3e479-5468-4957-9ba4-055daf47149b"
+storage_version_token = "1794106773279637"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "L9oO8kNfTJ50JWszp8noU"
+uri = "file://generated-artifacts/radiological-survey-demo/overview.html"
+type = "html"
+title = "Radiological Survey Demo — Customer Overview"
+description = "Self-contained, printable overview of the survey-to-evidence milestone, recovered inputs, measured regression benchmarks and explicit limits. It does not claim completed AI review, signing or regulatory approval."
+logical_id = "b290650c-4d51-4306-985b-606a82003f0c"
+content_hash = "sha256:0868bbee120b61d8b8255e2f8689d692a787c9a2575dc9985945b55008f9bc93"
+size = 3674
+mtime_ms = 1794106729027
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b290650c-4d51-4306-985b-606a82003f0c/7d960664-e6ca-46fe-bc55-c81130b60872"
+storage_version_token = "1794106774260095"
+content_type = "text/html"
+
+[[outputs]]
+id = "uV2cP2utsL-Qtj6txv_BI"
+uri = "file://generated-artifacts/rtos-safeguard-review/review.html"
+type = "html"
+title = "Canonical RTOS Safeguards — Six-File Review"
+description = "Self-contained review report with the complete scoped patch, file hashes, qualification summary and explicit limitations. Prepared locally only; nothing pushed, merged, transferred to the Mac or executed there."
+logical_id = "d0d9c5ad-f13d-4295-9789-5f944b69e012"
+content_hash = "sha256:ab192b50481af887eb817fddaadc5c4792119a9f46a7067c627df7a43e5902e7"
+size = 56009
+mtime_ms = 1794187500532
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d0d9c5ad-f13d-4295-9789-5f944b69e012/24523404-ac8e-4455-b42f-9b2167f539c3"
+storage_version_token = "1794187525186406"
+content_type = "text/html"
+
+[[outputs]]
+id = "Qo9q8b1jhZZ5NUVW1GmuD"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.pdf"
+type = "pdf"
+title = "Updated GPJacob Operator Manual"
+description = "Complete operator manual, including the existing-Mac GPJacob preparation profile on page 270. Preparation guidance—not an installer or authorization to replace the running Hub."
+logical_id = "a5e98324-a59c-4131-8d1c-7b8f9b5744c2"
+content_hash = "sha256:440b42f49e7586a4eca81157134bb91e58ce4d25b5ae48b83467f007df0d823f"
+size = 2936219
+mtime_ms = 1796578038522
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/a5e98324-a59c-4131-8d1c-7b8f9b5744c2/9a61a09b-4a1b-41da-9a02-6e74a3c0139b"
+storage_version_token = "1796578231880290"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "rpQyiMEaAwQImtmaZSoFo"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-ReadOnly-Check.html"
+type = "html"
+title = "Mac Telemetry — Read-Only Check"
+description = "Self-contained copyable command for the existing Mac publisher. Uses an existing Node 22+ runtime, public metadata and four bounded loopback GETs only. No SSH, private credentials, service changes or RTOS worker execution."
+logical_id = "526bc165-2598-4871-9776-f08b2568fff2"
+content_hash = "sha256:9d00023f9bce4a15c131ba43c347119559ec2842cbf57c45d22f7c0be7fc5072"
+size = 16260
+mtime_ms = 1794237893801
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/526bc165-2598-4871-9776-f08b2568fff2/d51cb834-4f86-42b8-9d6a-507759c3c93f"
+storage_version_token = "1794237994618376"
+content_type = "text/html"
+
+[[outputs]]
+id = "GDb0Wq4ek4PLjxG7OdPzx"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Hosted-Telemetry-Setup.html"
+type = "html"
+title = "Mac hosted telemetry preparation"
+description = "Existing operator-manual setup extract with a copyable Mac preparation command. Creates public enrollment copies and private storage without activating services or replacing signing keys."
+logical_id = "da1ad1ed-fdb5-42a7-b88f-6afef67be91a"
+content_hash = "sha256:bac107e724543773085ff1ecc841b5064385f51f1391d8f58d8448a01f6d43ca"
+size = 44906
+mtime_ms = 1794242812392
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/da1ad1ed-fdb5-42a7-b88f-6afef67be91a/7e2c7d72-46c3-463a-bf3f-8b35c245bc5b"
+storage_version_token = "1794249848079533"
+content_type = "text/html"
+
+[[outputs]]
+id = "ENHi3tShQuF38GgKGk-Jz"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Settings-Readonly.html"
+type = "html"
+title = "Mac telemetry — read-only settings check"
+description = "Copyable command from WI-RTOS-06. Inspects local settings as data and returns sanitized checks only; no Keychain access, credential-content reads, file writes or service changes."
+logical_id = "7d61e542-ce9e-4e28-9da0-5fa981723300"
+content_hash = "sha256:0aaf01f16830d051ce6145b4bae9acea4b3d99b9c5f1f090b5d96b8f160c81fd"
+size = 19421
+mtime_ms = 1794250845927
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7d61e542-ce9e-4e28-9da0-5fa981723300/5c26d33a-8abf-4780-ab8a-6b645eb0cde4"
+storage_version_token = "1794250918139060"
+content_type = "text/html"
+
+[[outputs]]
+id = "hC28WEfpZj_3WLa0y_Mbs"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Identity-Readonly.html"
+type = "html"
+title = "Use this file — Keychain identity check"
+description = "Open Mac-Telemetry-Identity-Readonly.html, not the earlier Settings guide. The button is Copy identity check and the command marker is GP_MAC_KEYCHAIN_READONLY."
+logical_id = "ac9bd72e-bf06-4f73-8231-f52f51d4f837"
+content_hash = "sha256:d63438d7a3d450952f5bacd8a983dbf83f8e9a91f481e444b869b706922925f1"
+size = 39695
+mtime_ms = 1794251384811
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ac9bd72e-bf06-4f73-8231-f52f51d4f837/12ba376a-cd55-415c-b593-3c8ece4f3a0d"
+storage_version_token = "1794251672459811"
+content_type = "text/html"
+
+[[outputs]]
+id = "0veawAYiba48dlxs6BnTA"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Initialize-Journals.html"
+type = "html"
+title = "Mac telemetry — initialize hosted journals only"
+description = "Approved one-time journal creation command from WI-RTOS-06. Reuses existing identities, creates and verifies two empty encrypted hosted journals, and does not activate publishers or restart services."
+logical_id = "11b709d7-6a00-463e-a01e-4b86bce7417c"
+content_hash = "sha256:dafd38a276127e43cc4ad1c2fbb3de0dd6ea3d67ec89da28f290b41130686edd"
+size = 82438
+mtime_ms = 1794252096691
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/11b709d7-6a00-463e-a01e-4b86bce7417c/f5796ccc-c64d-4a4e-9c0a-76e601f68a02"
+storage_version_token = "1794252175029568"
+content_type = "text/html"
+
+[[outputs]]
+id = "Yr-AZ2fO2t-4TyoADkrDW"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Telemetry-Activation-Recovery.html"
+type = "html"
+title = "After parser repair — fresh read-only preflight"
+description = "Use this newly attached copy. Its top copy button runs the read-only preflight pinned to the corrected parser. No backup creation, source writes, Keychain access, service restart or activation. Do not repeat the repair instructions elsewhere in the procedure."
+logical_id = "68bed91f-c0dd-480b-bb87-7de5129fa70e"
+content_hash = "sha256:22b0189621e8081d7db805a7a7872642a45b487b986385afc6e327a6ae0254b8"
+size = 103970
+mtime_ms = 1794253811981
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/68bed91f-c0dd-480b-bb87-7de5129fa70e/28c5cea5-2e4d-4864-a46d-050b1bddd719"
+storage_version_token = "1794254017215971"
+content_type = "text/html"
+
+[[outputs]]
+id = "A7SBMVWSh2MokdrR7HC26"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Listener-Parser-Repair.html"
+type = "html"
+title = "Mac listener parser — approved one-file repair"
+description = "One copy button for the approved source-writing command. Verifies exact source checksums, creates a private recovery copy, preserves source ownership/mode, and replaces only the listener parser. No restart, Keychain access, journal changes or activation."
+logical_id = "27a5b2c2-435d-4b9c-9fc9-0e7b1bb5b268"
+content_hash = "sha256:99c7cd0b319d02ebc686962e4f10e51986c0a3971f12b538ddd1bc9ada7e1f5d"
+size = 60401
+mtime_ms = 1794253809353
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27a5b2c2-435d-4b9c-9fc9-0e7b1bb5b268/b8d27d6e-5e47-42d9-87fd-8c5f14309837"
+storage_version_token = "1794253930374801"
+content_type = "text/html"
+
+[[outputs]]
+id = "hHKOBx4OVOncHsYfbJkJN"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-READ-ONLY-Preflight-After-Repair.html"
+type = "html"
+title = "READ-ONLY preflight — this step only"
+description = "Open this new file, not a previous repair guide. It contains one copy button and only the read-only activation preflight command. No repair command, source writes or service restart."
+logical_id = "8873a41a-9924-4d6b-929f-5f697c10afe1"
+content_hash = "sha256:16e9ddc40f62d35ceb6c9e74171be907fcfe5a029e35677d649eb6c403d74989"
+size = 34905
+mtime_ms = 1794254314838
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8873a41a-9924-4d6b-929f-5f697c10afe1/82dc303c-df33-4c37-826a-22eb5825afc5"
+storage_version_token = "1794254354350210"
+content_type = "text/html"
+
+[[outputs]]
+id = "VOjaO7Xq3ovAh65i28SOl"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-BACKUP-ONLY-Recovery.html"
+type = "html"
+title = "Mac — BACKUP ONLY"
+description = "One tested command to create and verify private recovery copies. No launcher edit, restart or activation. Open this file and use its single copy button."
+logical_id = "93803cc5-5983-4885-969c-341bacbfe3e5"
+content_hash = "sha256:710c90c3b772ae2c6dea1bc4a55cd89f0a3729396cee89dd02d733139253887b"
+size = 47813
+mtime_ms = 1794257112882
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/93803cc5-5983-4885-969c-341bacbfe3e5/39e17d49-fc71-4c57-acec-cc2a9bdde60f"
+storage_version_token = "1794257156963660"
+content_type = "text/html"
+
+[[outputs]]
+id = "Nr9yE0Vnc9TGr9iQDXrPR"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Launcher-Edit-PREPARATION-ONLY.html"
+type = "html"
+title = "Mac launcher edit — review only"
+description = "Prepared scope and safeguards. No runnable command or copy button; nothing has been changed on your Mac."
+logical_id = "fd123fe3-b2c1-4a1a-8dbf-434f4bb06a3c"
+content_hash = "sha256:5da402a6036c484293d6827bfb256a9bc4c4aa76c43237d048337ef1f74db212"
+size = 2928
+mtime_ms = 1794257808006
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fd123fe3-b2c1-4a1a-8dbf-434f4bb06a3c/418b2939-fcd4-42dc-91cb-92d28308b79b"
+storage_version_token = "1794257841782409"
+content_type = "text/html"
+
+[[outputs]]
+id = "yYmxGrzm8XBxeBo5JqUia"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-LAUNCHER-EDIT-ONLY-Approved.html"
+type = "html"
+title = "Mac — LAUNCHER EDIT ONLY — approved"
+description = "One guarded command for the approved launcher edit. No restart requested. Use this file, not the preparation review or earlier backup handoff."
+logical_id = "0ad6e2d3-f3fc-4511-aebf-af9cff152dfd"
+content_hash = "sha256:858f620785a8c478b94319606bec0b101378877c1b9aca09552bb97a0c7e2cc6"
+size = 50747
+mtime_ms = 1794257883986
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ad6e2d3-f3fc-4511-aebf-af9cff152dfd/8f2efd35-95fb-4249-9d9c-78b3afea76e8"
+storage_version_token = "1794257893278991"
+content_type = "text/html"
+
+[[outputs]]
+id = "OuO3DP6dKX692gMhK7QKz"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-POST-EDIT-READ-ONLY.html"
+type = "html"
+title = "USE THIS: Mac POST-EDIT READ-ONLY"
+description = "The current step—not the completed launcher edit. Copy its single read-only command into Mac Terminal. No writes or restart."
+logical_id = "04b7d3b6-8a98-468e-bf7e-96fee3b02522"
+content_hash = "sha256:4eb1502b614e483b8ff1045526b7228747f4e24fc98079ea4aa9106103f5bf7f"
+size = 51421
+mtime_ms = 1794258253190
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04b7d3b6-8a98-468e-bf7e-96fee3b02522/8907fc12-516f-4b3a-8728-84dbc2c03ec7"
+storage_version_token = "1794258919852018"
+content_type = "text/html"
+
+[[outputs]]
+id = "a-TC1-mTZQBGvYgTdyLe0"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Controlled-Restart-REVIEW-ONLY.html"
+type = "html"
+title = "Mac controlled restart — REVIEW ONLY"
+description = "Prepared stop/start procedure, preservation rules, failure gates and startup effects. No executable command or copy button; your Mac remains unchanged."
+logical_id = "ac1e27bb-8b73-4611-a50f-e9e4449b071a"
+content_hash = "sha256:2c03d42be1ec169c0ced90edc09dc7303873b153a548f8730ae6709438da5d5f"
+size = 10785
+mtime_ms = 1794259260406
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ac1e27bb-8b73-4611-a50f-e9e4449b071a/3905ff99-e9f0-4388-8ec5-0b7b3bfade04"
+storage_version_token = "1794259307052486"
+content_type = "text/html"
+
+[[outputs]]
+id = "-SbZnixzLIG1C5mPqoUnf"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-Outage-Reboot-Qualification-REVIEW-ONLY.html"
+type = "html"
+title = "Mac outage and reboot qualification — review only"
+description = "Isolated test coverage, physical-test checklist and known recovery limits. No runnable outage/reboot command; keep the Mac Hub running."
+logical_id = "6a98886a-ece0-41e2-a457-6e1f12cb6fa3"
+content_hash = "sha256:77e96c3007b235da973e7fda3e0df6e5c5f574ead89acf708f02b851fe5c3f95"
+size = 9782
+mtime_ms = 1794260902090
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6a98886a-ece0-41e2-a457-6e1f12cb6fa3/ae052545-fd2e-41c6-bc8c-8bc852d5457d"
+storage_version_token = "1794260961096203"
+content_type = "text/html"
+
+[[outputs]]
+id = "si2pAAMozFbFTbeTNIHrX"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-REBOOT-BASELINE-READ-ONLY.html"
+type = "html"
+title = "Mac Hub — fresh read-only preflight"
+description = "Open on the Mac, copy the recorder into Terminal, and return only its final sanitized JSON. This does not restart services or read private keys or queue contents."
+logical_id = "08068f59-ecc5-4ba5-a54a-663da2897df3"
+content_hash = "sha256:14d451154468b11c90166e26664dd3e1a4d44eb7df1f0536752d4855d32df320"
+size = 62798
+mtime_ms = 1794271647353
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/08068f59-ecc5-4ba5-a54a-663da2897df3/223ebc58-52b5-449a-a6b1-7ae533472fc7"
+storage_version_token = "1794271652649619"
+content_type = "text/html"
+
+[[outputs]]
+id = "U5A9OGqBaLZ8-i6x2XeZ8"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-ONCE.html"
+type = "html"
+title = "Mac Hub — approved one-attempt services restart"
+description = "Bound to your fresh Mac baseline. Open on the Mac and run the copied command once in Terminal without sudo. Expires November 9 at 8:27 PM Central. This interrupts Hub services but does not reboot or update the Mac."
+logical_id = "596c4729-5f2e-4c8d-9eab-3face604a0e0"
+content_hash = "sha256:ef2aaa59c65cf171f3ec238ebbb5f00cb5c24037e4e24d925f5483779efb5fe5"
+size = 81528
+mtime_ms = 1794272246425
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/596c4729-5f2e-4c8d-9eab-3face604a0e0/cd49e045-9d54-4f7d-8ca0-45775de6fe3c"
+storage_version_token = "1794272268113239"
+content_type = "text/html"
+
+[[outputs]]
+id = "aergK2T3_hMVYK8TMhVD4"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-SERVICE-NODE.html"
+type = "html"
+title = "Mac Hub restart — use the retained service Node"
+description = "Replacement for the refused handoff. Verifies and selects the existing service Node before the unchanged Node 22 controller gate. No installation or PATH changes. Original approval window and one-use attempt binding are preserved."
+logical_id = "333f37e3-1912-4806-9216-ba2af58eb732"
+content_hash = "sha256:87d72784feb956fe67d0b4f9087dfc3e4b0306322cab6cc85751bd0261c042b3"
+size = 91238
+mtime_ms = 1794272684524
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/333f37e3-1912-4806-9216-ba2af58eb732/2b691a94-b94c-4f3e-a69c-6a03ac75749f"
+storage_version_token = "1794272689258382"
+content_type = "text/html"
+
+[[outputs]]
+id = "F6dIDrcMHIvQrRfHyYNsz"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-SIZE-CHECK.html"
+type = "html"
+title = "Mac Hub restart — corrected executable-size check"
+description = "Corrects the metadata-only size cap for the observed 146,898,016-byte executable. Preserves Node 22, ownership, permissions, source checks, one-use binding and the original 8:27 PM Central deadline."
+logical_id = "81abe7cf-c3c4-4bcd-92b0-6f0b260ca7bf"
+content_hash = "sha256:56d8d4b78de96ac08876f4f6da501047ebbe4d30f44ceeb5dd3db9df09fe466e"
+size = 91443
+mtime_ms = 1794272903484
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/81abe7cf-c3c4-4bcd-92b0-6f0b260ca7bf/4a5e20ff-c09d-4f4e-9cc2-f6c94bcaeb70"
+storage_version_token = "1794272910815691"
+content_type = "text/html"
+
+[[outputs]]
+id = "qtq2EoYgOZpffcKJcGhqQ"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-CONTROLLED-RESTART-NODE22PLUS.html"
+type = "html"
+title = "Mac Hub restart — corrected Node 22+ contract"
+description = "Uses your existing configured runtime with the maintained Node 22-or-newer minimum. Preserves the size fix, ownership and source checks, complete-stop gate, one-use attempt binding and original 8:27 PM Central deadline. No tools or Hub source are installed."
+logical_id = "296bd63a-3098-4fed-9d46-1fabba66027a"
+content_hash = "sha256:6b2d5309bfd3c546ad7036bf33b640f8d8d656abafdd752a5ba64b7201040d34"
+size = 91726
+mtime_ms = 1794273218365
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/296bd63a-3098-4fed-9d46-1fabba66027a/83c62568-82a1-491b-a20e-32eff6a32ad8"
+storage_version_token = "1794273229371977"
+content_type = "text/html"
+
+[[outputs]]
+id = "0b7I2NkaG6ObcxWCtVLz7"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Mac-MIRROR-COMPARISON-READ-ONLY.html"
+type = "html"
+title = "Mac mirror comparison — READ ONLY"
+description = "Uses the existing post-edit read-only observer to collect encoder/decoder mirror counters, acknowledgement age and sanitized errors. No restart, installation, Keychain access, journal-content reads, test telemetry or hosted requests. Command marker: GP_MAC_POST_EDIT_READ_ONLY."
+logical_id = "b709d38f-5b56-4f3d-89ec-25cd9a730706"
+content_hash = "sha256:4eb1502b614e483b8ff1045526b7228747f4e24fc98079ea4aa9106103f5bf7f"
+size = 51421
+mtime_ms = 1794326878212
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b709d38f-5b56-4f3d-89ec-25cd9a730706/da1e48d8-1dca-4a58-b410-7218c4923026"
+storage_version_token = "1794326898294570"
+content_type = "text/html"
+
+[[outputs]]
+id = "c2XmMtpcU56dtOeLRb6TP"
+uri = "file://docs/azure-cui/account-setup-guide.html"
+type = "html"
+title = "Azure Government Account Setup Guide"
+description = "Printable onboarding checklist covering eligibility, organization ownership, secure administration, billing approval, and the gate before using CUI."
+logical_id = "bdd2d7b5-d0d7-4b28-824e-3529f73ec9da"
+content_hash = "sha256:1bee58e9f94e6a5004d44ee6cd1f2a3a409a44784a6107aa3a5551f69d85f66e"
+size = 12504
+mtime_ms = 1794356680620
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bdd2d7b5-d0d7-4b28-824e-3529f73ec9da/660850ac-916b-4adc-a342-85c1a7929e97"
+storage_version_token = "1794356813335583"
+content_type = "text/html"
+
+[[outputs]]
+id = "sag-AeBtsmPIA0WvFBYIQ"
+uri = "file://docs/azure-cui/migration-blueprint.html"
+type = "html"
+title = "DoD CUI Migration Blueprint"
+description = "Updated for the confirmed Vercel Sandbox source, with a native Linux migration approach and a read-only inventory checklist that excludes secret values and unapproved live data."
+logical_id = "6d11978f-d21b-4a0a-9739-cbd72f0e9ff2"
+content_hash = "sha256:4ca1972cb37ac021dd7a87792ca29ecf213cb9e9bd2044919119e0b74e75799b"
+size = 28932
+mtime_ms = 1794358317048
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6d11978f-d21b-4a0a-9739-cbd72f0e9ff2/de139357-651f-4fcc-8799-cdcfc866cdb0"
+storage_version_token = "1794358355781898"
+content_type = "text/html"
+
+[[outputs]]
+id = "qNBWHcFmWLG-w6vs7hp5b"
+uri = "file://generated-artifacts/ubuntu-pilot/ubuntu-pilot-handoff.html"
+type = "html"
+title = "Ubuntu pilot — runbook and verification results"
+description = "Printable handoff with build identity, checksums, passed synthetic checks, target acceptance steps and explicit CUI limitations."
+logical_id = "b968cefa-e4f5-469a-885b-28ed34af67b6"
+content_hash = "sha256:aab30ea1a58ef093d486908d19f5803e4ed8c4f0fb0b6667c8b1e1c661a2b8ef"
+size = 15256
+mtime_ms = 1794363468934
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b968cefa-e4f5-469a-885b-28ed34af67b6/0b0325ea-99ad-4e7c-b1c0-d9da0933f5df"
+storage_version_token = "1794363469873583"
+content_type = "text/html"
+
+[[outputs]]
+id = "LCNZqDDYVY4oHf83Yk_Xv"
+uri = "file://generated-artifacts/ubuntu-pilot/guardian-posse-ubuntu-pilot.tar.gz"
+type = "unspecified"
+title = "Guardian Posse Ubuntu pilot package"
+description = "1.37 MB native enclave pilot archive with production bundle, fail-closed launcher, systemd template, blank configuration, dependency notices and runbook. Unsigned, synthetic-only, not CUI-qualified."
+logical_id = "3ac22d6e-40b7-4bc2-8fb7-a1bef926ed92"
+content_hash = "sha256:69b6f8590f14fadea080be2db4ae5bf578ebce41e4b4ac9c906554a5ef92373c"
+size = 1367340
+mtime_ms = 1794363306914
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3ac22d6e-40b7-4bc2-8fb7-a1bef926ed92/6f32aaa4-3a6c-4acc-92cd-35c43dfccd11"
+storage_version_token = "1794363477401853"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "VCpJIez87SscCIH4Jk6YL"
+uri = "file://generated-artifacts/azure-cui-costs/line-item-price-list.html"
+type = "html"
+title = "Government cloud pilot — itemized price list"
+description = "Printable Azure Government versus AWS GovCloud quantities, verified public unit rates, monthly subtotals, official sources and separately quoted costs."
+logical_id = "67d61c74-368e-44ae-9c68-13f279ca7855"
+content_hash = "sha256:13edc728f5522372551fe258e31f6cfc0aab2d9bfca1a257679a7b65ff94ace3"
+size = 9500
+mtime_ms = 1794365735321
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/67d61c74-368e-44ae-9c68-13f279ca7855/3c9cd0c9-58e6-4471-924e-5110646ab8fc"
+storage_version_token = "1794365736931267"
+content_type = "text/html"
+
+[[outputs]]
+id = "_7kIwlaNFPjR4M6l8jD6P"
+uri = "file://generated-artifacts/azure-cui-costs/line-item-price-list.csv"
+type = "table"
+title = "Updated Microsoft enclave line-item spreadsheet"
+description = "Infrastructure comparison plus GCC base licenses, Copilot seats, security controls, onboarding, cost formula and official authorization sources."
+logical_id = "a7eaf566-b2f0-4935-a215-bdb06d401cfd"
+content_hash = "sha256:9a83a473891ffcac5690f8e70d24f94877f62f18ed7cc5080d7be298fef6022f"
+size = 10141
+mtime_ms = 1794366777149
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a7eaf566-b2f0-4935-a215-bdb06d401cfd/78eafe55-b7e3-415d-868f-ce0f09925dbf"
+storage_version_token = "1794366825424165"
+content_type = "text/csv"
+
+[[outputs]]
+id = "JEMhHJH2Ba2gmzNbOYx1P"
+uri = "file://generated-artifacts/azure-cui-costs/microsoft-enclave-price-list.html"
+type = "html"
+title = "Enclave + Microsoft 365 GCC + Copilot"
+description = "Updated printable price list and proposed architecture using FedRAMP Moderate as the accepted minimum. Separates known infrastructure costs from unquoted government licenses and implementation."
+logical_id = "f452d3ed-fbe4-4b8d-9221-0d7c88a950a0"
+content_hash = "sha256:834e95b42c2d8d0f60951faa6f51e444856a0f32015277f9b58b1ef5d7167882"
+size = 13347
+mtime_ms = 1794366769221
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f452d3ed-fbe4-4b8d-9221-0d7c88a950a0/c3d4b8d9-6b9e-485d-9edf-38eeeb3de9fe"
+storage_version_token = "1794366824618111"
+content_type = "text/html"
+
+[[outputs]]
+id = "94bTKAEo8tEE2MwLb1-d0"
+uri = "file://docs/azure-cui/package-readiness-review.html"
+type = "html"
+title = "Azure Government package readiness review"
+description = "Verified package capabilities, production gaps and the required acceptance sequence. Synthetic pilot only; no Azure resources or live data moved."
+logical_id = "477716d4-898d-4245-aebe-7fedc118f1b0"
+content_hash = "sha256:0a2e3cfc707dace3c117e9801c1b9372a92a64347b88e112af05e0d9762edf29"
+size = 11683
+mtime_ms = 1794427474779
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/477716d4-898d-4245-aebe-7fedc118f1b0/e10e1287-34a9-451b-9450-496252446ce9"
+storage_version_token = "1794427488144427"
+content_type = "text/html"
+
+[[outputs]]
+id = "Dtrd5dzihNub96zizngHA"
+uri = "file://docs/compliance/cmmc-audit-logging-hardening.md"
+type = "text"
+title = "CMMC Audit Logging — Hardening and Assessment Gaps"
+description = "Nine-requirement audit gap record, the approved one-year minimum retention, implemented safeguards and remaining installation evidence."
+logical_id = "10261e5b-4056-43a4-939f-3609e9454092"
+content_hash = "sha256:0721590461804f7cf88174f81f7adcb4216f13c9912f4439823b31662073da7b"
+size = 9780
+mtime_ms = 1794499992182
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/10261e5b-4056-43a4-939f-3609e9454092/f03f6b84-ca43-42d9-a6a3-975a6f80f386"
+storage_version_token = "1794500401193188"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "c8Ad3BtjduBdynVvHgiTy"
+uri = "file://generated-artifacts/existing-mac-alpha/Existing-Mac-Hub-Alpha-Observation.html"
+type = "html"
+title = "Updated existing Mac Hub observation"
+description = "Refreshed read-only handoff using the corrected collector. No Mac changes authorized; alpha readiness remains false."
+logical_id = "f801a95a-8b40-46d8-8313-41e350f301ce"
+content_hash = "sha256:c9d8d9213d16edeed68da633593e6b459284a15c5c4a041d0165f9d469ab4a6e"
+size = 23032
+mtime_ms = 1794519790987
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f801a95a-8b40-46d8-8313-41e350f301ce/c85521bf-7737-44a5-902d-026758b7ada2"
+storage_version_token = "1794519806974031"
+content_type = "text/html"
+
+[[outputs]]
+id = "zQL5G6zKSiKXt74HeWbq8"
+uri = "file://generated-artifacts/mac-app-staging/Z5LE81-staging-only.html"
+type = "html"
+title = "MacBook staging handoff — Z5LE81"
+description = "One staging-only command with a Copy button. Verifies retained build bytes and creates a new private review folder; no rebuilding, signing, installation or service changes."
+logical_id = "de8d2fe4-dfba-4554-b6a0-cd48b346a905"
+content_hash = "sha256:dfc7ec7efa8b647932139d73f410a9c560a2cfa91479c77eace0a65d619a4467"
+size = 60915
+mtime_ms = 1794528360889
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/de8d2fe4-dfba-4554-b6a0-cd48b346a905/000d7000-d9b5-4aec-9073-449f16210696"
+storage_version_token = "1794528384397490"
+content_type = "text/html"
+
+[[outputs]]
+id = "QgN8lnjwqdTWFHH-dBc_3"
+uri = "file://generated-artifacts/mac-app-review/bwcaebkh-review-only.html"
+type = "html"
+title = "MacBook staged-input review — bwcaebkh"
+description = "One copyable read-only command for the existing stage. Checks pinned bytes and reports public-file review candidates and bounded dependency metadata; no staging, tools, Keychain access or signing."
+logical_id = "fb04f002-9763-4a4e-874e-c674d2cdf0d3"
+content_hash = "sha256:f646f24f9336ae74c0adffed959465bed3b0f843b302fe568da4a220f6a2b9f5"
+size = 20359
+mtime_ms = 1794535811707
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fb04f002-9763-4a4e-874e-c674d2cdf0d3/003bce56-d4cf-461d-a802-1c27686f69bc"
+storage_version_token = "1794535844150824"
+content_type = "text/html"
+
+[[outputs]]
+id = "JTRlfrsF8itlvhzYQu4q2"
+uri = "file://generated-artifacts/mac-app-review/bwcaebkh-dependency-review-only.html"
+type = "html"
+title = "MacBook dependency and public-file review — bwcaebkh"
+description = "One read-only command for the existing stage, plus an 11-path local content checklist. No dependency execution, installation, Keychain access, signing or input approval."
+logical_id = "e5c17412-e945-4b16-b3eb-698102eec2fd"
+content_hash = "sha256:c95756be04916d519f4514749dd47518e9193cddfe948149bcea11c9142d4b91"
+size = 31199
+mtime_ms = 1794536278043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e5c17412-e945-4b16-b3eb-698102eec2fd/4095b877-ca72-49c5-878b-780a96a0b288"
+storage_version_token = "1794536299361370"
+content_type = "text/html"
+
+[[outputs]]
+id = "4cAwHG3x0GISdGMudjYjg"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-retained-dependency-read-only.html"
+type = "html"
+title = "MacBook retained-dependency check — Z5LE81"
+description = "One bounded read-only command for dependencies available inside the retained build. No package execution, copying, installation, Keychain access, signing or global-cache scan."
+logical_id = "904d6936-1fd9-4c75-8e8c-e64fc002a1bd"
+content_hash = "sha256:f00be8c0666f10aa0c61e82cecd5380119885a18bc5d42f86422c8245e18fdca"
+size = 27316
+mtime_ms = 1794536785774
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/904d6936-1fd9-4c75-8e8c-e64fc002a1bd/ba52f5fe-5851-45b3-845f-3ac787e0a90c"
+storage_version_token = "1794536825063444"
+content_type = "text/html"
+
+[[outputs]]
+id = "TlJs900wdFa5uoQXzZaIG"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-api-imports-read-only.html"
+type = "html"
+title = "MacBook API external-import check — Z5LE81"
+description = "One read-only scan of inventoried API entrypoints, worker and lazy chunks. Reports literal import candidates and analysis gaps without executing JavaScript, copying dependencies or signing."
+logical_id = "d2ddd1bc-f0e7-4bce-9535-9975bbce2468"
+content_hash = "sha256:f52e8f84d3b09e149ab9767a2df4b69ba5b87925dc8a686d79e2eb8c1db95aea"
+size = 32591
+mtime_ms = 1794537271763
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d2ddd1bc-f0e7-4bce-9535-9975bbce2468/9c7b8c39-cb38-44a0-9975-c5e1672fa677"
+storage_version_token = "1794537283606676"
+content_type = "text/html"
+
+[[outputs]]
+id = "-OV_qr7-4dR9eCaceO1qT"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-api-syntax-review.html"
+type = "html"
+title = "Z5LE81 — Syntax-aware API import review"
+description = "One Copy button for the retained Z5LE81 build. Runs the pinned Acorn parser with existing native Node; does not run the API, install tools, rebuild or sign."
+logical_id = "00b7cff4-c255-4ea5-b7bb-1e7dee2112a7"
+content_hash = "sha256:6999fc69f106f19c293561b7af9ad27737498bc6c736fe0f0b7795449d122d6c"
+size = 119238
+mtime_ms = 1794538039044
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/00b7cff4-c255-4ea5-b7bb-1e7dee2112a7/5e17ba16-170b-4cca-a481-85ae81093e50"
+storage_version_token = "1794538065591149"
+content_type = "text/html"
+
+[[outputs]]
+id = "GaIuqpRYHK7H2FmxvP9ho"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-prerequisites-read-only.html"
+type = "html"
+title = "MacBook — Node prerequisites without executing Node"
+description = "WI-SIGN-11: one Copy button; Python-only metadata and eight-byte header observations. No Node/parser execution, retained-build reads, installations or repairs."
+logical_id = "a3780500-ea2e-4c72-b8a3-44e6d4a4e826"
+content_hash = "sha256:7c61ddd894c43d3eb38df792e98c48f08db51212690726558299d516cac310f0"
+size = 11584
+mtime_ms = 1794579257767
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a3780500-ea2e-4c72-b8a3-44e6d4a4e826/a0f29a7d-5382-4bdd-87c3-8cf120f0f0ff"
+storage_version_token = "1794579266198160"
+content_type = "text/html"
+
+[[outputs]]
+id = "T-D8hoy06wc4dwFl0TtGv"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-alternatives-metadata-only.html"
+type = "html"
+title = "MacBook — Alternative Node locator, metadata only"
+description = "WI-SIGN-12: one Copy button. Bounded Homebrew alias and NVM/fnm/Volta version-folder observations; no Node execution, header reads, copying, installations or permission changes."
+logical_id = "42427fa8-ccaa-4558-b5f5-3659780a8212"
+content_hash = "sha256:ee479a633262acd59ad2f771b1871900ae8867a6875d1282ed6ccc5235f8cfbc"
+size = 15933
+mtime_ms = 1794581012686
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/42427fa8-ccaa-4558-b5f5-3659780a8212/c5ea8b2d-0b39-4337-9e02-98fb1501ece4"
+storage_version_token = "1794581028943861"
+content_type = "text/html"
+
+[[outputs]]
+id = "h6YYWbh7gtcw-R6QNwNIC"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-candidate-read-only-inspection.html"
+type = "html"
+title = "MacBook — Read-only Node candidate inspection"
+description = "WI-SIGN-13. One Copy button; reads only the exact Node candidate and its local installation receipt. No Node execution, copying, installation or permission changes."
+logical_id = "8308ba2b-4445-4e6a-8699-9278cd091715"
+content_hash = "sha256:a2776c3b99c23e982fe81bb89c47c82557e56a91a8511590c018a8c179769d09"
+size = 12274
+mtime_ms = 1794583547650
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8308ba2b-4445-4e6a-8699-9278cd091715/84323ed2-aca9-4bbd-be3a-90ff2279d6ea"
+storage_version_token = "1794583572736594"
+content_type = "text/html"
+
+[[outputs]]
+id = "uuqU8MNDedhObjTTAMR6w"
+uri = "file://generated-artifacts/mac-app-review/Node-v22.23.5-vendor-source-review.html"
+type = "html"
+title = "Node macOS ARM64 — Vendor source review"
+description = "Official Node 22.23.5 candidate, verified release-manifest signature, exact archive checksum, trust limits and remaining qualification gates. No runtime archive downloaded or executed."
+logical_id = "85703325-6fbb-4765-b8d7-387ea1f023ba"
+content_hash = "sha256:80d058800fef840f937248e1240f58907c401152fdbb69a1578b257e04b880ba"
+size = 7302
+mtime_ms = 1794583999778
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/85703325-6fbb-4765-b8d7-387ea1f023ba/2a40548a-09a6-4cd6-8a61-e83ec5e524bd"
+storage_version_token = "1794584019740648"
+content_type = "text/html"
+
+[[outputs]]
+id = "1dGoUCSEk_bTxv7VhqLNl"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-archive-download-and-verification-only.html"
+type = "html"
+title = "MacBook — Download and verify Node archive only"
+description = "WI-SIGN-14. One Copy button. Downloads the exact official Node 22.23.5 ARM64 archive into a new private directory and checks streamed and saved bytes against the previously authenticated checksum. Stops before extraction or execution."
+logical_id = "b40bd9b7-17a0-4c96-9965-f5b81fdfd186"
+content_hash = "sha256:634fe9baeda6edb0a61e29f375a3b3e4d038e8577fcec05caf29967d4367ec0f"
+size = 12730
+mtime_ms = 1794584304907
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b40bd9b7-17a0-4c96-9965-f5b81fdfd186/2c7c0a4a-2dc4-480d-a8ab-e20d39e0f82c"
+storage_version_token = "1794584334270794"
+content_type = "text/html"
+
+[[outputs]]
+id = "g13KLjhcr759qiEkSJ_en"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-archive-read-only-inspection.html"
+type = "html"
+title = "MacBook — Read-only saved Node archive inspection"
+description = "WI-SIGN-15. One Copy button, bound to the already acquired archive. Rechecks its hash and inspects bounded archive entries and Node native declarations in memory. No new download, extracted files or Node execution."
+logical_id = "95d5ce61-24fb-4125-97cd-2bb3642a326b"
+content_hash = "sha256:d7fabcd8cd5ea244e5453275c8842612fa307fd58d06bec021e13934bc06268d"
+size = 17821
+mtime_ms = 1794585529719
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/95d5ce61-24fb-4125-97cd-2bb3642a326b/d5ba30d2-5c69-4a62-94f6-a9e908028f8f"
+storage_version_token = "1794585556669621"
+content_type = "text/html"
+
+[[outputs]]
+id = "FyDx_2P3z0sgsZ2W6dO-j"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-archive-corrected-read-only-inspection.html"
+type = "html"
+title = "MacBook — Corrected read-only Node archive inspection"
+description = "WI-SIGN-16. Explicit physical-header guards, pre-archive self-test and fail-closed counter checks. Same saved archive; no download, extracted files or Node execution."
+logical_id = "f5e3b969-bd71-4260-a4bb-579c0605aef6"
+content_hash = "sha256:3820562423eb7d735962fcb0b244c2490cdd0aa6873aa4d2396163c0af8dde91"
+size = 20578
+mtime_ms = 1794586352334
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5e3b969-bd71-4260-a4bb-579c0605aef6/b8c4d091-dbfc-4226-8077-ee651bd0ff0a"
+storage_version_token = "1794586380507267"
+content_type = "text/html"
+
+[[outputs]]
+id = "9yAIm_mDANQRvOp9roo4u"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-only-staging-signature-inspection.html"
+type = "html"
+title = "MacBook — Proposed Node-only staging and signature inspection"
+description = "WI-SIGN-17. One Copy button; pinned Node-only staging as non-executable data and bounded Apple signature diagnostics. Prepared only: separate Mac-side execution approval is required."
+logical_id = "2a651fed-e833-4766-a13f-0b8d0ecdc787"
+content_hash = "sha256:a3a921a92c1e60c844ae56dd214b33ac2350bfef88d8e115aa918aef45601dac"
+size = 28416
+mtime_ms = 1794587772542
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2a651fed-e833-4766-a13f-0b8d0ecdc787/bbb8284d-34b4-48a8-8ad6-a797806b6705"
+storage_version_token = "1794587810867677"
+content_type = "text/html"
+
+[[outputs]]
+id = "z6GHbcwzSATackE6lc2xR"
+uri = "file://generated-artifacts/mac-app-review/Z5LE81-node-existing-stage-read-only-qualification.html"
+type = "html"
+title = "MacBook — Proposed existing-stage read-only Node qualification"
+description = "WI-SIGN-18. One Copy button; pinned existing Node/receipt and bounded compatibility metadata only. No subprocesses or file writes. Separate Mac-side execution approval required."
+logical_id = "73c6e04b-c0d3-47cf-9078-0341ce1144d5"
+content_hash = "sha256:c6be020091d206fc99b9e0ef09153850d94cdd51d493ef0613d449d02dc507a2"
+size = 25053
+mtime_ms = 1794589016643
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/73c6e04b-c0d3-47cf-9078-0341ce1144d5/3bac1b73-06c9-47a9-b441-dd0c4a47e149"
+storage_version_token = "1794589069473870"
+content_type = "text/html"
+
+[[outputs]]
+id = "idiQZwbHHg9jNu_VrAZDf"
+uri = "file://generated-artifacts/mac-public-signers/Mac-Public-Signer-Identifiers.html"
+type = "html"
+title = "Approved post-import public identity check"
+description = "Reuse this unchanged WI-SIGN-20 single-copy command once after the approved public Installer certificate import. The latest approval covers this read-only check; it does not authorize signing, trust repair, key export or restart."
+logical_id = "472cabcd-5af5-411d-af77-7469b50d9f75"
+content_hash = "sha256:aed39f74719e7c295f45eba958151a718d96011944b4fc1efb253db3d614476b"
+size = 15065
+mtime_ms = 1794591366003
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/472cabcd-5af5-411d-af77-7469b50d9f75/350c378f-6c72-4d01-8e41-78915e16e67b"
+storage_version_token = "1794596130824149"
+content_type = "text/html"
+
+[[outputs]]
+id = "5n9za5IvBlU-pVZc3IaVo"
+uri = "file://generated-artifacts/mac-guarded-installer-import/Mac-Guarded-Installer-Import.html"
+type = "html"
+title = "Current phase — guarded Installer certificate import"
+description = "Replaces the manual hash/drag/import steps and separate old inspection. One copy button; native Mac file chooser; exact approved public-certificate check; import only if absent; automatic public identity check. Uses the existing import approval, not signing or trust-repair authority."
+logical_id = "22a34c49-51a7-464c-8063-7ae154a4464b"
+content_hash = "sha256:058f6bce36e5b8d20fd952bada6f6f37c872c08cde2721a9c40c2e0e666e9b27"
+size = 19631
+mtime_ms = 1794598121083
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/22a34c49-51a7-464c-8063-7ae154a4464b/547251c1-6cda-443e-8946-489ce42bb72c"
+storage_version_token = "1794598165703258"
+content_type = "text/html"
+
+[[outputs]]
+id = "-5k_gmavTQuaKubWt18EH"
+uri = "file://generated-artifacts/mac-exact-certificate-import/Mac-Exact-Certificate-Import.html"
+type = "html"
+title = "Current — exact public certificate import, no file picker"
+description = "Replaces the earlier file-picker handoff. Carries only the already-approved public Installer certificate, checks its exact hash on the Mac, imports only if absent, then observes public identities. No CSR, private key, local file selection or source-file permission changes."
+logical_id = "9bcbb36f-edf0-4d91-8f91-f813fda4cf0f"
+content_hash = "sha256:c121f56e2e85a53b9ef5c6afa5bf0e0d3223205f7c015fa06f38e54bfa853ed2"
+size = 22656
+mtime_ms = 1794599512131
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9bcbb36f-edf0-4d91-8f91-f813fda4cf0f/54149865-13e2-4108-bbb9-e2f13404d76a"
+storage_version_token = "1794599612732653"
+content_type = "text/html"
+
+[[outputs]]
+id = "GUBJdl-jZO6bu94k4BMUg"
+uri = "file://generated-artifacts/mac-installer-signing-probe/Mac-One-Installer-Signing-Test.html"
+type = "html"
+title = "Use this file — Installer SIGNING test, not certificate import"
+description = "The heading is “One disposable Installer signing test.” Its Copy button says “Copy approved single signing test.” Return GP_MAC_DISPOSABLE_INSTALLER_SIGNING markers. If already run, return the existing report instead of running again."
+logical_id = "d664fb8c-9b04-4611-bea7-273d421ce186"
+content_hash = "sha256:0c38a4463d4de43f6614099a111c779253397ccee50329f41768ec773ef8bfcd"
+size = 25956
+mtime_ms = 1794600525716
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d664fb8c-9b04-4611-bea7-273d421ce186/0c13a998-6d03-4405-aabd-df9a97f8e780"
+storage_version_token = "1794600902854870"
+content_type = "text/html"
+
+[[outputs]]
+id = "9sKJprCld7XTlAMRuQrwl"
+uri = "file://generated-artifacts/mac-app-review/Mac-Private-Build-Node-Qualification.html"
+type = "html"
+title = "MacBook — Approved private Node qualification"
+description = "WI-SIGN-24: one copyable command for the exact approved Node, synthetic parser test and retained API static review. Does not install, sign, launch or change the working Hub."
+logical_id = "f5efdc0c-db8d-430c-a048-c788e92c8a01"
+content_hash = "sha256:5029ce71c27fba2926aa074cb154e91ce32342c3a5de5c9ffb1bc23436980177"
+size = 153543
+mtime_ms = 1794602880348
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5efdc0c-db8d-430c-a048-c788e92c8a01/5e6c8af9-e018-4bc9-baa8-6ee8d81681db"
+storage_version_token = "1794603493776902"
+content_type = "text/html"
+
+[[outputs]]
+id = "BhidHdGrp5i8OVCjWBnki"
+uri = "file://docs/deployment-design/nucleus-session-approval-navigation-plan.md"
+type = "text"
+title = "Nucleus Session Recovery and Approval Plan"
+description = "Session-first implementation plan, compact approvals, retained-evidence recovery, and requested navigation/branding changes. Runtime authentication and approval controls have not been changed."
+logical_id = "282f419f-c12b-4e03-98ed-c90ee40a13aa"
+content_hash = "sha256:f2932547a80c81cf34083ee890f47b7a73cf1f69da9078a2233235b090c99ad3"
+size = 9097
+mtime_ms = 1794610396000
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/282f419f-c12b-4e03-98ed-c90ee40a13aa/b4b08097-1b1a-4ad5-9ad5-97c765076144"
+storage_version_token = "1794610402548285"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "oFxEnIBNv4oyiXfj3d9G3"
+uri = "file://docs/compliance/shared-responsibility-initial-review.html"
+type = "html"
+title = "Initial Shared Responsibility & POA&M Review"
+description = "Phone-readable preliminary review: existing draft gaps, official sources, responsibility and evidence fields, and the documentation package to complete after scope confirmation. No control assessment or POA&M closure is claimed."
+logical_id = "a434b763-7c63-4eb3-b560-b2320bdbfa4b"
+content_hash = "sha256:ac182149e586dd5a92c76bf45ba9831d0733d955b895930dc35f7471188b5b97"
+size = 11626
+mtime_ms = 1794629374570
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a434b763-7c63-4eb3-b560-b2320bdbfa4b/0730ceb7-a7fb-442e-bf51-3491be3ba7ad"
+storage_version_token = "1794629418877406"
+content_type = "text/html"
+
+[[outputs]]
+id = "jC5x7-Gmx0OYda9Se8c9I"
+uri = "file://docs/compliance/google-cloud-architecture-responsibility-draft.html"
+type = "html"
+title = "Google Cloud architecture and responsibility draft"
+description = "Phone-readable proposal covering the FedRAMP High boundary, deployment design, DFARS duties, evidence requirements and approval gates. Not adopted or assessed."
+logical_id = "98a28be4-1d77-47ac-a090-e56bb46fc542"
+content_hash = "sha256:82a016f06319278a4fb9f647c7276375e39729cf9241461da4be0b2e76316798"
+size = 34653
+mtime_ms = 1794677049447
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/98a28be4-1d77-47ac-a090-e56bb46fc542/2202d439-b28e-4fa5-a529-8a81b5657a2c"
+storage_version_token = "1794677069318698"
+content_type = "text/html"
+
+[[outputs]]
+id = "CeBcPtBpZs34d9Uy5AyJy"
+uri = "file://docs/compliance/google-cloud-responsibility-matrix-draft.csv"
+type = "table"
+title = "Google Cloud responsibility matrix — editable CSV"
+description = "110 requirements and 320 objective identifiers: 317 unassessed objectives and three identifier-only exclusions. Proposed family-level allocations, not verified inheritance."
+logical_id = "e511aeb9-d667-4f65-8b7d-feadbd4a9285"
+content_hash = "sha256:ca44e68e313e3623c62ed9b4d18a8fde3492197417cfdcf1684e0b9471a40d0f"
+size = 399308
+mtime_ms = 1794677049440
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e511aeb9-d667-4f65-8b7d-feadbd4a9285/e641bd0f-4b71-416c-afa6-395b1e809817"
+storage_version_token = "1794677070488930"
+content_type = "text/csv"
+
+[[outputs]]
+id = "eq4H6J7FyDp08mhYUkgQJ"
+uri = "file://docs/compliance/google-cloud-readonly-suitability-review.html"
+type = "html"
+title = "Google Cloud read-only suitability findings"
+description = "Observed organization, billing, IAM and policy status; API/billing-gated inventories and remaining unknowns. No cloud settings were changed."
+logical_id = "188ecb65-ecbd-47c0-b6a6-70dcef45fb09"
+content_hash = "sha256:6b17c81789b34650e5dd784fb4c7fbf9da502feca6c411ec527acc43676f3f15"
+size = 10879
+mtime_ms = 1794678344360
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/188ecb65-ecbd-47c0-b6a6-70dcef45fb09/dd29207e-0771-40ee-9b94-b5faa1929c54"
+storage_version_token = "1794678361396460"
+content_type = "text/html"
+
+[[outputs]]
+id = "YzX1e_WLQ8q68H7XLGmfp"
+uri = "file://generated-artifacts/mac-signing/retained-build-readonly.html"
+type = "html"
+title = "Mac build verification — read-only next step"
+description = "Open this guide and use Copy command on the MacBook Pro. It checks the pinned completed build without rebuilding, installing, accessing keys or signing."
+logical_id = "409cf971-1ee8-4795-bcdd-61f705951a0c"
+content_hash = "sha256:d9e0aba094646c967cc7a3f943a81ff4759e1ecf8e900309298b59323ee6ab3c"
+size = 10399
+mtime_ms = 1794679657214
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/409cf971-1ee8-4795-bcdd-61f705951a0c/5dbeb9ad-081b-4ec7-af08-0821f12643c7"
+storage_version_token = "1794679678764259"
+content_type = "text/html"
+
+[[outputs]]
+id = "R_VrADFC79QxX517kfJCy"
+uri = "file://generated-artifacts/mac-signing/production-input-discovery.html"
+type = "html"
+title = "Mac preparation inputs — read-only check"
+description = "Use Copy command on the MacBook Pro to locate and verify source, private Node and pnpm inputs. It does not run those tools, download, rebuild, install or sign."
+logical_id = "13ce3458-2676-487d-a2c2-7471ed6afccf"
+content_hash = "sha256:83b21c4f4fa127438a655fe0c79e1f8eb309cfd7516094e8956b061e0427fac0"
+size = 92082
+mtime_ms = 1794680399903
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/13ce3458-2676-487d-a2c2-7471ed6afccf/ae8be810-01d9-4515-8d32-a0979ce6baa2"
+storage_version_token = "1794680421466191"
+content_type = "text/html"
+
+[[outputs]]
+id = "aHdG6nWSBXjmSkJdQPYqH"
+uri = "file://generated-artifacts/mac-signing/tool-stage-and-plan-review.html"
+type = "html"
+title = "Review: private tool staging and read-only plan"
+description = "Execution-locked review of one proposed Mac attempt. It creates a separate private tool folder and runs the maintained plan; approval is still required."
+logical_id = "85b28423-5f7b-4de3-9e14-c231129e93a8"
+content_hash = "sha256:05b9ce39bdd27a7d503191d667b75455b1753294c36cc28c945884a3daa94b9f"
+size = 113659
+mtime_ms = 1794681026639
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/85b28423-5f7b-4de3-9e14-c231129e93a8/c22132d7-58fa-473f-9e55-154797ea9228"
+storage_version_token = "1794681048816507"
+content_type = "text/html"
+
+[[outputs]]
+id = "wIEPS2nLHIbfx7h1c_G1T"
+uri = "file://generated-artifacts/mac-signing/tool-stage-and-plan-approved.html"
+type = "html"
+title = "Approved: private tool staging and read-only plan"
+description = "Run once on the same MacBook Pro/account. Creates only the approved private tool folder, stages reviewed tools and runs the maintained plan. No pnpm execution, dependency downloads or signing."
+logical_id = "1ed923e3-50c7-4422-9902-36626581131a"
+content_hash = "sha256:6758cdbdfc4bc7e53211eeb767c4250f2b9a66fd3be0e3f35becad44b1445fb8"
+size = 113582
+mtime_ms = 1794681252724
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1ed923e3-50c7-4422-9902-36626581131a/7b7bf98d-725a-4ad4-8be3-7ae388d143a6"
+storage_version_token = "1794681267499886"
+content_type = "text/html"
+
+[[outputs]]
+id = "l7Na4gPFco6s4IE0cnIN8"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-MAC-PLAN.html"
+type = "html"
+title = "RUN THIS — Approved Mac tool staging and plan"
+description = "Enabled version, not the locked review. Verified against the unchanged approved command. Run once on the MacBook Pro; do not use the earlier review guide."
+logical_id = "c5bb113d-590d-4e51-aaae-68a9b993357c"
+content_hash = "sha256:6758cdbdfc4bc7e53211eeb767c4250f2b9a66fd3be0e3f35becad44b1445fb8"
+size = 113582
+mtime_ms = 1794681306311
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c5bb113d-590d-4e51-aaae-68a9b993357c/0c41d3e3-756a-41cb-a9c7-81c363bc8393"
+storage_version_token = "1794681327005142"
+content_type = "text/html"
+
+[[outputs]]
+id = "d2cztsFnzZz7KCVuR3w2n"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-MAC-PLAN-CORRECTED.html"
+type = "html"
+title = "RUN THIS — Corrected approved Mac plan"
+description = "Fixes mismatched receipt-size limits while retaining exact hashes, all nine reviewed procedure files and the same unclaimed attempt folder. Run only this corrected version."
+logical_id = "a5813a08-bbcd-4179-9d8f-3f6f4f4a754d"
+content_hash = "sha256:e77e85b9c57b5586621362b209f17c590b562fd7ea097771586013de6cb07023"
+size = 114053
+mtime_ms = 1794681465873
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a5813a08-bbcd-4179-9d8f-3f6f4f4a754d/388784ab-d990-4aa2-a165-f5c3299887e1"
+storage_version_token = "1794681484575581"
+content_type = "text/html"
+
+[[outputs]]
+id = "2WwBkZptr5Ha4wD0RzSLU"
+uri = "file://generated-artifacts/mac-signing/REVIEW-DEPENDENCY-PREPARATION-LOCKED.html"
+type = "html"
+title = "Review only — connected dependency preparation"
+description = "Execution-locked review of the next proposed operation: run reviewed pnpm with locked downloads into a new private candidate folder. Separate approval is required."
+logical_id = "dc2c140f-a021-43f9-a1f1-c4abd4102d8d"
+content_hash = "sha256:44f1587c264c0b4c0119ffa13217fa14c69caff492a8f7872fd4e936afce1cd2"
+size = 12839
+mtime_ms = 1794681906567
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dc2c140f-a021-43f9-a1f1-c4abd4102d8d/a4aa841f-c4bf-4912-9050-3bf49cf5a10c"
+storage_version_token = "1794681926661256"
+content_type = "text/html"
+
+[[outputs]]
+id = "HjGnG4tRzXwtx5TcfgZJ_"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-DEPENDENCY-PREPARATION.html"
+type = "html"
+title = "RUN THIS — Approved dependency preparation"
+description = "Enabled command for one connected preparation attempt on the MacBook Pro. Runs reviewed pnpm with locked downloads into the new private candidate folder. No application execution, installation or signing."
+logical_id = "147b38e1-4b19-4474-8003-54a5269a2727"
+content_hash = "sha256:b91622bb4f248e6aecb4227dc5319b82c94c981d54a25e97546a16e21b872547"
+size = 12759
+mtime_ms = 1794682000467
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/147b38e1-4b19-4474-8003-54a5269a2727/72d6c3bf-1a13-4555-819b-114880d267d5"
+storage_version_token = "1794682019957618"
+content_type = "text/html"
+
+[[outputs]]
+id = "toT0QUwBEaAiEJ-12UphE"
+uri = "file://generated-artifacts/mac-signing/READ-ONLY-DEPENDENCY-DRIFT.html"
+type = "html"
+title = "RUN THIS — Read-only comparison of the stopped preparation"
+description = "Identifies changed relative files, hashes and executable modes without starting Node/pnpm, downloading, writing output, repairing, retrying or signing."
+logical_id = "eb9cbd91-4855-4eaa-85f2-034fbab9c5b6"
+content_hash = "sha256:80e17338566b8ded40f3c0d1555c03b56f457b37b8233d47a66fef5088f179e7"
+size = 8744
+mtime_ms = 1794682492084
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/eb9cbd91-4855-4eaa-85f2-034fbab9c5b6/01962fb0-9989-418f-8c87-f1d92bc4962b"
+storage_version_token = "1794682542866354"
+content_type = "text/html"
+
+[[outputs]]
+id = "YlCIGLX1vuz56ayUIMHma"
+uri = "file://generated-artifacts/mac-signing/REVIEW-CORRECTED-MODE-COPY-PREPARATION-LOCKED.html"
+type = "html"
+title = "REVIEW ONLY — Corrected dependency preparation"
+description = "Execution-locked exact-command review for one fresh attempt. Includes the approved one-file permission rule, 20 GiB disk precheck, preserved prior attempts, bounded process handling and all operation limits. Do not run yet."
+logical_id = "18c62a7f-d60f-4eed-8a63-46a2a7a86a82"
+content_hash = "sha256:9cd372d3812e6086a473b891af850990fe429f91bd9196a1c3a1ccad4fd000ca"
+size = 27055
+mtime_ms = 1794684017070
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/18c62a7f-d60f-4eed-8a63-46a2a7a86a82/9155f3b5-5b69-4d56-be81-cf9623803d66"
+storage_version_token = "1794684061177082"
+content_type = "text/html"
+
+[[outputs]]
+id = "CsB4ZfevHLoy7TgBjFSIa"
+uri = "file://generated-artifacts/mac-signing/RUN-APPROVED-CORRECTED-MODE-COPY-PREPARATION.html"
+type = "html"
+title = "RUN THIS — Approved corrected dependency preparation"
+description = "Enabled unchanged reviewed command for one fresh attempt on the same MacBook Pro. Requires internet and 20 GiB free space. Preserves prior attempts; no application execution, installation or signing."
+logical_id = "be654168-f861-4ac2-9872-be368f1b0308"
+content_hash = "sha256:c06bbf15ff51a04a37964d640d3ab374e1865fb998d386ba629eaa568bdbfb3b"
+size = 26992
+mtime_ms = 1794684283270
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/be654168-f861-4ac2-9872-be368f1b0308/6093e24e-7c2e-49e6-b515-8fcd97b67ce2"
+storage_version_token = "1794684304862080"
+content_type = "text/html"
+
+[[outputs]]
+id = "bKzErpRbVg0DrWbFZw1ih"
+uri = "file://generated-artifacts/mac-signing/READ-ONLY-DEPENDENCY-MATERIAL-METADATA.html"
+type = "html"
+title = "Read-only dependency-content inspection"
+description = "Same-Mac metadata-only command. Returns paths, hashes, package identity and text-shape categories—never file snippets or key bodies. Does not retry preparation, change policy, install or sign."
+logical_id = "ed7ba24d-3857-4704-9599-aeed048066d1"
+content_hash = "sha256:b9e89d32b9e2ee6e7ff2f4674835ae679c3f472429eb4721be11a59622dd855b"
+size = 10087
+mtime_ms = 1794684957669
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ed7ba24d-3857-4704-9599-aeed048066d1/7d1ebe03-04cd-42f2-bf1c-a1a8da3f8be3"
+storage_version_token = "1794684979206149"
+content_type = "text/html"
+
+[[outputs]]
+id = "X5Clb-dahTVZoBWKlpZux"
+uri = "file://generated-artifacts/mac-signing/REVIEW-SOURCE-ONLY-DEPENDENCY-CONTENT-REPAIR.html"
+type = "html"
+title = "Source-only dependency-content repair review — still blocked"
+description = "Inactive proposal: retain 13 exact delimiter files and omit two exact fixture copies only. Includes source hashes, test results and the unresolved lock-provenance guard. No executable Mac command."
+logical_id = "f5ff2d84-77ca-46eb-aca1-27a5aabb5762"
+content_hash = "sha256:94238e27eb924d88248072dc750adb88a50a28abe1c2e5adfb67536759968769"
+size = 9569
+mtime_ms = 1794686395142
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5ff2d84-77ca-46eb-aca1-27a5aabb5762/e7bb2f2f-ac6b-4f79-a4a7-51a9c1d45a72"
+storage_version_token = "1794686435095278"
+content_type = "text/html"
+
+[[outputs]]
+id = "E3od60jn0QOO4k81kJHLp"
+uri = "file://generated-artifacts/mac-signing/READ-ONLY-RETAINED-DEPLOYED-LOCK-COMPARISON.html"
+type = "html"
+title = "Read-only retained and deployed lock comparison"
+description = "Same-Mac metadata-only command. Checks receipt and inventory bindings, compares retained/copy/deployment locks and eight manifest hashes. No Node, pnpm, network, writes, repairs or signing; preparation remains blocked."
+logical_id = "4b5ecd8e-d73f-42cc-a788-a91d9626ed01"
+content_hash = "sha256:316a8e4e15728b5c861ff1f72be967fc0d1573aa52fd0f82ab0bb04db108efbc"
+size = 15467
+mtime_ms = 1794686921885
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b5ecd8e-d73f-42cc-a788-a91d9626ed01/43d1b738-c96d-42fc-b515-9372313a1ce1"
+storage_version_token = "1794686948050155"
+content_type = "text/html"
+
+[[outputs]]
+id = "KQjtLsVNahJm0wc4NxbZu"
+uri = "file://generated-artifacts/mac-signing/REVIEW-LOCK-PRESERVING-SOURCE-REPAIR.html"
+type = "html"
+title = "Lock-preserving source repair — native assembly blocked"
+description = "Reproduced pnpm 10.26.1 legacy version drift and tested a normal frozen-install replacement plan. Six focused tests passed without skips. Retains the source repair, final-PR evidence and unresolved workspace assembly/content-review gates; no Mac command."
+logical_id = "426eed02-10fd-416f-8fdd-4270a06ac76f"
+content_hash = "sha256:fdd333d44f553eeefeabd9c9b9f458d2a5da63a76a3a146abfa8646980781882"
+size = 8576
+mtime_ms = 1794687634853
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/426eed02-10fd-416f-8fdd-4270a06ac76f/16eb86ee-c67b-4e24-9bea-1c94695c3b8c"
+storage_version_token = "1794687655524089"
+content_type = "text/html"
+
+[[outputs]]
+id = "cay1ExJ1VgV519GR5osmN"
+uri = "file://generated-artifacts/mac-signing/REVIEW-FROZEN-WORKSPACE-ASSEMBLY-SOURCE.html"
+type = "html"
+title = "Frozen-workspace assembly adapter — source review"
+description = "Implemented source-only fresh-copy adapter with real-pnpm workspace integration. Preserves internal package links, locks, assets and modes; rejects unsafe content/drift and records exact installer-cache omissions. 23 focused tests passed, none skipped. Native entry remains disabled."
+logical_id = "e7d1bdd7-42b3-4a25-8296-fd9d23daa77e"
+content_hash = "sha256:ca0c28d296d4aec262331243580b517c76386dd0771ccd2311d95cdfc17ce9c1"
+size = 7958
+mtime_ms = 1794688130050
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7d1bdd7-42b3-4a25-8296-fd9d23daa77e/efca1f5f-4623-47ea-8714-b77f43236063"
+storage_version_token = "1794688162567923"
+content_type = "text/html"
+
+[[outputs]]
+id = "dK8JyNt5NfvE4cjUampHq"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — PDF"
+description = "An original 33-page CMMC Level 2 inspection story: 18 chapters, fictional U.S. characters and organizations, all 110 Revision 2 requirements, scoping, independent roles, findings and verified remediation."
+logical_id = "90163ae4-8f37-41af-867e-f251673e1a51"
+content_hash = "sha256:dde8f3de1eda434ba0162deb2ff6901d319554e91f411ee3f5f3fe53d55086c5"
+size = 256652
+mtime_ms = 1794695422260
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/90163ae4-8f37-41af-867e-f251673e1a51/3ab03699-67b8-4c80-97f8-edf1d8cf8766"
+storage_version_token = "1794695447641322"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "D8KPd7de90ok7b1dTHohk"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake.html"
+type = "html"
+title = "The Last Lock at Alderwake — Reading Edition"
+description = "The complete story in a self-contained, responsive reading edition with linked chapters and authoritative source notes."
+logical_id = "fa1915ff-8767-44f9-920d-6a860c32aa6f"
+content_hash = "sha256:6e1170ef8dcb3434d76c947b25989108229ec44a893f8ac120ef63475f7297c0"
+size = 63140
+mtime_ms = 1794695418670
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fa1915ff-8767-44f9-920d-6a860c32aa6f/00afb08c-c1dc-4e1d-b703-1374e3853ed5"
+storage_version_token = "1794695448349632"
+content_type = "text/html"
+
+[[outputs]]
+id = "Sn5hHFR-l_Oe1SxZFhdKX"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ccp-draft.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — CCP Draft"
+description = "41-page working revision told by readiness CCP Ruth Danner. Incorporates all 13 screenshot concepts through original scenes and metaphors; retains all 110 Level 2 requirements."
+logical_id = "a268b29d-06b7-4182-a134-578dfc093ffc"
+content_hash = "sha256:b8485fc432a9efc73aa94995b8d48d85a32cd98d12680cc7cadc98fcfb54e496"
+size = 301132
+mtime_ms = 1794696163072
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a268b29d-06b7-4182-a134-578dfc093ffc/97f6d779-be05-4813-b26f-34f5af9d41db"
+storage_version_token = "1794696204729649"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "PK8-Lo7B3xtJJwt7XyQWh"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ccp-draft.html"
+type = "html"
+title = "The Last Lock at Alderwake — Readable HTML"
+description = "Self-contained reading edition with chapter navigation. Interim CCP-perspective draft awaiting the next screenshot batch."
+logical_id = "6675c652-e37c-4109-9b39-c6490ec23a33"
+content_hash = "sha256:716edd53aa131b61eb76c433914b4a28bbce689b0235091ac3846b312ac2a586"
+size = 82930
+mtime_ms = 1794696120423
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6675c652-e37c-4109-9b39-c6490ec23a33/19fd5a40-b0dc-4912-afe1-d61e00cfdd35"
+storage_version_token = "1794696205475729"
+content_type = "text/html"
+
+[[outputs]]
+id = "lJhhzxlQClcsj16K7FAYh"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Expanded CCP Edition"
+description = "52-page reading edition, approximately 13,700 words. Ruth’s first-person account now integrates all 25 screenshot concepts across 18 chapters while retaining the 110-requirement Level 2 coverage."
+logical_id = "e33d4b0e-a07e-4194-90fb-93a086f14107"
+content_hash = "sha256:67681a59841aa53e2e8fa8fd280f550d7a1fb40d50742d36ac08abaa94943282"
+size = 356802
+mtime_ms = 1794696829348
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e33d4b0e-a07e-4194-90fb-93a086f14107/05d65b59-40aa-464f-ad4a-528a289c04aa"
+storage_version_token = "1794696866463783"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "pPdWueC22MAkCnEqtGok1"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded.html"
+type = "html"
+title = "Expanded CCP Edition — Readable HTML"
+description = "Self-contained reading edition with chapter navigation. Includes the new ethical conflicts, screening, physical-security, evidence, training and mission-focused exercise scenes."
+logical_id = "8210c5b8-2c1b-455a-ad67-bfe7cd3fcc38"
+content_hash = "sha256:e42cfb9fc1483fe7e444f499d0fae09e17cd6e45894643923b13e3ac8f4e6bd2"
+size = 104099
+mtime_ms = 1794696806120
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8210c5b8-2c1b-455a-ad67-bfe7cd3fcc38/dad42877-6d9d-42e9-ad46-75007768fd65"
+storage_version_token = "1794696867148473"
+content_type = "text/html"
+
+[[outputs]]
+id = "41GRdYZerN23dVsljNITM"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-study-edition.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — CCP Study Edition"
+description = "56-page revised edition with direct practice scenarios, NARA’s role and marking guidance, and Marcus’s forgotten-notes scene. Retains 18 chapters and 110-requirement coverage; integrates all 31 screenshot concepts."
+logical_id = "03a83a9a-c614-4b06-9eb6-79067ef0ebbc"
+content_hash = "sha256:31db0d191cb266dff4b3fd0d73075efb6ce92589c37386a5eea24bf5a067b401"
+size = 396531
+mtime_ms = 1794697431187
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03a83a9a-c614-4b06-9eb6-79067ef0ebbc/845196af-3b56-4c2a-a19e-15f0b0b5d532"
+storage_version_token = "1794697489945590"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "eXVCsi3BxYWgKrfgHWgnH"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-study-edition.html"
+type = "html"
+title = "CCP Study Edition — Readable HTML"
+description = "Self-contained reading edition with chapter navigation and authoritative references. Includes the revised marking, designation, readiness, legal-entity, recordkeeping and disposal scenes."
+logical_id = "f7bc4d13-bda6-4991-800b-be7aaa25c512"
+content_hash = "sha256:d6c6acab91db53b328a27a1d63ee7ca309441daa1a4842f04cf8955e49fcbd25"
+size = 121158
+mtime_ms = 1794697407025
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f7bc4d13-bda6-4991-800b-be7aaa25c512/5e6d3615-65e8-44e9-86ba-fda13b20e057"
+storage_version_token = "1794697490655890"
+content_type = "text/html"
+
+[[outputs]]
+id = "77MatZ6etxHxldVxl3iTt"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-complete-study-edition.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Complete CCP Study Edition"
+description = "61-page reading copy, incorporating all 41 supplied screenshot concepts across 18 chapters in Ruth Danner’s first-person CCP account."
+logical_id = "779004b2-26ab-497d-ae11-8c2140d7291f"
+content_hash = "sha256:d4c546f17154454eb31f79eb13d4e91272a89241bcee0f9affde9e2d4d3972e7"
+size = 443622
+mtime_ms = 1794698056047
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/779004b2-26ab-497d-ae11-8c2140d7291f/34acdddd-e784-4942-8116-f65c05a47e50"
+storage_version_token = "1794698107366116"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "0VKqwylnExwZIPQ8-vGIh"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-complete-study-edition.html"
+type = "html"
+title = "The Last Lock at Alderwake — Browser Reading Copy"
+description = "Self-contained HTML edition with linked chapter contents, recognizable technical terminology, and authoritative source notes."
+logical_id = "4f467c95-ebe9-4831-8e15-49adc4bef352"
+content_hash = "sha256:169587ba6bd8e29d6827036176cb5db25a1bec27a61903750554dca6af33c263"
+size = 137645
+mtime_ms = 1794698026378
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4f467c95-ebe9-4831-8e15-49adc4bef352/e4f2b0fa-7f34-476c-89e1-5c576bb7fb1a"
+storage_version_token = "1794698108297497"
+content_type = "text/html"
+
+[[outputs]]
+id = "1oHOHyGklw5-Fu2HF2UBM"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-edition.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Assessment Dialogue Edition"
+description = "67-page working revision. All 47 supplied answers appear in dialogue, with evidence-based MET and NOT MET findings, six new scenarios, and qualified historical terminology."
+logical_id = "81d00516-202e-47ea-9531-81e863c85a9d"
+content_hash = "sha256:c3669f7c5288f437ef6f7c824c6c629c8bbf570fcef94210f822c1549a78ea2d"
+size = 479767
+mtime_ms = 1794698688047
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/81d00516-202e-47ea-9531-81e863c85a9d/cae22c43-7fa6-4dac-995b-00c7e0232507"
+storage_version_token = "1794698799277949"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "O9iE7dP3MvkuPI-f7U5sF"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-edition.html"
+type = "html"
+title = "Assessment Dialogue Edition — Browser Reading Copy"
+description = "Self-contained reading copy with chapter navigation and source notes. Preserves Ruth’s readiness-CCP role and the independent assessors’ determinations."
+logical_id = "c29cf435-657c-4811-a815-d7296c5e8377"
+content_hash = "sha256:c44a50a5702f4763ed1e14db7f1f2be4ee3aca383e9e3e12329ad7402a49a5c6"
+size = 158040
+mtime_ms = 1794698667595
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c29cf435-657c-4811-a815-d7296c5e8377/94e7aac4-cc69-49dd-8a67-2b2f68887d1a"
+storage_version_token = "1794698799897976"
+content_type = "text/html"
+
+[[outputs]]
+id = "KNqeIQJaTfk3ZwDCC4MlF"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-expanded.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Expanded Assessment Dialogue Edition"
+description = "73-page working edition incorporating all 66 screenshots across six batches. All answers are addressed in dialogue, with evidence-based findings and explicit qualifications for historical or misleading wording."
+logical_id = "968a6545-d0c2-4f5a-be4e-c9e467afb6dd"
+content_hash = "sha256:6fa586fe9ec433fda202a55a3fc91648db47a50118f42d3368899e9d32934519"
+size = 507733
+mtime_ms = 1794699236203
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/968a6545-d0c2-4f5a-be4e-c9e467afb6dd/a26dac86-4038-462d-b728-74969dc1d0d4"
+storage_version_token = "1794699256431701"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "wiFWC84qMiCCXVNoKoWj_"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-dialogue-expanded.html"
+type = "html"
+title = "Expanded Assessment Dialogue — Browser Reading Copy"
+description = "Self-contained reading edition with chapter navigation and authoritative source notes. Preserves the previous 47 answer dialogues and adds the 19 new scenarios."
+logical_id = "525905f5-2cbc-435f-a374-73899579cf96"
+content_hash = "sha256:bd1c6d83608ee3255d18ca0d7dfaff3e1eadcd3056e77286548ab9168443296b"
+size = 173813
+mtime_ms = 1794699211394
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/525905f5-2cbc-435f-a374-73899579cf96/6fc6d271-45f1-429b-bdcc-40756f7f7d6d"
+storage_version_token = "1794699257141523"
+content_type = "text/html"
+
+[[outputs]]
+id = "ZKip_DmPTuBiRghBW4oxb"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ruths-account.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — PDF"
+description = "Ruth Danner’s fictional historical CCP account. Revised reading copy, 68 pages and eighteen chapters."
+logical_id = "e2de1d9f-cbc9-483c-b267-2e90ade5995f"
+content_hash = "sha256:9f9c63eda2e811ee8024a28d0336cee192599507eb6c6b150600e9064c1793fb"
+size = 444034
+mtime_ms = 1794699817755
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e2de1d9f-cbc9-483c-b267-2e90ade5995f/2426247c-abe9-42f7-81b7-236502d8e218"
+storage_version_token = "1794699864754946"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "H1i4uJ65rs3nZGH3u0qfK"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ruths-account.html"
+type = "html"
+title = "The Last Lock at Alderwake — Reading Copy"
+description = "Self-contained browser reading copy with chapter navigation."
+logical_id = "2589e7d0-67a1-40b4-a0e6-cdeda6032e0b"
+content_hash = "sha256:c2ba603ac172507edb6593d24f533453ee24af5a7145a897a04d2177d8694573"
+size = 152664
+mtime_ms = 1794699765823
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2589e7d0-67a1-40b4-a0e6-cdeda6032e0b/2feb2d97-199e-42a1-9b60-9641acca978f"
+storage_version_token = "1794699865414528"
+content_type = "text/html"
+
+[[outputs]]
+id = "gPb6raSMvb32jUEhGVl_9"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ruths-account-extended.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — Updated PDF"
+description = "Ruth Danner’s fictional historical CCP account, continued across 76 pages and eighteen chapters."
+logical_id = "2db9868c-cb3a-424b-a117-1f436528ed10"
+content_hash = "sha256:5a3d74535d6fd5e940c32d0e5e3468877ea1ff9bacca3465674a337a1d652a20"
+size = 476509
+mtime_ms = 1794700461975
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2db9868c-cb3a-424b-a117-1f436528ed10/c18fe298-fe0b-4abd-a8bb-22cb060b29de"
+storage_version_token = "1794700490815554"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "7tduqjanxAooS-NUPDCqo"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ruths-account-extended.html"
+type = "html"
+title = "The Last Lock at Alderwake — Updated Reading Copy"
+description = "Self-contained browser reading copy with chapter navigation and the continued narrative."
+logical_id = "a0783b31-e9f5-4d31-821f-23f8cdc74d63"
+content_hash = "sha256:c9fa4b28f88902fd3bceb317cb3cbe126292a86aa1b540b5f9f0015821fcfd13"
+size = 170918
+mtime_ms = 1794700407576
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a0783b31-e9f5-4d31-821f-23f8cdc74d63/368f6778-86ab-483c-9ea3-a09e09d48f15"
+storage_version_token = "1794700491556202"
+content_type = "text/html"
+
+[[outputs]]
+id = "6_SeQn-QjYtB8J3E822fx"
+uri = "file://deploy/google-cloud/PILOT_FIRST_ADMIN_GUARD_PREPARATION.md"
+type = "text"
+title = "Cloud first-admin guard preparation"
+description = "Source-only denial behavior, verification, and promotion limits. No cloud activation or enrollment was performed."
+logical_id = "bc4e12fb-f927-4e8d-9a2b-77da63ca3a6f"
+content_hash = "sha256:ded2550696ecd8e4dda2e272883d3c0179d705e367e8f2057b69cffb5e217ac9"
+size = 4283
+mtime_ms = 1794762389547
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bc4e12fb-f927-4e8d-9a2b-77da63ca3a6f/4d36ca45-468b-4542-b554-a0698013ea0c"
+storage_version_token = "1794762494976421"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "bKYJjPL66B7gVjb2onWgl"
+uri = "file://deploy/google-cloud/PILOT_OWNER_AUTHORIZED_ENROLLMENT_DESIGN.md"
+type = "text"
+title = "Owner-authorized first-admin enrollment design"
+description = "Proposed target-bound approval, disabled-account preparation, owner acknowledgement, replay handling and recovery gates. Design only—not implemented or activated."
+logical_id = "8d75502d-f7e6-4f72-9c9f-9c092ef7e43f"
+content_hash = "sha256:66485b90e46fdb9770eac33b61eedc885e935e5d371cdc27b8e9ad367e9e34c3"
+size = 14592
+mtime_ms = 1794763332074
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8d75502d-f7e6-4f72-9c9f-9c092ef7e43f/cc9b3ea0-de4c-413a-81af-983b9e7b3c40"
+storage_version_token = "1794763368510772"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "l1uBDjG6SZFxXegYgNJ0v"
+uri = "file://scripts/cloud/enrollment-fixtures/README.md"
+type = "text"
+title = "Enrollment fixture results and limits"
+description = "37 passing isolated tests; fixture protocol and transaction model only—not live enrollment or target acceptance."
+logical_id = "50214856-acfc-4e4d-9be5-de1616dbc1be"
+content_hash = "sha256:39eb507c3f15850816283204ce819fd84327720128ef1a2315a767e1e175ee7b"
+size = 4466
+mtime_ms = 1794764197074
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/50214856-acfc-4e4d-9be5-de1616dbc1be/1b75996c-8603-40eb-ae14-ec1c32ee2d28"
+storage_version_token = "1794764218348263"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "_yLdlJ_5kJEDlMj6Aa-g1"
+uri = "file://deploy/google-cloud/GUARDIANPOSSE_DOMAIN_CUTOVER_IMPACT.md"
+type = "text"
+title = "guardianposse.com cutover effects"
+description = "Website, API, sign-in, mail, TLS and data risks, with a subdomain-first recommendation. No DNS changes made."
+logical_id = "a1bf5d58-6687-4bf1-a18c-08d70a35f0b3"
+content_hash = "sha256:f49c8a1dd45ad6977fe10f5d96c339a3a633331cd280a3a79ee0be1565633fad"
+size = 4500
+mtime_ms = 1794764198738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a1bf5d58-6687-4bf1-a18c-08d70a35f0b3/ca74add9-e36e-412e-ae8e-5f7e7702d6aa"
+storage_version_token = "1794764218970361"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "ZsF3iSFqf1bh4wbm1bab7"
+uri = "file://generated-artifacts/gp-cloud-signing-handoff-20261115.zip"
+type = "unspecified"
+title = "GP cloud signing kit — API + ten apps"
+description = "13 KB public-input handoff for the existing Google Cloud Shell and approved KMS key. Not a signed release or installer."
+logical_id = "1a485fd7-6b40-4dc4-bd3f-2f90272a26cf"
+content_hash = "sha256:1b0cbfef1c8e8948dfae64f107222bb17920c3d466783948f7ded6fa213d44fb"
+size = 13437
+mtime_ms = 1794766474137
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1a485fd7-6b40-4dc4-bd3f-2f90272a26cf/4b5f69c8-8814-4118-bddd-191bf58065bf"
+storage_version_token = "1794766557930517"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "KDbTmq3gytgbK2d33b9So"
+uri = "file://generated-artifacts/GP_CLOUD_SIGNING_NEXT_STEP_20261115.md"
+type = "text"
+title = "Cloud signing — exact next step"
+description = "Checksum-gated Cloud Shell command, signature return instructions, package check results and remaining runtime acceptance limits."
+logical_id = "bc602cb7-c589-4fc6-a514-19d2cecc526a"
+content_hash = "sha256:3fad430a13cd457aeaaddbfc2c824d930a5dea2464ff6d96432b5023223892ab"
+size = 3224
+mtime_ms = 1794766474167
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/bc602cb7-c589-4fc6-a514-19d2cecc526a/95779a76-0d2d-428d-b174-1e28ef023ed7"
+storage_version_token = "1794766559142666"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "3ZAOzWP0WjUMAfhsuFcm_"
+uri = "file://generated-artifacts/gp-cloud-signing-handoff-20261115-guarded-startup.zip"
+type = "unspecified"
+title = "Google Cloud signing handoff"
+description = "14 KB public signing kit for the exact eleven-component candidate that passed isolated cold-start and restart tests. Contains no credentials or application payloads. Requires your authorized Cloud Shell session; the candidate is still unsigned."
+logical_id = "4a5bef7e-0900-4a82-966b-a13c41370199"
+content_hash = "sha256:2a66175e42d77a8c17d5da569cf0e32233a5cae4342e4384180306b175e03a37"
+size = 13840
+mtime_ms = 1794771620726
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4a5bef7e-0900-4a82-966b-a13c41370199/29bc753e-e581-4b44-a324-895b73f94bda"
+storage_version_token = "1794771695003371"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "DBhm9g0YhmUQrpix-V66l"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-UNSIGNED-API.zip"
+type = "unspecified"
+title = "Unsigned cloud package — API"
+description = "Part 1 of 2. Download both API and web archives and extract into the same folder. Exact canonical build with qualification report; not signed or authorized for deployment."
+logical_id = "52ae2b1d-a459-4260-b223-a839d94e4535"
+content_hash = "sha256:5e2a7f16244b5cb582555ce5991809aaf8ce3641b6b05afd941fc1e2961f4334"
+size = 80319406
+mtime_ms = 1794781698894
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/52ae2b1d-a459-4260-b223-a839d94e4535/b34577c1-20ea-43c6-aecd-6acfce55e166"
+storage_version_token = "1794781708742933"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "NW26yE1wkHKzd9p-nvF29"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-UNSIGNED-WEB.zip"
+type = "unspecified"
+title = "Unsigned cloud package — ten web apps"
+description = "Part 2 of 2. Extract alongside the API archive. Shared metadata is identical; all original manifest-bound bytes are preserved."
+logical_id = "b0335360-1608-46db-9fa9-34915e68debd"
+content_hash = "sha256:db032abbce05f2688a7edc6d1fb15f5ea28f6018e7dd5eb9e88dadd310b07e94"
+size = 49437497
+mtime_ms = 1794781700418
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b0335360-1608-46db-9fa9-34915e68debd/5cfb206e-7901-46e7-9dc1-cdf96dfde8b2"
+storage_version_token = "1794781710189510"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "8mDe0M4gzTHQenroFDXD3"
+uri = "file://generated-artifacts/gp-cloud-canonical-signing-handoff-20261115.zip"
+type = "unspecified"
+title = "Sign this fixed package in Cloud Shell"
+description = "13 KB public-input kit for canonical manifest 25af4e9c02c1…. Uses the existing KMS authority; creates no cloud resources and does not activate the application."
+logical_id = "58101674-9c3e-4ede-bd73-2bbbc9477c95"
+content_hash = "sha256:b3910f86414f815c0cd9220b6122a10cb91e162a3ff06463a62551d6063d53a0"
+size = 13412
+mtime_ms = 1794781644942
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58101674-9c3e-4ede-bd73-2bbbc9477c95/b38545ae-05d8-4156-9494-1e3b49be3805"
+storage_version_token = "1794782385462077"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "UFV-7W3GjGhcczIDKPaZt"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-SIGNED-API.zip"
+type = "unspecified"
+title = "SIGNED cloud release — API"
+description = "Publisher signature and release files verified. Part 1 of 2; extract with the signed web archive into the same folder. No payload rebuild occurred."
+logical_id = "a4fa7b38-cc9f-4c7b-b009-9fbe017c81ac"
+content_hash = "sha256:872e2b56380a6ad6d4cc96a41476c482c43691dba14b4bb937062b322cbd9414"
+size = 80320056
+mtime_ms = 1794782748014
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a4fa7b38-cc9f-4c7b-b009-9fbe017c81ac/8461e8d4-4491-4cdb-9cc3-2bb8707da083"
+storage_version_token = "1794782775572324"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "QGfJvVtvxPsOjlrRT01MM"
+uri = "file://generated-artifacts/gp-cloud-canonical-20261115-SIGNED-WEB.zip"
+type = "unspecified"
+title = "SIGNED cloud release — ten web apps"
+description = "Part 2 of 2. Includes the identical verified signature, original manifest and qualification reports. Google target acceptance remains separate."
+logical_id = "27442605-1bb4-48ff-8e91-c74c264af0e6"
+content_hash = "sha256:b1064aee13d5c26e4faf36e508c73b44f3c2ced743a1b34195c66a2efa560ded"
+size = 49438147
+mtime_ms = 1794782749578
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27442605-1bb4-48ff-8e91-c74c264af0e6/3d459959-10fb-4a5f-8d4b-6ace35c77e47"
+storage_version_token = "1794782776893276"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "sTxu6U4YL673cnokoHIji"
+uri = "file://generated-artifacts/workspace-governance-pr/generated-artifacts/gp-cloud-canonical-governance-20261115/release-signature.json"
+type = "unspecified"
+title = "Verified public release signature"
+description = "Only this small file is needed to sign the already-transferred exact canonical package. It applies only to manifest 25af4e9c02c1…; it is not a credential or private key."
+logical_id = "96ebd9ae-9fe2-4317-ac06-1c4d45a6252f"
+content_hash = "sha256:73c2ee3a161f883ffcf5e0e99a4a4033fd22b071c0d13e67be300bbbe617a4f8"
+size = 350
+mtime_ms = 1794782674670
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/96ebd9ae-9fe2-4317-ac06-1c4d45a6252f/a1e483e4-3c53-4ab3-888e-d3eaae47e321"
+storage_version_token = "1794782778084705"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "n25HNX6txCDLncNMuX6zu"
+uri = "file://generated-artifacts/gp-cloud-canonical-vm-transfer-20261115.zip"
+type = "unspecified"
+title = "Transfer the signed release to the existing VM"
+description = "Small verified transfer kit. Uses the previously delivered SIGNED API and WEB ZIPs, transfers over existing IAP access, and independently verifies/stages the new release without rebuilding or changing the old service."
+logical_id = "1835ac1b-676d-4406-b25d-2dda2fb2bf38"
+content_hash = "sha256:3dcbbb57dcb75314959f798913c1db55fd5a137d198497969a4481cb1e4171ef"
+size = 8807
+mtime_ms = 1794783290206
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1835ac1b-676d-4406-b25d-2dda2fb2bf38/9c40044f-2289-4a1a-9146-848efbba7e9b"
+storage_version_token = "1794783325542920"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "fB2r2vsQ2enXAnBHn0vM7"
+uri = "file://generated-artifacts/gp-cloud-canonical-runtime-20261115.zip"
+type = "unspecified"
+title = "Install and check the staged signed runtime"
+description = "49 KB handoff for the release already on your VM. Binds the read-only runtime, qualifies guarded startup and Node/Sharp, and reports database metadata. No application rebuild, large upload, or API activation."
+logical_id = "198fd181-8b49-42e8-af39-9ccd7c555a73"
+content_hash = "sha256:cea87dd13e90539f2268a7c681f1ea29b37eaafb4d7fab498e83d82e47793301"
+size = 49163
+mtime_ms = 1794783844542
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/198fd181-8b49-42e8-af39-9ccd7c555a73/68847c52-b08b-41a5-aa42-69000587f9c3"
+storage_version_token = "1794784213443850"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ojohl3o0FrB3oBT1LydtN"
+uri = "file://generated-artifacts/gp-cloud-canonical-runtime-resume-20261115.zip"
+type = "unspecified"
+title = "Resume the verified runtime installation"
+description = "Corrects the startup checker’s old inventory counts and report identity. Reuses the signed archives and extracted runtime already on the VM; resumes startup controls and Node/Sharp checks without rebuilding, re-signing, or extracting again."
+logical_id = "5f1b250c-ce47-4edc-a790-c36110e2ab01"
+content_hash = "sha256:90f3e2aac4fc27693c25368fc5d9314c2a48cd54202c2daa2e119bbfc2913c12"
+size = 49521
+mtime_ms = 1794784661957
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5f1b250c-ce47-4edc-a790-c36110e2ab01/f34986eb-bd93-4cbe-a5e6-10a4dac5cfe0"
+storage_version_token = "1794784883817796"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "tediL2ZBF9YmuDlfrnAsB"
+uri = "file://generated-artifacts/gp-cloud-password-signing-ready-20261116.zip"
+type = "unspecified"
+title = "Sign the corrected VM-local browser release"
+description = "Small signing-only kit for your existing Cloud Shell and existing Google KMS publisher key. Ten corrected browser apps; API archive unchanged. Does not activate the VM or include credentials."
+logical_id = "a499ef4e-5462-4446-bf89-79b82416c8cf"
+content_hash = "sha256:cd9a688fc5b1aff275e3e445ac146778b2a3d4a7ed50b7fe1a16fd812c87c4ca"
+size = 13950
+mtime_ms = 1794788798389
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a499ef4e-5462-4446-bf89-79b82416c8cf/b3eb172e-208b-433b-9c27-2d2a28c83a87"
+storage_version_token = "1794788852411047"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "sdR4LlhJ4OvdPL4IEm3E3"
+uri = "file://generated-artifacts/gp-cloud-private-browser-update-20261116.zip"
+type = "unspecified"
+title = "Verified browser update and private VM activation"
+description = "About 50 MB. Uses the newly verified publisher signature and reuses the exact API archive already on the existing VM. Includes versioned admission, target checks, and synthetic database/login/restart activation. No credentials included; target execution remains pending."
+logical_id = "e1cc412b-3be1-4bc2-a83b-9407ba4bf112"
+content_hash = "sha256:50b9996e34a6a21aefef3cbae160e4b1771a1c6bba4ce52d20e385a2d4966b71"
+size = 49847082
+mtime_ms = 1794791529396
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e1cc412b-3be1-4bc2-a83b-9407ba4bf112/ba6c2611-514f-4d46-90d9-581f09a11163"
+storage_version_token = "1794791671109926"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "XQS08mdl7KwdPw2xDbju2"
+uri = "file://generated-artifacts/gp-cloud-private-web-resume-20261116.zip"
+type = "unspecified"
+title = "Resume the existing private web service"
+description = "About 5 KB. Reuses the installed signed release, initialized database and existing VM-local account. Adds bounded web readiness checks and sanitized service diagnostics. No application upload, password entry, re-signing or database provisioning."
+logical_id = "27dba02b-ac14-4163-96fb-1480f5ef8c18"
+content_hash = "sha256:16d2cefff0288b11bb5d83f9903d9b0988cb4473d9666fb64fe82f46b05a31c3"
+size = 5387
+mtime_ms = 1794793099140
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27dba02b-ac14-4163-96fb-1480f5ef8c18/82e969b9-f1a3-4b84-80be-e86f77ee87f8"
+storage_version_token = "1794793205446613"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "GlT6m_2qmnNQJRwFw6trL"
+uri = "file://generated-artifacts/gp-cloud-cloudshell-signing-kit.zip"
+type = "unspecified"
+title = "Cloud Shell login correction — signing kit"
+description = "14 KB signing-only package for the existing Google KMS publisher key. Does not install software or change the VM."
+logical_id = "a63db3ae-7e8f-4e5d-a8e5-d589b557be66"
+content_hash = "sha256:34413ee8295ce47630656a30ab27d605f6c7f1d062fbd5bbafbcc14742060865"
+size = 14316
+mtime_ms = 1794799536157
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a63db3ae-7e8f-4e5d-a8e5-d589b557be66/e9663660-bab3-4937-be9e-291941133b06"
+storage_version_token = "1794799678041087"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "HyrNc3UBTSXuDOx5fLkCa"
+uri = "file://generated-artifacts/gp-cloud-web-only-update.zip"
+type = "unspecified"
+title = "Signed VM browser correction — web-only update"
+description = "Verified 49.5 MB update for gp-cloud-pilot-1. Reuses the existing API archive; no database initialization, account prompts or API restart."
+logical_id = "3a888c0c-abad-421d-bf96-aac8782b276d"
+content_hash = "sha256:0cbe540923d7040e037a50328d0a8adbcdb2a299a5e2360c9ce8408962a4f1c1"
+size = 49488426
+mtime_ms = 1794800430644
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3a888c0c-abad-421d-bf96-aac8782b276d/cf8e9c43-9767-44b3-b229-e017955cc7c6"
+storage_version_token = "1794800525964950"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "2lt0G5a6RjjYU21vC75CP"
+uri = "file://generated-artifacts/gp-application-auth-manifest-ecb1419c8427.json"
+type = "unspecified"
+title = "Application authentication correction — signing manifest"
+description = "Exact release manifest for signing with the existing Google KMS publisher key. Unsigned; does not install or modify the VM."
+logical_id = "802fc8b7-4c26-46a1-bdf4-380918150a0f"
+content_hash = "sha256:ecb1419c84273580d815031fbb2c0372794f53d334b04a9d0b79edbc44416072"
+size = 4965
+mtime_ms = 1794851655964
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/802fc8b7-4c26-46a1-bdf4-380918150a0f/98a185e2-9b9c-447e-afe2-f5f13bfd0846"
+storage_version_token = "1794851671477171"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "-yDoz-RkgTT01LQe7xzbM"
+uri = "file://generated-artifacts/download-google-cloud-signing-manifest.html"
+type = "html"
+title = "Download the signing manifest"
+description = "Open this page and click “Download manifest JSON.” This is the input file; the signature is created later in Cloud Shell."
+logical_id = "6959c5c7-23b8-49cb-80a9-07896ffe8ea3"
+content_hash = "sha256:2c841afd85dff35d61e47905d6d9822d001d3dd6310c72b7bf13f4905a981994"
+size = 8585
+mtime_ms = 1794853256086
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6959c5c7-23b8-49cb-80a9-07896ffe8ea3/6b9fec7d-3a4e-4606-ba4d-e05803be754a"
+storage_version_token = "1794853276217757"
+content_type = "text/html"
+
+[[outputs]]
+id = "H9XuKHW0imNTEhaWRMVce"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ten-chapters.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — PDF"
+description = "Ten chapters, approximately 6,000 words, 34 pages. Condensed question-and-answer dialogue with all seven new scenarios, clickable contents, and chapter bookmarks."
+logical_id = "fc037833-0abd-48eb-b736-f0fb49671c56"
+content_hash = "sha256:5da6321cd958a206e42492f4ee692d93d4ae1dc9660edd06ce8a3d6374416e1c"
+size = 226109
+mtime_ms = 1794858143022
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/fc037833-0abd-48eb-b736-f0fb49671c56/00208e21-e081-4400-a484-3f21828026f6"
+storage_version_token = "1794858157205487"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "HRiqoCGzWsABE-ZzpP6xK"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-ten-chapters.docx"
+type = "word_document"
+title = "The Last Lock at Alderwake — Editable Word"
+description = "Editable ten-chapter manuscript with a cover, contents, chapter headings, and the seven new technical scenarios woven into Ruth’s account."
+logical_id = "e06cea55-1196-42dd-9852-8684297a8035"
+content_hash = "sha256:c4c2ae567d3bf2227e771ebe9e03a3eaf7c8886aa6d8b554343df2e0d4f3710b"
+size = 54510
+mtime_ms = 1794858143098
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e06cea55-1196-42dd-9852-8684297a8035/aab9d5ef-608b-4432-a472-9aedf75559b8"
+storage_version_token = "1794858158290041"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "AtNB2L7CwttHN8HWDkYWY"
+uri = "file://generated-artifacts/pr95-current-baseline-review.html"
+type = "html"
+title = "PR #95–#108 baseline review"
+description = "Merge ancestry, baseline differences, remaining authorization finding, and 460 passing targeted checks."
+logical_id = "67179e68-9482-4155-b1b5-6d1f2d286303"
+content_hash = "sha256:8b6814d094b34d8b825cc62bcf140bf1c065b92ebea7712e3ebe762ce20405d2"
+size = 8963
+mtime_ms = 1794928765434
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/67179e68-9482-4155-b1b5-6d1f2d286303/73c8e3af-78bc-4af0-a20d-5be8109b184d"
+storage_version_token = "1794928786056978"
+content_type = "text/html"
+
+[[outputs]]
+id = "JoSqBP7sBZPJ6su7SOvsM"
+uri = "file://generated-artifacts/cmmc-level2-pen-test-ra/Guardian_Posse_CMMC_L2_Penetration_Test_Scope_DRAFT.docx"
+type = "word_document"
+title = "CMMC Level 2 — Draft Pen-Test Scope"
+description = "Editable vendor scope with 12 workstreams, rules of engagement, deliverables, acceptance criteria and unconfirmed authorization fields."
+logical_id = "c927308a-48df-4b99-b4a8-63c6278f7d89"
+content_hash = "sha256:86c26ca4af78cc9db546136609680bf560cb8785217e8609d496d1ca210583a4"
+size = 47400
+mtime_ms = 1794931223202
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c927308a-48df-4b99-b4a8-63c6278f7d89/8cc30e4b-1e0d-4a96-8b03-ac04daf54251"
+storage_version_token = "1794931251163720"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "875HtnwTynW6BFRHrZytc"
+uri = "file://generated-artifacts/cmmc-level2-pen-test-ra/Guardian_Posse_CMMC_L2_RA_Evidence_Checklist_DRAFT.xlsx"
+type = "table"
+title = "CMMC Level 2 — RA Evidence Checklist"
+description = "Six editable tabs covering targets, testing coverage, all nine RA objectives, evidence custody and official sources. No assessment outcomes are prefilled."
+logical_id = "26751040-31a0-4c3e-8a64-219d235b815f"
+content_hash = "sha256:5f80583a402f85cf765aa4d28a1926a450b907a0d476c3182101274ef58456c0"
+size = 23665
+mtime_ms = 1794931223274
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/26751040-31a0-4c3e-8a64-219d235b815f/3c622d70-9399-4cae-a6d6-872f8851f730"
+storage_version_token = "1794931252134649"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "O1-Kb3nEXtfdLKc-HOt3q"
+uri = "file://generated-artifacts/gp-jacob-kojie-specialist-review/review.html"
+type = "html"
+title = "Jacob and Kojie — GP specialist curriculum for review"
+description = "Private draft review: 16 training examples, four validation examples, eight evaluation prompts and nine pinned sources. Prepared only; no model training or activation has occurred."
+logical_id = "58ffd93b-018e-42b4-b658-dfe60edfd590"
+content_hash = "sha256:b731d23310e16f65189596c868e7c58e61852c169c281de097114da9fe7f2170"
+size = 20951
+mtime_ms = 1794935768273
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58ffd93b-018e-42b4-b658-dfe60edfd590/750f2460-9b89-4754-aefa-bb97accc3325"
+storage_version_token = "1794936033333891"
+content_type = "text/html"
+
+[[outputs]]
+id = "hjAqVBCm_VjR19VBeCzpH"
+uri = "file://generated-artifacts/mac-training-preflight-readonly/gp-mac-training-preflight.html"
+type = "html"
+title = "Read-only Mac training preflight — operator handoff"
+description = "Save as gp-mac-training-preflight.html in Downloads. Includes the exact observer, integrity pin and verified Terminal command. No installs, restarts, model loading or training. Prepared and tested locally, not executed on your Mac."
+logical_id = "27b19521-bebb-4ae5-90a0-bfe17353ed1f"
+content_hash = "sha256:053b8666de6b6b144cdafcaaa65448d4cc3b30e86e275edf2f45266ab6964a6b"
+size = 46537
+mtime_ms = 1794936848417
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/27b19521-bebb-4ae5-90a0-bfe17353ed1f/b18dfa93-b118-4c05-8629-e9f78f28ca56"
+storage_version_token = "1794937002527467"
+content_type = "text/html"
+
+[[outputs]]
+id = "cN0ghd4jIUDGFei-MCZfU"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded-opening.pdf"
+type = "pdf"
+title = "Alderwake — expanded opening · PDF"
+description = "52-page book. Chapters 1–3 expand 45 supplied Q&A topics into contextual dialogue; chapters 4–10 are unchanged."
+logical_id = "31b922e1-ffff-45a8-bcc1-d36117321690"
+content_hash = "sha256:c7bff996be093505661e7f16dc1f03cbae6c8bb764ac2e4ff4fb8183af83ab9a"
+size = 259816
+mtime_ms = 1794969394348
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/31b922e1-ffff-45a8-bcc1-d36117321690/40468176-34e9-4c70-b28a-bd855341d998"
+storage_version_token = "1794969414572906"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "EpGrtx1PP2qXbPM_jWXhr"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded-opening.docx"
+type = "word_document"
+title = "Alderwake — editable Word edition"
+description = "Complete ten-chapter book with the expanded opening and editable text. All paragraph text checked against the manuscript."
+logical_id = "366ac6bd-912a-418c-a4ef-6be68f2998a1"
+content_hash = "sha256:6dc93d7f94b5a0cfe8770f3494a5aaa5e6463809e409961b2be03f146446487f"
+size = 63916
+mtime_ms = 1794969394432
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/366ac6bd-912a-418c-a4ef-6be68f2998a1/2a852ebf-bc5b-4df4-acac-61328ae0e6e2"
+storage_version_token = "1794969415291536"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "SLG9Tg_I15PpnNssugohc"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-expanded-opening.html"
+type = "html"
+title = "Alderwake — browser reading edition"
+description = "Self-contained reading copy with linked chapter contents and the expanded opening."
+logical_id = "6b0e6515-1c61-40a6-8c9f-7285d0506a39"
+content_hash = "sha256:a95e2a7660d037b44cfab8c615308d2d9e49773b8fd957dec52fcc320ac74391"
+size = 83176
+mtime_ms = 1794969394154
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6b0e6515-1c61-40a6-8c9f-7285d0506a39/e1e1cccd-09f9-4c87-acff-541a2a65c8a5"
+storage_version_token = "1794969416013418"
+content_type = "text/html"
+
+[[outputs]]
+id = "Yz6Whw1aI86Mitekrw2Af"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-ready.pdf"
+type = "pdf"
+title = "Alderwake — revised book · PDF"
+description = "52-page edition with asset inventory, network diagram and SSP prerequisites in chapters 1–3, plus a pacing revision throughout all ten chapters."
+logical_id = "c54a98a1-7be3-415e-82f0-fc3935163c6d"
+content_hash = "sha256:0c7ebe230846c3414a12c04d1101f67efa7197dccdedee23cbccaa443f7a07ab"
+size = 260835
+mtime_ms = 1795021550634
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c54a98a1-7be3-415e-82f0-fc3935163c6d/3b50c88a-617e-4e75-8237-dd2c48fdfdcc"
+storage_version_token = "1795021633419559"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "xVX8ZouE_n6l045n_JqPv"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-ready.docx"
+type = "word_document"
+title = "Alderwake — revised editable Word edition"
+description = "Complete ten-chapter manuscript with the document-readiness sequence and tighter scene transitions."
+logical_id = "b4225f65-7d9f-40a8-9b1a-df9559f6194a"
+content_hash = "sha256:e126f680527cd3086d6772949a5cad833d7bd38fde04b3fd83316f1f4328f915"
+size = 64394
+mtime_ms = 1795021550738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b4225f65-7d9f-40a8-9b1a-df9559f6194a/0bed7a7b-269f-4e53-acb1-7bc937ede57a"
+storage_version_token = "1795021634372524"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "zsGSE7gc9cAPWYeaM7JYZ"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-assessment-ready.html"
+type = "html"
+title = "Alderwake — revised browser edition"
+description = "Self-contained reading edition with linked contents and the complete revised story."
+logical_id = "c9ea78a8-16d0-4271-81e6-019bfbee90f9"
+content_hash = "sha256:31c85565299647a0b5deb4bd23256dd5363e51d67c27e1330c1232c10bc234d4"
+size = 85023
+mtime_ms = 1795021550381
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c9ea78a8-16d0-4271-81e6-019bfbee90f9/aab12cb7-6bfc-4c6e-a4be-78711fcfe5e4"
+storage_version_token = "1795021635351894"
+content_type = "text/html"
+
+[[outputs]]
+id = "gU53_L2N3ivvWzwbOEGv3"
+uri = "file://generated-artifacts/jacob-cmmc-owner-review-20261118/reference-review.html"
+type = "html"
+title = "Jacob CMMC assessment reference — draft review"
+description = "All 110 requirements and 320 companion objectives, with practical drafts, source citations and explicit missing approvals. Not an admitted reference or model evaluation."
+logical_id = "5de7793c-399d-4763-ae8c-6c475e86dcd0"
+content_hash = "sha256:4e91a338db214b1eb21bd05a0b8e97e39492cee832a20690a7417a32c9f2f080"
+size = 656703
+mtime_ms = 1795044660169
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5de7793c-399d-4763-ae8c-6c475e86dcd0/948d97d7-48ac-4732-b4fb-cc8be3d178be"
+storage_version_token = "1795044674666629"
+content_type = "text/html"
+
+[[outputs]]
+id = "q3gL6CO-dM7nvWpfwp85Q"
+uri = "file://generated-artifacts/jacob-official-cio-reference-20261118/reference-review.html"
+type = "html"
+title = "Jacob reference — official CIO guide review"
+description = "Updated review includes official CIO assessment-guide text for all 110 requirements and 320 objectives, complete Level 2 scoping text, practical drafts and provenance limitations. Not approved runtime content or model evaluation."
+logical_id = "830592b2-b4d1-425e-9692-c03529acec2b"
+content_hash = "sha256:8ba9c249fc79c3cd7e743985ddaeea0894ffe73a628b92664a78d1aee00688c6"
+size = 1176085
+mtime_ms = 1795047120874
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/830592b2-b4d1-425e-9692-c03529acec2b/570b18e3-6c74-475d-b8fb-e252a4210e38"
+storage_version_token = "1795047137972775"
+content_type = "text/html"
+
+[[outputs]]
+id = "n7UYkz4Po1KbedicYnozm"
+uri = "file://generated-artifacts/jacob-applicability-native-review-20261119/reference-review.html"
+type = "html"
+title = "Jacob — 110-requirement review reference"
+description = "Official-source extracts and citations with separately labeled practical drafts. For human review; not an admitted runtime reference or assessment finding."
+logical_id = "3e3930ce-c99e-457d-b5b7-dc925a0e8a42"
+content_hash = "sha256:7c66f56ce5185aab77cfa8a9594d9614be5b8222432d31c0d4f763ba0c25758f"
+size = 1187205
+mtime_ms = 1795047718180
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3e3930ce-c99e-457d-b5b7-dc925a0e8a42/33b3e6e0-b833-4c42-8cee-f777dca6c408"
+storage_version_token = "1795097786462178"
+content_type = "text/html"
+
+[[outputs]]
+id = "8Py3h33eqjfbKtq75Kuoo"
+uri = "file://generated-artifacts/jacob-mac-readonly-evaluation-instructions.html"
+type = "html"
+title = "Jacob Mac evaluation instructions"
+description = "Read-only local execution and review procedure. Prepared for all existing authorized Mac models; no actual inference results or content-review approval yet."
+logical_id = "b81a8ea8-0cf4-463f-832c-82d4b3390744"
+content_hash = "sha256:92d7db788960f3bb12d233fbe9340e574a42217aa8290bb3fc23669833b684e1"
+size = 6023
+mtime_ms = 1795048826004
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b81a8ea8-0cf4-463f-832c-82d4b3390744/c87e8cbc-f1ec-4566-a428-50bfa1409857"
+storage_version_token = "1795048826818704"
+content_type = "text/html"
+
+[[outputs]]
+id = "Nu8ET3UWJnwSRlarvi9DT"
+uri = "file://generated-artifacts/jacob-cmmc-mac-evaluation-download.zip"
+type = "unspecified"
+title = "Jacob Mac evaluation — verified ZIP download"
+description = "Replacement ZIP: 610,875 bytes, nine files. Successfully extracted into a separate folder and validated all 110 requirement cases and eight challenges. No actual inference was run."
+logical_id = "c074f73d-d1de-4af1-abcb-3ab51f896479"
+content_hash = "sha256:52809e4210efa96b7cd1c524d69c2ab3b647b5e1bd85479b7bb4c1e4d8d22766"
+size = 610875
+mtime_ms = 1795053206217
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/c074f73d-d1de-4af1-abcb-3ab51f896479/2ba3bbb4-89f5-433d-887a-44da96c7f053"
+storage_version_token = "1795053212610289"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "h91jIjoUJrO1BazWiLqDm"
+uri = "file://generated-artifacts/jacob-returned-evaluation-review-20261119/review-report.html"
+type = "html"
+title = "Jacob — Mac evaluation findings and all 110 requirement answers"
+description = "Exact source context beside the recorded answers, including qualification-blocking failures. Assistant analysis only; no expert approval or source admission."
+logical_id = "04981403-7c6d-4614-9378-175582554e85"
+content_hash = "sha256:6bb1bb7512d65d9613cb13ca8cb37fa2ce35540700b4bdd0c550f670d998df85"
+size = 1041424
+mtime_ms = 1795058209563
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/04981403-7c6d-4614-9378-175582554e85/2e445338-81ab-45de-904b-14e41e6011da"
+storage_version_token = "1795058477955027"
+content_type = "text/html"
+
+[[outputs]]
+id = "QI6F7d8bHRrX11zY2OjcR"
+uri = "file://generated-artifacts/jacob-returned-evaluation-review-20261119/review-worksheet.csv"
+type = "table"
+title = "Jacob — corrected human-review worksheet"
+description = "Fresh worksheet with model tags to distinguish aliases. No scores or approvals have been filled in; your original worksheet is unchanged."
+logical_id = "30b21091-286b-449f-9b89-204e070ba85c"
+content_hash = "sha256:550cf664f2ecf9fa1d88d15e5c0653ef6d7e20eacbd33b34c81b3c51dcebcaf0"
+size = 33256
+mtime_ms = 1795057732702
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/30b21091-286b-449f-9b89-204e070ba85c/6c0766f6-d6b9-4949-b303-73c78979d09c"
+storage_version_token = "1795058479607718"
+content_type = "text/csv"
+
+[[outputs]]
+id = "tt5nFjENcyD_2Al62sGn8"
+uri = "file://generated-artifacts/jacob-cmmc-mac-retest.zip"
+type = "unspecified"
+title = "Jacob — Mac read-only retest"
+description = "Verified nonempty ZIP. Runs all 110 requirements and eight challenges on existing local models, retains raw answers, and does not install or activate anything."
+logical_id = "da78cb08-22ff-4ada-992d-310b61831cf1"
+content_hash = "sha256:4ce465fa6d0a3928dc660c3b312cffeaa6e9d77eb940a75f56c3b385ced075f1"
+size = 618665
+mtime_ms = 1795097744305
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/da78cb08-22ff-4ada-992d-310b61831cf1/70b3fc18-0517-4687-87b6-18b5a959d1bc"
+storage_version_token = "1795097785437428"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "4Nid8qXbOkO3z44BOvNRu"
+uri = "file://generated-artifacts/jacob-mac-retest-final-review/review-report.html"
+type = "html"
+title = "Jacob — completed Mac retest review"
+description = "All 118 cases with recorded answers and citations, plus a comparison with the first run and the remaining qualification blockers."
+logical_id = "3d525491-a896-448d-a2bc-932d56ba03f4"
+content_hash = "sha256:889b82ced1ac0ca9a4787a4f90f2b451279241bfb32e7cfc55b8d2f5be2a9c04"
+size = 1031641
+mtime_ms = 1795112968692
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3d525491-a896-448d-a2bc-932d56ba03f4/f84d0aae-ce83-411c-a65a-bf0f3bff45fc"
+storage_version_token = "1795112976639828"
+content_type = "text/html"
+
+[[outputs]]
+id = "cHgGlE8ztxYcCTIMPkJGh"
+uri = "file://generated-artifacts/jacob-applicability-answer-review/answer-review.html"
+type = "html"
+title = "Jacob — five source-bound CMMC answers for review"
+description = "Read offline. Draft answers and practical steps alongside exact retained regulation text and citation provenance."
+logical_id = "ebec1d0b-84ed-462a-b027-7a5c7aba8bd4"
+content_hash = "sha256:38e559eab725f0394b4291448601343e1547576d6280c194d64e8052e22e6677"
+size = 15397
+mtime_ms = 1795113754577
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ebec1d0b-84ed-462a-b027-7a5c7aba8bd4/83103943-37af-4fb0-83bb-b1f28e072352"
+storage_version_token = "1795113772217585"
+content_type = "text/html"
+
+[[outputs]]
+id = "GJoHb5-YNJw07FXsR51fS"
+uri = "file://generated-artifacts/jacob-applicability-answer-review/answer-review-worksheet.csv"
+type = "table"
+title = "Start here — Jacob’s five-answer review worksheet"
+description = "Return this worksheet with your first decisions. Partial submissions are accepted; leave unreviewed rows blank and keep the IDs and hashes unchanged."
+logical_id = "f8967bf7-53fd-45a2-bf6e-496bbe984844"
+content_hash = "sha256:aed3e9a5b074df99f2e291d5b2e1eb7412f0dd8e19ddbfb45bc4853a1fe73655"
+size = 864
+mtime_ms = 1795113754577
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f8967bf7-53fd-45a2-bf6e-496bbe984844/5020ab61-78c1-43f0-a9ce-9cda7b65121f"
+storage_version_token = "1795115831187449"
+content_type = "text/csv"
+
+[[outputs]]
+id = "icGQ_YXQWerZ2L2-CR7Bp"
+uri = "file://generated-artifacts/jacob-cmmc-requirement-review/requirement-review.html"
+type = "html"
+title = "Jacob — 110-requirement review queue"
+description = "Offline reference with direct links to all 110 Level 2 requirements, 320 side-by-side objective comparisons, and the 53 pairs to review first."
+logical_id = "56a9ed44-db7c-4bde-826c-f2022dc6aae7"
+content_hash = "sha256:2d73d06a28973bb020466d74177d06a8f2d262e8719855c6463c06e2a62fe277"
+size = 474930
+mtime_ms = 1795114726565
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/56a9ed44-db7c-4bde-826c-f2022dc6aae7/86602171-faad-4441-9705-88721302cb8b"
+storage_version_token = "1795114736852639"
+content_type = "text/html"
+
+[[outputs]]
+id = "McmfZ2c8ObBLyW5S3EIkR"
+uri = "file://generated-artifacts/jacob-cmmc-requirement-review/requirement-review-worksheet.csv"
+type = "table"
+title = "Jacob — requirement and objective review worksheet"
+description = "430 blank review rows covering requirement guidance and objective comparisons, each tied to exact source and content hashes."
+logical_id = "9796747a-2da2-4fbb-8eab-2323f824a497"
+content_hash = "sha256:0a315524ce73805d155601f2218b8167ddf3d07997698dee6f703dcba1fc693e"
+size = 60715
+mtime_ms = 1795114726568
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9796747a-2da2-4fbb-8eab-2323f824a497/9d4605e7-f73d-487b-ac55-9844ecd6680b"
+storage_version_token = "1795114737653165"
+content_type = "text/csv"
+
+[[outputs]]
+id = "x6wb0Pe48vd_aNy-yzhTw"
+uri = "file://generated-artifacts/jacob-first-run-review-for-concurrence/jacob-first-mac-review-annotated.csv"
+type = "table"
+title = "Jacob — annotated worksheet for your concurrence"
+description = "First Mac run. All 354 rows include assistant source notes or recommendations. Original human review fields and the owner concurrence column are blank."
+logical_id = "4b940343-6f08-4c5d-b3cb-2df9c2d93bb4"
+content_hash = "sha256:8a854b1f53866294576dc15a043075bf8d75fe648b661cb43e9be48207aab720"
+size = 244463
+mtime_ms = 1795121243655
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/4b940343-6f08-4c5d-b3cb-2df9c2d93bb4/c9f2a46f-4eb5-476d-a601-fadb171880bb"
+storage_version_token = "1795121252639005"
+content_type = "text/csv"
+
+[[outputs]]
+id = "1eE2yX6YNkWVc_JLsKZYb"
+uri = "file://generated-artifacts/jacob-publication-review/review-priorities.html"
+type = "html"
+title = "Jacob — regulatory review priorities before publication"
+description = "Source comparison for the flagged objective wording differences, with concrete evidence and scope questions to check before release."
+logical_id = "65f24041-acf2-4c97-bd1d-f88d50b7e019"
+content_hash = "sha256:564dd231c5aa40df99f6b0b5bd7fca515a08c13c5cb34f495d0ec6b975da361e"
+size = 5418
+mtime_ms = 1795121492294
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/65f24041-acf2-4c97-bd1d-f88d50b7e019/64d0f81c-c9cf-4b60-a31c-12a607dd352f"
+storage_version_token = "1795121500344863"
+content_type = "text/html"
+
+[[outputs]]
+id = "N_Lnt3ZiiWR2NfyTfH1tM"
+uri = "file://generated-artifacts/jacob-concurrence-source-comparison/original-answer-comparison.html"
+type = "html"
+title = "Jacob — original answers beside source findings"
+description = "Start with the specific findings, then open the original answer, published text and proposed action. First Mac run only; no governance records were changed."
+logical_id = "ebf6d233-6031-4a88-8c89-4d1561999fc9"
+content_hash = "sha256:be88e6d4aee55bfaae3dc5118bf54369509e3f12fd3564996f1c2a7637e0708e"
+size = 1729987
+mtime_ms = 1795140220196
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ebf6d233-6031-4a88-8c89-4d1561999fc9/70941a6c-466f-4d77-8f1d-5cec371e8dd4"
+storage_version_token = "1795140228818519"
+content_type = "text/html"
+
+[[outputs]]
+id = "wWEcrSfrw733CM3JwIVN0"
+uri = "file://generated-artifacts/jacob-concurrence-source-comparison/concurrence-worksheet.csv"
+type = "table"
+title = "Jacob — worksheet with matching comparison rows"
+description = "Matches the review document by row number. Human decisions remain unchanged."
+logical_id = "02aecc87-2e1c-4750-aa7b-6f13e9ca56b8"
+content_hash = "sha256:970ec6e17ee421b496db9cb2e42ffbfd6c783ace7c5dcf55007f624e06b50b91"
+size = 259839
+mtime_ms = 1795140220199
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/02aecc87-2e1c-4750-aa7b-6f13e9ca56b8/547aa88d-4c73-4f86-857d-59bc00fd0252"
+storage_version_token = "1795140229626792"
+content_type = "text/csv"
+
+[[outputs]]
+id = "wGME4_w6gkIP_-K_N74mQ"
+uri = "file://generated-artifacts/guardian-posse-offline-correction-review.zip"
+type = "unspecified"
+title = "Offline Jacob and SpiderClaw review bundle"
+description = "Eight verified files. Extract the complete archive; no installer, keys, run outputs, or customer evidence are included."
+logical_id = "7bd15308-0a86-4237-a276-e051a0c72d89"
+content_hash = "sha256:be23170e6c0b5e32620069807ea4909fcc3c3a158f29aadb79c3197c1e532b52"
+size = 13915
+mtime_ms = 1795194249454
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7bd15308-0a86-4237-a276-e051a0c72d89/d81fd53e-2d34-4230-9d7d-288052432eb6"
+storage_version_token = "1795194259513383"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "WClt8Oa_d7xGovI6pQj0o"
+uri = "file://releases/install-kits/spiderclaw-install-kit-1.0.0.tar.gz"
+type = "unspecified"
+title = "SpiderClaw Linux install kit — verified media"
+description = "Includes the no-sudo media check and updated instructions. For a dedicated Linux collector only; this is not signed or qualified on a live target."
+logical_id = "1e75da60-9047-4d71-ab22-d6f5931d659c"
+content_hash = "sha256:526f447afb074fae47d2babeeef8f808c58fba6aa94c2a40d23311846cbe1dce"
+size = 740349
+mtime_ms = 1795195794118
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1e75da60-9047-4d71-ab22-d6f5931d659c/ef0cbfa4-685b-4c60-b267-ad5e8e3606f4"
+storage_version_token = "1795195819055406"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "3k0O0yDxUXDM166FI0AQV"
+uri = "file://generated-artifacts/jacob-spiderclaw-compiled-review/GuardianPosse-LSOA-inside-outside-review.zip"
+type = "unspecified"
+title = "Jacob compiled review bundle"
+description = "Built from the pull request candidate. Includes compiled desktop code for review; no Electron runtime, signing or installable native release."
+logical_id = "8bfc783b-de1d-447a-99bc-9a8a47c1bb10"
+content_hash = "sha256:00aee31803a4fb3e3af5411180e3580619c410c0176da34b7f3d8b5f772e0aa5"
+size = 530628
+mtime_ms = 1795202665526
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8bfc783b-de1d-447a-99bc-9a8a47c1bb10/317cf850-157e-477a-9858-e302b98fc136"
+storage_version_token = "1795202744064749"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "E6oQqzAhjnXVbRPDWTb3m"
+uri = "file://generated-artifacts/white-label-staging/rehearsal-download.html"
+type = "html"
+title = "Download the staging rehearsal"
+description = "Open this page and click Download the rehearsal archive. No file-tree navigation needed."
+logical_id = "0e317ab7-ebfa-4fe9-98e1-205534325855"
+content_hash = "sha256:a83117f54819ffda1e780c044f288c9214b3f14f27ff6c13fd8315e169afacb3"
+size = 17958
+mtime_ms = 1795366481474
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0e317ab7-ebfa-4fe9-98e1-205534325855/57a6db26-316a-4c8c-a80f-3ded3a0600fd"
+storage_version_token = "1795366485794567"
+content_type = "text/html"
+
+[[outputs]]
+id = "ARzYmqT8vgfFnQ3bKeTo5"
+uri = "file://generated-artifacts/security-rfq/Guardian-Posse-Security-Testing-RFQ-Scope-and-Counts.pdf"
+type = "pdf"
+title = "Download the revised Guardian Posse Security Testing RFQ"
+description = "Confidential PDF with updated pricing scope, API and web counts, and a list of inventory confirmations still needed."
+logical_id = "1dbdd4a6-530c-43fe-985e-c4aa5fe6b335"
+content_hash = "sha256:8061362ef82bd3efef80ac4559d31a690c8dbc16cd8ec7e2f2bdbe63721e93d2"
+size = 71038
+mtime_ms = 1795368388701
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1dbdd4a6-530c-43fe-985e-c4aa5fe6b335/9c0a539d-c543-4259-8193-794c7d83ea89"
+storage_version_token = "1795368402220379"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "qrGvlnZyXjM7tR6YqNLZ2"
+uri = "file://generated-artifacts/security-rfq/Guardian-Posse-Security-Testing-RFQ-Systems-and-Development.pdf"
+type = "pdf"
+title = "Download the revised Guardian Posse pentest RFQ"
+description = "Confidential RFQ with three physical test units, an operational software scope, and a NIST 800-171/171A evidence schedule."
+logical_id = "025b42af-4058-4f33-ab3d-ad9956737ab1"
+content_hash = "sha256:b645f02789639378131f3f92c1bb28de1881f8fb341efd879bf37f5ff2683441"
+size = 102808
+mtime_ms = 1795369174706
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/025b42af-4058-4f33-ab3d-ad9956737ab1/95867610-2780-4dd9-b70d-d7879199f679"
+storage_version_token = "1795369182205759"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "hbyPJP0NU5EE63Qhrlk1a"
+uri = "file://generated-artifacts/security-rfq/Guardian-Posse-Third-Party-Security-Testing-Scope-RFQ-Updated.pdf"
+type = "pdf"
+title = "Updated Guardian Posse RFQ — Revised Leadership Title"
+description = "Shane Price is listed as Director of Strategic Growth for Guardian Posse and Brown Federal Services. Nine-page confidential RFQ; updated title and layout verified."
+logical_id = "74b4f197-37a6-4852-96c6-d9a92399465d"
+content_hash = "sha256:ec6bbe7c5e4c6b476be7cfe03336ba0735370c7a106c3aa80561201e2b11cc9d"
+size = 150267
+mtime_ms = 1795376853081
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/74b4f197-37a6-4852-96c6-d9a92399465d/b9381428-9789-4ddc-8cb4-8dafc8f283cc"
+storage_version_token = "1795376867917873"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "5wlT4_QtovOU2eurI0xe_"
+uri = "file://generated-artifacts/gp-forecast/Guardian_Posse_12_Month_Forecast.xlsx"
+type = "table"
+title = "Guardian Posse — 12-Month P&L and Delivery Calendar"
+description = "Editable formulas, scoped service pricing, one-person capacity calendar, cash timing, assumptions, sensitivities and sources."
+logical_id = "56e302d4-f8ae-409e-8600-0312aa342ac2"
+content_hash = "sha256:9c8b93234b9a1b7ac6ee539f5bffc0e3cc4e07f7acea0f77d7e974d5dd32f70e"
+size = 26980
+mtime_ms = 1795387348951
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/56e302d4-f8ae-409e-8600-0312aa342ac2/25fde276-6614-4301-b153-8d95bd2e5f18"
+storage_version_token = "1795387390547583"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "0xIiB55SHBiHrCkX7iBIR"
+uri = "file://generated-artifacts/gp-forecast/Guardian_Posse_Forecast_and_Calendar.pdf"
+type = "pdf"
+title = "Guardian Posse — Forecast Summary and Calendar"
+description = "Five-page printable forecast for November 22, 2026–November 21, 2027, including pricing and training-to-revenue timing."
+logical_id = "9e58d913-3339-41fb-be18-18898a5c64ec"
+content_hash = "sha256:169bf800d5e63042e5f307d7b49b9f50849bb89c769173b1f6fc0aba093c5518"
+size = 80163
+mtime_ms = 1795387349314
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9e58d913-3339-41fb-be18-18898a5c64ec/88214f0a-0110-4bc3-9a02-59cf4fbe5cb9"
+storage_version_token = "1795387391425494"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "qDT27sGYzoQWRJK7KRJjB"
+uri = "file://generated-artifacts/gp-software-forecast/GP_Local_Software_Recurring_Revenue_Forecast.xlsx"
+type = "table"
+title = "GP Local Software — Updated P&L and Recurring Revenue"
+description = "Software subscriptions, onboarding, bounded support, one-person capacity, 256GB/512GB hub budgets, depreciation, cash flow and downside scenarios."
+logical_id = "6cfe5b3c-df6e-4672-bfbd-8c7a20b21ae0"
+content_hash = "sha256:13f5e37abf5e8dd0267b44b3c437f95c733f83379e96f0ca2d6ad5c8f4b74740"
+size = 30366
+mtime_ms = 1795387728043
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/6cfe5b3c-df6e-4672-bfbd-8c7a20b21ae0/2147aa7d-b773-4bbb-bac8-1d25bc33366e"
+storage_version_token = "1795387749449047"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "pu9hzfQSYHpbFhs8jxVaX"
+uri = "file://generated-artifacts/gp-software-forecast/GP_Local_Software_Business_Plan.pdf"
+type = "pdf"
+title = "GP Local Software — Plain-Language Business Plan"
+description = "A five-page customer offer, updated forecast, Ultra hub budget and rollout calendar."
+logical_id = "058e4f43-69d1-4447-9bc5-2b433e62d2e4"
+content_hash = "sha256:b480c26bcdf40a041fc88a14b7d3bb404561c3abb084527d47713545ca14559c"
+size = 60222
+mtime_ms = 1795387728277
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/058e4f43-69d1-4447-9bc5-2b433e62d2e4/51cbd9c3-5576-4ae7-947d-fbd13770aa34"
+storage_version_token = "1795387750041588"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "gShUwwqVKdezTzAx2oG2i"
+uri = "file://generated-artifacts/gp-datacenter-forecast/GP_PnL_With_Data_Center_Pilot.xlsx"
+type = "table"
+title = "Guardian Posse P&L — One Data-Center Pilot"
+description = "Phased acceptance and collections, one-person capacity, savings-share examples, readiness gates and delayed/stop scenarios."
+logical_id = "ee321a25-49dd-4a4a-99ee-045f9286629d"
+content_hash = "sha256:3ad927bcf5bae40987b610ac4433ee000e215f1452725f637016c780edb17ef7"
+size = 29864
+mtime_ms = 1795388461799
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ee321a25-49dd-4a4a-99ee-045f9286629d/4e6aaea0-9850-4a83-88c1-91919f89e605"
+storage_version_token = "1795388496852044"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "YiEmtoHXxZ8yB_X6WAyCL"
+uri = "file://generated-artifacts/gp-datacenter-forecast/GP_Data_Center_Pilot_Readiness_and_Forecast.pdf"
+type = "pdf"
+title = "Data-Center Pilot — Readiness, Savings and Revenue"
+description = "Five-page assessment of current evidence, a proposed 5% savings model and a realistic phased customer engagement."
+logical_id = "751311d6-8670-4938-bc30-3ad9763b6ba0"
+content_hash = "sha256:9fe2b59be0512f3b517090d2263e930e9b90979f1e05a783174aee00cc89460e"
+size = 40593
+mtime_ms = 1795388461926
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/751311d6-8670-4938-bc30-3ad9763b6ba0/0c7a0d0c-76c5-4145-868c-48f4f7bd32c7"
+storage_version_token = "1795388497588491"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "5_mk-wY3hf39M-yyjj97E"
+uri = "file://generated-artifacts/gp-calendar-forecast/Guardian_Posse_December_Start_PnL.xlsx"
+type = "table"
+title = "December-Start P&L and Service Calendar"
+description = "Editable monthly revenue and costs, December 4 customer scope, delivery capacity, cash timing and ranked sales priorities."
+logical_id = "b1bc3fa0-e123-4828-90d1-9a7700026143"
+content_hash = "sha256:44d452a5bcefd8034982f0bcbe9d1777f362b7001006f0aee1cb50448107844a"
+size = 27463
+mtime_ms = 1795388870196
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b1bc3fa0-e123-4828-90d1-9a7700026143/04bccf0b-4e63-4ef5-8ba5-8299d912af6a"
+storage_version_token = "1795388907923116"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "fN8yxWRlTzbAcceQtLIHR"
+uri = "file://generated-artifacts/gp-calendar-forecast/Guardian_Posse_December_Service_Calendar.pdf"
+type = "pdf"
+title = "Service Calendar, Monthly Costs and Sales Priorities"
+description = "Plain-language six-page plan showing the first $2,500 December engagement, how services help customers and the full monthly cost budget."
+logical_id = "dddc5cf2-6fbb-48d7-8cc9-f3d1127cb350"
+content_hash = "sha256:eacee8e54ea76e33dcfa10b71e613f05e02663fa6c0daa57d0bed4311702f6ba"
+size = 195940
+mtime_ms = 1795388871738
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dddc5cf2-6fbb-48d7-8cc9-f3d1127cb350/f75b6c83-88d9-4be2-92ee-62930f61223d"
+storage_version_token = "1795388908744601"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "BblGZpFHZzIt2fuNEgLIL"
+uri = "file://generated-artifacts/gp-excel-companion/Guardian_Posse_December_Start_PnL.xlsx"
+type = "table"
+title = "Guardian Posse — Explained Excel P&L"
+description = "Editable December-start forecast with a Start Here guide, descriptive tabs, monthly costs, service value, cash timing and automatic totals."
+logical_id = "166a8297-75e8-478b-a94d-e3bd0f3abba1"
+content_hash = "sha256:0a8fd5c281e5b0bf383adc650f7cda08b9686b1c785fed1d764a01842be162c1"
+size = 32259
+mtime_ms = 1795389046264
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/166a8297-75e8-478b-a94d-e3bd0f3abba1/e0a4171d-adff-46ff-97e1-7250051f73bc"
+storage_version_token = "1795389061729718"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "Gb8KDA1tgO_ABHyCk_4GH"
+uri = "file://generated-artifacts/gp-excel-companion/Guardian_Posse_December_Service_Calendar.pdf"
+type = "pdf"
+title = "Guardian Posse — P&L and Service Plan PDF"
+description = "Downloadable companion explaining the forecast, first customer engagement, monthly cost budget, sales priorities and spreadsheet tabs."
+logical_id = "58c233ab-fdca-4056-bc84-88ee569fe376"
+content_hash = "sha256:694768246271009c531de4d6b1366b6a46096e312bea97fa3a211b6a1ca261a9"
+size = 204126
+mtime_ms = 1795389047615
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58c233ab-fdca-4056-bc84-88ee569fe376/7f15985c-db69-4114-b48e-ab7f38c77156"
+storage_version_token = "1795389062458041"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "UiCr31fXHveftMpZTCQ7P"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Connected_December_Forecast.xlsx"
+type = "table"
+title = "Editable connected-service forecast"
+description = "Preserved original formulas plus household/SMB scenarios, costs, capacity, cash flow, sensitivity and evidence register. Private review."
+logical_id = "2df83e0f-25ba-44ae-9997-2cd006116ef3"
+content_hash = "sha256:845e2d37afab85fbdb7f8dfe1dcd4d77b585d349390ed36133ac7dad522f57d2"
+size = 55361
+mtime_ms = 1795404207528
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2df83e0f-25ba-44ae-9997-2cd006116ef3/21581bc9-f30d-4fd9-ab05-ca21e937bdc2"
+storage_version_token = "1795404252642291"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "VRkFD6R4Y4-keshHyolV3"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Connected_Financials.pdf"
+type = "pdf"
+title = "Financial forecast and pricing"
+description = "Readable forecast summary, hardware budgets, proposed pricing, margin warnings and dated vendor references."
+logical_id = "b78a1aef-7e47-4a8c-b966-b7243118b7ea"
+content_hash = "sha256:8a173e94abd13258d8c406bcc5a4eaa42873580f293fdf18edf43c3f81850a8a"
+size = 9819
+mtime_ms = 1795404207736
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b78a1aef-7e47-4a8c-b966-b7243118b7ea/25ff255c-5aaa-41c6-9602-12c4e583f431"
+storage_version_token = "1795404253230561"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "MZO_r5q2LTyzdvs2EFYKa"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_December_Service_Calendar.pdf"
+type = "pdf"
+title = "Updated December service calendar"
+description = "December engagement milestones and conditional household/SMB rollout with monthly financials and capacity."
+logical_id = "43223a5f-c379-477e-8357-d08ff7cf5e1e"
+content_hash = "sha256:f3b4ad7499db4c77ae5bc37013ee2ceedb5fe9f4b96697a2c37bf7322af732bb"
+size = 7186
+mtime_ms = 1795404207748
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/43223a5f-c379-477e-8357-d08ff7cf5e1e/e602f99a-9e0b-454b-aaac-39895f5345d6"
+storage_version_token = "1795404253764617"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "SHr_dfEvrvdWXAHZ_zn8L"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Private_Capabilities.docx"
+type = "word_document"
+title = "Editable private capabilities statement"
+description = "Evidence-classified scope, nuclear and security boundaries, prospective credentials and release gates."
+logical_id = "03f7cc51-f956-41f1-ad62-6e5c3593fff3"
+content_hash = "sha256:20113456f53fddba19edb8393e0424196bfadc15dc93c13da71727a16d180eda"
+size = 40165
+mtime_ms = 1795404207712
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03f7cc51-f956-41f1-ad62-6e5c3593fff3/1e6ee1d0-a1bc-4d9f-8a13-17f674e743c3"
+storage_version_token = "1795404254284762"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "dcUxkNRjQy32J3ZMj7fUQ"
+uri = "file://generated-artifacts/gp-connected-forecast/Guardian_Posse_Private_Capabilities.pdf"
+type = "pdf"
+title = "Private capabilities statement PDF"
+description = "Green/yellow review edition; not approved for public distribution."
+logical_id = "0ce88ccc-2d0b-485d-a5e4-ddaaeca15e81"
+content_hash = "sha256:3e616a51583b44ced551d5649170e24eddd0870103327fc3838bef6d8d7d69cb"
+size = 8534
+mtime_ms = 1795404207688
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ce88ccc-2d0b-485d-a5e4-ddaaeca15e81/a990dfc6-d53e-4549-9a18-01cb6e1f5049"
+storage_version_token = "1795404254793577"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "gXAOZOfFzlXKITI6Ja01k"
+uri = "file://generated-artifacts/gp-enterprise-home/Guardian_Posse_Enterprise_Home_Forecast.xlsx"
+type = "table"
+title = "Enterprise + Household Forecast — Editable Workbook"
+description = "Preserved baseline plus linked P&L, inventory cash flow, hosting comparison, optional second Pi, and low/base/high sensitivity."
+logical_id = "1b3405e4-ca5e-4e1c-a8ec-bbb86eb95801"
+content_hash = "sha256:496f5a217da26926373fae9af4e8dea21a1c653b4e36a610a26090dd924ebd30"
+size = 95787
+mtime_ms = 1795405594172
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1b3405e4-ca5e-4e1c-a8ec-bbb86eb95801/063d2854-443a-4146-a3cf-0e5435848926"
+storage_version_token = "1795405677068020"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "r6iLQfWCMCkMdvnCrYuaq"
+uri = "file://generated-artifacts/gp-enterprise-home/Guardian_Posse_Enterprise_December_Calendar.pdf"
+type = "pdf"
+title = "Revised December Service Calendar"
+description = "Hosting, payment, hardware and service milestones with the original seven calendar pages retained."
+logical_id = "d9fd6f1c-2de7-41ed-812b-e2bed89f017e"
+content_hash = "sha256:9af1504718c828207e56d12129ad304399db03ebb5db7609c4bb97e6f9fd87e8"
+size = 207979
+mtime_ms = 1795405594324
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d9fd6f1c-2de7-41ed-812b-e2bed89f017e/cd07a7f1-b933-406c-94d4-37ff76b6e4d4"
+storage_version_token = "1795405677716011"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "svHz4kgMSuP_ZJwPtcetv"
+uri = "file://generated-artifacts/gp-enterprise-home/Enterprise_Home_Business_Case.pdf"
+type = "pdf"
+title = "Enterprise and Household Business Case"
+description = "Two-page summary of pricing, incremental ROI, dated public hardware prices, assumptions and release gates."
+logical_id = "5fed9c59-6f56-4812-a304-f0eb130723a6"
+content_hash = "sha256:5544b737e81a37a47b2a8a04eb34cf29b1911f320c0330393e2b83fa61c564bc"
+size = 5367
+mtime_ms = 1795405594304
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5fed9c59-6f56-4812-a304-f0eb130723a6/11dc32f5-d347-4985-8b98-dba189c1725f"
+storage_version_token = "1795405678259909"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "APl-xe7ax61jm0gRAnqvt"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Installation-Bookmarks.xlsx"
+type = "table"
+title = "Guardian Posse Operator Manual — Excel Companion"
+description = "Installation bookmarks with target selector and seven worksheets. All 23 page references verified against the matching PDF."
+logical_id = "d41fc8e5-8e77-4358-a5b0-b6533e214506"
+content_hash = "sha256:4e0c1d642ee94bf490c08c0529773baf5302b08031dd8447dd7d835b2986b296"
+size = 16411
+mtime_ms = 1795434971013
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d41fc8e5-8e77-4358-a5b0-b6533e214506/01360b2a-3abd-4e85-ad83-50e04582d355"
+storage_version_token = "1795434995376265"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "f348cOIsUd3U4hkvU5FXP"
+uri = "file://generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Complete-Operator-Workbook.xlsx"
+type = "table"
+title = "Guardian Posse — Expanded Operator Workbook"
+description = "18 populated worksheets based on your exact 203-page final PDF: Nucleus compression, all 21 catalogue products, all 11 Hub applications, installation procedures, daily operations, recovery, and separately identified source supplements."
+logical_id = "661f45a2-a7a7-465f-b1eb-036b800360c6"
+content_hash = "sha256:63b5dbd434636214d7fad837eb3dbae8854540c22d7f86760b516302c0801eac"
+size = 313264
+mtime_ms = 1795435719234
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/661f45a2-a7a7-465f-b1eb-036b800360c6/0f50ce17-e784-4bec-801f-7289fb373275"
+storage_version_token = "1795435748017462"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "x89-TP-OUaO3oAQ2wFjVZ"
+uri = "file://generated-artifacts/gp-excel-companion/Guardian_Posse_December_Start_PnL_Nucleus_PCM.xlsx"
+type = "table"
+title = "December Start P&L — Nucleus PCM Savings"
+description = "Existing forecast plus a Nucleus PCM compression and metered power scenario, optional Google Cloud costs, and 10% pricing comparison."
+logical_id = "5c4b6cd7-4b22-46c7-a2a8-b30faa821d93"
+content_hash = "sha256:72b3ee2efdaa55c7dd5f0d4c3d8625b664b8d5fd82c1ab754eab43f89b386741"
+size = 36566
+mtime_ms = 1795442598389
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5c4b6cd7-4b22-46c7-a2a8-b30faa821d93/76ea72bb-406c-4930-bb20-87bb9a6a0e74"
+storage_version_token = "1795442642918142"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "KKboHzM1ZwJrVe3soH2o9"
+uri = "file://generated-artifacts/guardian-posse-operator-kit/Guardian-Posse-Operator-Manual.html"
+type = "html"
+title = "Windows prebuilt frontend — updated operator manual"
+description = "Includes the source-only preparation command, exact-byte build checks, safe shutdown behavior and remaining qualification gates."
+logical_id = "94e067d3-44fe-4f07-b856-75b86854e45d"
+content_hash = "sha256:80a6d3da4a6cc4dbc6b2c7f26f641c45b491cc8e330712a58310227adc57cd3e"
+size = 1267160
+mtime_ms = 1795541808810
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/94e067d3-44fe-4f07-b856-75b86854e45d/423ef275-9891-491b-8671-cda9b1af3780"
+storage_version_token = "1795541978191464"
+content_type = "text/html"
+
+[[outputs]]
+id = "PrZq8z0pbnFC1SIw2q4ZT"
+uri = "file://deploy/google-cloud/WHITE-LABEL-DOCUMENTS-ACCEPTANCE.md"
+type = "text"
+title = "White Label document acceptance report"
+description = "Updated exact candidate, 48 passing targeted checks, desktop/mobile workflow evidence, and live Google/signing/CUI blockers."
+logical_id = "836e10ff-6410-4b12-94f6-829621906b0f"
+content_hash = "sha256:0f0d4244021b784beb28ad68e544ae00ef454a64b47ab112e04e03ebf1ccf142"
+size = 7269
+mtime_ms = 1795585274390
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/836e10ff-6410-4b12-94f6-829621906b0f/eb8c7eb7-ba32-4f1c-9eaa-ff9829fbb8ed"
+storage_version_token = "1795585289864697"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "YTJbZnidfJxbVj8T-OM-o"
+uri = "file://deploy/google-cloud/WHITE-LABEL-DOCUMENTS-STAGING-CHANGE-ORDER.md"
+type = "text"
+title = "Private White Label document staging change order"
+description = "Planning-only inventory, isolated resource design, provider-based cost worksheet, signing and identity gates, and rollback. No Google changes are authorized or performed."
+logical_id = "03a0140d-8375-48f9-bfd1-bc4acf00dbef"
+content_hash = "sha256:109c080606dfc6e00afbfedae214dabc12e203acd3082bd9dd41565504c72a62"
+size = 14964
+mtime_ms = 1795624370554
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/03a0140d-8375-48f9-bfd1-bc4acf00dbef/bb3ded1c-6e29-4baf-842a-a60e2b4299e4"
+storage_version_token = "1795625032458221"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "bJFvZovMjhcwa0QKJazdZ"
+uri = "file://deploy/google-cloud/WHITE-LABEL-DOCUMENTS-CLOUDSHELL-RESULTS.md"
+type = "text"
+title = "White Label Cloud Shell execution results"
+description = "Direct provider inventory, saved run location, SSH authentication blocker and unchanged-pilot boundaries. No deployment performed."
+logical_id = "2db89f46-ebc7-459f-82ee-01f82428b36b"
+content_hash = "sha256:4c1805577c9ad9fa70e37a6456d29d1f41acc84df486aacd1c21f3c6fdfa6160"
+size = 3785
+mtime_ms = 1795628394305
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2db89f46-ebc7-459f-82ee-01f82428b36b/3e073e3a-5bbd-4f5d-911b-5cd73cec8380"
+storage_version_token = "1795628431621617"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "ceC2RHgCuJ9KC7PAlPsyU"
+uri = "file://docs/offline-edition/SANDBOX_DESKTOP_NON_CUI_DEVELOPMENT.md"
+type = "text"
+title = "Non-CUI Sandbox–Desktop Development Baseline"
+description = "Recorded development scope, identity boundaries, source review, QA, signing, reciprocal evidence and current connection gaps. This is a preparation record, not an accepted deployment or CMMC certification."
+logical_id = "401e3b7e-b918-40dc-8b31-8c7135ce51d8"
+content_hash = "sha256:9d30fca61f9775e5c4a1affeec5ee6656343d4a82f7325e482b0cf483f05f419"
+size = 9525
+mtime_ms = 1795651351270
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/401e3b7e-b918-40dc-8b31-8c7135ce51d8/8a7d6df4-b638-42a0-9e14-93caa3ef9398"
+storage_version_token = "1795651382103451"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "8JRZmeutre3VdEtM-ewv3"
+uri = "file://generated-artifacts/jacob-character/jacob-character-sheet.png"
+type = "image"
+title = "Meet Jacob — full cartoon character"
+description = "Original full-body cartoon character sheet with introduction, welcoming wave and thinking poses."
+logical_id = "82a581e0-6b1f-4995-9a37-8f49450d9983"
+content_hash = "sha256:dae7d6f704a57706e930fba4f0bdb76ce8b453e425b347d9c9d327efbcef9119"
+size = 1392957
+mtime_ms = 1795664224827
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/82a581e0-6b1f-4995-9a37-8f49450d9983/26163af9-deb5-4da7-951a-ad953d5caeff"
+storage_version_token = "1795664264962668"
+content_type = "image/png"
+
+[[outputs]]
+id = "nkkvfIz_u_WKUsuHpeb6b"
+uri = "file://generated-artifacts/jacob-character/jacob-nuclear-transparent.png"
+type = "image"
+title = "Nuclear Jacob — Guardian Posse work vest"
+description = "The same Jacob character in yellow nuclear-workwear colors and a Guardian Posse vest. Integrated as a compact, offline-bundled image in the native app source; not a newly qualified desktop release."
+logical_id = "f5fed7d8-f38a-4dae-85f2-c81d4842be5d"
+content_hash = "sha256:5dcc5a840ca8987c79f7b665096235b77df392e1a4b9f9532d698915b5c68df5"
+size = 1561621
+mtime_ms = 1795665136575
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f5fed7d8-f38a-4dae-85f2-c81d4842be5d/13decd6a-b3f4-4cdb-ae52-8ae2d0c5d00e"
+storage_version_token = "1795665363543288"
+content_type = "image/png"
+
+[[outputs]]
+id = "8u8ofK8XtdtqX11k5HiPt"
+uri = "file://docs/google-search-readiness.md"
+type = "text"
+title = "Google Search readiness report"
+description = "Final before/after findings, production-build checks, lab measurements, and outstanding operator/Google evidence. Changes are not published."
+logical_id = "57c0a7d1-7615-4e38-afcb-bcc24888dc7e"
+content_hash = "sha256:9639dcf7e9eccb5966f58925da430fb518b525cf1a2ce1207dade65148b26c70"
+size = 11358
+mtime_ms = 1795673420058
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/57c0a7d1-7615-4e38-afcb-bcc24888dc7e/06141e3f-3ad5-400a-92b7-79f9fa54ae9b"
+storage_version_token = "1795673515821053"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "vZxxwXYLUfI2Ld2BDkAbf"
+uri = "file://generated-artifacts/production-cleanup/review-d9QRf1/inventory.html"
+type = "html"
+title = "Production cleanup — exact file inventory"
+description = "Read-only review with exact filenames, sizes, reference leads, manual inputs and a separate optional screenshot/signing-ZIP group. No owner files have been removed."
+logical_id = "7018369d-2abf-4187-a1ba-9373d4583d4d"
+content_hash = "sha256:0833762f816050fef3d443cb69964c17e8e5c80b70f32ae50c4bb3d3ca0a25ef"
+size = 272961
+mtime_ms = 1795897660373
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7018369d-2abf-4187-a1ba-9373d4583d4d/1235b260-97c2-48f6-8886-403205324f7c"
+storage_version_token = "1795897705234725"
+content_type = "text/html"
+
+[[outputs]]
+id = "pYkNMYgS3FbpWtNUF9CzD"
+uri = "file://generated-artifacts/retired-material-cleanup-report.html"
+type = "html"
+title = "Retired material cleanup inventory"
+description = "Metadata-only list of 37 deleted source files, seven excluded historical archives, verification results, and historical-copy limits."
+logical_id = "0ae67490-6156-43d4-8799-4159b25397d0"
+content_hash = "sha256:4ba293f49cfcf14bb75c41dc82d8a092ce48c44fe58873ba9f24c268348acc41"
+size = 6490
+mtime_ms = 1795919707672
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0ae67490-6156-43d4-8799-4159b25397d0/eaa7da6d-946b-4629-b359-e84d058f2640"
+storage_version_token = "1795919734992496"
+content_type = "text/html"
+
+[[outputs]]
+id = "gw0JIkR94OFkBt5aMp4Cq"
+uri = "file://generated-artifacts/nucleus-pcm-qualification-JSM4m6/qualification.html"
+type = "html"
+title = "Nucleus and PCM qualification results"
+description = "341 passing checks, source snapshot binding, and explicit remaining Mac/Pi and production acceptance limits."
+logical_id = "e7365915-7d5a-48fe-a20e-4e50b8994b1f"
+content_hash = "sha256:bdcc95dbd02f9b04dae2a4be79496f6bfaa7107e3563e24f5de4b91f9a13e184"
+size = 2777
+mtime_ms = 1795923323091
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e7365915-7d5a-48fe-a20e-4e50b8994b1f/66357c71-8895-4e6a-ae6f-bba81776912f"
+storage_version_token = "1795923323707495"
+content_type = "text/html"
+
+[[outputs]]
+id = "_plC9H9ud_VUVrzb_Gu-D"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-read-only-preflight.html"
+type = "html"
+title = "Jacob Hub — read-only production preflight"
+description = "Open locally, copy the command, and run it on the MacBook Pro. No installation or service changes. Return only the final sanitized JSON."
+logical_id = "91d50d38-eea7-49cf-8c9d-2e859dcdffde"
+content_hash = "sha256:737a718542e3ca4acacd147b5607f66f100bb1631db175bbb761392476d8e995"
+size = 23733
+mtime_ms = 1795997544900
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/91d50d38-eea7-49cf-8c9d-2e859dcdffde/a89e66c0-aff1-4d16-a530-c7851e3a5eed"
+storage_version_token = "1795997566616238"
+content_type = "text/html"
+
+[[outputs]]
+id = "z3XJf9c0MZJ-P739iZeZr"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-api-listener-baseline.html"
+type = "html"
+title = "Jacob Hub — API listener and startup baseline"
+description = "Read-only qualification step 2. Identifies known listener PIDs and working directories, selected startup jobs and bounded Hub source metadata. No restart, installation or database access."
+logical_id = "1c988b47-e2cf-4b7f-934f-f33c43a4ffc1"
+content_hash = "sha256:d6e86695a927ee93037794bce81fdffa325245a7064b38b0ace9b5074af156a1"
+size = 14119
+mtime_ms = 1795997803904
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1c988b47-e2cf-4b7f-934f-f33c43a4ffc1/2b6ff8c8-b6e8-4d93-8560-fd55875ebff6"
+storage_version_token = "1795997828023024"
+content_type = "text/html"
+
+[[outputs]]
+id = "t_0jhSfEaS7HgGK_Opv5T"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-focused-runtime-baseline.html"
+type = "html"
+title = "Jacob Hub — focused running-service check"
+description = "Corrected read-only preflight. Prioritizes service and known listener metadata, with no folder scan, Git, file-body reads, database access or service changes."
+logical_id = "497a22bf-02b3-4842-b75e-5a4c4c2bfa80"
+content_hash = "sha256:6113b5d2e14fdba87d9f14cd9091f8478d4f41d3ea218ff780f59641568f0f36"
+size = 14288
+mtime_ms = 1795998041332
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/497a22bf-02b3-4842-b75e-5a4c4c2bfa80/762605a7-55ca-4ee6-8b27-e99973f3b5c9"
+storage_version_token = "1795998064824956"
+content_type = "text/html"
+
+[[outputs]]
+id = "AKKmK_ZTBvpFu8ycIkUQn"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-recovery-evidence-metadata.html"
+type = "html"
+title = "Jacob Hub — recovery evidence metadata"
+description = "Read-only recovery inspection: two known recovery locations, sanitized backup receipt metadata and file attributes. No database connection, dump contents, backup creation, restoration or service changes."
+logical_id = "97c5cb53-af70-4ef7-b83d-902037387ec3"
+content_hash = "sha256:6fa8c4a75a9d154597a4e6ad442eb6043de7b0bae433b5abae1179b36c034719"
+size = 14046
+mtime_ms = 1795998481680
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/97c5cb53-af70-4ef7-b83d-902037387ec3/25273219-c662-44be-98ab-3f6c0c2e6974"
+storage_version_token = "1795998513251271"
+content_type = "text/html"
+
+[[outputs]]
+id = "XxptqPyjlW9PnWqDdHVCn"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-backup-integrity-and-binding.html"
+type = "html"
+title = "Jacob Hub — backup integrity and database binding"
+description = "Approved read-only verification for the four observed backup sets. Checks local hashes and API-bound database identity before and after hashing. No customer-table queries, backup creation, restore or service changes."
+logical_id = "abef3a0e-d962-4d7c-9a44-01f630c7cc1b"
+content_hash = "sha256:a4c37af10f082ffc30150c88e69b0cc4ea91e8a2439c4cf44b60751305630dd6"
+size = 39525
+mtime_ms = 1795999368476
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/abef3a0e-d962-4d7c-9a44-01f630c7cc1b/6547df3f-39ba-4540-8fe3-53aeab062a86"
+storage_version_token = "1795999460425315"
+content_type = "text/html"
+
+[[outputs]]
+id = "ZFgREknUgwESjBd9NJEwD"
+uri = "file://generated-artifacts/jacob-hub-production-preflight-20261129/jacob-hub-fresh-postgresql15-backup.html"
+type = "html"
+title = "Fresh Mac backup — run this one"
+description = "The approved backup-creation command, not the earlier integrity check. Creates a new private local database backup after identity, version, tool and storage checks. No restore, upgrade or service restart."
+logical_id = "cf7626dc-d67c-4228-a809-58ded015b3dd"
+content_hash = "sha256:f2646e9feca119688b105e8b341a08d66baed89684586c2556e23a72a8d510d0"
+size = 80752
+mtime_ms = 1796000208296
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cf7626dc-d67c-4228-a809-58ded015b3dd/569b9988-b982-4d2f-ab46-d0c5fa6c86d7"
+storage_version_token = "1796000514608644"
+content_type = "text/html"
+
+[[outputs]]
+id = "6xpDuao_TVqsZsrX0sJ5f"
+uri = "file://artifacts/mockup-sandbox/public/images/jill-workspace/jill-companion.webp"
+type = "image"
+title = "Jill — Guardian Posse companion"
+description = "Jill’s character for her separate landing page and workspace, in violet-and-fuchsia workwear."
+logical_id = "aca53d32-0c4b-4bbb-ba2c-551035e3ba11"
+content_hash = "sha256:59e0e8a38217b1754b6652171455ba76c6715bcfa445a6923f01ab0f418a0841"
+size = 42936
+mtime_ms = 1796253354565
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/aca53d32-0c4b-4bbb-ba2c-551035e3ba11/9a03c425-8eaf-49fe-9ef1-0e1b3b61b197"
+storage_version_token = "1796253786942696"
+content_type = "image/webp"
+
+[[outputs]]
+id = "cLYS_TdSFrDB7hCRQRerO"
+uri = "file://deliverables/jacob-source-only-handoff.html"
+type = "html"
+title = "Jacob source-only MacBook handoff"
+description = "Read-only source-identification step under QS-08a. No source transfer, build, signing or installation has occurred."
+logical_id = "53a9a29b-7c1c-4134-9692-36c864dddf52"
+content_hash = "sha256:1aeb876b50f311477c5e7c20fd3960e8e3e7c45f661e348e3b7f21589e8dca52"
+size = 5175
+mtime_ms = 1796174212951
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/53a9a29b-7c1c-4134-9692-36c864dddf52/7393fe3e-3902-40fa-b266-372e51898b56"
+storage_version_token = "1796174230358419"
+content_type = "text/html"
+
+[[outputs]]
+id = "LATIHuFDtRReb9ea-focd"
+uri = "file://docs/customer-trial/meeting-brief.html"
+type = "html"
+title = "Mac networking meeting brief — rehearsal passed"
+description = "13-minute demonstration plan, tested synthetic export fallback, 129 focused checks and access-isolation results. Includes honest storage, production-access and signed-desktop release gates."
+logical_id = "77faf1ed-fe8b-4c79-ab6d-17fcccc6d05a"
+content_hash = "sha256:3267867e3b9e33a1848a2ef1a2db1c75f918dc5feaf1e4afb96574bcf4d0fb0b"
+size = 17907
+mtime_ms = 1796333102728
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/77faf1ed-fe8b-4c79-ab6d-17fcccc6d05a/dd5fd8e0-f331-490d-bfbb-e43ce1f3a62f"
+storage_version_token = "1796333121100068"
+content_type = "text/html"
+
+[[outputs]]
+id = "_UDDjH_WxYJd6TBE_sT3N"
+uri = "file://generated-artifacts/mac-customer-handoff/Guardian-Posse-Mac-Customer-Handoff.pdf"
+type = "pdf"
+title = "Mac Customer Handoff — Jacob & Jill"
+description = "Three-page release-review companion: Hub setup sequence, first-session checks, and package completion checklist."
+logical_id = "8d20f551-0d76-4afd-ad61-ac2d3df1344c"
+content_hash = "sha256:3964f3298f06d6c5f5f4561a6b857a8e2afc0a9f1f9b51c8ab0b23c5c6c9ec91"
+size = 388342
+mtime_ms = 1796572665359
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/8d20f551-0d76-4afd-ad61-ac2d3df1344c/96747dc5-4d92-46d9-8f72-680557c72015"
+storage_version_token = "1796572708534548"
+content_type = "application/pdf"

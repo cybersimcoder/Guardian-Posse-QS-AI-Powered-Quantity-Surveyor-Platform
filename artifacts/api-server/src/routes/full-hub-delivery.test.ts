@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { fullHubDeliveryRouter, readFullHubDelivery } from "./full-hub-delivery.js";
+import { fullHubDeliveryRouter, readFullHubDelivery, releaseCatalogueRouter } from "./full-hub-delivery.js";
 
 const servers: Server[] = [];
 const roots: string[] = [];
@@ -95,5 +95,33 @@ describe("full Hub source delivery", () => {
     const app = fs.readFileSync(new URL("../app.ts", import.meta.url), "utf8");
     expect(app.indexOf("mountFullHubDelivery(app);")).toBeLessThan(app.indexOf("skipOfflineClerkDecoration(req"));
     expect(app.match(/skipOfflineClerkDecoration\(req, res, next\)/g)).toHaveLength(2);
+  });
+
+  it("serves the versioned GPJacob release catalogue read-only and fails closed when missing", async () => {
+    const root = fixture();
+    const cataloguePath = path.join(root, "config/gpjacob-release-catalogue.json");
+    fs.mkdirSync(path.dirname(cataloguePath), { recursive: true });
+    fs.writeFileSync(cataloguePath, JSON.stringify({
+      schema: "gp.gpjacob.release-catalogue.v1",
+      product: "GPJacob",
+      roles: { "jacob-desktop": { platforms: [] }, "gpjacob-hub": { platforms: [] } },
+    }));
+    const app = express();
+    app.use("/api/kojie/release-catalogue", releaseCatalogueRouter(() => root));
+    const server = app.listen(0, "127.0.0.1");
+    servers.push(server);
+    await new Promise<void>(resolve => server.once("listening", resolve));
+    const address = server.address();
+    if (!address || typeof address === "string") throw Error("Missing fixture listener");
+    const url = `http://127.0.0.1:${address.port}/api/kojie/release-catalogue`;
+    const okRes = await fetch(url);
+    expect(okRes.status).toBe(200);
+    expect(okRes.headers.get("cache-control")).toBe("no-store");
+    expect((await okRes.json()).schema).toBe("gp.gpjacob.release-catalogue.v1");
+
+    fs.unlinkSync(cataloguePath);
+    const missingRes = await fetch(url);
+    expect(missingRes.status).toBe(503);
+    expect(await missingRes.json()).toEqual({ error: "release_catalogue_unavailable" });
   });
 });

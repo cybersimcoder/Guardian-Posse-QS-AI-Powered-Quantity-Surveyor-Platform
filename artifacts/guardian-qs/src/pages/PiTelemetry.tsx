@@ -8,6 +8,7 @@ import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
 import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
+import { TelemetryWaveform } from "@/components/TelemetryWaveform";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
@@ -123,7 +124,7 @@ function roleColor(role: string) {
 }
 
 function statusDot(status: string) {
-  if (status === "online") return <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse" />;
+  if (status === "online") return <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />;
   if (status === "offline") return <span className="w-2 h-2 rounded-full bg-red-400 inline-block" />;
   return <span className="w-2 h-2 rounded-full bg-slate-500 inline-block" />;
 }
@@ -154,9 +155,9 @@ function requestError(resource: string, error: unknown) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function PiTelemetry() {
-  const { authSource, userId, apiSessionStatus } = useAuth();
+  const { authSource, userId, apiSessionStatus, isSignedIn } = useAuth();
   return <>
-    {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry key={`${userId}:${apiSessionStatus}`} />}
+    {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry key={`${userId}:${isSignedIn}:${apiSessionStatus === "error"}`} />}
     <GridPiBridge />
   </>;
 }
@@ -240,14 +241,13 @@ function CloudPiTelemetry() {
     const controller = new AbortController();
     let reconnectTimer: number | undefined;
     const consume = async () => {
-      setSseStatus("connecting");
-      setSseError(null);
       try {
         await consumeTelemetryStream({
           signal: controller.signal,
           request: signal => hubFetch(`${api}/api/telemetry/stream`, { credentials: "include", signal }, userId),
           onConnected: () => {
             setSseStatus("connected");
+            setSseError(null);
             setStreamLastConnected(new Date().toISOString());
             void fetchNodes(); void fetchPackets();
           },
@@ -377,8 +377,8 @@ function CloudPiTelemetry() {
   const relayNodes = nodes.filter(n => n.role === "relay");
   const edgeNodes = nodes.filter(n => n.role === "edge");
   const hubNodes = nodes.filter(n => n.role === "hub");
-  const nodeStatusKnown = freshAt(nodesLastSuccess, now) && nodesError === null;
-  const packetStatusKnown = freshAt(packetsLastSuccess, now) && packetsError === null;
+  const nodeStatusKnown = isSignedIn && apiSessionStatus === "ready" && freshAt(nodesLastSuccess, now) && nodesError === null;
+  const packetStatusKnown = isSignedIn && apiSessionStatus === "ready" && freshAt(packetsLastSuccess, now) && packetsError === null;
   const currentPackets = packetStatusKnown ? packets : [];
   const latestPacket = currentPackets[0];
   const signedPacket = latestPacket?.crypto_status === "verified" && latestPacket.verified === true;
@@ -424,7 +424,7 @@ function CloudPiTelemetry() {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2 text-xs">
               {sseStatus === "connected"
-                ? <><Wifi className="w-3.5 h-3.5 text-emerald-400" /><span className="text-emerald-400">Live</span></>
+                ? <><Wifi className="w-3.5 h-3.5 text-cyan-300" /><span className="text-cyan-300">Stream connected</span></>
                 : sseStatus === "connecting"
                   ? <><RefreshCw className="w-3.5 h-3.5 text-amber-400 animate-spin" /><span className="text-amber-400">Connecting</span></>
                   : <><WifiOff className="w-3.5 h-3.5 text-red-400" /><span className="text-red-400">Disconnected</span></>
@@ -573,7 +573,8 @@ function CloudPiTelemetry() {
             {/* Architecture diagram */}
             <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-6">
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-2">Configured Hub Telemetry Architecture</h2>
-              <p className="text-[11px] text-slate-500 mb-6">Nodes reach this view through operator-configured hub and relay addresses. This dashboard does not perform LAN auto-discovery or direct peer-to-peer transport. Pi 1 and Pi 2 are independent configured roles; colors and diagram lines do not establish enrollment, health or actual routing.</p>
+              <p className="text-[11px] text-slate-400 mb-2">This dashboard does not perform LAN auto-discovery or direct peer-to-peer transport. Pi 1 and Pi 2 are independent roles. This diagram does not test ports or verify routes.</p>
+              <p className="text-[11px] text-slate-400 mb-6">This is the hosted telemetry view. For a Pi reporting only to your Mac Hub, open Pi Telemetry on the Mac Hub and check Live Pi Health for its signed receipt. A working LAN connection alone does not make the device visible here.</p>
               <div className="flex items-center justify-center gap-0 flex-wrap">
                 {/* Pi #1 */}
                 <div className="flex flex-col items-center gap-2 w-44">
@@ -583,9 +584,8 @@ function CloudPiTelemetry() {
                   <div className="text-center">
                     <div className="text-xs font-bold text-emerald-400">Sovereign Pi 1</div>
                     <div className="text-[10px] text-slate-400">Defensive observation · Governance</div>
-                    <div className="text-[10px] text-slate-500 mt-1">Configured role · Reporting unconfirmed</div>
+                    <div className="text-[10px] text-slate-500 mt-1">Configured role only</div>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">Port not verified</div>
                 </div>
 
                 {/* Arrow */}
@@ -601,9 +601,8 @@ function CloudPiTelemetry() {
                   <div className="text-center">
                     <div className="text-xs font-bold text-sky-400">Pen Testing Pi 2</div>
                     <div className="text-[10px] text-slate-400">Separately authorized assessment</div>
-                    <div className="text-[10px] text-slate-500 mt-1">Configured role · Reporting unconfirmed</div>
+                    <div className="text-[10px] text-slate-500 mt-1">Configured role only</div>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">Port not verified</div>
                 </div>
 
                 {/* Arrow */}
@@ -625,12 +624,11 @@ function CloudPiTelemetry() {
                     <div className="text-xs font-bold text-violet-300">Mac Mini</div>
                     <div className="text-[10px] text-slate-400">Edge AI Server</div>
                     <div className="text-[10px] text-slate-500 mt-1">
-                      {edgeNodes.length === 0
-                        ? "Awaiting heartbeat"
+                      {!nodeStatusKnown ? "Heartbeat status unavailable"
+                        : edgeNodes.length === 0 ? "No edge heartbeat in this view"
                         : edgeNodes.some(node => effectiveNodeStatus(node, now, !nodeStatusKnown) === "online") ? "Heartbeat received" : "Heartbeat unknown"}
                     </div>
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">:8090</div>
                 </div>
 
                 {/* Arrow */}
@@ -799,17 +797,20 @@ function CloudPiTelemetry() {
             </p>
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400">
-                Live Telemetry Stream {sseStatus === "connected" && <span className="text-emerald-400 ml-2">● LIVE</span>}
+                Live Telemetry Stream
               </h2>
               <span className="text-xs text-slate-500">{allStream.length} packets buffered</span>
             </div>
+            <TelemetryWaveform transport={sseStatus} samples={[
+              ...currentPackets, ...livePackets,
+            ].map(packet => ({ id: packet.id, nodeId: packet.node_id, receivedAt: packet.received_at }))} />
             <div ref={streamRef}
               className="bg-[#060B14] border border-white/10 rounded-xl h-[560px] overflow-y-auto font-mono text-[11px] p-4 space-y-2">
               {allStream.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-slate-600 gap-3">
                   <Activity className="w-8 h-8" />
                   <p>Waiting for telemetry packets…</p>
-                  <p className="text-[10px]">Install the field agent on Pi #1 to start the stream.</p>
+                  <p className="text-[10px]">Check the current source and read permissions. An empty view is not a reason to reinstall or re-enroll Pi 1.</p>
                 </div>
                 ) : allStream.map((pkt, i) => (
                 <div key={`${pkt.id}-${i}`}

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
 
 const mocks = vi.hoisted(() => ({
+  contentGate: vi.fn(),
   stripe: {
     prices: { list: vi.fn(), retrieve: vi.fn() },
     customers: { create: vi.fn() },
@@ -17,6 +18,7 @@ const mocks = vi.hoisted(() => ({
     getProductEntitlementStatus: vi.fn(),
   },
 }));
+vi.mock("node:child_process", () => ({ execFileSync: mocks.contentGate }));
 
 vi.mock("../stripeClient.js", () => ({
   getUncachableStripeClient: vi.fn(async () => mocks.stripe),
@@ -125,6 +127,16 @@ describe("GP_RTOS Stripe routes", () => {
     expect(session.success_url).toContain("/guardianposse-grid/gp-rtos?checkout=success");
     expect(session.success_url).not.toContain("attacker@example.com");
     expect(session.metadata).toEqual({ product_family: "gp_rtos_sovereign_compliance" });
+  });
+
+  it("does not stream a developer release rejected by the content gate", async () => {
+    mocks.contentGate.mockImplementationOnce(() => { throw new Error("blocked"); });
+    const response = await call("GET", "/gp-rtos/releases/developer");
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({ error: "release_content_review_required" });
+    expect(mocks.contentGate).toHaveBeenCalledWith("python3",
+      expect.arrayContaining([expect.stringContaining("release-content-gate.py")]),
+      expect.any(Object));
   });
 
   it("fails closed when an inactive account requests the Edge package", async () => {

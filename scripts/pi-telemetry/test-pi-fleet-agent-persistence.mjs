@@ -383,6 +383,8 @@ try {
     const file = path.join(spool, `${String(sequence).padStart(20, "0")}.json`);
     fs.writeFileSync(file, "pending\n", { mode: 0o600 });
   }
+  process.env.PI_FLEET_ROOT = root;
+  process.env.PI_FLEET_CONFIG = configFile;
   const capacityAgent = await import("./pi-fleet-agent.mjs?capacity-test");
   capacityAgent.enableTestOwnerOverride();
   const { assertSpoolCapacity, MAX_SPOOL_RECEIPTS, SpoolCapacityError } = capacityAgent;
@@ -418,6 +420,34 @@ try {
     shouldStop: () => stop,
   });
   assert.deepEqual(observedDelays, [MIN_RETRY_DELAY_MS, MIN_RETRY_DELAY_MS * 2, HEARTBEAT_INTERVAL_MS]);
+  // Diagnostic state survives a separate process restart without altering keys
+  // or the configured Hub. A rejected response is not a network outage.
+  const rejected = Object.assign(new Error("private peer text must not be retained"), {
+    name: "ApiResponseError", status: 401,
+  });
+  assert.equal(retryAgent.deliveryFailure(rejected).category, "authentication_rejected");
+  assert.equal(retryAgent.deliveryFailure(networkError).category, "transport_unavailable");
+  let failedOnce = false;
+  await retryAgent.runLoop({
+    send: async () => { throw rejected; },
+    sleep: async () => { failedOnce = true; },
+    shouldStop: () => failedOnce,
+    log: () => {},
+  });
+  const retainedDelivery = spawnSync(process.execPath, ["--import", preloadFile,
+    "--input-type=module", "-e",
+    `const a = await import(${JSON.stringify(script)}); console.log(JSON.stringify(a.identityStatus()));`,
+  ], { env, encoding: "utf8", timeout: 20_000 });
+  assert.equal(retainedDelivery.status, 0, retainedDelivery.stderr);
+  const statusAfterRestart = JSON.parse(retainedDelivery.stdout);
+  assert.equal(statusAfterRestart.lastDeliveryObservation.category, "authentication_rejected");
+  assert.equal(statusAfterRestart.lastDeliveryObservation.httpStatus, 401);
+  assert.equal(statusAfterRestart.lastDeliveryObservation.outcome, "retry_scheduled");
+  assert.equal(statusAfterRestart.configuredDestination, "https://hub.example/");
+  assert.match(statusAfterRestart.installedAgentSha256, /^[a-f0-9]{64}$/);
+  assert.equal(JSON.stringify(statusAfterRestart).includes("private peer text"), false);
+  assert.equal(fs.readFileSync(path.join(root, "identity-ed25519.pem"), "utf8"), identityBefore);
+  assert.equal(fs.readFileSync(configFile, "utf8"), configBeforeRestart);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

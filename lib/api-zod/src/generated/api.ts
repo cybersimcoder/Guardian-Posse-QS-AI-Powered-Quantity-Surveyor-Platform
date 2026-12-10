@@ -8,6 +8,1408 @@
 import * as zod from 'zod';
 
 
+/**
+ * Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const requestGovernedCloudConsultationBodyQuestionMax = 4000;
+
+export const requestGovernedCloudConsultationBodyContextMax = 24000;
+
+export const requestGovernedCloudConsultationBodyCalculatorMax = 120;
+
+
+export const requestGovernedCloudConsultationBodyCalculatorRegExp = new RegExp('^[a-z0-9][a-z0-9/_-]{0,119}$');
+
+
+export const RequestGovernedCloudConsultationBody = zod.object({
+  "workflow": zod.enum(['jacob', 'cmmc', 'calculator-engineering', 'calculator-nuclear']),
+  "question": zod.string().min(1).max(requestGovernedCloudConsultationBodyQuestionMax),
+  "context": zod.string().max(requestGovernedCloudConsultationBodyContextMax).optional(),
+  "calculator": zod.string().max(requestGovernedCloudConsultationBodyCalculatorMax).regex(requestGovernedCloudConsultationBodyCalculatorRegExp).optional(),
+  "approvedNonCui": zod.literal(true)
+})
+
+export const requestGovernedCloudConsultationResponseReviewFindingsMax = 12;
+
+
+export const requestGovernedCloudConsultationResponseTraceDurationMsMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceInputBytesMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceOutputBytesMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceInputTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceOutputTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceTotalTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceReasoningTokensMin = 0;
+
+export const requestGovernedCloudConsultationResponseTraceCachedTokensMin = 0;
+
+
+
+export const RequestGovernedCloudConsultationResponse = zod.object({
+  "answer": zod.string(),
+  "model": zod.string(),
+  "review": zod.object({
+  "summary": zod.string(),
+  "findings": zod.array(zod.object({
+  "severity": zod.enum(['info', 'warning', 'critical']),
+  "title": zod.string(),
+  "body": zod.string()
+})).max(requestGovernedCloudConsultationResponseReviewFindingsMax)
+}).optional(),
+  "trace": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(requestGovernedCloudConsultationResponseTraceDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(requestGovernedCloudConsultationResponseTraceInputBytesMin),
+  "outputBytes": zod.int().min(requestGovernedCloudConsultationResponseTraceOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(requestGovernedCloudConsultationResponseTraceCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}),
+  "evidence": zod.object({
+  "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
+  "id": zod.int().optional(),
+  "eventId": zod.string().optional(),
+  "receiptHash": zod.string().optional(),
+  "governance": zod.enum(['LINKED', 'UNAVAILABLE', 'NOT_ATTEMPTED']),
+  "receiverAdmission": zod.literal("NOT_VERIFIED")
+})
+})
+
+
+/**
+ * Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+export const getLocalNetworkInventoryResponseCollectionDurationMsMin = 0;
+
+export const getLocalNetworkInventoryResponseVlansItemVlanIdMin = 0;
+export const getLocalNetworkInventoryResponseVlansItemVlanIdMax = 4094;
+
+
+
+export const GetLocalNetworkInventoryResponse = zod.object({
+  "capturedAt": zod.date(),
+  "platform": zod.string(),
+  "scope": zod.enum(['local-hub']),
+  "collectionDurationMs": zod.int().min(getLocalNetworkInventoryResponseCollectionDurationMsMin),
+  "interfaces": zod.array(zod.object({
+  "name": zod.string(),
+  "mac": zod.string().nullable(),
+  "addresses": zod.array(zod.object({
+  "address": zod.string(),
+  "netmask": zod.string(),
+  "cidr": zod.string().nullable(),
+  "family": zod.enum(['IPv4', 'IPv6']),
+  "internal": zod.boolean()
+}))
+})),
+  "vlans": zod.array(zod.object({
+  "name": zod.string(),
+  "vlanId": zod.int().min(getLocalNetworkInventoryResponseVlansItemVlanIdMin).max(getLocalNetworkInventoryResponseVlansItemVlanIdMax),
+  "parent": zod.string().nullable()
+})),
+  "routes": zod.array(zod.object({
+  "family": zod.enum(['IPv4', 'IPv6']),
+  "destination": zod.string(),
+  "gateway": zod.string().nullable(),
+  "interface": zod.string().nullable(),
+  "flags": zod.string().nullable(),
+  "table": zod.string().nullable(),
+  "type": zod.string().nullable()
+})),
+  "sources": zod.array(zod.object({
+  "id": zod.enum(['interfaces', 'vlans', 'routes-v4', 'routes-v6']),
+  "state": zod.enum(['available', 'unavailable']),
+  "source": zod.string(),
+  "detail": zod.string()
+})),
+  "truncated": zod.boolean()
+})
+
+
+/**
+ * Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+ * @summary Complete an independently approved native reader recovery
+ */
+export const RecoverSpiderClawObserverHeader = zod.object({
+  "X-SpiderClaw-Pairing": zod.enum(['jacob'])
+})
+
+export const recoverSpiderClawObserverBodyRequestIdRegExp = new RegExp('^[a-f0-9]{32}$');
+export const recoverSpiderClawObserverBodyHubIdRegExp = new RegExp('^[A-Za-z0-9._:-]{2,128}$');
+export const recoverSpiderClawObserverBodyApiMax = 256;
+
+export const recoverSpiderClawObserverBodyOldHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const recoverSpiderClawObserverBodyNewHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const recoverSpiderClawObserverBodyIssuanceIdRegExp = new RegExp('^[a-f0-9]{32}$');
+
+
+export const RecoverSpiderClawObserverBody = zod.object({
+  "requestId": zod.string().regex(recoverSpiderClawObserverBodyRequestIdRegExp),
+  "hubId": zod.string().regex(recoverSpiderClawObserverBodyHubIdRegExp),
+  "api": zod.string().max(recoverSpiderClawObserverBodyApiMax),
+  "oldHash": zod.string().regex(recoverSpiderClawObserverBodyOldHashRegExp),
+  "newHash": zod.string().regex(recoverSpiderClawObserverBodyNewHashRegExp),
+  "issuanceId": zod.string().regex(recoverSpiderClawObserverBodyIssuanceIdRegExp).optional().describe('Original-Hub retained initial issuance, required when the desktop has no old reader. Never evidence of delivery.')
+})
+
+export const RecoverSpiderClawObserverResponse = zod.object({
+  "kind": zod.enum(['recovered']),
+  "hubId": zod.string(),
+  "expiresAt": zod.string(),
+  "credentialType": zod.enum(['observation-reader'])
+})
+
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+export const GetJillReportingStatusResponse = zod.object({
+  "capturedAt": zod.string(),
+  "source": zod.literal("current-api-configuration"),
+  "approvedOrigins": zod.array(zod.string()),
+  "jacobProductionOrigin": zod.string(),
+  "receiverAdmission": zod.literal("NOT_VERIFIED"),
+  "audit": zod.object({
+  "authority": zod.string(),
+  "configured": zod.boolean(),
+  "qualification": zod.literal("NOT_VERIFIED"),
+  "historicalUnsignedRewritten": zod.literal(false)
+})
+})
+
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+export const GetJillNetworkCatalogResponse = zod.object({
+  "plans": zod.array(zod.object({
+  "id": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "title": zod.string(),
+  "focus": zod.string(),
+  "steps": zod.array(zod.string()),
+  "collect": zod.array(zod.string()),
+  "cautions": zod.array(zod.string()),
+  "destination": zod.string()
+})),
+  "deviceObserved": zod.literal(false)
+})
+
+
+/**
+ * No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const requestJillNetworkGuidanceBodyQuestionMax = 2000;
+
+
+
+export const RequestJillNetworkGuidanceBody = zod.object({
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "mode": zod.enum(['reference', 'local-model']),
+  "question": zod.string().min(1).max(requestJillNetworkGuidanceBodyQuestionMax).optional(),
+  "approvedNonCui": zod.literal(true).optional()
+})
+
+
+export const requestJillNetworkGuidanceResponseExecutionDurationMsMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionInputBytesMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionOutputBytesMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionInputTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionOutputTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionTotalTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionReasoningTokensMin = 0;
+
+export const requestJillNetworkGuidanceResponseExecutionCachedTokensMin = 0;
+
+
+
+export const RequestJillNetworkGuidanceResponse = zod.object({
+  "execution": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(requestJillNetworkGuidanceResponseExecutionDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(requestJillNetworkGuidanceResponseExecutionInputBytesMin),
+  "outputBytes": zod.int().min(requestJillNetworkGuidanceResponseExecutionOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(requestJillNetworkGuidanceResponseExecutionCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}).optional(),
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "answer": zod.string(),
+  "plan": zod.object({
+  "id": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "title": zod.string(),
+  "focus": zod.string(),
+  "steps": zod.array(zod.string()),
+  "collect": zod.array(zod.string()),
+  "cautions": zod.array(zod.string()),
+  "destination": zod.string()
+}),
+  "source": zod.enum(['reference-guide', 'local-model', 'cloud-model', 'synthetic-sandbox']),
+  "model": zod.string().nullable(),
+  "generatedAt": zod.string(),
+  "deviceObserved": zod.literal(false),
+  "changesExecuted": zod.literal(false),
+  "rawContentRetained": zod.literal(false).describe('Applies to the channel audit store, not independent local-model service logging or hosted provider processing.'),
+  "evidence": zod.union([zod.object({
+  "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
+  "id": zod.int().optional(),
+  "eventId": zod.string().optional(),
+  "receiptHash": zod.string().optional(),
+  "governance": zod.enum(['LINKED', 'UNAVAILABLE', 'NOT_ATTEMPTED']),
+  "receiverAdmission": zod.literal("NOT_VERIFIED")
+}),zod.null()])
+})
+
+
+/**
+ * Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const requestJillCloudNetworkGuidanceBodyQuestionMax = 2000;
+
+
+
+export const RequestJillCloudNetworkGuidanceBody = zod.object({
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "question": zod.string().min(1).max(requestJillCloudNetworkGuidanceBodyQuestionMax),
+  "approvedNonCui": zod.literal(true)
+})
+
+
+export const requestJillCloudNetworkGuidanceResponseExecutionDurationMsMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionInputBytesMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionOutputBytesMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionInputTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionOutputTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionTotalTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionReasoningTokensMin = 0;
+
+export const requestJillCloudNetworkGuidanceResponseExecutionCachedTokensMin = 0;
+
+
+
+export const RequestJillCloudNetworkGuidanceResponse = zod.object({
+  "execution": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionInputBytesMin),
+  "outputBytes": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(requestJillCloudNetworkGuidanceResponseExecutionCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}).optional(),
+  "topic": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "answer": zod.string(),
+  "plan": zod.object({
+  "id": zod.enum(['layer2', 'layer3', 'firewall', 'evidence', 'platform']),
+  "title": zod.string(),
+  "focus": zod.string(),
+  "steps": zod.array(zod.string()),
+  "collect": zod.array(zod.string()),
+  "cautions": zod.array(zod.string()),
+  "destination": zod.string()
+}),
+  "source": zod.enum(['reference-guide', 'local-model', 'cloud-model', 'synthetic-sandbox']),
+  "model": zod.string().nullable(),
+  "generatedAt": zod.string(),
+  "deviceObserved": zod.literal(false),
+  "changesExecuted": zod.literal(false),
+  "rawContentRetained": zod.literal(false).describe('Applies to the channel audit store, not independent local-model service logging or hosted provider processing.'),
+  "evidence": zod.union([zod.object({
+  "status": zod.enum(['RECORDED', 'UNAVAILABLE']),
+  "id": zod.int().optional(),
+  "eventId": zod.string().optional(),
+  "receiptHash": zod.string().optional(),
+  "governance": zod.enum(['LINKED', 'UNAVAILABLE', 'NOT_ATTEMPTED']),
+  "receiverAdmission": zod.literal("NOT_VERIFIED")
+}),zod.null()])
+})
+
+
+/**
+ * Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const CommandPrivateMeetingParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+
+export const commandPrivateMeetingBodyThreeRoomIdRegExp = new RegExp('^private-[0-9a-f-]{36}$');
+
+
+export const CommandPrivateMeetingBody = zod.union([zod.object({
+  "action": zod.enum(['members'])
+}),zod.object({
+  "action": zod.enum(['create']),
+  "peerMemberId": zod.int().min(1),
+  "nonCuiConfirmed": zod.literal(true)
+}),zod.object({
+  "action": zod.enum(['inspect', 'admit', 'revoke']),
+  "roomId": zod.string().regex(commandPrivateMeetingBodyThreeRoomIdRegExp)
+})])
+
+export const CommandPrivateMeetingResponse = zod.union([zod.object({
+  "members": zod.array(zod.object({
+  "memberId": zod.int(),
+  "email": zod.string()
+}))
+}),zod.object({
+  "roomId": zod.string(),
+  "workspace": zod.string(),
+  "expiresAt": zod.number(),
+  "canRevoke": zod.boolean(),
+  "cuiAllowed": zod.literal(false),
+  "participants": zod.array(zod.object({
+  "memberId": zod.int(),
+  "email": zod.string()
+}))
+}),zod.object({
+  "ticket": zod.string(),
+  "expiresAt": zod.number()
+}),zod.object({
+  "revoked": zod.literal(true)
+})])
+
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+export const getJacobCmmcWorkspacePathProjectIdMax = 2147483647;
+
+
+
+export const GetJacobCmmcWorkspaceParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(getJacobCmmcWorkspacePathProjectIdMax)
+})
+
+export const GetJacobCmmcWorkspaceResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * Strict command validation. Configure, propose topology, collect fixed projections, review or export. No arbitrary content, files, URLs, scan commands or CUI are accepted. Optimistic revision and idempotency keys prevent duplicate effects.
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const commandJacobCmmcWorkspacePathProjectIdMax = 2147483647;
+
+
+
+export const CommandJacobCmmcWorkspaceParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1).max(commandJacobCmmcWorkspacePathProjectIdMax)
+})
+
+export const commandJacobCmmcWorkspaceBodyRevisionMin = 0;
+
+
+
+export const CommandJacobCmmcWorkspaceBody = zod.object({
+  "operation": zod.enum(['configure', 'asset', 'flow', 'remove-asset', 'remove-flow', 'collect', 'review', 'export']),
+  "revision": zod.int().min(commandJacobCmmcWorkspaceBodyRevisionMin),
+  "requestId": zod.uuid(),
+  "classification": zod.enum(['synthetic', 'approved-non-cui']),
+  "destination": zod.enum(['project-store', 'approved-download'])
+})
+
+export const CommandJacobCmmcWorkspaceResponse = zod.record(zod.string(), zod.unknown())
+
+
+/**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const createSpiderclawRemoteChallengeBodyProofSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateSpiderclawRemoteChallengeBody = zod.object({
+  "proofSha256": zod.string().regex(createSpiderclawRemoteChallengeBodyProofSha256RegExp),
+  "consent": zod.enum(['remote-sanitized-observation-only-v1'])
+})
+
+export const createSpiderclawRemoteChallengeResponseChallengeRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const CreateSpiderclawRemoteChallengeResponse = zod.object({
+  "challenge": zod.string().regex(createSpiderclawRemoteChallengeResponseChallengeRegExp),
+  "expiresAt": zod.date(),
+  "api": zod.string(),
+  "hubId": zod.string()
+})
+
+
+export const redeemSpiderclawRemoteChallengeBodyChallengeRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+export const redeemSpiderclawRemoteChallengeBodyProofRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const RedeemSpiderclawRemoteChallengeBody = zod.object({
+  "challenge": zod.string().regex(redeemSpiderclawRemoteChallengeBodyChallengeRegExp),
+  "proof": zod.string().regex(redeemSpiderclawRemoteChallengeBodyProofRegExp)
+})
+
+export const redeemSpiderclawRemoteChallengeResponseCredentialRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const RedeemSpiderclawRemoteChallengeResponse = zod.object({
+  "credential": zod.string().regex(redeemSpiderclawRemoteChallengeResponseCredentialRegExp),
+  "credentialType": zod.enum(['remote-observation-reader-v1']),
+  "expiresAt": zod.date(),
+  "api": zod.string(),
+  "hubId": zod.string()
+})
+
+
+export const getSpiderclawRemoteObservationResponseObservationCheckedAtRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$');
+
+
+export const GetSpiderclawRemoteObservationResponse = zod.object({
+  "source": zod.enum(['spiderclaw']),
+  "signedReceipt": zod.literal(false),
+  "deviceScope": zod.enum(['approved-remote-hub-only']),
+  "api": zod.string(),
+  "hubId": zod.string(),
+  "maxAgeMs": zod.literal(60000),
+  "observation": zod.object({
+  "checkedAt": zod.string().regex(getSpiderclawRemoteObservationResponseObservationCheckedAtRegExp),
+  "status": zod.enum(['observed', 'failed', 'unknown', 'blocked']),
+  "signals": zod.object({
+  "dns": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "connection": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "tls": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "health": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked'])
+})
+}).nullable()
+})
+
+
+export const RevokeSpiderclawRemoteReaderResponse = zod.void()
+
+
+export const RevokeSpiderclawRemoteOwnerReadersResponse = zod.void()
+
+
+/**
+ * Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
+ * @summary Read the existing same-device Hub health snapshot without running probes
+ */
+export const getSpiderclawHubObservationResponseObservationCheckedAtRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$');
+
+
+export const GetSpiderclawHubObservationResponse = zod.object({
+  "source": zod.literal("spiderclaw"),
+  "signedReceipt": zod.literal(false),
+  "sourceDetail": zod.literal("existing-local-hub-health-service-probes"),
+  "deviceScope": zod.literal("same-device-hub-only"),
+  "maxAgeMs": zod.literal(60000),
+  "observation": zod.object({
+  "checkedAt": zod.string().regex(getSpiderclawHubObservationResponseObservationCheckedAtRegExp),
+  "status": zod.enum(['observed', 'failed', 'unknown', 'blocked']),
+  "signals": zod.object({
+  "dns": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "connection": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "tls": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked']),
+  "health": zod.enum(['passed', 'failed', 'unknown', 'not-applicable', 'not-checked'])
+})
+}).nullable()
+})
+
+
+export const GetWhiteLabelDocumentsResponse = zod.object({
+  "name": zod.string(),
+  "accent": zod.string(),
+  "nonCuiOnly": zod.boolean(),
+  "maxBytes": zod.int(),
+  "allowedExtensions": zod.array(zod.string()),
+  "me": zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['owner', 'contributor', 'reader']),
+  "status": zod.enum(['invited', 'active', 'revoked'])
+}),
+  "documents": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "size": zod.int(),
+  "sha256": zod.string(),
+  "status": zod.enum(['pending_upload', 'available', 'quarantined', 'deletion_pending', 'deleted']),
+  "createdAt": zod.string(),
+  "uploadedBy": zod.string(),
+  "canManage": zod.boolean(),
+  "grants": zod.array(zod.string()),
+  "grantExpirations": zod.record(zod.string(), zod.string()).optional(),
+  "returnFor": zod.string().optional()
+})),
+  "members": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['owner', 'contributor', 'reader']),
+  "status": zod.enum(['invited', 'active', 'revoked'])
+})),
+  "activity": zod.array(zod.object({
+  "id": zod.string(),
+  "at": zod.string(),
+  "actor": zod.string(),
+  "action": zod.string(),
+  "target": zod.string()
+})),
+  "notificationsConfigured": zod.boolean().optional(),
+  "notifications": zod.array(zod.object({
+  "id": zod.string(),
+  "memberId": zod.string(),
+  "documentId": zod.string().optional(),
+  "status": zod.enum(['queued', 'provider_accepted', 'failed']),
+  "attempts": zod.int(),
+  "createdAt": zod.string(),
+  "failure": zod.string().optional(),
+  "deliveryEvidence": zod.enum(['not_collected'])
+})).optional()
+})
+
+
+export const changeWhiteLabelDocumentsBodyNameMax = 160;
+
+export const changeWhiteLabelDocumentsBodyEmailMax = 254;
+
+
+
+export const ChangeWhiteLabelDocumentsBody = zod.object({
+  "action": zod.enum(['rename', 'delete', 'grant', 'revokeGrant', 'invite', 'revokeMember', 'branding', 'notify', 'retryNotification']),
+  "notificationId": zod.string().optional(),
+  "id": zod.string().optional(),
+  "memberId": zod.string().optional(),
+  "name": zod.string().max(changeWhiteLabelDocumentsBodyNameMax).optional(),
+  "email": zod.string().max(changeWhiteLabelDocumentsBodyEmailMax).optional(),
+  "role": zod.enum(['reader', 'contributor']).optional(),
+  "accent": zod.string().optional(),
+  "nonCuiAcknowledged": zod.boolean()
+})
+
+export const ChangeWhiteLabelDocumentsResponse = zod.object({
+  "status": zod.enum(['committed', 'available', 'quarantined', 'deletion_pending', 'deleted'])
+})
+
+
+export const requestWhiteLabelDocumentUploadBodyNameMax = 160;
+
+export const requestWhiteLabelDocumentUploadBodySizeMax = 10485760;
+
+export const requestWhiteLabelDocumentUploadBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const RequestWhiteLabelDocumentUploadBody = zod.object({
+  "name": zod.string().max(requestWhiteLabelDocumentUploadBodyNameMax),
+  "size": zod.int().min(1).max(requestWhiteLabelDocumentUploadBodySizeMax),
+  "sha256": zod.string().regex(requestWhiteLabelDocumentUploadBodySha256RegExp),
+  "nonCuiAcknowledged": zod.boolean(),
+  "returnFor": zod.string().optional()
+})
+
+export const RequestWhiteLabelDocumentUploadResponse = zod.object({
+  "id": zod.string(),
+  "uploadUrl": zod.string(),
+  "expiresAt": zod.string(),
+  "headers": zod.record(zod.string(), zod.string())
+})
+
+
+export const CompleteWhiteLabelDocumentUploadParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CompleteWhiteLabelDocumentUploadResponse = zod.object({
+  "status": zod.enum(['committed', 'available', 'quarantined', 'deletion_pending', 'deleted'])
+})
+
+
+export const DownloadWhiteLabelDocumentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DownloadWhiteLabelDocumentResponse = zod.unknown()
+
+
+export const GetCustomerDeploymentProfileParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const getCustomerDeploymentProfileResponseConfigurationOneProductsItemMax = 32;
+
+export const getCustomerDeploymentProfileResponseConfigurationOneProductsMax = 8;
+
+export const getCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax = 32;
+
+export const getCustomerDeploymentProfileResponseConfigurationOneTargetsMax = 5;
+
+
+
+export const GetCustomerDeploymentProfileResponse = zod.object({
+  "version": zod.literal(1),
+  "workspaceSlug": zod.string(),
+  "configuration": zod.union([zod.object({
+  "profileId": zod.enum(['nucleus', 'secure', 'nuclear', 'home']),
+  "products": zod.array(zod.string().max(getCustomerDeploymentProfileResponseConfigurationOneProductsItemMax)).min(1).max(getCustomerDeploymentProfileResponseConfigurationOneProductsMax),
+  "targets": zod.array(zod.string().max(getCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax)).min(1).max(getCustomerDeploymentProfileResponseConfigurationOneTargetsMax)
+}),zod.null()]),
+  "presets": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "products": zod.array(zod.string()),
+  "targets": zod.array(zod.string()),
+  "optionalProducts": zod.array(zod.string()),
+  "optionalTargets": zod.array(zod.string())
+})),
+  "productNames": zod.record(zod.string(), zod.string()),
+  "targetNames": zod.record(zod.string(), zod.string()),
+  "approved": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "entitled": zod.boolean(),
+  "canOpen": zod.boolean(),
+  "reason": zod.string(),
+  "installation": zod.string(),
+  "runtime": zod.string(),
+  "readiness": zod.string()
+}))
+})
+
+
+export const SaveCustomerDeploymentProfileParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const saveCustomerDeploymentProfileBodyProductsItemMax = 32;
+
+export const saveCustomerDeploymentProfileBodyProductsMax = 8;
+
+export const saveCustomerDeploymentProfileBodyTargetsItemMax = 32;
+
+export const saveCustomerDeploymentProfileBodyTargetsMax = 5;
+
+
+
+export const SaveCustomerDeploymentProfileBody = zod.object({
+  "profileId": zod.enum(['nucleus', 'secure', 'nuclear', 'home']),
+  "products": zod.array(zod.string().max(saveCustomerDeploymentProfileBodyProductsItemMax)).min(1).max(saveCustomerDeploymentProfileBodyProductsMax),
+  "targets": zod.array(zod.string().max(saveCustomerDeploymentProfileBodyTargetsItemMax)).min(1).max(saveCustomerDeploymentProfileBodyTargetsMax)
+})
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneProductsItemMax = 32;
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneProductsMax = 8;
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax = 32;
+
+export const saveCustomerDeploymentProfileResponseConfigurationOneTargetsMax = 5;
+
+
+
+export const SaveCustomerDeploymentProfileResponse = zod.object({
+  "version": zod.literal(1),
+  "workspaceSlug": zod.string(),
+  "configuration": zod.union([zod.object({
+  "profileId": zod.enum(['nucleus', 'secure', 'nuclear', 'home']),
+  "products": zod.array(zod.string().max(saveCustomerDeploymentProfileResponseConfigurationOneProductsItemMax)).min(1).max(saveCustomerDeploymentProfileResponseConfigurationOneProductsMax),
+  "targets": zod.array(zod.string().max(saveCustomerDeploymentProfileResponseConfigurationOneTargetsItemMax)).min(1).max(saveCustomerDeploymentProfileResponseConfigurationOneTargetsMax)
+}),zod.null()]),
+  "presets": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "description": zod.string(),
+  "products": zod.array(zod.string()),
+  "targets": zod.array(zod.string()),
+  "optionalProducts": zod.array(zod.string()),
+  "optionalTargets": zod.array(zod.string())
+})),
+  "productNames": zod.record(zod.string(), zod.string()),
+  "targetNames": zod.record(zod.string(), zod.string()),
+  "approved": zod.boolean(),
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "entitled": zod.boolean(),
+  "canOpen": zod.boolean(),
+  "reason": zod.string(),
+  "installation": zod.string(),
+  "runtime": zod.string(),
+  "readiness": zod.string()
+}))
+})
+
+
+export const GetCustomerCompressionIndexParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetCustomerCompressionIndexResponse = zod.object({
+  "target": zod.string(),
+  "maxBytes": zod.int(),
+  "retentionHours": zod.int(),
+  "modes": zod.object({
+  "data-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossy": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+})
+}),
+  "jobs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+}))
+})
+
+
+export const SubmitCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const submitCustomerCompressionJobBodyCrfRegExp = new RegExp('^(18|19|2[0-9]|3[0-4])$');
+
+
+export const SubmitCustomerCompressionJobBody = zod.object({
+  "file": zod.instanceof(File),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "requestId": zod.uuid(),
+  "custodyConfirmed": zod.enum(['true']),
+  "crf": zod.string().regex(submitCustomerCompressionJobBodyCrfRegExp).optional()
+})
+
+export const SubmitCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const ReadCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid()
+})
+
+export const ReadCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DeleteCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid()
+})
+
+export const DeleteCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const CancelCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid()
+})
+
+export const CancelCustomerCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DownloadCustomerCompressionJobParams = zod.object({
+  "slug": zod.coerce.string(),
+  "id": zod.uuid(),
+  "kind": zod.enum(['output', 'restored', 'receipt', 'decoder'])
+})
+
+export const DownloadCustomerCompressionJobResponse = zod.unknown()
+
+
+export const GetLocalCompressionIndexResponse = zod.object({
+  "target": zod.string(),
+  "maxBytes": zod.int(),
+  "retentionHours": zod.int(),
+  "modes": zod.object({
+  "data-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossless": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+}),
+  "video-lossy": zod.object({
+  "available": zod.boolean(),
+  "reason": zod.string().nullable()
+})
+}),
+  "jobs": zod.array(zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+}))
+})
+
+
+export const submitLocalCompressionJobBodyCrfRegExp = new RegExp('^(18|19|2[0-9]|3[0-4])$');
+
+
+export const SubmitLocalCompressionJobBody = zod.object({
+  "file": zod.instanceof(File),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "requestId": zod.uuid(),
+  "custodyConfirmed": zod.enum(['true']),
+  "crf": zod.string().regex(submitLocalCompressionJobBodyCrfRegExp).optional()
+})
+
+export const SubmitLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const ReadLocalCompressionJobParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ReadLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DeleteLocalCompressionJobParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const CancelLocalCompressionJobParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const CancelLocalCompressionJobResponse = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "mode": zod.enum(['data-lossless', 'video-lossless', 'video-lossy']),
+  "crf": zod.int().nullable(),
+  "state": zod.enum(['queued', 'running', 'succeeded', 'rejected', 'failed', 'cancelled', 'interrupted', 'deleted']),
+  "phase": zod.string(),
+  "createdAt": zod.date(),
+  "expiresAt": zod.date(),
+  "error": zod.string().nullable(),
+  "receipt": zod.union([zod.object({
+  "digest": zod.string(),
+  "result": zod.object({
+  "encoder": zod.string(),
+  "scope": zod.string(),
+  "inputBytes": zod.int(),
+  "outputBytes": zod.int(),
+  "decoderOverheadBytes": zod.int(),
+  "netSavingsBytes": zod.int(),
+  "netSavingsPercent": zod.number(),
+  "inputSha256": zod.string(),
+  "outputSha256": zod.string(),
+  "restoredSha256": zod.string().optional(),
+  "encodeMs": zod.number(),
+  "verifyMs": zod.number(),
+  "elapsedMs": zod.number(),
+  "nucleus": zod.string(),
+  "codebook": zod.null(),
+  "pcmVerdict": zod.string(),
+  "policyId": zod.string(),
+  "details": zod.record(zod.string(), zod.unknown()),
+  "baseline": zod.object({
+  "encoder": zod.string(),
+  "bytes": zod.int(),
+  "encodeMs": zod.number()
+})
+})
+}),zod.null()])
+})
+
+
+export const DownloadLocalCompressionJobParams = zod.object({
+  "id": zod.uuid(),
+  "kind": zod.enum(['output', 'restored', 'receipt', 'decoder'])
+})
+
+export const DownloadLocalCompressionJobResponse = zod.unknown()
+
+
+export const VerifyCustomerNucleusPayloadParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const verifyCustomerNucleusPayloadBodyTextMax = 16384;
+
+
+
+export const VerifyCustomerNucleusPayloadBody = zod.object({
+  "text": zod.string().min(1).max(verifyCustomerNucleusPayloadBodyTextMax)
+})
+
+export const VerifyCustomerNucleusPayloadResponse = zod.object({
+  "codec": zod.enum(['NC2']),
+  "originalBytes": zod.int(),
+  "compressedBytes": zod.int(),
+  "savingsPercent": zod.number(),
+  "sha256": zod.string()
+})
+
+
+export const GetWhiteLabelPilotWorkspaceResponse = zod.object({
+  "workspace": zod.object({
+  "slug": zod.string(),
+  "name": zod.string()
+}),
+  "hubAssigned": zod.boolean(),
+  "stage": zod.enum(['staging']),
+  "evidence": zod.array(zod.object({
+  "id": zod.string(),
+  "hubId": zod.string(),
+  "kind": zod.enum(['installation-observation', 'governance-observation']),
+  "outcome": zod.enum(['reported', 'incomplete']),
+  "observedAt": zod.string(),
+  "receivedAt": zod.string(),
+  "digest": zod.string(),
+  "verification": zod.enum(['hub-signature-at-ingest'])
+}))
+})
+
+
+export const submitWhiteLabelPilotEvidenceBodyIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodyWorkspaceRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodyHubIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodyKeyIdRegExp = new RegExp('^[a-zA-Z0-9_-]{1,80}$');
+export const submitWhiteLabelPilotEvidenceBodySignatureRegExp = new RegExp('^[a-zA-Z0-9_-]{86}$');
+
+
+export const SubmitWhiteLabelPilotEvidenceBody = zod.object({
+  "id": zod.string().regex(submitWhiteLabelPilotEvidenceBodyIdRegExp),
+  "workspace": zod.string().regex(submitWhiteLabelPilotEvidenceBodyWorkspaceRegExp),
+  "hubId": zod.string().regex(submitWhiteLabelPilotEvidenceBodyHubIdRegExp),
+  "keyId": zod.string().regex(submitWhiteLabelPilotEvidenceBodyKeyIdRegExp),
+  "kind": zod.enum(['installation-observation', 'governance-observation']),
+  "outcome": zod.enum(['reported', 'incomplete']),
+  "observedAt": zod.date(),
+  "signature": zod.string().regex(submitWhiteLabelPilotEvidenceBodySignatureRegExp)
+})
+
+export const SubmitWhiteLabelPilotEvidenceResponse = zod.void()
+
+
+export const GetWhiteLabelPilotSupportResponse = zod.unknown()
+
+
 export const ListAurCustodyResponse = zod.object({
   "snapshots": zod.array(zod.object({
   "id": zod.string(),
@@ -191,6 +1593,101 @@ export const GetAurVerificationBundleResponse = zod.object({
 }),
   "receipts": zod.array(zod.record(zod.string(), zod.unknown())),
   "events": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+
+/**
+ * Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+export const getAgentActivityFeedQueryHoursDefault = 24;
+export const getAgentActivityFeedQueryLimitDefault = 100;
+export const getAgentActivityFeedQueryLimitMax = 200;
+
+
+
+export const GetAgentActivityFeedQueryParams = zod.object({
+  "hours": zod.union([zod.literal(1),zod.literal(24),zod.literal(168),zod.literal(720)]).default(getAgentActivityFeedQueryHoursDefault),
+  "limit": zod.coerce.number().int().min(1).max(getAgentActivityFeedQueryLimitMax).default(getAgentActivityFeedQueryLimitDefault)
+})
+
+
+export const getAgentActivityFeedResponseEntriesItemExecutionDurationMsMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionInputBytesMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionOutputBytesMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionInputTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionOutputTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionTotalTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionReasoningTokensMin = 0;
+
+export const getAgentActivityFeedResponseEntriesItemExecutionCachedTokensMin = 0;
+
+
+
+export const GetAgentActivityFeedResponse = zod.object({
+  "checkedAt": zod.string(),
+  "scope": zod.string(),
+  "from": zod.string(),
+  "entries": zod.array(zod.object({
+  "execution": zod.object({
+  "schema": zod.enum(['gp.inference.execution.v1']),
+  "runId": zod.uuid(),
+  "attempt": zod.int().min(1),
+  "workflow": zod.string(),
+  "provider": zod.enum(['replit-openai']),
+  "requestedModel": zod.string(),
+  "resolvedModel": zod.string().nullable(),
+  "providerResponseId": zod.string().nullable(),
+  "providerRequestId": zod.string().nullable(),
+  "startedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "completedAt": zod.string().describe('Exact UTC ISO-8601 string retained in the inference receipt'),
+  "durationMs": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionDurationMsMin),
+  "providerInvoked": zod.boolean(),
+  "finishReason": zod.string().nullable(),
+  "inputBytes": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionInputBytesMin),
+  "outputBytes": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionOutputBytesMin),
+  "inputHash": zod.string().optional(),
+  "outputHash": zod.string().optional(),
+  "toolId": zod.string().nullish(),
+  "providerCreatedAt": zod.string().nullish(),
+  "inputTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionInputTokensMin).nullable(),
+  "outputTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionOutputTokensMin).nullable(),
+  "totalTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionTotalTokensMin).nullable(),
+  "reasoningTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionReasoningTokensMin).nullable(),
+  "cachedTokens": zod.int().min(getAgentActivityFeedResponseEntriesItemExecutionCachedTokensMin).nullable(),
+  "parametersJson": zod.string(),
+  "contextHash": zod.string().nullable(),
+  "approvedNonCui": zod.boolean(),
+  "errorCategory": zod.string().nullable(),
+  "httpStatus": zod.int().nullable()
+}).optional(),
+  "id": zod.string(),
+  "source": zod.enum(['api-request', 'inference']),
+  "agent": zod.enum(['Jacob', 'Jill', 'SpiderClaw']),
+  "occurredAt": zod.string().nullable(),
+  "recordedAt": zod.string().nullable(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "outcome": zod.enum(['response-recorded', 'output-recorded', 'denied', 'failed', 'unknown']),
+  "evidenceRef": zod.string(),
+  "verification": zod.enum(['not-checked']),
+  "durationMs": zod.int().nullable(),
+  "governanceLinked": zod.boolean()
+})),
+  "sources": zod.array(zod.object({
+  "id": zod.enum(['api-request', 'inference']),
+  "label": zod.string(),
+  "state": zod.enum(['available', 'unavailable']),
+  "detail": zod.string()
+})),
+  "hasMore": zod.boolean(),
+  "limitations": zod.array(zod.string())
 })
 
 
@@ -601,6 +2098,74 @@ export const VerifyOwnedAuditEvidenceChainResponse = zod.object({
 })
 
 
+export const GetNativeHubLogEvidenceResponse = zod.object({
+  "collectionAvailable": zod.boolean(),
+  "installationId": zod.string().nullable(),
+  "directory": zod.string().nullable(),
+  "quotaUsed": zod.int(),
+  "quotaLimit": zod.int(),
+  "sources": zod.array(zod.object({
+  "source": zod.enum(['api-server', 'guardian-qs', 'nucleus-encoder', 'nucleus-decoder', 'update-checker']),
+  "approved": zod.boolean()
+})),
+  "batches": zod.array(zod.object({
+  "id": zod.string(),
+  "installation_id": zod.string(),
+  "source": zod.string(),
+  "digest": zod.string(),
+  "evidence": zod.record(zod.string(), zod.unknown()),
+  "created_at": zod.string(),
+  "status": zod.enum(['received']),
+  "checksumVerified": zod.boolean(),
+  "signatureVerified": zod.literal(false)
+})),
+  "truncated": zod.boolean(),
+  "latestCollection": zod.record(zod.string(), zod.unknown()).nullable(),
+  "gaps": zod.array(zod.string())
+})
+
+
+export const ApproveNativeHubLogsBody = zod.object({
+  "source": zod.enum(['api-server', 'guardian-qs', 'nucleus-encoder', 'nucleus-decoder', 'update-checker']),
+  "approved": zod.boolean()
+})
+
+export const ApproveNativeHubLogsResponse = zod.object({
+  "collectionAvailable": zod.boolean(),
+  "installationId": zod.string().nullable(),
+  "directory": zod.string().nullable(),
+  "quotaUsed": zod.int(),
+  "quotaLimit": zod.int(),
+  "sources": zod.array(zod.object({
+  "source": zod.enum(['api-server', 'guardian-qs', 'nucleus-encoder', 'nucleus-decoder', 'update-checker']),
+  "approved": zod.boolean()
+})),
+  "batches": zod.array(zod.object({
+  "id": zod.string(),
+  "installation_id": zod.string(),
+  "source": zod.string(),
+  "digest": zod.string(),
+  "evidence": zod.record(zod.string(), zod.unknown()),
+  "created_at": zod.string(),
+  "status": zod.enum(['received']),
+  "checksumVerified": zod.boolean(),
+  "signatureVerified": zod.literal(false)
+})),
+  "truncated": zod.boolean(),
+  "latestCollection": zod.record(zod.string(), zod.unknown()).nullable(),
+  "gaps": zod.array(zod.string())
+})
+
+
+export const CollectNativeHubLogsResponse = zod.object({
+  "results": zod.array(zod.object({
+  "source": zod.string(),
+  "status": zod.string(),
+  "cursorAdvanced": zod.boolean()
+}))
+})
+
+
 export const GetAuditEvidenceClockResponse = zod.object({
   "current": zod.object({
   "status": zod.enum(['reported-synchronized', 'not-synchronized', 'unknown', 'unsupported']),
@@ -759,7 +2324,13 @@ export const ListAirUploadsResponse = zod.object({
   "sha256": zod.string(),
   "storageMode": zod.enum(['hub-local', 'hosted-private']),
   "createdAt": zod.string(),
-  "status": zod.enum(['retained-draft'])
+  "status": zod.enum(['retained-draft']),
+  "monitorId": zod.string().optional(),
+  "building": zod.string().optional(),
+  "location": zod.string().optional(),
+  "instrumentSerial": zod.string().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional()
 })),
   "hasMore": zod.boolean(),
   "storageMode": zod.enum(['hub-local', 'hosted-private'])
@@ -777,7 +2348,7 @@ export const createAirUploadBodyFilenameMax = 180;
 
 
 export const createAirUploadBodyFilenameRegExp = new RegExp('^[^/\\\\]+\\.([xX][lL][sS][xX])$');
-export const createAirUploadBodyBytesMax = 12000000;
+export const createAirUploadBodyBytesMax = 50000000;
 
 export const createAirUploadBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
 
@@ -841,7 +2412,13 @@ export const CompleteAirUploadResponse = zod.object({
   "sha256": zod.string(),
   "storageMode": zod.enum(['hub-local', 'hosted-private']),
   "createdAt": zod.string(),
-  "status": zod.enum(['retained-draft'])
+  "status": zod.enum(['retained-draft']),
+  "monitorId": zod.string().optional(),
+  "building": zod.string().optional(),
+  "location": zod.string().optional(),
+  "instrumentSerial": zod.string().optional(),
+  "startDate": zod.string().optional(),
+  "endDate": zod.string().optional()
 })
 
 
@@ -2638,6 +4215,168 @@ export const ListCalendlyMeetingsResponse = zod.object({
 })
 
 
+export const GetCustomerCommunicationsProjectsParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetCustomerCommunicationsProjectsResponse = zod.object({
+  "projects": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+})),
+  "ownedProjects": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+}))
+})
+
+
+export const BindCustomerCommunicationsProjectParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+
+
+
+export const BindCustomerCommunicationsProjectBody = zod.object({
+  "projectId": zod.int().min(1),
+  "nonCuiConfirmed": zod.boolean()
+})
+
+export const BindCustomerCommunicationsProjectResponse = zod.unknown()
+
+
+
+
+
+export const GetCustomerCommunicationsParams = zod.object({
+  "slug": zod.coerce.string(),
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const GetCustomerCommunicationsResponse = zod.object({
+  "classification": zod.enum(['NON_CUI']),
+  "role": zod.string(),
+  "email": zod.string(),
+  "days": zod.int(),
+  "domains": zod.array(zod.string()),
+  "recipients": zod.array(zod.object({
+  "email": zod.string(),
+  "approved": zod.boolean()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "author": zod.string(),
+  "recipient": zod.string(),
+  "channel": zod.enum(['messenger', 'email', 'video']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "status": zod.string(),
+  "digest": zod.string(),
+  "expiresAt": zod.string(),
+  "read": zod.boolean(),
+  "reviewedDigest": zod.string().optional(),
+  "offer": zod.string().optional(),
+  "answer": zod.string().optional(),
+  "providerResult": zod.string().optional()
+})),
+  "connected": zod.boolean(),
+  "audit": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "at": zod.string(),
+  "actorRef": zod.string().optional()
+})),
+  "limits": zod.array(zod.string())
+})
+
+
+
+
+
+export const ActCustomerCommunicationsParams = zod.object({
+  "slug": zod.coerce.string(),
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+export const actCustomerCommunicationsBodyIdMax = 80;
+
+export const actCustomerCommunicationsBodyEmailMax = 254;
+
+export const actCustomerCommunicationsBodyDaysMax = 90;
+
+export const actCustomerCommunicationsBodyDomainsItemMax = 253;
+
+export const actCustomerCommunicationsBodyDomainsMax = 20;
+
+export const actCustomerCommunicationsBodySubjectMax = 200;
+
+export const actCustomerCommunicationsBodyBodyMax = 16000;
+
+export const actCustomerCommunicationsBodyRecipientMax = 254;
+
+export const actCustomerCommunicationsBodyDigestMax = 64;
+
+export const actCustomerCommunicationsBodySdpMax = 32000;
+
+
+
+export const ActCustomerCommunicationsBody = zod.object({
+  "action": zod.enum(['recipient', 'policy', 'draft', 'review', 'send', 'read', 'delete', 'connect', 'disconnect', 'readback', 'signal', 'end']),
+  "id": zod.string().max(actCustomerCommunicationsBodyIdMax).optional(),
+  "email": zod.string().max(actCustomerCommunicationsBodyEmailMax).optional(),
+  "approved": zod.boolean().optional(),
+  "days": zod.int().min(1).max(actCustomerCommunicationsBodyDaysMax).optional(),
+  "domains": zod.array(zod.string().max(actCustomerCommunicationsBodyDomainsItemMax)).max(actCustomerCommunicationsBodyDomainsMax).optional(),
+  "channel": zod.enum(['messenger', 'email', 'video']).optional(),
+  "classification": zod.enum(['NON_CUI']).optional(),
+  "nonCuiConfirmed": zod.boolean().optional(),
+  "subject": zod.string().max(actCustomerCommunicationsBodySubjectMax).optional(),
+  "body": zod.string().max(actCustomerCommunicationsBodyBodyMax).optional(),
+  "recipient": zod.string().max(actCustomerCommunicationsBodyRecipientMax).optional(),
+  "digest": zod.string().max(actCustomerCommunicationsBodyDigestMax).optional(),
+  "authorized": zod.boolean().optional(),
+  "signalType": zod.enum(['offer', 'answer']).optional(),
+  "sdp": zod.string().max(actCustomerCommunicationsBodySdpMax).optional()
+})
+
+export const ActCustomerCommunicationsResponse = zod.object({
+  "classification": zod.enum(['NON_CUI']),
+  "role": zod.string(),
+  "email": zod.string(),
+  "days": zod.int(),
+  "domains": zod.array(zod.string()),
+  "recipients": zod.array(zod.object({
+  "email": zod.string(),
+  "approved": zod.boolean()
+})),
+  "messages": zod.array(zod.object({
+  "id": zod.string(),
+  "author": zod.string(),
+  "recipient": zod.string(),
+  "channel": zod.enum(['messenger', 'email', 'video']),
+  "subject": zod.string(),
+  "body": zod.string(),
+  "status": zod.string(),
+  "digest": zod.string(),
+  "expiresAt": zod.string(),
+  "read": zod.boolean(),
+  "reviewedDigest": zod.string().optional(),
+  "offer": zod.string().optional(),
+  "answer": zod.string().optional(),
+  "providerResult": zod.string().optional()
+})),
+  "connected": zod.boolean(),
+  "audit": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "at": zod.string(),
+  "actorRef": zod.string().optional()
+})),
+  "limits": zod.array(zod.string())
+})
+
+
 export const getPlatformSecureCommsEnrollmentsResponsePreparedCountMin = 0;
 
 
@@ -3884,6 +5623,77 @@ export const GetNetworkNucleusEvidenceResponse = zod.object({
   "previousArtifactSha256": zod.string().regex(getNetworkNucleusEvidenceResponseRecordPreviousArtifactSha256RegExp).optional()
 }),
   "report": zod.record(zod.string(), zod.unknown())
+})
+
+
+/**
+ * @summary Approve bounded retained network metadata for one local Jacob recipient
+ */
+export const ApproveNetworkJacobHandoffParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const approveNetworkJacobHandoffBodyPublicKeyMax = 1024;
+
+
+
+export const ApproveNetworkJacobHandoffBody = zod.object({
+  "approved": zod.literal(true),
+  "publicKey": zod.string().min(1).max(approveNetworkJacobHandoffBodyPublicKeyMax)
+})
+
+export const approveNetworkJacobHandoffResponsePayloadWorkspaceScopeRegExp = new RegExp('^[a-f0-9]{64}$');
+export const approveNetworkJacobHandoffResponsePayloadSummaryFindingsDefaultInterfaceMax = 32;
+
+export const approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMin = 0;
+export const approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMax = 8;
+
+
+
+export const ApproveNetworkJacobHandoffResponse = zod.object({
+  "handoffCode": zod.string(),
+  "fingerprint": zod.string(),
+  "payload": zod.object({
+  "schema": zod.enum(['spiderclaw-jacob-network-summary/1']),
+  "handoffId": zod.uuid(),
+  "workspaceScope": zod.string().regex(approveNetworkJacobHandoffResponsePayloadWorkspaceScopeRegExp),
+  "recipientFingerprint": zod.string(),
+  "approvalId": zod.uuid(),
+  "expiresAt": zod.date(),
+  "authority": zod.enum(['advisory-only']),
+  "summary": zod.object({
+  "source": zod.enum(['local-hub-retained-network-observation']),
+  "hubId": zod.string(),
+  "deviceScope": zod.string(),
+  "recordId": zod.uuid(),
+  "sourceDigest": zod.string(),
+  "observedAt": zod.date(),
+  "freshUntil": zod.date(),
+  "verification": zod.enum(['retained-bytes-verified; source-unsigned']),
+  "findings": zod.object({
+  "defaultRoute": zod.enum(['observed', 'unavailable']),
+  "defaultInterface": zod.string().max(approveNetworkJacobHandoffResponsePayloadSummaryFindingsDefaultInterfaceMax).nullable(),
+  "wiredInterfacesObserved": zod.int().min(approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMin).max(approveNetworkJacobHandoffResponsePayloadSummaryFindingsWiredInterfacesObservedMax).nullable()
+}),
+  "gaps": zod.array(zod.string())
+}).describe('Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity.')
+})
+})
+
+
+/**
+ * @summary Withdraw network-report recipient consent in the current workspace
+ */
+export const RevokeNetworkJacobHandoffParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RevokeNetworkJacobHandoffBody = zod.object({
+  "approved": zod.literal(true)
+})
+
+export const RevokeNetworkJacobHandoffResponse = zod.object({
+  "status": zod.enum(['revoked'])
 })
 
 
@@ -6649,6 +8459,33 @@ export const GetCrmAuditVerificationResponse = zod.object({
   "truncated": zod.boolean(),
   "cryptographicState": zod.enum(['unkeyed-sha256']),
   "note": zod.string()
+})
+
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+export const getJacobReleaseQueryDesktopReleaseMax = 100;
+
+
+
+export const GetJacobReleaseQueryParams = zod.object({
+  "desktopRelease": zod.coerce.string().max(getJacobReleaseQueryDesktopReleaseMax).optional()
+})
+
+export const GetJacobReleaseResponse = zod.object({
+  "schema": zod.string(),
+  "releaseId": zod.string(),
+  "protocolVersion": zod.int(),
+  "qualification": zod.enum(['candidate']),
+  "entryPath": zod.string(),
+  "compatibilityStatus": zod.enum(['unknown', 'incompatible', 'candidate', 'qualified']),
+  "components": zod.array(zod.object({
+  "id": zod.string(),
+  "kind": zod.string(),
+  "signing": zod.string(),
+  "delivery": zod.string()
+}))
 })
 
 
@@ -10246,6 +12083,48 @@ export const CheckOTComplyReadObservationResponse = zod.object({
   "providerReview": zod.literal("unknown"),
   "approval": zod.literal("unknown")
 })
+})
+
+
+/**
+ * Metadata only, not approval authority. Access and approver role are resolved on every request. Review the exact project proposal before deciding. Cursor is an exclusive proposal row ID, not a grant of access.
+ * @summary Page through active approval requests in currently accessible projects
+ */
+export const listGuardianGovernorAttentionQueryAfterDefault = 0;
+export const listGuardianGovernorAttentionQueryAfterMin = 0;
+
+export const listGuardianGovernorAttentionQueryLimitDefault = 20;
+export const listGuardianGovernorAttentionQueryLimitMax = 50;
+
+
+
+export const ListGuardianGovernorAttentionQueryParams = zod.object({
+  "after": zod.coerce.number().int().min(listGuardianGovernorAttentionQueryAfterMin).default(listGuardianGovernorAttentionQueryAfterDefault),
+  "limit": zod.coerce.number().int().min(1).max(listGuardianGovernorAttentionQueryLimitMax).default(listGuardianGovernorAttentionQueryLimitDefault)
+})
+
+export const listGuardianGovernorAttentionResponseItemsMax = 50;
+
+
+
+export const ListGuardianGovernorAttentionResponse = zod.object({
+  "ok": zod.boolean(),
+  "canApprove": zod.boolean(),
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "projectId": zod.int(),
+  "projectName": zod.string(),
+  "proposalId": zod.string(),
+  "agentId": zod.string(),
+  "toolId": zod.string(),
+  "action": zod.string(),
+  "payloadHash": zod.string(),
+  "policyDigest": zod.string(),
+  "policyVersion": zod.int(),
+  "leaseId": zod.string(),
+  "leaseExpiresAt": zod.date()
+})).max(listGuardianGovernorAttentionResponseItemsMax),
+  "nextCursor": zod.int().nullable()
 })
 
 

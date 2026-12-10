@@ -1,33 +1,29 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { platformSubject, sameFleetIdentity } from '../src/lib/pi-fleet-identity.mjs';
+import { fleetScopeKey } from '../src/lib/pi-fleet-identity.mjs';
 
-function token(sub) {
-  return `header.${Buffer.from(JSON.stringify({ source: 'platform', sub })).toString('base64url')}.signature`;
-}
-
-test('account switch rejects an in-flight response for the former owner, even under the same workspace slug', async () => {
-  let activeToken = token('owner-a');
-  let visible = null;
-  const requested = { token: activeToken, subject: platformSubject(activeToken) };
-  let complete;
-  const pending = new Promise((resolve) => { complete = resolve; });
-  const request = pending.then((fleet) => {
-    const current = { token: activeToken, subject: platformSubject(activeToken) };
-    if (sameFleetIdentity(requested, current)) visible = { identity: requested, fleet };
-  });
-
-  activeToken = token('owner-b'); // same WL slug; new authenticated account
-  visible = null;
-  assert.equal(sameFleetIdentity(requested, { token: activeToken, subject: platformSubject(activeToken) }), false);
-  complete({ nodes: [{ nodeId: 'private-owner-a-node' }] });
-  await request;
-  assert.equal(visible, null);
-  assert.equal(platformSubject(activeToken), 'platform:owner-b');
+test('cookie-only Clerk subjects need no decoded local token as a presentation key', () => {
+  assert.notEqual(fleetScopeKey('clerk', 'user_a', 'workspace', 'cloud', true),
+    fleetScopeKey('clerk', null, 'workspace', 'cloud', true));
 });
 
-test('missing or opaque auth identities cannot reuse signed fleet cache', () => {
-  assert.equal(platformSubject('opaque-cookie-only'), null);
-  assert.equal(sameFleetIdentity({ token: token('a'), subject: 'platform:a' }, { token: null, subject: null }), false);
-  assert.equal(sameFleetIdentity({ token: token('a'), subject: 'platform:a' }, { token: token('b'), subject: 'platform:b' }), false);
+test('all identity, workspace, source and loading transitions invalidate late reads', async () => {
+  const values = ['clerk', 'user_a', 'workspace', 'cloud', true];
+  const old = fleetScopeKey(...values);
+  for (const [index, replacement] of [[0, 'platform'], [1, 'user_b'], [1, null],
+    [2, 'other-workspace'], [3, 'hub-local'], [4, false]]) {
+    let current = old;
+    let visible = null;
+    let complete;
+    const request = new Promise(resolve => { complete = resolve; }).then(fleet => {
+      if (current === old) visible = fleet;
+    });
+    const next = [...values];
+    next[index] = replacement;
+    current = fleetScopeKey(...next);
+    assert.notEqual(current, old);
+    complete({ nodes: [{ nodeId: 'private-a' }] });
+    await request;
+    assert.equal(visible, null);
+  }
 });

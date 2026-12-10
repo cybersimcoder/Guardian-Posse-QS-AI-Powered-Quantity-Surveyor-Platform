@@ -65,11 +65,22 @@ export function useLocalHubSession(): LocalHubSession {
     const revision = ++generation.current;
     try {
       if (isLocalOperatorAccessEnabled()) {
-        // Login-free Hub computer: recover/renew the device session; never fall to sign-in.
+        // Login-free Hub computer: recover/renew the device session first; never fall to sign-in.
+        // Only after renewal succeeds, inspect /platform/setup-status so a fresh Hub guides first-admin setup.
         const operator = await ensureLocalOperatorSession(`${getApiBase()}/api`);
         if (!alive.current || revision !== generation.current) return;
+        const setupStatus = await localFetch(`${getApiBase()}/api/platform/setup-status`, {
+          credentials: "omit", cache: "no-store",
+        })
+          .then(async (res) => {
+            if (!res.ok) return null;
+            const data = await res.json();
+            return typeof data?.setupComplete === "boolean" ? data.setupComplete : null;
+          })
+          .catch(() => null);
+        if (!alive.current || revision !== generation.current) return;
         setUser(checkedUser(operator));
-        setSetupComplete(true);
+        setSetupComplete(setupStatus);
         setError(null);
         return;
       }

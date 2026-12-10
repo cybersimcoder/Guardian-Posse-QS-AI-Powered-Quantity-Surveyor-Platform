@@ -1,0 +1,149 @@
+@import "./_HubDirection.css";
+.jp-hub-bold {
+  --jp-teal:#087d78; --jp-teal-dark:#075b58; --jp-ink:#102f38; --jp-muted:#3e565c; --jp-paper:#f2f4ec;
+  color:#14343a;
+  background:linear-gradient(145deg,#f4f5ec 0%,#edf2e9 54%,#e0eee8 100%);
+}
+.jp-hub-bold :focus-visible { outline:3px solid #bb7e1c; outline-offset:3px; }
+.jp-hub-bold button,.jp-hub-bold a { transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease; }
+.jp-hub-bold .jp-hub-header { border-bottom:2px solid #c5d9d0; background:#f5f6ed; }
+.jp-hub-bold .jp-hub-header-inner { min-height:92px; }
+.jp-hub-bold .jp-hub-brand img { width:64px;height:64px; }
+.jp-hub-bold .jp-hub-brand strong { color:#123740;font-size:1.25rem; }
+.jp-hub-bold .jp-hub-brand span { color:#426064; }
+.jp-hub-bold .jp-hub-nav { gap:.45rem; }
+.jp-hub-bold .jp-hub-nav button { color:#294b50;font-size:.94rem; }
+.jp-hub-bold .jp-hub-nav button:hover,.jp-hub-bold .jp-hub-nav button[aria-current="page"] { background:#dcebe4;color:#075b58; }
+.jp-hub-bold .jp-hub-nav .hub-start { min-height:52px; margin-left:.4rem; padding-inline:1.25rem; background:#087d78; color:#fff; box-shadow:0 8px 18px #087d7830; }
+.jp-hub-bold .jp-hub-nav .hub-start:hover,.jp-hub-bold .jp-button-primary:hover { background:#075b58; transform:translateY(-2px); }
+.jp-hub-bold .jp-hub-hero { width:min(1400px,calc(100% - 72px)); grid-template-columns:minmax(0,1.18fr) minmax(360px,.82fr); min-height:690px; gap:2rem; padding:3.8rem 0 3.1rem; }
+.jp-hub-bold .jp-hub-hero::before { right:-8rem;top:2rem;width:min(59vw,720px);height:min(59vw,720px);background:radial-gradient(circle,#d0e6db 0%,#dcece322 62%,transparent 73%); }
+.jp-hub-bold .jp-bold-revision { display:inline-flex; margin:0 0 1.1rem; border:1px solid #a8c5b9; border-radius:999px; padding:.52rem .8rem; background:#e1eee6; color:#245f5b; font-size:.76rem; font-weight:800; letter-spacing:.045em; }
+.jp-hub-bold .jp-hub-kicker { margin-bottom:1.25rem; color:#135c5b; font-size:1rem; }
+.jp-hub-bold .jp-hub-kicker span { width:43px;height:3px;background:#c89536; }
+.jp-hub-bold h1 { max-width:820px; color:#102f38;font-size:clamp(3.7rem,7vw,6.6rem);font-weight:850;line-height:.91;letter-spacing:-.065em; }
+.jp-hub-bold h1 em { display:inline-block; margin-top:.1em; color:#087d78; }
+.jp-hub-bold .jp-hub-hero-desc { max-width:680px; margin-top:1.55rem; color:#344f55; font-size:1.19rem; line-height:1.58; }
+.jp-hub-bold .jp-hub-hero-meta { gap:.7rem 1rem;margin:1.2rem 0 1.45rem;color:#3a5559;font-size:.9rem; }
+.jp-hub-bold .jp-hub-hero-meta b { color:#105a58; }
+.jp-hub-bold .jp-hub-actions { gap:.8rem; }
+.jp-hub-bold .jp-hub-actions .jp-button { min-height:58px;padding:.9rem 1.25rem;border-radius:11px;font-size:1rem;font-weight:800; }
+.jp-hub-bold .jp-button-primary { background:#087d78;color:white;box-shadow:0 10px 22px #087d7830; }
+.jp-hub-bold .jp-button-quiet { border:1px solid #82a69b;background:#f5f6ef;color:#175753; }
+.jp-hub-bold .jp-button-quiet:hover { background:#e0eee7;border-color:#087d78;transform:translateY(-2px); }
+.jp-hub-bold .jp-hub-preview-note { margin:.75rem 0 0;color:#52686a;font-size:.78rem; }
+.jp-hub-bold .jp-hub-figure { min-height:590px;align-items:flex-end;overflow:visible;margin:0; }
+.jp-hub-bold .jp-hub-figure::before { content:"";position:absolute;inset:9% 0 3%;z-index:-2;border:1px solid #b5d0c3;border-radius:48% 48% 18px 18px;background:linear-gradient(155deg,#d8eae0,#e8eee3 72%); }
+.jp-hub-bold .jp-hub-figure::after { bottom:2.2rem;left:8%;width:84%;height:72px;background:#426d5c38; }
+.jp-hub-bold .jp-hub-figure-kicker { position:absolute;z-index:2;top:14%;left:6%;padding:.6rem .85rem;border-radius:999px;background:#f5f5eb;color:#075b58;font-size:.78rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 5px 18px #163c3220; }
+.jp-hub-bold .jp-hub-figure img { width:min(100%,450px);height:560px;max-height:560px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 22px 22px #183a3224); }
+.jp-hub-bold .jp-hub-figure-caption { right:-.65rem;bottom:2.25rem;max-width:246px;padding:1rem 1.1rem;border:1px solid #9cbdb0;border-radius:13px;background:#fbfcf6;color:#314d50;font-size:.87rem;box-shadow:0 12px 30px #183a321c; }
+.jp-hub-bold .jp-hub-figure-caption b { margin-bottom:.25rem;color:#08716c;font-size:1rem; }
+.jp-hub-bold .jp-hub-trust { border-color:#c2d4ca;background:#e5eee6; }
+.jp-hub-bold .jp-hub-trust-inner { min-height:134px; }
+.jp-hub-bold .jp-hub-trust-copy strong { color:#163c40;font-size:1.05rem; }
+.jp-hub-bold .jp-hub-trust-copy p { color:#405b5e;font-size:.91rem; }
+.jp-hub-bold .jp-hub-bfs { min-height:72px;gap:1rem;border-color:#b3c9bf;padding-left:2rem; }
+.jp-hub-bold .jp-hub-bfs img { width:190px;height:54px;object-fit:contain; }
+.jp-hub-bold .jp-hub-bfs span { color:#455e5e; }
+.jp-hub-bold .jp-preview-label { display:inline-block;padding:.28rem .55rem;border:1px solid #b18a3f;border-radius:5px;background:#f3ead3;color:#60491e;font-size:.66rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase; }
+.jp-hub-bold .jp-hub-cmmc { width:min(1400px,calc(100% - 72px));margin:3.5rem auto;padding:2.4rem 2.6rem;border:1px solid #b8cfc2;border-left:7px solid #c89536;border-radius:8px 22px 22px 8px;background:linear-gradient(110deg,#e0ece4,#eef1e6 72%,#f5edd8); }
+.jp-hub-bold .jp-hub-cmmc h2 { max-width:790px;color:#153d40;font-size:clamp(2rem,3.3vw,3.1rem);line-height:1.02;letter-spacing:-.05em; }
+.jp-hub-bold .jp-hub-cmmc p { color:#344f53;font-size:1.02rem; }
+.jp-hub-bold .jp-hub-cmmc-aside { border-color:#b4cbbf; }
+.jp-hub-bold .jp-hub-cmmc-aside strong { display:flex;align-items:center;gap:.5rem;color:#135a56;font-size:1.05rem; }
+.jp-hub-bold .jp-hub-next { padding:1.8rem 0 4rem; }
+.jp-hub-bold .jp-hub-next h2 { color:#15383c;font-size:clamp(2.3rem,4vw,3.4rem);letter-spacing:-.055em; }
+.jp-hub-bold .jp-hub-next-head p { color:#405b5e;font-size:1rem; }
+.jp-hub-bold .jp-hub-project { min-height:200px;padding:2rem;border:1px solid #b7cfc2;border-radius:16px;background:#f7f7ee;box-shadow:0 18px 36px #29483b12; }
+.jp-hub-bold .jp-hub-project h3 { display:flex;align-items:center;gap:.55rem;color:#153f40;font-size:1.45rem; }
+.jp-hub-bold .jp-hub-project h3 svg { color:#087d78; }
+.jp-hub-bold .jp-hub-project p { color:#40585a; }
+.jp-hub-bold .jp-hub-project-action { gap:1.1rem; }
+.jp-hub-bold .jp-hub-project-action small { color:#506869; }
+.jp-hub-bold .jp-hub-panel { display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#deebe2;color:#274b4d; }
+.jp-hub-bold .jp-hub-panel p { display:flex;align-items:baseline;gap:.45rem;line-height:1.6; }
+.jp-hub-bold .jp-hub-panel p svg { flex:none; }
+.jp-hub-bold .jp-hub-panel button { flex:none; }
+.jp-hub-bold-footer { display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.5rem max(28px,calc((100vw - 1320px)/2));border-top:1px solid #bfd2c7;color:#415b5d;font-size:.83rem;font-weight:700; }
+.jp-hub-bold-footer a { display:inline-flex;align-items:center;gap:.3rem;color:#075e5a;text-decoration:none; }
+.jp-hub-bold-footer a:hover { text-decoration:underline; }
+@media(max-width:900px) {
+  .jp-hub-bold .jp-hub-hero { width:calc(100% - 44px);grid-template-columns:minmax(0,1.1fr) minmax(280px,.8fr);min-height:620px; }
+  .jp-hub-bold .jp-hub-figure { min-height:490px; }
+  .jp-hub-bold .jp-hub-figure img { height:490px;max-height:490px; }
+  .jp-hub-bold h1 { font-size:clamp(3.3rem,8vw,5.2rem); }
+  .jp-hub-bold .jp-hub-trust-inner { gap:1rem; }
+  .jp-hub-bold .jp-hub-bfs { padding-left:1rem; }
+  .jp-hub-bold .jp-hub-bfs img { width:145px; }
+}
+@media(max-width:620px) {
+  .jp-hub-bold .hub-shell,.jp-hub-bold .jp-hub-hero,.jp-hub-bold .jp-hub-cmmc,.jp-hub-bold .jp-hub-panel { width:calc(100% - 32px); }
+  .jp-hub-bold .jp-hub-header-inner { min-height:74px; }
+  .jp-hub-bold .jp-hub-brand img { width:48px;height:48px; }
+  .jp-hub-bold .jp-hub-brand strong { font-size:1rem; }
+  .jp-hub-bold .jp-hub-brand span { max-width:150px;font-size:.59rem;letter-spacing:.055em; }
+  .jp-hub-bold .jp-hub-nav button:not(.hub-start) { display:none; }
+  .jp-hub-bold .jp-hub-nav .hub-start { min-height:48px;padding:.6rem .75rem;font-size:.83rem; }
+  .jp-hub-bold .jp-hub-hero { display:flex;flex-direction:column;align-items:stretch;gap:1.1rem;min-height:0;padding:1.5rem 0 2rem; }
+  .jp-hub-bold .jp-bold-revision { margin-bottom:.8rem;font-size:.66rem; }
+  .jp-hub-bold .jp-hub-kicker { align-items:flex-start;font-size:.8rem;line-height:1.45; }
+  .jp-hub-bold .jp-hub-kicker span { flex:none;margin-top:.55rem; }
+  .jp-hub-bold h1 { font-size:clamp(3.25rem,13.6vw,5.15rem);line-height:.91; }
+  .jp-hub-bold .jp-hub-hero-desc { margin-top:1rem;font-size:1rem;line-height:1.55; }
+  .jp-hub-bold .jp-hub-hero-meta { margin:.85rem 0 1.1rem;font-size:.78rem; }
+  .jp-hub-bold .jp-hub-actions { display:grid;grid-template-columns:1fr;gap:.6rem; }
+  .jp-hub-bold .jp-hub-actions .jp-button { min-height:54px;padding:.75rem 1rem;font-size:.94rem; }
+  .jp-hub-bold .jp-hub-preview-note { margin:.55rem 0 0; }
+  .jp-hub-bold .jp-hub-figure { order:2;align-self:center;width:100%;height:350px;min-height:350px;margin:.5rem 0 0; }
+  .jp-hub-bold .jp-hub-figure::before { inset:7% 6% 2%; }
+  .jp-hub-bold .jp-hub-figure img { width:auto;height:350px;max-height:350px; }
+  .jp-hub-bold .jp-hub-figure-kicker { top:11%;left:5%;font-size:.65rem; }
+  .jp-hub-bold .jp-hub-figure-caption { right:0;bottom:1rem;max-width:190px;padding:.7rem .8rem;font-size:.76rem; }
+  .jp-hub-bold .jp-hub-trust-inner { display:grid;grid-template-columns:1fr auto;gap:.65rem;padding:1rem 0; }
+  .jp-hub-bold .jp-hub-trust-copy:first-child { grid-column:1/-1; }
+  .jp-hub-bold .jp-hub-bfs { min-height:52px;border-left:0;padding-left:0; }
+  .jp-hub-bold .jp-hub-bfs img { width:132px;height:40px; }
+  .jp-hub-bold .jp-hub-trust-copy:last-child { max-width:160px; }
+  .jp-hub-bold .jp-hub-trust-copy p { font-size:.9rem; }
+  .jp-hub-bold .jp-hub-cmmc { margin:1.6rem auto;padding:1.25rem 1.1rem;border-left-width:5px; }
+  .jp-hub-bold .jp-hub-cmmc h2 { font-size:2rem; }
+  .jp-hub-bold .jp-hub-cmmc p { font-size:.92rem; }
+  .jp-hub-bold .jp-hub-next { padding:1rem 0 2rem; }
+  .jp-hub-bold .jp-hub-next h2 { font-size:2.5rem; }
+  .jp-hub-bold .jp-hub-next-head p { margin-top:.5rem;font-size:.9rem; }
+  .jp-hub-bold .jp-hub-project { grid-template-columns:1fr;padding:1.2rem; }
+  .jp-hub-bold .jp-hub-project-action { justify-content:flex-start;align-items:flex-start;flex-direction:column; }
+  .jp-hub-bold .jp-hub-panel { align-items:flex-start;flex-direction:column; }
+  .jp-hub-bold-footer { flex-wrap:wrap;padding:1.1rem 16px;font-size:.74rem; }
+}
+@media(max-width:350px) {
+  .jp-hub-bold .hub-shell,.jp-hub-bold .jp-hub-hero,.jp-hub-bold .jp-hub-cmmc,.jp-hub-bold .jp-hub-panel { width:calc(100% - 24px); }
+  .jp-hub-bold .jp-hub-header-inner { gap:.4rem; }
+  .jp-hub-bold .jp-hub-brand { gap:.4rem; }
+  .jp-hub-bold .jp-hub-brand img { width:42px;height:42px; }
+  .jp-hub-bold .jp-hub-brand strong { font-size:.89rem; }
+  .jp-hub-bold .jp-hub-brand span { max-width:118px;font-size:.53rem; }
+  .jp-hub-bold .jp-hub-nav .hub-start { gap:.25rem;padding:.5rem .55rem;font-size:.72rem; }
+  .jp-hub-bold .jp-bold-revision { max-width:100%;font-size:.59rem; }
+  .jp-hub-bold h1 { font-size:3.05rem; }
+  .jp-hub-bold .jp-hub-hero-meta { gap:.5rem;font-size:.71rem; }
+  .jp-hub-bold .jp-hub-figure { height:310px;min-height:310px; }
+  .jp-hub-bold .jp-hub-figure img { height:310px;max-height:310px; }
+  .jp-hub-bold .jp-hub-figure-caption { max-width:165px;font-size:.7rem; }
+  .jp-hub-bold .jp-hub-bfs img { width:104px; }
+  .jp-hub-bold .jp-hub-trust-copy:last-child { max-width:130px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .jp-hub-bold button,.jp-hub-bold a { transition:none; }
+  .jp-hub-bold button:hover,.jp-hub-bold a:hover { transform:none; }
+}
+.jp-hub-bold .jp-hub-panel p { display:block; overflow-wrap:anywhere; }
+.jp-hub-bold .jp-hub-panel p svg { display:inline; margin-right:.5rem; }
+.jp-hub-bold .jp-hub-bfs img { width:110px; height:auto; }
+.jp-hub-bold .jp-hub-preview-note { font-size:.9rem; }
+@media(max-width:620px) {
+  .jp-hub-bold .jp-hub-trust-inner { grid-template-columns:1fr; }
+  .jp-hub-bold .jp-hub-trust-copy:last-child { max-width:none; }
+  .jp-hub-bold .jp-hub-bfs img { width:100px; height:auto; }
+}

@@ -19,6 +19,10 @@ Require `CONFIGURATION_PRESENT_NOT_ALPHA_ACCEPTANCE`. The report must retain
 Missing keys, an unknown/network signer in the local-only profile, unsupported
 MAC settings, invalid historical key rings, shared key families and session-key
 reuse are blockers. No key is generated, rotated, printed or transmitted.
+Family separation includes current and retired verify-only keys: a different
+key ID does not make reused material independent. Historical aliases within
+one family are retained; detected cross-family reuse requires custodian review,
+not automatic rotation or removal of historical verification material.
 
 The API event-chain key, AUR receipt key, Nucleus Hub-chain key and existing
 Pi Ed25519 identities have different responsibilities. Preserve original keys,

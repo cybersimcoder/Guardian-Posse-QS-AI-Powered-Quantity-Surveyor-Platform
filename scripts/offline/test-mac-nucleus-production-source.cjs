@@ -60,7 +60,7 @@ test("real pnpm resolves an API-only compiler CLI without a root binary or enabl
 });
 test("Sovereign release includes the customer legal frontend before inventory generation", () => {
   const pkg = JSON.parse(read("package.json")), script = pkg.scripts["build:sovereign-release"];
-  const frontend = "pnpm --filter @workspace/guardian-qs run build";
+  const frontend = "BASE_PATH=/ pnpm --fail-if-no-match --filter @workspace/guardian-qs run build";
   assert.ok(script.includes(frontend)); assert.ok(script.indexOf(frontend) < script.indexOf("pnpm run sovereign:integrity"));
   assert.ok(pkg.scripts["test:mac-nucleus-build"].includes("test-mac-nucleus-production-source.cjs"));
   assert.ok(pkg.scripts["test:mac-nucleus-build"].includes("test-mac-nucleus-postbuild-readonly.cjs"));

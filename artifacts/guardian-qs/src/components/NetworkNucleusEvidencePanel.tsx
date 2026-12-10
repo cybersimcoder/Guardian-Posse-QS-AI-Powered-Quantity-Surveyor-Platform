@@ -10,6 +10,7 @@ import { apiHeaders, getApiBase, getStoredToken } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { NucleusSessionRecovery } from "./NucleusSessionRecovery";
 import { ScopedActionDialog } from "./ScopedActionDialog";
+import { NetworkJacobHandoff } from "./NetworkJacobHandoff";
 
 const req = () => ({ credentials: "omit" as const, headers: apiHeaders() });
 // Private session epoch: increments when the stored bearer changes. The token itself never enters a key.
@@ -81,6 +82,7 @@ function Row({ r, onRestart }: { r: NetworkNucleusRecord; onRestart?: (record: N
       {r.previousRecordId && <p>New capture linked to retained record {r.previousRecordId}. Its previous receipt was not reopened.</p>}
       {msg && <p role="alert" className="text-amber-400">{msg}</p>}
       {view != null && <pre className="max-h-64 overflow-auto rounded bg-muted/30 p-2 text-[10px]">{JSON.stringify(view, null, 2)}</pre>}
+      <NetworkJacobHandoff recordId={r.id} />
     </li>
   );
 }

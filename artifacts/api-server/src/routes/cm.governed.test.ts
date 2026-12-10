@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
+vi.mock("@workspace/admin-emails", () => ({
+  isAdminEmail: (email: string) => email === "admin@example.invalid",
+}));
 
 const mocks = vi.hoisted(() => ({
   select: vi.fn(),
@@ -12,6 +15,8 @@ vi.mock("@workspace/db", () => ({
   pool: { query: vi.fn(async () => ({ rows: [] })) },
 }));
 vi.mock("../middleware/security.js", () => ({
+  verifyPlatformToken: () => null,
+  localOperatorTokenRequestAllowed: () => false,
   // HTTP harness authentication boundary: production's requireAuth sets these
   // verified server-side fields from a bearer JWT; tests use fixed identities
   // without placing an email in any governance payload.

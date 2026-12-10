@@ -11,13 +11,16 @@ describe("Sovereign Desktop Agent product bridge", () => {
     render(<SovereignDesktopAgent />);
 
     const content = document.body.textContent ?? "";
-    expect(content).toContain("PRODUCTION CAPABILITY MAP");
-    expect(content).toContain("CORE SERVICES OPERATIONAL");
-    expect(content).toContain("DESKTOP DISTRIBUTION · CONTROLLED RELEASE");
+    expect(content).toContain("CAPABILITY MAP");
+    expect(content).toContain("NATIVE SOURCE IMPLEMENTED");
+    expect(content).toContain("PHYSICAL ACCEPTANCE NOT VERIFIED HERE");
     expect(content).toContain("Why two views beat one");
     expect(content).toContain("Cloud Hub — Outside View");
     expect(content).toContain("Desktop Agent — Inside View");
-    expect(content).toContain("Combined — Complete Picture");
+    expect(content).toContain("SpiderClaw — Separate Evidence");
+    expect(content).toContain("No cloud fallback");
+    expect(content).toContain("No verified Microsoft Graph connector");
+    expect(content).not.toContain("Every action CRTA-attested");
   });
 
   it("links back to installation and into the Guardian Hub", () => {

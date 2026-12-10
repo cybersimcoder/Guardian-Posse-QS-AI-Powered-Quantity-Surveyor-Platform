@@ -3,6 +3,21 @@ name: Mac Nucleus Keychain recovery
 description: Physical Mac observation about existing field identities and a non-rotating recovery boundary.
 ---
 
+Before proposing another signing inventory, reconcile the retained Mac command
+results, Keychain correspondence, controlled restart and receiver verification
+observations below. Absence from the cloud project's secret store does not
+establish absence on the Mac or invalidate already witnessed bounded results.
+
+**Why:** The operator explicitly requested continuing from commands already
+issued and their results, rather than starting over after a cloud-secret-only
+review overlooked prior Mac signing and receiver evidence.
+
+**How to apply:** Separate commands delivered, operator-returned observations,
+independent receiver checks and still-open acceptance gates. Do not repeat
+completed preparation, key inspection or restart merely because a new alpha
+handoff has not yet returned a report. Never infer that retained historical
+success proves fresh health or a different signing family's qualification.
+
 On the user's physical Apple Silicon Mac, a read-only diagnostic reported MATCH
 for both encoder and decoder: the existing Keychain values, interpreted as PEM
 or strict hex-encoded PEM, derived the public keys in their respective enrollment

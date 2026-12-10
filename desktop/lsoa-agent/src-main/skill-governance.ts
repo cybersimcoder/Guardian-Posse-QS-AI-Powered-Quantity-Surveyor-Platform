@@ -3,12 +3,10 @@ import fs from "node:fs/promises";
 import { constants } from "node:fs";
 import path from "node:path";
 import { isLocalTag, normalizeDigest, type ModelScope } from "./local-model";
-import { projectChatReceipt, type ChatReceiptContext, type ChatReceiptProjection, type CompletedChat } from "./receipt-recovery";
 
 export const LOCAL_MODEL_ACTION = "model.select-local";
 export const APPROVAL_WINDOW_MS = 120_000;
 export type ApprovalRequest = { inputHash: string; byteCount: number; actionId: string; scope?: ModelScope; connectorReview?: string };
-
 const CONNECTOR_SKILLS = ["connector.configure", "connector.zapier.send", "connector.mcp.discover", "connector.mcp.read"];
 
 export const sha256 = (value: string | Buffer) => crypto.createHash("sha256").update(value).digest("hex");
@@ -37,7 +35,6 @@ export const SKILLS = [
   { id: "nucleus.stage", risk: "source-custody", replayMode: "verify-only" },
   { id: "nucleus.execute", risk: "approved-execution", replayMode: "verify-only" },
   { id: "model.training", risk: "approved-execution", replayMode: "verify-only" },
-  { id: "automation.dry-run", risk: "local-planning", replayMode: "verify-only" },
   { id: "agent.configuration", risk: "configuration", replayMode: "verify-only" },
   { id: "agent.connection", risk: "connection", replayMode: "verify-only" },
   { id: "agent.enrollment", risk: "credential-bound", replayMode: "verify-only" },
@@ -221,18 +218,6 @@ export class SkillGovernance {
     const completed = rows.find(r => r.actionId === id && r.phase === "completed" && r.chainHash === chainHash);
     return !!admitted && !!completed && admitted.meta?.instructionHash === instructionHash && completed.meta?.responseHash === responseHash;
   }
-  async completedChatReceipts(): Promise<CompletedChat[]> {
-    // records() verifies the entire keyed chain and its separately stored head.
-    // Do not use the UI's last-100-event projection for restart recovery.
-    const rows = await this.records();
-    return rows.filter(row => row.skillId === "local.chat" && row.phase === "completed").map(row => {
-      const projection = row.meta?.receiptProjection as ChatReceiptProjection | undefined;
-      const admission = rows.find(entry => entry.actionId === row.actionId && entry.phase === "admitted");
-      if (projection && (projection.instructionHash !== admission?.meta?.instructionHash ||
-        projection.resultHash !== row.meta?.responseHash)) throw new Error("Receipt recovery binding failed.");
-      return { actionId: row.actionId, chainHash: row.chainHash, timestamp: row.timestamp, projection };
-    });
-  }
   async setPaused(paused: boolean) {
     if (typeof paused !== "boolean") throw new Error("Pause must be boolean.");
     await this.control("paused", { value: paused });
@@ -340,11 +325,9 @@ export class SkillGovernance {
   }
   async run<T>(id: string, input: unknown, effect: (context: { actionId: string; signal: AbortSignal; assertAuthority: () => void }) => Promise<T>,
      options: { observe?: boolean; forbidRetention?: boolean; configuredMetadata?: boolean;
-       chatReceipt?: ChatReceiptContext;
        connector?: { review: string; current: () => boolean; outcome?: (value: T) => Record<string, unknown> } } = {}): Promise<{ value: T; event: Event }> {
     const skill = SKILLS.find(s => s.id === id);
     if (!skill || id === LOCAL_MODEL_ACTION) throw new Error("Unregistered skill cannot execute through this path.");
-    if (options.chatReceipt && id !== "local.chat") throw new Error("Receipt recovery context is restricted to local chat.");
     if (CONNECTOR_SKILLS.includes(id) !== !!options.connector) throw new Error("Exact native connector review is required.");
     if (options.observe && skill.risk !== "read-only") throw new Error("Standing observation authority is read-only.");
     if (options.configuredMetadata && !["receipt.relay", "agent.heartbeat"].includes(id)) throw new Error("Configured metadata authority cannot run other skills.");
@@ -411,9 +394,6 @@ export class SkillGovernance {
         }
       } });
       const resultHash = sha256(bytes(value));
-      const receiptProjection = options.chatReceipt
-        ? projectChatReceipt(options.chatReceipt, frozen.instruction, value as Parameters<typeof projectChatReceipt>[2])
-        : undefined;
       let custodyAvailable = retained;
       if (retained) {
         await this.custody(async () => {
@@ -427,7 +407,6 @@ export class SkillGovernance {
       }
       const event = await this.append({ ...common, phase: controller.signal.aborted ? "interrupted" : "completed", resultHash, retained: custodyAvailable,
          ...(custodyAvailable ? { expiresAt } : {}), meta: { ...chatMeta, effectsMayHaveOccurred: controller.signal.aborted,
-           ...(receiptProjection ? { receiptProjection } : {}),
            ...(options.connector?.outcome ? { connectorOutcome: options.connector.outcome(value) } : {}),
           ...(id === "local.chat" && typeof (value as any)?.response === "string" ? { responseHash: sha256((value as any).response) } : {}) } });
       terminalWritten = true;

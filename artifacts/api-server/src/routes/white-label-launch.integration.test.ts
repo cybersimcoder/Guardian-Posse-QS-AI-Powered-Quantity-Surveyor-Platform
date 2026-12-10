@@ -151,6 +151,55 @@ withDisposableDb("white-label self-service launch with real PostgreSQL", () => {
     expect(rows.rows[0]).toMatchObject({ actor_email: `${owner}@example.invalid`, details: receipt.details });
     expect((await call(path, owner, "POST", { note: "界".repeat(2000) })).status).toBe(201);
   });
+  it("binds deployment approval to the saved scope and enforces selected licenses on direct operations", async () => {
+    const scoped = `${prefix}-profile`;
+    const root = `/white-label-customers/${scoped}`;
+    const path = `${root}/deployment-profile`;
+    const nucleus = { profileId: "nucleus", products: ["nucleus"], targets: ["data-center"] };
+    const home = { profileId: "home", products: ["home-monitoring"], targets: ["pi-1", "computer"] };
+    const run = (actor: string | null = owner, text = "Compression fidelity. ".repeat(64)) => call(`${path}/nucleus`, actor, "POST", { text });
+    expect((await call("/white-label-customers/self-service", owner, "POST", { ...brand, slug: scoped })).status).toBe(201);
+    expect((await call(path, null)).status).toBe(401);
+    expect((await call(path, other)).status).toBe(403);
+    expect((await call(path, owner, "PATCH", { ...nucleus, licensedModules: ["nucleus"] })).status).toBe(400);
+    expect((await call(path, owner, "PATCH", { ...home, targets: [...home.targets, "pi-2"] })).status).toBe(400);
+    expect((await call(path, other, "PATCH", nucleus)).status).toBe(403);
+    const saved = await call(path, owner, "PATCH", nucleus);
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ configuration: nucleus, approved: false,
+      products: [{ id: "nucleus", entitled: false, canOpen: false }] });
+    expect((await call(`${root}/communications`)).status).toBe(403);
+    expect((await run()).status).toBe(403);
+    const reload = async () => (await call(`${root}/workspace`)).json();
+    expect((await reload()).deployment.configuration).toEqual(nucleus);
+    expect((await call(`${root}/launch`, owner, "POST", { confirmLaunch: true })).status).toBe(409);
+    const originalDigest = (await reload()).currentConfigurationDigest;
+    expect((await call(`${root}/launch`, owner, "POST", { confirmLaunch: true, configurationDigest: originalDigest })).status).toBe(200);
+    expect((await run()).status).toBe(403);
+    await pool.query("UPDATE white_label_partners SET licensed_modules=$2::jsonb WHERE slug=$1",
+      [scoped, JSON.stringify(["nucleus", "communications"])]);
+    expect((await run()).status).toBe(403);
+    const entitledDigest = (await reload()).currentConfigurationDigest;
+    expect((await call(`${root}/launch`, owner, "POST", { confirmLaunch: true, configurationDigest: entitledDigest })).status).toBe(200);
+    expect((await run(other)).status).toBe(403);
+    expect((await call(`${root}/communications`)).status).toBe(403);
+    const result = await run();
+    expect(result.status).toBe(200);
+    const measurement = await result.json();
+    expect(measurement).toMatchObject({ codec: "NC2", sha256: createHash("sha256").update("Compression fidelity. ".repeat(64)).digest("hex") });
+    expect(measurement.compressedBytes).toBeLessThan(measurement.originalBytes);
+    const raw = await run(owner, "é");
+    expect(raw.status).toBe(200);
+    expect(await raw.json()).toMatchObject({ originalBytes: 2, compressedBytes: 2, savingsPercent: 0 });
+    expect((await call(path, owner, "PATCH", home)).status).toBe(200);
+    expect((await run()).status).toBe(403);
+    expect((await call(`${root}/launch`, owner, "POST", { confirmLaunch: true, configurationDigest: entitledDigest })).status).toBe(409);
+    const current = await reload();
+    expect(current.deployment).toMatchObject({ approved: false, configuration: { ...home, targets: ["computer", "pi-1"] } });
+    expect(current.governance.filter((e: { action: string }) => e.action === "workspace_launch_approved")).toHaveLength(2);
+    expect((await call(`${root}/launch`, owner, "POST", { confirmLaunch: true, configurationDigest: current.currentConfigurationDigest })).status).toBe(200);
+    expect((await run()).status).toBe(403);
+  });
   it("fails closed after membership is disabled and preserves prior governance records", async () => {
     await pool.query("UPDATE white_label_workspace_members SET status='disabled' WHERE partner_slug=$1 AND clerk_user_id=$2", [slug, owner]);
     expect((await call(`/white-label-customers/${slug}/launch`, owner, "POST", { confirmLaunch: true })).status).toBe(403);

@@ -1,0 +1,118 @@
+@import "./_direction-shared.css";
+.jp-desktop {
+  --desk-bg:#15211f; --desk-panel:#1c2b28; --desk-panel2:#22332f; --desk-line:#3b514a; --desk-text:#edf1e8;
+  --desk-muted:#b3c0b7; --desk-teal:#75c7b8; --desk-gold:#e3b85b;
+  min-height:100dvh; color:var(--desk-text); background:
+    radial-gradient(ellipse at 90% -8%,rgba(67,116,99,.22),transparent 36%),
+    linear-gradient(140deg,#111a19,#172320 55%,#1c2925);
+}
+.jp-desktop .jp-eyebrow { color:#a5d8cb; }
+.jp-desktop .jp-preview-label { background:rgba(227,184,91,.12); border-color:rgba(227,184,91,.4); color:#f2d99f; }
+.jp-desktop .jp-preview-label::before { background:var(--desk-gold); }
+.jp-desktop .desktop-shell { width:min(1480px,calc(100% - 48px)); margin:0 auto; padding-bottom:4rem; }
+.jp-desktop-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.25rem 0 1rem; border-bottom:1px solid rgba(177,205,189,.16); }
+.jp-desktop-brand { display:flex; align-items:center; gap:1rem; min-width:0; }
+.jp-desktop-brand img { width:56px; height:82px; object-fit:contain; object-position:center; }
+.jp-desktop-brand p { margin:0 0 .25rem; color:#a3cfc1; font:750 .71rem/1.3 ui-monospace,monospace; letter-spacing:.15em; }
+.jp-desktop-brand h1 { margin:0; font-size:1.8rem; font-weight:750; letter-spacing:-.04em; }
+.jp-desktop-header-actions { display:flex; align-items:center; gap:.65rem; }
+.jp-desktop-header-actions button { min-height:44px; }
+.jp-desktop .jp-button-quiet { border-color:#52665d; color:#e3e9df; }
+.jp-desktop .jp-button-quiet:hover { background:#263d37; }
+.jp-desktop .jp-button-primary { background:#377f73; color:white; }
+.jp-desktop .jp-button-primary:hover { background:#428f81; }
+.jp-desktop-intro { display:grid; grid-template-columns:1fr auto; align-items:end; gap:2rem; padding:1.55rem 0 1.25rem; }
+.jp-desktop-intro h2 { margin:0; font-size:clamp(1.65rem,3vw,2.25rem); letter-spacing:-.045em; }
+.jp-desktop-intro p { max-width:760px; margin:.55rem 0 0; color:#c1ccc2; font-size:1rem; line-height:1.6; }
+.jp-desktop-intro-note { max-width:320px; padding:.8rem 1rem; border:1px solid rgba(227,184,91,.28); border-radius:11px; background:rgba(227,184,91,.07); color:#e4d7b6; font-size:.84rem; line-height:1.5; }
+.jp-desktop-status { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin:.4rem 0 1.15rem; }
+.jp-desktop-status-card { display:flex; align-items:flex-start; gap:.8rem; min-height:104px; padding:1rem 1.1rem; border:1px solid var(--desk-line); border-radius:13px; background:rgba(30,45,41,.86); }
+.jp-desktop-status-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 auto; border-radius:11px; background:#2d4540; color:#9ed2c3; }
+.jp-desktop-status-card strong { display:block; margin:.05rem 0 .3rem; font-size:.99rem; }
+.jp-desktop-status-card p { margin:0; color:#bdc9bf; font-size:.87rem; line-height:1.45; }
+.jp-desktop-workspace { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(330px,.78fr); gap:1rem; align-items:start; }
+.jp-desktop-panel { border:1px solid var(--desk-line); border-radius:15px; background:linear-gradient(145deg,rgba(31,47,43,.98),rgba(26,40,37,.98)); box-shadow:0 18px 40px rgba(3,10,8,.13); }
+.jp-desktop-chat { overflow:hidden; }
+.jp-desktop-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.25rem 1.35rem; border-bottom:1px solid rgba(178,203,185,.14); }
+.jp-desktop-panel-heading h3 { margin:0; font-size:1.22rem; letter-spacing:-.035em; }
+.jp-desktop-panel-heading .jp-eyebrow { margin:0 0 .34rem; }
+.jp-desktop-chip { display:inline-flex; align-items:center; gap:.45rem; border:1px solid #557067; border-radius:999px; padding:.45rem .72rem; color:#d6e3d7; font-size:.8rem; font-weight:700; }
+.jp-desktop-chat-body { min-height:365px; display:grid; grid-template-columns:minmax(145px,.44fr) 1fr; align-items:center; gap:1.25rem; padding:1.2rem 1.4rem 1rem; }
+.jp-desktop-chat-figure { position:relative; align-self:stretch; min-height:300px; display:flex; align-items:end; justify-content:center; }
+.jp-desktop-chat-figure::after { content:""; position:absolute; bottom:.25rem; width:90%; height:35px; border-radius:50%; background:rgba(0,0,0,.25); filter:blur(10px); }
+.jp-desktop-chat-figure img { position:relative; z-index:1; width:100%; max-height:330px; object-fit:contain; object-position:center bottom; }
+.jp-desktop-welcome h4 { margin:0 0 .55rem; font-size:1.25rem; letter-spacing:-.03em; }
+.jp-desktop-welcome p { margin:0; color:#c3cec5; font-size:.95rem; line-height:1.6; }
+.jp-desktop-suggestions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.15rem; }
+.jp-desktop-suggestions button { min-height:44px; border:1px solid #526a61; border-radius:9px; background:#263b35; color:#d8e8dd; padding:.65rem .8rem; font-size:.85rem; font-weight:700; }
+.jp-desktop-suggestions button:hover { background:#304a42; }
+.jp-desktop-composer { border-top:1px solid rgba(178,203,185,.14); padding:1rem 1.25rem 1.2rem; }
+.jp-desktop-composer textarea,.jp-desktop-field input,.jp-desktop-field select { width:100%; border:1px solid #52665d; border-radius:9px; background:#15211f; color:#f1f3ea; padding:.8rem .9rem; font-size:.95rem; }
+.jp-desktop-composer textarea { min-height:88px; resize:vertical; }
+.jp-desktop-composer textarea::placeholder,.jp-desktop-field input::placeholder { color:#9eaea3; }
+.jp-desktop-composer-footer { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:.7rem; }
+.jp-desktop-composer-footer small { color:#bdc9bf; font-size:.83rem; line-height:1.4; }
+.jp-desktop-side { display:grid; gap:.9rem; }
+.jp-desktop-side .jp-desktop-panel-heading { padding:1rem 1.1rem; }
+.jp-desktop-panel-content { padding:1rem 1.1rem 1.15rem; }
+.jp-desktop-model-summary { display:grid; gap:.65rem; margin:0 0 1rem; }
+.jp-desktop-model-summary div { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid rgba(179,203,188,.12); padding-bottom:.55rem; }
+.jp-desktop-model-summary dt { color:#b8c7bb; font-size:.84rem; }
+.jp-desktop-model-summary dd { margin:0; color:#edf1e8; text-align:right; font-size:.86rem; font-weight:700; }
+.jp-desktop-field { display:grid; gap:.4rem; margin:.85rem 0; }
+.jp-desktop-field label { color:#d9e3d9; font-size:.88rem; font-weight:700; }
+.jp-desktop-field select { min-height:46px; }
+.jp-desktop-help { padding:.75rem .8rem; border-left:3px solid #c49a49; border-radius:0 8px 8px 0; background:rgba(196,154,73,.09); color:#d8cfb5; font-size:.83rem; line-height:1.5; }
+.jp-desktop-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.85rem; }
+.jp-desktop-actions .jp-button { min-height:46px; font-size:.88rem; }
+.jp-desktop .jp-button:disabled { cursor:not-allowed; opacity:.57; transform:none; }
+.jp-desktop-local { margin:.85rem 0 0; color:#bdc9bf; font-size:.83rem; line-height:1.55; }
+.jp-desktop-section { margin-top:1rem; }
+.jp-desktop-observe-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:1rem; padding:1.1rem 1.25rem 1.3rem; }
+.jp-desktop-tool-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; margin-top:.8rem; }
+.jp-desktop-tool { min-height:96px; padding:.85rem; border:1px solid #405950; border-radius:11px; background:#20332e; text-align:left; color:#e5eee6; }
+.jp-desktop-tool:hover,.jp-desktop-tool[aria-expanded="true"] { border-color:#75b6a7; background:#29413a; }
+.jp-desktop-tool strong { display:block; margin-bottom:.35rem; font-size:.88rem; }
+.jp-desktop-tool span { color:#bdc9bf; font-size:.78rem; line-height:1.4; }
+.jp-desktop-tool-detail { margin-top:.8rem; padding:.85rem 1rem; border:1px solid #4b6258; border-radius:10px; background:#172622; color:#cbd8ce; font-size:.87rem; line-height:1.55; }
+.jp-desktop-evidence { display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding:1.1rem 1.25rem 1.25rem; }
+.jp-desktop-empty { min-height:118px; display:grid; align-content:center; justify-items:start; gap:.45rem; border:1px dashed #5b7167; border-radius:11px; background:rgba(16,27,24,.3); padding:1rem; color:#d1dbd1; }
+.jp-desktop-empty strong { color:#edf1e8; font-size:.94rem; }
+.jp-desktop-empty p { margin:0; color:#b8c6bb; font-size:.85rem; line-height:1.5; }
+.jp-desktop-toast { position:fixed; z-index:20; right:22px; bottom:22px; max-width:min(430px,calc(100% - 32px)); border:1px solid #b88d3c; border-radius:12px; background:#2c3028; color:#f4e7c5; padding:1rem 1.15rem; box-shadow:0 14px 40px rgba(0,0,0,.32); font-size:.92rem; line-height:1.5; }
+.jp-desktop-toast button { margin-left:.8rem; border:0; background:none; color:#f5d283; font-weight:800; text-decoration:underline; }
+.jp-desktop-disclosure { border-top:1px solid rgba(178,203,185,.14); margin-top:1rem; padding:1rem 1.25rem; color:#c1cdc3; font-size:.86rem; line-height:1.6; }
+.jp-desktop-disclosure summary { cursor:pointer; color:#e0e9df; font-weight:750; }
+@media(max-width:900px) {
+  .jp-desktop .desktop-shell { width:calc(100% - 32px); }
+  .jp-desktop-workspace { grid-template-columns:1fr; }
+  .jp-desktop-side { grid-template-columns:1fr 1fr; }
+  .jp-desktop-intro { grid-template-columns:1fr; }
+  .jp-desktop-intro-note { max-width:none; }
+}
+@media(max-width:600px) {
+  .jp-desktop .desktop-shell { width:calc(100% - 24px); }
+  .jp-desktop-topbar { align-items:flex-start; }
+  .jp-desktop-brand { gap:.65rem; }
+  .jp-desktop-brand img { width:45px; height:66px; }
+  .jp-desktop-brand h1 { font-size:1.25rem; }
+  .jp-desktop-brand p { font-size:.61rem; }
+  .jp-desktop-header-actions { flex-direction:column; align-items:stretch; }
+  .jp-desktop-header-actions .jp-button { min-height:40px; padding:.55rem; font-size:.75rem; }
+  .jp-desktop-intro { padding:1.2rem 0 .8rem; }
+  .jp-desktop-intro h2 { font-size:1.65rem; }
+  .jp-desktop-status { grid-template-columns:1fr; gap:.55rem; }
+  .jp-desktop-status-card { min-height:0; padding:.85rem; }
+  .jp-desktop-chat-body { grid-template-columns:1fr; gap:.5rem; padding:.9rem 1rem 1rem; }
+  .jp-desktop-chat-figure { min-height:210px; height:210px; }
+  .jp-desktop-chat-figure img { max-height:230px; }
+  .jp-desktop-welcome { padding:.15rem .1rem; }
+  .jp-desktop-suggestions { display:grid; }
+  .jp-desktop-composer { padding:.85rem; }
+  .jp-desktop-composer-footer { align-items:stretch; flex-direction:column; }
+  .jp-desktop-side { grid-template-columns:1fr; }
+  .jp-desktop-observe-grid,.jp-desktop-evidence { grid-template-columns:1fr; padding:.9rem; }
+  .jp-desktop-tool-list { grid-template-columns:1fr; }
+  .jp-desktop-tool { min-height:72px; }
+  .jp-desktop-panel-heading { padding:1rem; }
+}

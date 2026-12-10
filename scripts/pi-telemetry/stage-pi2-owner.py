@@ -17,7 +17,9 @@ import uuid
 import warnings
 
 ROOT = Path("/var/lib/gp-pi2-owner-staging")
-API = "https://kojie.works"
+API = "https://guardianposse.com"
+LEGACY_API = "https://kojie.works"
+CLOUD_APIS = (API, LEGACY_API, "https://kojieai.com")
 UNITS = ("gp-pentest-pi.service", "pi-fleet-agent.service", "gp-pi2-agent.service")
 NODE_PROGRAM = r"""
 import crypto from "node:crypto";
@@ -150,6 +152,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def stage_api(record, config=None):
+    """Retained stages stay pinned; the new default never migrates an identity."""
+    value = record.get("apiBaseUrl")
+    if value is None:
+        value = config.get("apiBaseUrl") if config is not None else LEGACY_API
+    if value not in CLOUD_APIS:
+        raise ValueError("Unrecognized staged API destination; retain files for review")
+    if config is not None and config.get("apiBaseUrl") != value:
+        raise ValueError("Staged API destination mismatch; no migration performed")
+    return value
+
+
 def enroll(record, identity, ticket):
     context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
     opener = urllib.request.build_opener(
@@ -158,7 +172,7 @@ def enroll(record, identity, ticket):
     body = {"nodeId": record["nodeId"], "keyId": record["keyId"],
             "publicKeyPem": identity["publicKeyPem"]}
     request = urllib.request.Request(
-        API + "/api/telemetry/pi2/enroll", data=json.dumps(body).encode(),
+        stage_api(record) + "/api/telemetry/pi2/enroll", data=json.dumps(body).encode(),
         headers={"Authorization": "Bearer " + ticket, "Content-Type": "application/json"},
         method="POST")
     with opener.open(request, timeout=15) as response:
@@ -218,12 +232,16 @@ def execute(stage_requested=False, resume=False):
             stage = Path(tempfile.mkdtemp(prefix="candidate-", dir=ROOT))
             private_dir(stage / "data")
             node = "pi2-pentesting-owner-" + uuid.uuid4().hex[:12]
-            record = {"nodeId": node, "keyId": node + "-ed25519", "phase": "KEY_PREPARATION"}
+            record = {"nodeId": node, "keyId": node + "-ed25519",
+                      "phase": "KEY_PREPARATION", "apiBaseUrl": API}
             write_json(marker, {"directory": str(stage)})
             write_json(stage / "stage.json", record)
         else:
             stage = resolve_stage(marker)
             record = read_json(stage / "stage.json")
+        retained_config = read_json(stage / "agent.json") if (stage / "agent.json").exists() else None
+        api = stage_api(record, retained_config)
+        record["apiBaseUrl"] = api
         if not re.fullmatch(r"pi2-pentesting-owner-[a-f0-9]{12}", record.get("nodeId", "")):
             raise ValueError("Unexpected staged node identity; existing identities will not be enrolled")
         if record.get("keyId") != record["nodeId"] + "-ed25519":
@@ -246,7 +264,7 @@ def execute(stage_requested=False, resume=False):
                 if not report["serviceSnapshotUnchanged"]:
                     report["status"] = "SERVICE_STATE_CHANGED_REVIEW_REQUIRED"
                 return report
-            config = {"apiBaseUrl": API, "nodeId": record["nodeId"], "role": "pentest",
+            config = {"apiBaseUrl": api, "nodeId": record["nodeId"], "role": "pentest",
                       "label": "Pi2 owner staging (same physical Pi; no sender)",
                       "keyId": record["keyId"], "enrolled": False}
             write_json(stage / "agent.json", config)

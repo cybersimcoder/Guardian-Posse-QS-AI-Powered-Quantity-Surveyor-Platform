@@ -1,31 +1,5 @@
 # First core offline release verifier
 
-## Draft Mac dependency repair
-
-The maintained dependency preparer now uses a normal frozen workspace install,
-not legacy deploy. It retains the complete private workspace for content and
-resource review; no portable dependency file map is emitted for the native
-assembler. See [the updated dependency procedure](PRODUCTION_DEPENDENCIES.md)
-and [retained repair register](FINAL_PR_REPAIR_REGISTER.md).
-The native AppKit builder and its separately reviewed resource gates below are
-preserved. The Electron/Python path remains separate. Neither path is supplied
-with approved dependencies by this preparation result. No historical grant,
-public-marker review, source checksum or passing fixture authorizes a new
-Mac attempt, signing, notarization or installation.
-
-The native app and core package consumers have a separate exact isolated-store
-review lane described in `NATIVE_APP.md` and `PACKAGING.md`. Default and older
-linked reviews still refuse store targets. A new full resource review and a
-distinct full package review are required; source prototypes and store-copy
-receipts do not self-approve. No target runtime, first-install bootstrap,
-signing or release acceptance is established by this source integration.
-
-The separate [native app source builder](NATIVE_APP.md) compiles an ARM64
-existing-enrolled-Hub launcher and assembles reviewed resources without running
-the app, Developer ID signing or changing services. It does not bootstrap a Hub
-or establish native acceptance. Continue through the separate app-signing,
-package-preparation and final release gates; a compiler success is not READY.
-
 This is a deliberately narrow release gate for exactly two artifacts:
 
 * `mac-hub-arm64.pkg`: the Apple Silicon **Mac Hub package**, not the older
@@ -38,16 +12,30 @@ about whether another existing installer output is equivalent. Until an
 actual Mac Hub `.pkg` and Pi kit are produced and reviewed, there is no
 release media to sign.
 
-## Preparing core package inputs
+## Packaging paths
 
-The separate [core packaging procedure](PACKAGING.md) validates a separately
-reviewed, already-built native Hub app and ARM64 fleet kit, stages exact bytes
-and can create an unsigned Mac package on an explicitly approved ARM64 Mac.
-It has no signing, installation, service-activation or publication action.
-It does not build the native app or infer runtime dependency completeness from
-an inventory. Missing native/runtime inputs remain blocked. The standalone
-Legal AI/Talent wrapper is not substituted for the core app package.
-All acceptance and independent-signature requirements below remain unchanged.
+The coordinated customer entry is **Jacob**, using the existing Hub shell, not
+one new Mac app per web product. Follow the same canonical operations manual's
+**QS-08** for the unified workflow and release checklist. Existing standalone
+native Jacob and Pi installations remain separate until explicitly migrated.
+The source inventory/compatibility contract is checked with
+`pnpm check:jacob-release`; its successful result is expressly not release
+acceptance. Source tests: `pnpm test:jacob-release` and the nested-code fixtures
+in `tests/test_jacob_nested_code.py`.
+
+[PACKAGING.md](PACKAGING.md) defines the pinned-input builders:
+`build_mac_hub_pkg.py` and `build_pi_fleet_kit.py`. They produce candidates only,
+preserve existing identities, and never install, sign, notarize or publish.
+The Mac path requires a real pre-signed owner app and a reviewed built full-Hub
+runtime. The Pi kit is source-only and requires pre-provisioned native ARM64
+Node/system dependencies. Neither path supplies or asserts hardware acceptance.
+
+The missing signed-app prerequisite has a separate, explicit **app-only** mode
+in the maintained `build-macos-app.sh` entrypoint. Follow **WI-SIGN-04** in the
+operations manual and [APP_ONLY.md](APP_ONLY.md) for reviewed inputs, retained
+byte verification and pre-provisioned tools. It does not run the legacy DMG
+flow, install dependencies, submit notarization or publish. Preparation/source
+tests are not evidence that a native signed app or signed PKG exists.
 
 ## Signing and verification
 
@@ -66,11 +54,16 @@ use `mac-signing-follow-on-cli.mjs` and its companion module together. Existing
 Apple identities and named Keychain profiles stay on the MacBook. No customer
 binary, private key or raw password is accepted.
 
-The operator manual can be regenerated as a downloadable PDF using
-`python3 scripts/offline/export-operator-manual-pdf.py` with locally installed
-Chromium. This assembles the maintained manual first and writes only under
-`generated-artifacts/guardian-posse-operator-manual/`; it does not execute any
-installation or signing command shown in the document.
+Regenerate the branded GP-OPS-001 PDF and its matching Excel installation
+bookmarks together with `python3 -B scripts/offline/export-operator-manual-companion.py`
+using local Chromium and Python packages PyMuPDF and XlsxWriter. For the PDF
+alone, use `python3 -B scripts/offline/export-operator-manual-pdf.py` (XlsxWriter
+not required). The exports assemble the maintained manual including the
+standalone Windows/Linux LSOA instruction and write only under
+`generated-artifacts/guardian-posse-operator-manual/`. The workbook's section
+titles, printed page numbers and PDF checksum come from that render; regenerate
+both files before distributing a new edition. These commands do not execute
+any installation or signing command shown in the manual.
 
 Use an independently controlled Ed25519 private key. Never put that private
 key or the trusted public key in the release-media directory. The verifier
@@ -131,23 +124,8 @@ release.
 
 ## Pure tests
 
-The source-only Mac dependency executor is a separate library, not an operator
-CLI or native producer. Its exact inputs, distinct execution-instruction scope,
-private staging, stopped-output handling and unqualified target boundaries are
-documented in **WI-SIGN-40** of the canonical
-`docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md`.
-Source tests include synthetic child processes only; they do not authorize
-actual Mac execution or package installation. The fresh offline store is
-unseeded by default and never falls back to registry acquisition. An optional,
-separately approved, hash-pinned store snapshot copy is documented in the same
-WI-SIGN-40. Copying its exact bytes is not cache completeness, native closure or
-target qualification; there is no automatic exporter, CLI or network fallback.
-
 `node --test scripts/offline/core-release/tests/core-release.test.mjs`
 
 Tests create short-lived Ed25519 keys and arbitrary fixture bytes only in
 temporary directories; they do not create release media or real signatures
 for distribution.
-## Additional pinned signing and isolated app-only tooling
-
-The native AppKit builder above remains the maintained native launcher path. The additional [app-only preparation](APP_ONLY.md) preserves the previously reviewed retained-build workflow as a separate Electron alternative; it does not replace AppKit or authorize provisioning/execution. [PACKAGING.md](PACKAGING.md) now also documents the separately inventoried Python builders and independently pinned Apple signature policy. Final macOS verification pins the GP Application and Installer leaves/team and requires trusted timestamps, stapled notarization and Gatekeeper checks. Diagnostic/import/probe instructions are WI-SIGN-04 through WI-SIGN-23 in the canonical operator manual. Existing successful disposable signing tests never qualify the real app/PKG.

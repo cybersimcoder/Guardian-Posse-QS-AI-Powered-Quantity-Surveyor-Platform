@@ -57,6 +57,9 @@ def live_members(members):
 
 
 def parse_result(raw):
+    if not raw or len(raw) > OUTPUT_LIMIT:
+        raise ValueError("self_test_result_size_invalid")
+
     def unique_pairs(pairs):
         result = {}
         for key, value in pairs:
@@ -65,7 +68,12 @@ def parse_result(raw):
             result[key] = value
         return result
 
-    value = json.loads(raw.decode("utf8"), object_pairs_hook=unique_pairs)
+    try:
+        value = json.loads(raw.decode("utf8"), object_pairs_hook=unique_pairs)
+    except RecursionError as error:
+        # Bounded bytes can still contain enough nesting to exhaust the JSON
+        # decoder. Retain a terminal rejection rather than losing the report.
+        raise ValueError("self_test_result_nesting_invalid") from error
     if (type(value) is not dict or set(value) != set(EXPECTED_RESULT) or
             any(type(value[key]) is not type(expected) or value[key] != expected
                 for key, expected in EXPECTED_RESULT.items())):
@@ -185,6 +193,11 @@ def supervise(binary, evidence, source_commit, timeout_seconds=10.0,
     def signal_group(sig):
         # The direct child is never polled/reaped before cleanup. Its PID remains
         # reserved (live or zombie), preventing reuse of the owned PGID.
+        # Once wait() has reaped it, that reservation no longer exists. In
+        # particular, a later drain/wait failure must not signal a reused PGID.
+        # Inspect the cached returncode only: poll() itself would reap the child.
+        if child.returncode is not None:
+            return
         try:
             os.killpg(child.pid, sig)
         except ProcessLookupError:

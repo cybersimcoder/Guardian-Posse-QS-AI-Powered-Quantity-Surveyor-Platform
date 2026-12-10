@@ -69,6 +69,13 @@ const TABLE_SQL = `SELECT pg_catalog.json_build_object(
     WHERE c.relname = 'platform_users' AND n.nspname NOT LIKE 'pg_%'
       AND n.nspname <> 'information_schema'
   ) x), '[]'::pg_catalog.json));`;
+const IDENTITY_SQL = `SELECT pg_catalog.json_build_object(
+  'database', pg_catalog.current_database(),
+  'databaseOid', (SELECT oid::text FROM pg_catalog.pg_database WHERE datname=pg_catalog.current_database()),
+  'readOnly', pg_catalog.current_setting('transaction_read_only'),
+  'cluster', CASE WHEN pg_catalog.has_function_privilege(
+    'pg_catalog.pg_control_system()', 'EXECUTE')
+    THEN (SELECT system_identifier::text FROM pg_catalog.pg_control_system()) ELSE NULL END);`;
 function countSql(table) {
   if (!table || !/^\d+$/.test(table.oid) || table.kind !== "r" ||
       table.rls !== false || table.forced !== false || table.children !== false ||
@@ -102,7 +109,7 @@ function readSql(client, env, sql, execute = spawnSync) {
     timeout: 7000, killSignal: "SIGKILL", maxBuffer: 65536
   });
   // Never echo client errors: stderr may contain private role/database names.
-  if (result.error || result.status !== 0) stop("LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE");
+  if (result.error || result.signal || result.status !== 0) stop("LOCAL_SQL_ACCESS_OR_QUERY_UNAVAILABLE");
   try {
     const value = JSON.parse(result.stdout.trim());
     if (!value || typeof value !== "object" || Array.isArray(value)) throw Error();
@@ -129,6 +136,12 @@ async function collect(deps = {}) {
   const envPath = deps.envPath ?? process.env.PATH;
   const username = deps.username ?? os.userInfo().username;
   const diagnosticEnv = { PATH: envPath, HOME: "/nonexistent", LC_ALL: "C" };
+  const metadataOnly = deps.metadataOnly === true;
+  if (metadataOnly && (typeof deps.expectedApiWorkingDirectory !== "string" ||
+      !path.isAbsolute(deps.expectedApiWorkingDirectory) ||
+      path.normalize(deps.expectedApiWorkingDirectory) !== deps.expectedApiWorkingDirectory ||
+      /[\x00-\x1f\x7f]/.test(deps.expectedApiWorkingDirectory)))
+    stop("API_WORKING_DIRECTORY_BINDING_REQUIRED");
   const run = (exe, args) => {
     const result = execute(exe, args, { env: diagnosticEnv, encoding: "utf8",
       timeout: 3500, maxBuffer: 262144, killSignal: "SIGKILL" });
@@ -138,6 +151,20 @@ async function collect(deps = {}) {
   const api = processes(run("lsof", ["-nP", "-a", "-u", String(uid),
     "-iTCP:18080", "-sTCP:LISTEN", "-Fpc"]));
   if (api.length !== 1 || !/^node/i.test(api[0].command)) stop("API_LISTENER_NOT_UNIQUE");
+  const checkWorkingDirectory = () => {
+    if (!metadataOnly) return;
+    if (!/^(?:node|nodejs)$/i.test(api[0].command)) stop("API_LISTENER_NOT_UNIQUE");
+    const text = run("lsof", ["-nP", "-a", "-p", api[0].pid, "-u", String(uid),
+      "-d", "cwd", "-Fpun"]);
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    const values = prefix => lines.filter(line => line.startsWith(prefix));
+    if (values("p").length !== 1 || values("p")[0] !== "p" + api[0].pid ||
+        values("u").length !== 1 || values("u")[0] !== "u" + uid ||
+        values("n").length !== 1 || values("n")[0] !== "n" + deps.expectedApiWorkingDirectory ||
+        lines.some(line => !/^[pufn]/.test(line)))
+      stop("API_WORKING_DIRECTORY_MISMATCH");
+  };
+  checkWorkingDirectory();
   const pg = processes(run("lsof", ["-nP", "-a", "-u", String(uid),
     "-iTCP:5432", "-sTCP:LISTEN", "-Fpc"]));
   if (!pg.length || pg.some(v => !/^postgres$/i.test(v.command)))
@@ -148,8 +175,9 @@ async function collect(deps = {}) {
   if (sockets.length !== 1) stop("POSTGRES_SOCKET_NOT_UNIQUE");
   const socket = sockets[0], before = io.lstatSync(socket);
   if (!before.isSocket() || before.uid !== uid) stop("POSTGRES_SOCKET_OWNER_UNVERIFIED");
-  const found = run("/usr/bin/which", ["psql"]).trim();
-  if (!found.startsWith("/") || found.includes("\n")) stop("EXISTING_PSQL_NOT_IDENTIFIED");
+  const found = deps.clientPath ?? run("/usr/bin/which", ["psql"]).trim();
+  if (typeof found !== "string" || !path.isAbsolute(found) || /[\x00-\x1f\x7f]/.test(found))
+    stop("EXISTING_PSQL_NOT_IDENTIFIED");
   const client = io.realpathSync(found), stat = io.lstatSync(client);
   if (!stat.isFile() || ![0, uid].includes(stat.uid) || (stat.mode & 0o022) || !(stat.mode & 0o111))
     stop("EXISTING_PSQL_METADATA_UNACCEPTABLE");
@@ -160,12 +188,15 @@ async function collect(deps = {}) {
   // postgres is used only for administrative cluster/session binding metadata.
   const first = readSql(client, env("postgres"), bindingSql(peers), execute);
   const database = boundDatabase(first);
-  const tables = readSql(client, env(database), TABLE_SQL, execute);
-  if (tables.database !== database || !Array.isArray(tables.tables) || !/^\d+$/.test(tables.databaseOid))
+  if (metadataOnly && first.cluster === null) stop("CLUSTER_IDENTITY_UNAVAILABLE");
+  const tables = readSql(client, env(database), metadataOnly ? IDENTITY_SQL : TABLE_SQL, execute);
+  if (tables.database !== database || (!metadataOnly && !Array.isArray(tables.tables)) || !/^\d+$/.test(tables.databaseOid))
     stop("BOUND_DATABASE_METADATA_UNVERIFIED");
-  let accountCount = null, countStatus = "ACCOUNT_TABLE_NOT_PRESENT";
-  if (tables.tables.length > 1) stop("ACCOUNT_TABLE_AMBIGUOUS");
-  if (tables.tables.length === 1) {
+  if (metadataOnly && (tables.cluster !== first.cluster || tables.readOnly !== "on"))
+    stop("BOUND_IDENTITY_SESSION_MISMATCH");
+  let accountCount = null, countStatus = metadataOnly ? "NOT_REQUESTED_IDENTITY_ONLY" : "ACCOUNT_TABLE_NOT_PRESENT";
+  if (!metadataOnly && tables.tables.length > 1) stop("ACCOUNT_TABLE_AMBIGUOUS");
+  if (!metadataOnly && tables.tables.length === 1) {
     const counted = readSql(client, env(database), countSql(tables.tables[0]), execute);
     if (counted.safe !== true || typeof counted.accountCount !== "string" ||
         !/^\d+$/.test(counted.accountCount) || !Number.isSafeInteger(Number(counted.accountCount)))
@@ -185,6 +216,7 @@ async function collect(deps = {}) {
       currentApi.length !== 1 || currentApi[0].pid !== api[0].pid ||
       !/^node/i.test(currentApi[0].command))
     stop("BINDING_CHANGED_DURING_OBSERVATION");
+  checkWorkingDirectory();
   // Finish/recheck the API binding BEFORE the wider scan: idle API pool sessions
   // may close normally during a scan. Each wider session has its own cluster
   // identity guard. Never describe that wider scan as an atomic snapshot.
@@ -196,12 +228,13 @@ async function collect(deps = {}) {
       read: (targetDatabase, sql) => readSql(client, env(targetDatabase), sql, execute)
     }) : null;
   return {
-    schema: "gp.mac-api.account-custody-observation.v1",
-    status: "BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED",
+    schema: metadataOnly ? "gp.mac-api.database-identity-observation.v1" : "gp.mac-api.account-custody-observation.v1",
+    status: metadataOnly ? "BOUND_API_DATABASE_IDENTITY_METADATA_OBSERVED" : "BOUND_DATABASE_ACCOUNT_METADATA_OBSERVED",
     serverPort: 5432, serverVersion: /^\d+$/.test(first.serverVersion) ? first.serverVersion : null,
     clusterFingerprint: fingerprint("pg-system-identifier", first.cluster),
     databaseFingerprint: fingerprint("pg-database", `${first.cluster ?? "unattested"}:${tables.databaseOid}:${database}`),
-    accountTablePresent: tables.tables.length === 1, accountCount, countStatus,
+    ...(metadataOnly ? { customerTableQueries: false, apiWorkingDirectoryMatch: true,
+      readOnlyIdentitySession: true } : { accountTablePresent: tables.tables.length === 1, accountCount, countStatus }),
     ...(additional ? { additionalDatabases: additional } : {}),
     apiConnectionBinding: "OBSERVED_AND_RECHECKED_METADATA_ONLY",
     intendedAccountStore: "NOT_VERIFIED", loadedRuntimeBinding: "NOT_VERIFIED",
@@ -224,7 +257,9 @@ function failure(error) {
     "DISCOVERY_APPROVAL_BINDING_REQUIRED", "APPROVED_CLUSTER_FINGERPRINT_MISMATCH",
     "APPROVED_API_DATABASE_FINGERPRINT_MISMATCH", "CLUSTER_DATABASE_COUNT_EXCEEDS_BOUND",
     "CLUSTER_DATABASE_CATALOG_UNVERIFIED", "DISCOVERY_DATABASE_IDENTITY_CHANGED",
-    "DISCOVERY_COUNT_UNVERIFIED", "DISCOVERY_CLUSTER_SESSION_MISMATCH"
+    "DISCOVERY_COUNT_UNVERIFIED", "DISCOVERY_CLUSTER_SESSION_MISMATCH",
+    "API_WORKING_DIRECTORY_BINDING_REQUIRED", "API_WORKING_DIRECTORY_MISMATCH",
+    "CLUSTER_IDENTITY_UNAVAILABLE", "BOUND_IDENTITY_SESSION_MISMATCH"
   ]);
   return { schema: "gp.mac-api.account-custody-observation.v1", status: "STOPPED",
     reason: reasons.has(error?.code) ? error.code : "CUSTODY_OBSERVATION_UNAVAILABLE",
@@ -232,6 +267,6 @@ function failure(error) {
     servicesRestarted: false, telemetryCaptured: false, pcmAcceptance: "NOT_VERIFIED" };
 }
 module.exports = { collect, failure, endpoint, apiPeers, processes, bindingSql, countSql,
-  TABLE_SQL, clientEnv, readSql, boundDatabase, fingerprint };
+  TABLE_SQL, IDENTITY_SQL, clientEnv, readSql, boundDatabase, fingerprint };
 if (require.main === module) collect().then(v => console.log(JSON.stringify(v)))
   .catch(e => { console.log(JSON.stringify(failure(e))); process.exitCode = 1; });

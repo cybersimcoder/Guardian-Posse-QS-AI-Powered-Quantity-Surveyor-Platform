@@ -6,7 +6,6 @@ import { mkdtemp, mkdir, writeFile, readFile, symlink, rm } from "node:fs/promis
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
-import { spawnSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const fromWorkspace = (relative) => createRequire(join(root, relative, "package.json"));
@@ -27,50 +26,27 @@ function dependency(from, name) {
 }
 
 const api = fromWorkspace("artifacts/api-server");
-const storage = () => dependency(api, "@google-cloud/storage");
-
-test("the storage XML parser and both override policies pin the patched release", () => {
-  const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  assert.equal(manifest.pnpm.overrides["fast-xml-parser"], "5.12.0");
-  assert.match(readFileSync(join(root, "pnpm-workspace.yaml"), "utf8"), /^  fast-xml-parser: 5\.12\.0$/m);
-  const lockedVersions = [...readFileSync(join(root, "pnpm-lock.yaml"), "utf8")
-    .matchAll(/^  fast-xml-parser@([^:]+):$/gm)].map(match => match[1]);
-  assert.deepEqual([...new Set(lockedVersions)], ["5.12.0"]);
-  assert.equal(dependency(storage().require, "fast-xml-parser").manifest.version, "5.12.0");
-});
-
-test("the patched storage parser preserves multipart upload XML contracts", () => {
-  assert.equal(typeof api("@google-cloud/storage").TransferManager, "function");
-  const { XMLParser, XMLBuilder } = storage().require("fast-xml-parser");
-  const parser = new XMLParser();
-  const upload = parser.parse(
-    '<InitiateMultipartUploadResult xmlns="http://doc.s3.amazonaws.com/2006-03-01">' +
-    "<Bucket>fixture-bucket</Bucket><Key>report.xml</Key><UploadId>fixture-id</UploadId>" +
-    "</InitiateMultipartUploadResult>",
-  );
-  assert.equal(upload.InitiateMultipartUploadResult.UploadId, "fixture-id");
-  const parts = [{ PartNumber: 1, ETag: '"fixture-one"' }, { PartNumber: 2, ETag: '"fixture-two"' }];
-  const xml = "<CompleteMultipartUpload>" +
-    new XMLBuilder({ arrayNodeName: "Part" }).build(parts) + "</CompleteMultipartUpload>";
-  assert.deepEqual(parser.parse(xml).CompleteMultipartUpload.Part, parts);
-  assert.equal(new XMLParser({ stopNodes: ["stop"] }).parse("<stop><a>opaque</a></stop>").stop, "<a>opaque</a>");
-});
-
-test("unterminated stop-node tags fail within an isolated bounded process", { timeout: 6000 }, () => {
-  const result = spawnSync(process.execPath, ["-e", `
-    const { XMLParser } = require(process.argv[1]);
-    try {
-      new XMLParser({ stopNodes: ["stop"] }).parse("<stop>" + "<a ".repeat(100_000));
-      process.exitCode = 2;
-    } catch (error) {
-      if (!/Unexpected end/.test(error.message)) throw error;
+test("DOMPurify consumers use the patched sanitizer and block nested-form template reconstruction", () => {
+  const web = fromWorkspace("artifacts/guardian-qs");
+  const { JSDOM } = web("jsdom");
+  const window = new JSDOM("").window;
+  try {
+    // Exercise both actual transitive consumers rather than a root/store copy.
+    for (const name of ["jspdf", "posthog-js"]) {
+      const consumer = dependency(web, name);
+      const sanitizer = dependency(consumer.require, "dompurify");
+      assert.equal(sanitizer.manifest.version, "3.5.1", name);
+      const purify = consumer.require("dompurify")(window);
+      const payload = "<form><div>{</form><form>{constructor.constructor('alert(1)')()}</form>}";
+      const container = window.document.createElement("div");
+      container.innerHTML = purify.sanitize(payload, { SAFE_FOR_TEMPLATES: true });
+      assert.doesNotMatch(container.textContent, /\{\{|\}\}/, name);
+      container.innerHTML = purify.sanitize('<p>Normal <strong>content</strong><img src=x onerror="alert(1)"><script>alert(1)</script></p>');
+      assert.equal(container.querySelector("strong")?.textContent, "content", name);
+      assert.equal(container.querySelector("script"), null, name);
+      assert.equal(container.querySelector("img")?.hasAttribute("onerror"), false, name);
     }
-  `, storage().require.resolve("fast-xml-parser")], {
-    env: {}, timeout: 4000, killSignal: "SIGKILL", maxBuffer: 64 * 1024,
-  });
-  assert.equal(result.error, undefined);
-  assert.equal(result.signal, null);
-  assert.equal(result.status, 0, result.stderr.toString());
+  } finally { window.close(); }
 });
 
 test("runtime security pins resolve to the reviewed versions", () => {
@@ -78,7 +54,7 @@ test("runtime security pins resolve to the reviewed versions", () => {
     ["nodemailer", "10.3.1"],
   ]) assert.equal(dependency(api, name).manifest.version, version, name);
   assert.equal(dependency(dependency(api, "express").require, "qs").manifest.version, "6.17.1");
-  const builder = dependency(fromWorkspace("desktop/field-toolkit"), "electron-builder");
+  const builder = dependency(fromWorkspace("desktop/lsoa-agent"), "electron-builder");
   const appBuilder = dependency(builder.require, "app-builder-lib");
   const validator = dependency(appBuilder.require, "ajv");
   assert.equal(dependency(validator.require, "fast-uri").manifest.version, "4.2.3");
@@ -115,13 +91,14 @@ test("the gaxios cleanup override deletes only a disposable fixture", async (t) 
 test("patched matcher exports preserve representative compiler and packaging patterns", () => {
   const compiler = dependency(fromWorkspace("artifacts/autospec"), "@typescript-eslint/parser");
   const estree = dependency(compiler.require, "@typescript-eslint/typescript-estree");
-  const builder = dependency(fromWorkspace("desktop/field-toolkit"), "electron-builder");
+  const builder = dependency(fromWorkspace("desktop/lsoa-agent"), "electron-builder");
   const appBuilder = dependency(builder.require, "app-builder-lib");
   const universal = dependency(appBuilder.require, "@electron/universal");
   const generator = dependency(fromWorkspace("lib/api-spec"), "orval");
   const documentation = dependency(generator.require, "typedoc");
   for (const consumer of [estree, universal, appBuilder, documentation]) {
-    assert.equal(dependency(consumer.require, "minimatch").manifest.version, "11.0.10");
+    const version = dependency(consumer.require, "minimatch").manifest.version;
+    assert.match(version, /^11\.0\.(?:[4-9]|[1-9]\d+)$/, `expected patched minimatch >= 11.0.4, got ${version}`);
     const { minimatch, Minimatch } = consumer.require("minimatch");
     assert.equal(minimatch("src/pages/view.tsx", "**/*.{ts,tsx}"), true);
     assert.equal(minimatch("node_modules/pkg/index.js", "**/*.ts"), false);

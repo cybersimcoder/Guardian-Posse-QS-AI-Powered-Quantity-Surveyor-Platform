@@ -25,10 +25,12 @@ vi.mock("@workspace/db", async importOriginal => {
   return { ...actual, pool, db: drizzle(pool, { schema }) };
 });
 vi.mock("../middleware/security.js", () => ({
+  verifyPlatformToken: () => null,
+  localOperatorTokenRequestAllowed: () => false,
   requireAuth: (req: any, res: any, next: any) => {
     if (!req.headers["x-test-actor"]) return res.status(401).json({ error: "unauthorized" });
     req.verifiedEmail = req.headers["x-test-actor"];
-    req.verifiedIsAdmin = false;
+    req.verifiedIsAdmin = req.headers["x-test-stale-admin"] === "true";
     next();
   },
 }));
@@ -41,6 +43,7 @@ import { db, pool, projectsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import cmRouter from "./cm.js";
 import { verifyGovernanceChain } from "../lib/governance-action.js";
+import { runCmMutation } from "../lib/cm-governance.js";
 import { appendChainedAudit } from "../lib/audit-chain.js";
 import { assertValidGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
 import { assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
@@ -703,6 +706,27 @@ describe.skipIf(process.env.EPHEMERAL_DATABASE_TESTS !== "1")("CM atomic governa
       await pool.query(`DROP VIEW IF EXISTS ${fixture.schema}.qs_cm_revisions`);
     }
   });
+  it("rejects a historical administrator claim on reads and writes", async () => {
+    const stale = { "x-test-actor": "removed-admin@example.invalid", "x-test-stale-admin": "true" };
+    expect((await http("GET", "/config-items", undefined, undefined, 0, stale)).status).toBe(403);
+    expect((await http("POST", "/config-items", ciBody("STALE"), randomUUID(), 0, stale)).status).toBe(403);
+    expect(await primaryRows()).toHaveLength(0);
+    const attempts = await attemptRows();
+    expect(attempts.at(-1).metadata.cmAttempt.outcome).toBe("denied");
+  });
+
+  it("rechecks removed administrator authority inside the business transaction", async () => {
+    const operationId = randomUUID();
+    const mutate = vi.fn();
+    await expect(runCmMutation({
+      verifiedEmail: "removed-admin@example.invalid", verifiedIsAdmin: true,
+      headers: {}, params: { projectId }, body: {}, get: () => operationId,
+    } as any, { locals: {}, setHeader: vi.fn() } as any, projectId, "cm.config-item.create", mutate))
+      .rejects.toMatchObject({ status: 403, body: { error: "project_access_denied" } });
+    expect(mutate).not.toHaveBeenCalled();
+    expect(await primaryRows()).toHaveLength(0);
+  });
+
   it("keeps foreign actors out of all five read families and validates audit limits", async () => {
     for (const path of ["/config-items", "/baselines", "/repositories", "/records-export", "/audit"]) {
       expect((await http("GET", path, undefined, undefined, 0, { "x-test-actor": "foreign@example.invalid" })).status).toBe(403);

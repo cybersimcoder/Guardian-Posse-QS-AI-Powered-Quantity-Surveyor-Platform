@@ -1,31 +1,601 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 2.2 · **Issued:** 2026-11-29
+**Document:** GP-OPS-001 · **Revision:** 2.3 · **Issued:** 2026-11-30
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
-## Where to find the complete manual
+## Where to find this manual
 
-This Markdown is the controlled assembly source, not the complete offline export.
-With the reviewed toolchain and matching approved dependencies already available,
-the maintainer generates the complete HTML from the full repository root:
+In the Hub, open `/full-hub-install` and choose **Open the complete operator
+manual** or **Download the canonical operator manual**. Both use the same
+assembled, self-contained HTML document, including the installation engineering
+reference, daily SOPs and work instructions. Keep that complete file with the
+approved release for disconnected use.
 
-```sh
-pnpm --filter @guardian-posse/nucleus-sdk run build
-python3 scripts/offline/build-operator-manual.py
+This Markdown file is the maintained assembly source. Do not hand it out alone
+as the complete offline manual: its assembly markers are resolved by the
+maintained builder. Supporting files listed under Document control are not
+additional installation sequences to execute.
+
+## QuickStart — choose your installed profile
+
+This front section is the short operating guide, not permission to install or
+modify a working machine. Use the rest of this same manual for engineering detail.
+**Release candidate: physical Windows/Mac/Linux acceptance is PENDING.**
+**Windows managed execution is BLOCKED, not merely awaiting hardware tests.**
+Review identified unsafe wrapper signaling and incomplete application teardown.
+The candidate now uses explicit application-owned callbacks: wrappers stay
+passive, API schedulers stop admitting ticks and join admitted work, and Nucleus
+drains HTTP requests and primary delivery/state commits before releasing its
+writer lock. Direct Node and real pnpm/tsx fixtures passed, including active work
+held beyond five seconds. These are bounded source/runtime results, **not full
+Hub shutdown qualification**: the complete API graph, long-lived streams, detached
+route work and complete frontend/API/Windows integration still need end-to-end
+acceptance. The operator-approved Windows managed frontend now serves a
+**prebuilt local-auth production bundle**, not a Vite development server.
+The prior Vite cleanup stall was not forced or declared fixed; Vite remains
+for development only. The replacement checks exact source/output freshness
+before opening its listener, pins static response bytes, forwards the local API
+without supplying identity, and drains HTTP plus upgraded connections without
+force. Authenticated early-stop requests survive delayed application
+registration. The managed launcher rechecks admission before and inside each
+job and passes the configured Hub API port to Guardian QS; those PowerShell
+changes still require Windows-native execution.
+The maintained candidate
+therefore refuses managed **start** and all **apply** commands. Windows command
+examples below document the intended interface, not an operational procedure.
+Do not bypass this gate, call internal fixture APIs, remove the private session
+record or substitute a force-kill command. A separate application-lifecycle
+qualification of every required application and the complete launcher topology
+must pass before enabling it. See `scripts/offline/SHARED-SHUTDOWN-QUALIFICATION.md`
+for the exact tested scope and remaining admission gates.
+Existing commissioned legacy controls are unchanged and outside this controller.
+An icon, installer exit, healthy HTTP endpoint or historical receipt is not
+evidence that every product works. No customer file or credential is needed for
+the initial synthetic checks.
+
+**Windows prebuilt frontend preparation — source build only:** with the matching
+source tree and approved dependencies already present, run from its root:
+
+```powershell
+powershell -NoProfile -File scripts\offline\prepare-windows-frontend.ps1
 ```
 
-The SDK must be compiled first because the manual embeds hashes of compiled
-helpers. Do not copy `dist` from another checkout or use stale output. Missing
-dependencies are a stop, not permission for unreviewed package installation.
-Compilation does not start Nucleus, initialize keys or operate services.
+This builds the SDK before the frontend, uses `/` as the deployment base with
+local authentication and login-free access disabled, then verifies the existing
+source/output build record. It restores the caller's build settings afterward.
+It does not install dependencies, start services, change keys, sign releases or
+remove the managed-execution gate. Missing or stale builds are explicit failures;
+never create a record retroactively for old output. A successful Linux build is
+not evidence that this PowerShell preparation ran on Windows. Open API streams
+or upgraded connections may keep shutdown incomplete until their work ends.
 
-Open or save
-`generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html`.
-It includes the installation engineering reference, daily SOPs, work instructions
-and linked contents. The builder displays instructions; it does not execute them.
-Retain the complete HTML with the approved source/release for disconnected use.
-This documentation-only change does not add the separate workspace's public
-manual-download integration or new installation-page buttons.
+<!-- Assembled from the same canonical copy as the public installation page. -->
+{{HUB_PLATFORM_GUIDANCE}}
+
+### QS-01. Record what was actually delivered
+
+Before first launch, have the administrator complete the site card: approved
+release/manifest and byte-verification result, target OS/architecture, absolute
+installation root, assigned user, local URLs, installed products, startup method,
+model, private data/evidence/backup locations, recovery owner and open restrictions.
+Do not put passwords, connection strings or private keys in the card.
+Keep these product profiles separate:
+
+| Installed profile | First entry | Startup and support limit |
+|---|---|---|
+| Standalone Jacob/LSOA | Existing Windows Desktop/Start Menu entry; Linux application menu; accepted Mac application | Native client, not the full Hub. Follow the desktop work instruction. |
+| Windows managed foreground core candidate — BLOCKED | Existing-tool and QuickStart links only; no Start Hub entry | Application shutdown is unqualified. Start/apply refuse; no autostart or eleven-app support is implied. |
+| Existing Mac Hub | Its commissioned Applications/tray entry and owned login service | Do not add a second supervisor or replace the working Mac. |
+| Linux foreground Hub | Commissioned launcher; optional desktop application-menu entry | Arbitrary systemd/custom supervisors are outside the Hub stop controller. |
+| Standalone SpiderClaw | Its separately commissioned native service and local status surface | Reuse that service controller, not a new Hub instance on the same ports. |
+| Headless host | Approved terminal commands and local manual file | No desktop integration is claimed or required. |
+
+### QS-02. Use local desktop entries and help
+
+#### Existing Mac Hub: Jacob-branded update review
+
+Jacob's native application and the browser-based Hub are separate installations.
+A workspace preview or new source build does not update either installed product.
+The Jacob-branded Hub uses the approved yellow-and-navy artwork in the Hub and
+Desktop Agent Monitor. Existing model selection and readiness belong together
+at the top of the native Jacob dashboard; a healthy model does not establish
+Hub connectivity.
+
+1. **Observe before updating.** Identify the actual Mac frontend/API listeners,
+   their source directories, gateway and service owners using the read-only
+   checks in the existing Mac Hub update engineering reference. Do not infer
+   the active installation from a folder name, browser title, default port or
+   a LaunchAgent's presence. Preserve working local modifications and records.
+2. **Review the selected source only.** In the verified new source root, run:
+
+   ```sh
+   node scripts/offline/review-jacob-hub-update.mjs
+   ```
+
+   This reads a fixed public-source allowlist and checks only the presence of
+   known retired delivery paths. It prints exact selected-byte fingerprints,
+   creates no archive, performs no network requests and changes no configuration
+   or service. Exit zero means the source observation completed, **not READY**.
+   The selected source is not automatically the running source. Missing helpers
+   in an old installation are not a reason to pull over that installation.
+3. **Stop at release and recovery gates.** Do not deliver a new Hub candidate
+   until complete staged content, including nested exports and generated
+   documents, has passed the retired-material review. Absent top-level paths
+   alone are insufficient. Verify the complete release manifest, approved source
+   pin, native signing/notarization where applicable, preserved field fixes and
+   separately accepted local recovery before any maintenance downtime.
+4. **Approve the exact Mac change.** Use the maintained Mac installer/update
+   procedure for the verified installation profile, with explicit target,
+   expected effects, maintenance window and rollback. Do not use the white-label
+   signed updater for an unsigned source snapshot. Do not overwrite the existing
+   checkout, reuse its live database for a test, or add a second supervisor.
+5. **Accept the installed result.** After separately approved activation, check
+   actual served asset identity, existing sign-in and records, Hub/Monitor
+   navigation, selected local model and recovery behavior, offline operation and
+   the owned restart lifecycle. Keep the prior installation until acceptance.
+
+In Jacob's **Guardian Hub → Hub dashboard**, save the confirmed Mac Hub **web**
+address and choose **Open Hub dashboard**. It opens `/lsoa-dashboard` in the
+browser; it does not change the separate API URL, opt-in, synchronization,
+enrollment or sign-in. The Hub and Monitor links inside the browser stay on that
+Hub's own origin and deployment base. A separate updated native Jacob build is
+required if the installed application lacks these controls.
+
+The release builder runs `python3 scripts/offline/prepare-operator-kit.py`.
+It assembles this complete manual with provenance into the ignored
+`generated-artifacts/guardian-posse-operator-kit` directory. The kit is an overlay
+for the **same approved full source release**, not a self-contained Hub installer.
+Distribute it with the release and independently approved manifest; adjacent
+checksums alone do not establish publisher trust. Do not copy only one helper.
+Existing installations do not acquire these files automatically.
+
+For the full-source Hub profile, install optional per-user entries **from its
+verified installed root**, with Node 20+ on the selected toolchain. Supply the
+actual local Guardian URL and separately verified full manual SHA-256 from the
+approved kit. The URL's port must match `GUARDIAN_PORT` (default 5173 for the
+Windows core runner). Do not substitute the legacy mesh board's hard-coded port.
+The following commands use administrator-supplied values, not invented addresses:
+
+```powershell
+# Windows PowerShell, in the approved installed root
+node scripts/offline/operator-entrypoints.mjs install --root "$PWD" --url "$GuardianUrl" --manual "$ManualFile" --manual-hash "$ApprovedManualSha256" --desktop ([Environment]::GetFolderPath("Desktop")) --programs ([Environment]::GetFolderPath("Programs"))
+node scripts/offline/operator-entrypoints.mjs verify --root "$PWD"
+```
+
+```sh
+# Mac/Linux, in the approved installed root
+node scripts/offline/operator-entrypoints.mjs install --root "$PWD" --url "${GP_GUARDIAN_URL:?Actual loopback Guardian URL}" --manual "${GP_MANUAL_FILE:?Verified kit HTML path}" --manual-hash "${GP_MANUAL_SHA256:?Independently approved manual SHA-256}"
+node scripts/offline/operator-entrypoints.mjs verify --root "$PWD"
+```
+
+Add `--headless` to install only the local manual and manifest. On desktops the
+installer creates Windows Desktop/Start Menu entries, per-user Mac Applications
+entries or Linux application-menu entries. It refuses occupied or altered entries;
+it does not replace Jacob's existing native shortcuts. A blocked Windows Script
+Host policy is an explicit setup failure; do not disable OS policy.
+
+Only for a product actually installed and commissioned, repeat
+`--app name=URL` using `spiderclaw`, `white-label` or `nucleus` and its actual
+loopback URL. These entries open existing tools; they do not install, enable or
+authorize them. Retain app-specific base paths and native queries in the approved
+URL. A missing tool remains unavailable. Jacob uses its native package entry.
+
+**Guardian Posse QuickStart** opens the retained local full manual, including
+stop and uninstall. Product entries never silently fall back to cloud; unreachable
+tools and cross-origin redirects are errors. Credentials stay in the application's
+own sign-in flow. Removing entries leaves the local guide and manifest intact.
+Newly built native Jacob packages include the same manual at
+`resources/operator/QuickStart.html` (Mac: the application's `Contents/Resources`).
+Use Jacob's **Help → QuickStart and safe uninstall** menu when available; old
+archives do not gain the menu or guide until separately approved replacement media.
+
+### QS-03. Start once, then verify
+
+1. Confirm release trust, local model/dependency availability, assigned user and
+   approved downtime/operating scope. Finish installation commissioning first.
+   Cold offline hosts with missing packages or models remain BLOCKED.
+2. **Windows managed core — BLOCKED:** do not start this candidate. After
+   application teardown and the actual wrapper/runtime topology are qualified,
+   the intended terminal interface below would require already commissioned
+   PostgreSQL/Ollama and a terminal kept open. It currently refuses execution:
+
+   ```powershell
+   & .\scripts\offline\start-windows.ps1 -Managed -NoOpen
+   ```
+
+   This does not add firewall rules, install shared dependencies, register Windows
+   services or schedule boot tasks. Do not run the legacy mesh startup beside it.
+   The older unmanaged start paths and arbitrary supervisors cannot be adopted
+   merely by pointing the control command at their ports.
+3. **Mac automatic profile:** use its existing approved login service, never a
+   second manual supervisor. After a stop, follow the exact re-registration
+   procedure in the lifecycle work instruction. **Mac/Linux commissioned manual
+   profile:** use `bash scripts/offline/start.sh` once from the installed root.
+   **Standalone Jacob:** open the native app. **Standalone SpiderClaw:** use its
+   existing platform service controller and authority; see WI-SC-01.
+4. Check actual model identity, expected local pages, correct user scope, protected
+   action denial and one harmless product workflow. A Windows runtime READY receipt
+   remains scoped to the checks it actually performed, not customer acceptance.
+   Start only the apps listed on the site card; a linked page is not a local runtime.
+
+### QS-04. First safe product workflows
+
+| Product | First run and expected result | Custody and recovery |
+|---|---|---|
+| Jacob | Open the native client; confirm the approved loopback model and identity. Ask a harmless question and inspect its advisory answer and actual local receipt/history. File access and optional Hub/connectors require separate approval. | Use the installed client's selected local state location on the site card. No automatic document ingestion, training or cloud fallback. Missing model: retain the error and restore only through approved dependency procedures. Closing Jacob is not a Hub stop. |
+| SpiderClaw | Run WI-SC-01's read-only status/preflight for the installed integrated or standalone role. Review model availability, supervision, observation freshness and the actual owner-bound receipt/terminal outcome from one approved synthetic observation. | Keep assigned service root, logs, state and retained evidence on the site card. Missing runtime or adapter stays NOT_READY. Do not scan, remediate, enroll a node or change network configuration as a setup test. |
+| White-label | Open the actual installed Composer workspace, identify the named local operator, confirm approved branding/products, then save and reload a harmless permitted draft. | Confirm the configured database and retained local file locations. Entitlement selection is not runtime activation. Missing local adapter: mark unavailable; do not redirect to a cloud tenant or bypass privileged approvals. |
+| Nucleus | Follow the Compression Operations Console procedure below with an approved synthetic copy; compress, restore/verify and inspect the reported custody, output and receipt. Separately qualify field telemetry under WI-NUC-03. | Retain the configured Nucleus state directory and database. NC2 byte restoration, video sample equivalence and lossy quality are distinct. Windows/Mac video is unavailable; never upload elsewhere to clear that restriction. |
+| Other installed tools | Use the delivered application inventory, actual commissioned URL and applicable work instruction; save/reload one synthetic example and check expected authorization denial. | Record missing work instructions or adapters as a commissioning gap. Do not mark every catalogue product installed because its link exists. |
+
+### QS-05. Stop, deactivate and uninstall safely
+
+First finish/cancel active work using approved product controls, reconcile unknown
+writes, retain backup/recovery evidence, obtain downtime approval and confirm the
+installed root. **Close window**, **stop services**, **remove shortcuts** and
+**permanently delete data** are different actions.
+
+**Windows managed core — preview allowed, apply BLOCKED:**
+
+```powershell
+node scripts/offline/windows-hub-control.mjs status --root "$PWD"
+node scripts/offline/windows-hub-control.mjs stop --root "$PWD"
+node scripts/offline/windows-hub-control.mjs stop --root "$PWD" --apply --confirm-no-active-work
+```
+
+After qualification, require `STOPPED`, not PREVIEW, a timeout, or a closed console.
+Only the private managed session can request registered applications to stop
+accepting work, drain and close application resources. Passive wrappers do not
+receive synthetic signals. No process is killed by name/port; there is
+no automatic force fallback. An unresponsive child, foreign listener, changed
+process birth identity or stale session remains REFUSED_OR_INCOMPLETE. Keep the
+control record and inspect current state; do not delete a lock to bypass refusal.
+Stopping does not change shared PostgreSQL/Ollama or the standalone SpiderClaw
+service. To restart, run the same `-Managed` command after confirmed completion.
+Closing the terminal is not an approved stop and can leave a stale session.
+
+For **Windows data-preserving deactivation**, use the following *instead of*
+the stop apply command, while the managed session is still running:
+
+```powershell
+node scripts/offline/windows-hub-control.mjs uninstall --root "$PWD"
+node scripts/offline/windows-hub-control.mjs uninstall --root "$PWD" --apply --confirm-no-active-work --confirm-uninstall
+```
+
+After qualification, require `DEACTIVATED_DATA_PRESERVED`. This candidate registers no
+boot service, so deactivation stops its owned runtime, not arbitrary Windows
+services. Program files and all custody remain; manual restart is still possible.
+`NO_MANAGED_SESSION` is not proof that an old/custom installation is stopped.
+
+**Mac/Linux:** follow the stop and uninstall work instruction. The maintained
+commands are `bash scripts/offline/stop.sh` and
+`bash scripts/offline/uninstall.sh`, preview by default. Their apply flags are
+`--apply --confirm-no-active-work`, plus `--confirm-uninstall` for uninstall.
+The Mac controller removes only verified owned login registrations; the Linux
+foreground profile does not claim to remove systemd services.
+
+**Optional desktop entry removal, on any supported platform:** this removes
+only the entries created by QS-02. It neither stops a product nor erases data.
+
+```sh
+node scripts/offline/operator-entrypoints.mjs remove --root .
+node scripts/offline/operator-entrypoints.mjs remove --root . --apply --confirm-shortcut-removal
+```
+
+**Standalone Jacob:** close the native app, confirm no approved work remains,
+and have the administrator remove only its verified app/shortcuts using the
+platform work instruction below. Do not delete its user profile or assume a
+portable ZIP has an OS uninstaller. **Standalone SpiderClaw:** use only its
+separately commissioned native service controller for stop/uninstall; retain
+runtime, state, configuration and logs. Mac integrated SpiderClaw stops with
+its recognized Hub rather than through a second service installation.
+
+All paths preserve databases, documents, audit/evidence chains, private keys,
+accounts, enrollment, models, codebooks, shared dependencies and existing Pi roles
+unless a separate approved retirement plan explicitly covers them.
+**Permanent deletion and secure erasure are not provided by this QuickStart.**
+
+### QS-06. Windows-first acceptance and recovery checklist
+
+Use PASS / FAILED / BLOCKED / PENDING with reviewer, exact release, target,
+observed result and private evidence reference. Never record credentials or raw
+customer contents. All target rows below start **PENDING**:
+
+| Acceptance item | Windows core | Standalone Jacob Win/Linux/Mac | Mac Hub | Linux foreground |
+|---|---|---|---|---|
+| Approved media, architecture, install in a path with spaces | PENDING | PENDING per target | PENDING | PENDING |
+| Fresh install, repeat verification, occupied app/entry refusal | PENDING | PENDING per target | PENDING | PENDING |
+| Desktop/menu launch, or explicit headless guidance, offline Help | PENDING | PENDING per target | PENDING | PENDING |
+| Each installed product first run, save/reload and role denial | PENDING | PENDING per target | PENDING | PENDING |
+| OS restart and actual startup behavior | PENDING: manual, no autostart | PENDING per target | PENDING: commissioned policy | PENDING: manual |
+| Missing model, existing shared dependencies, occupied ports | PENDING | PENDING per target | PENDING | PENDING |
+| Stop, deactivation, shortcut removal and retained-data verification | PENDING | PENDING per target | PENDING | PENDING |
+
+If launch fails, inspect the exact local URL, toolchain, model and current status.
+Do not reinstall, reset identities, clear databases, kill a port owner or weaken
+OS policy. Preserve partial-install manifests and errors for scoped administrator
+recovery. A hung graceful drain stays incomplete; do not report a successful
+uninstall or use an unreviewed force command.
+
+### QS-07. Windows source-install safety and recovery
+
+**Scope:** the maintained `install-windows.ps1` and optional
+`install-windows-hub.ps1`, on an approved fresh Windows x64 target. Source fixes
+and mocked regressions do not qualify an installed Windows release.
+**Managed start/apply remains BLOCKED** by the separate application-shutdown gate.
+Do not substitute a legacy launcher to bypass it.
+
+1. **Approve source and host changes.** Use the exact independently reviewed
+   checkout, approved local execution policy, and an elevated native x64
+   PowerShell session. Record the commit, target, Windows/PowerShell versions,
+   existing services, intended database, free ports, and recovery plan. Preserve
+   working installations, customer data, Pi identities, keys and receipts.
+   Package installation can change machine-wide dependencies. The maintained
+   workspace requires the Node range and exact pnpm version in `package.json`;
+   incompatible existing tools are refused, not silently replaced. Missing
+   tools use an existing package manager or approved publisher-verified media.
+   Direct Ollama EXE download and downloaded Chocolatey bootstrap execution
+   are disabled. A missing pinned package is a stop, not a latest-version fallback.
+2. **Choose the database explicitly.** A supplied `-DbUrl` or existing
+   `.env.offline` target is preserved; it does not trigger unrelated local
+   PostgreSQL provisioning. Keep credentials out of command history and
+   shared output: configure a credential-bearing URL privately in the local
+   file, not in a pasted command. Without a target, local setup derives a TCP
+   URL with the explicit `-DbUser` role (default `postgres`) and asks for its
+   password without echo. Prefer a site-approved application role with only
+   required privileges; this installer does not invent or grant a role.
+   PostgreSQL vendor setup may display its own password/configuration dialog.
+   The obsolete `host=.` named-pipe assumption is refused. Remote URLs require
+   `sslmode=verify-full` and a trusted server certificate.
+3. **Approve schema mutation separately.** Default execution authenticates to
+   an already existing database without creating a database or applying schema.
+   For the approved fresh default database, the shared platform command above
+   uses `-ApplySchema -ConfirmDatabaseName guardian_posse_local`. A missing
+   database is created only for an auto-derived local target with that explicit
+   approval. For an existing/explicit target, provision the intended database
+   through its approved administration procedure first.
+   The exact application driver verifies database **and role** before schema
+   application. For a populated target, additionally supply `-DatabaseBackup`
+   with the nonempty local backup file and `-BackupVerified` only after a separate
+   recovery check. This is your attestation, not automated proof that the backup
+   can be restored. Review any schema prompts; there is no automatic force flag.
+4. **Preserve configuration and inspect results.** Connection failure leaves
+   the saved configuration unchanged. Writes preserve other settings, Unicode,
+   literal dollar signs, and line boundaries; duplicate managed keys and
+   read-only/reparse-point files are refused. Database URLs are withheld from
+   installer output. `.env.offline` access is restricted to the installation
+   account, SYSTEM and Administrators. An existing session secret is retained;
+   one is generated only when absent. Keep using the same installation account.
+   The exact configured model tag is checked, not just its model-family name.
+   `-NoModelPull` leaves missing-model readiness visible.
+5. **Treat optional Hub networking as a separate change.** Native Git for
+   Windows Bash is required for governed-manifest provisioning. The Hub
+   installer defaults to `HOST=127.0.0.1` and adds no inbound exceptions.
+   For an approved LAN candidate, use `-EnableLanAccess` and an assigned
+   private `-HubIp` when address selection is ambiguous. `-ExposeUi` separately
+   permits the configured UI port. Only LocalSubnet on Private/Domain profiles
+   is allowed; Ollama and Nucleus stay without inbound exceptions. Identifiable
+   older broad installer rules are disabled; unrelated or ambiguous rules are
+   not taken over. Explicit `-HubPort` updates `PORT`, the advertised address
+   and firewall together; omission preserves the configured port. `-NoHubInfo`
+   deliberately preserves the existing connection-info file; its addresses may
+   then be stale and must not be handed to a Pi as current. This does not enroll
+   nodes, grant execution authority or qualify Windows startup.
+6. **Handle failure without destructive retry.** Any failed external command
+   stops installation. Packages or a newly created database from earlier steps
+   may remain; no automatic uninstall, database deletion or schema rollback is
+   attempted. A schema failure may have partially applied changes: preserve its
+   output and use the approved database recovery procedure, not a source-only
+   rollback. `-UpdateUrl`/`-Repair` requires an explicit replacement `-DbUrl`,
+   already installed dependencies and a successful read-only application
+   connection before updating that one key; it never guesses away credentials.
+7. **Retain evidence honestly.** Successful preparation writes a BOM-free,
+   verified **NOT_READY** receipt. Hashes record integrity, not publisher
+   signatures. Retain exact source/tool identities and sanitized failures.
+   Windows-native package installation, authentication, ACL/firewall behavior,
+   physical restart, every product workflow and full application teardown still
+   require witnessed target acceptance before release approval.
+
+### QS-08. One Jacob entry and coordinated release
+
+**Source candidate only.** Newly built Hub shells use Jacob's display name and
+open `/jacob` on their commissioned Hub. This does not replace the separate
+native Jacob installation, change its local ledger, create identities, or prove
+that a working Mac received this source update. Preserve the established bundle
+ID, filesystem app name, data stores, keys and service owner during review.
+
+**Current Jacob navigation:** the short top menu uses **Start**, **Engineering**,
+**Evidence**, and **Hub & comms**, with a retained engineering catalogue and
+**All tools & controls** search. CRM, recruiting and Legal AI are hidden from
+these menus/search, not deleted; their action routes, records and permissions
+remain intact. Terms/privacy disclosures remain accessible.
+
+**Desktop action flow:** connect the desktop → choose an authorized project →
+run an engineering tool → approve sources and explicitly collect evidence →
+review evidence/history or log intelligence. Normal desktop startup enables
+rotating service logs; open **Hub logs** to check retained entries. The entry
+page reads collection approvals and current local skill-pack metadata without
+reading raw service logs, approving sources, ingesting packs or executing jobs.
+Hosted history is not live desktop activity. Current packs indicate corpus
+availability, not model readiness or execution authority; the Agent Hub performs
+its existing runtime and permission checks. Collection errors do not disable
+independent skill visibility or engineering tools.
+
+1. **Start with the same identity.** Open Jacob's workspace using the existing
+   Hub sign-in or approved native owner handoff. The public **Open Jacob** link
+   uses that sign-in flow; it never grants a role. Onboarding describes supported
+   scope, not enrollment or acceptance.
+2. **Review connections.** Use the existing connection configuration and Desktop
+   Agent Monitor. Review actual project-scoped connection observations and their
+   errors/freshness. Opening setup does not connect a service, authorize a
+   command, establish device identity, or enable cloud-only ownership locally.
+3. **Select the customer's project.** Choose only from the current identity's
+   server-returned projects or use the existing new-project flow. Jacob carries
+   the selected identifier into supported project actions and results/history.
+   Separate product workspaces retain their own project/session scopes; select
+   their context explicitly rather than assuming a shared project ID.
+4. **Perform and review.** Existing tools retain their calculations, approval
+   controls, save behavior and history. Missing authorization, connection or
+   evidence stays visible. A navigation link is not proof a tool was installed
+   or an action completed. Native Jacob's local history remains in its own client.
+5. **Review one release inventory.** `pnpm check:jacob-release` compares the
+   canonical component inventory with the full-Hub packaging floor, currently
+   eleven capability surfaces: the primary workspace plus ten integrated modules.
+   Current source delivers **one** `guardian-qs/dist/public` frontend, not eleven
+   independent frontend builds. These web assets need release integrity, not eleven
+   separate Apple app signatures. Embedded native executables still need
+   verification; the coordinated installer and payload manifest retain their
+   distinct signing authorities. Run this source check in the selected source
+   only; it performs no signing, installation or publication.
+6. **Keep compatibility evidence bounded.** The public release observation
+   reports source release/protocol and component classes. Missing versions are
+   unknown; an exact candidate pairing is not a measured pairing. The current
+   contract admits no qualified pairs. Actual Mac signature/notarization,
+   runtime/dependency closure, cloud build identity and clean-machine acceptance
+   must be retained separately before customer delivery.
+
+**Configuration-management checklist — record with the site card:**
+
+- [ ] Exact approved source/build inventories and Jacob release ID; old retained
+      bytes and historical receipts were preserved, not regenerated.
+- [ ] One Hub shell with the established bundle identity; separate native Jacob,
+      helpers, services, Pi agents and prerequisites are explicitly inventoried.
+- [ ] Unified `jacob-desktop-build.json`, matching source/output inventories,
+      native-loopback build profile and complete module public resources checked.
+- [ ] Declared API/SDK/preview-server dependency graph is present and confined;
+      optional/peer/native behavior and actual offline runtime remain separately
+      witnessed. A source-only stage intentionally lacks installed dependencies.
+- [ ] Application and nested-code signature results; Installer identity,
+      notarization, stapling and release-manifest trust checked independently.
+- [ ] Actual desktop/cloud versions and protocol observed; source candidate
+      matching was not reported as qualified compatibility.
+- [ ] Authorized project setup, connection errors, existing actions, result
+      reload/history, account isolation and offline behavior accepted on target.
+- [ ] Existing native Jacob/Pi state, recovery and keys preserved; migration,
+      native signing, publication and installation require separate approval.
+
+### QS-08a. Updated unified Mac package preparation
+
+Use **WI-SIGN-04** and its maintained app-only supplement, not the legacy DMG
+source-snapshot flow. The filesystem app remains `Guardian Posse.app`, bundle
+ID `works.kojie.guardian-posse-offline`, with Jacob's display name and approved
+character icons. Do not call `app.setName`, rename state directories, transfer
+credentials or adopt the separate `com.guardianposse.lsoa` companion.
+
+1. Preserve the working Mac/Pi installations, source pins, database recovery
+   evidence, keys, local ledgers and supervisor owner. Select a new approved
+   source candidate; never rewrite historical 11/12-frontend receipts or recovery
+   authorizations into single-frontend evidence.
+2. In the selected complete source, run `pnpm check:jacob-release` and
+   `pnpm test:jacob-release`. These inspect source and disposable fixtures,
+   including isolated loading of all three retained-audit command payloads; they
+   do not start an application, sign, install, migrate data or contact a device.
+3. On the separately authorized non-root Apple Silicon build host, use the
+   existing `build-isolated-mac-hub.cjs --plan` then explicit `--build` procedure
+   with the independently approved source commit and existing absolute pnpm
+   executable. The new contract selects one Jacob frontend, SDK, API and native
+   governance monitor. The source/module inventory still includes every tool.
+4. Inspect the returned build receipt, source/postbuild/artifact inventories and
+   `jacobDelivery`. The frontend build record binds exact input/output checksums,
+   source desktop/cloud candidate IDs and local/loopback auth flags. A hosted
+   Clerk build or disabled operator profile cannot pass native packaging.
+5. Use the maintained staging/review handoffs. They copy only inventoried bytes
+   and literal confined compatibility links into a new private stage. They do
+   not automatically stage dependencies. Missing API, SDK, Vite or declared
+   transitive dependencies must stop signing/package assembly until separately
+   reviewed and supplied. SpiderClaw delivery/checks and the monitor/SDK CLI
+   remain required, not silently omitted.
+6. Only after separate signer/network approval, follow WI-SIGN-04 for native
+   app signing and the coordinated PKG path for Installer signing/notarization.
+   Verify nested executables separately. Neither a single frontend nor its
+   checksums makes one outer signature sufficient for all native code.
+7. Before cutover, witness the actual Mac artifact's architecture, Gatekeeper,
+   offline start, `/jacob` and representative tools on the same UI origin,
+   connection errors, local account/installation attribution, approval denial,
+   save/reload/history, Nucleus, required SpiderClaw and recovery. Electron
+   stays manual; the existing Hub supervisor stays independently owned.
+
+**Status boundary:** Linux source checks and fixtures are synthetic, not native
+Mac execution. Target acceptance, observed cloud compatibility, signing,
+notarization, installation and physical recovery remain **NOT_VERIFIED** until
+the release custodian retains the corresponding operator evidence. Windows/
+Linux Hub qualification and the separately enrolled LSOA companion are not
+silently included in this Apple Silicon package.
+
+#### QS-08a access preflight — no remote command connection
+
+If the approved Mac is visible in Tailscale but no remote command connection is
+available, run this read-only preflight locally in a fresh Mac Terminal tab as
+the normal operator. It observes host metadata and existing tool locations
+only; it does not execute Node/pnpm, inspect credentials, create files, build,
+sign, install, start applications or alter services.
+
+```sh
+/bin/bash <<'JACOB_HOST_PREFLIGHT'
+printf '%s\n' 'JACOB_HOST_PREFLIGHT_BEGIN'
+printf 'host: '; /usr/bin/uname -sm
+if [ "$(/usr/bin/id -u)" = 0 ]; then
+  printf '%s\n' 'STOP: use the normal non-root operator'
+  exit 1
+fi
+if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/bin/uname -m)" != arm64 ]; then
+  printf '%s\n' 'STOP: native Apple Silicon shell required; no build authorized'
+  exit 1
+fi
+for gp_tool in python3 node pnpm; do
+  printf '%s: ' "$gp_tool"
+  command -v "$gp_tool" || printf '%s\n' 'NOT_FOUND'
+done
+printf '%s\n' 'status: HOST_METADATA_ONLY_NOT_RUNTIME_QUALIFIED'
+printf '%s\n' 'JACOB_HOST_PREFLIGHT_END'
+JACOB_HOST_PREFLIGHT
+```
+
+Return that short output and identify the exact existing approved source and
+retained-build folders, if any, with their previously approved source revision.
+Do not send keys, session data, environment dumps or database contents. Do not
+search the disk, guess a candidate folder, repeat a completed build or create a
+Tailscale enrollment key to fill these gaps. Host metadata does not prove tool
+versions, native ABI, dependency closure or offline execution.
+
+If no unified candidate has been built, do not run retained-build staging.
+First establish a separate complete unified-source checkout and its independently
+approved revision, outside the working Hub. Historical signed LSOA ZIP/DMG
+artifacts and their source revisions do not supply that approval. Review the
+existing qualified scoped Node/pnpm pair; locating a PATH entry does not qualify
+it. Run the maintained isolated `--plan` step from item 3 only after identifying
+those inputs. Actual `--build` creates new compilation outputs and downloads
+dependencies; it requires that explicit build/network scope. It neither assembles
+an unsigned runnable app nor proves offline runtime closure. Do not use the
+signed app builder as an unsigned fallback.
+
+For source-only preparation when the canonical revision cannot yet be verified,
+the operator may query the configured canonical repository with existing GitHub
+authentication:
+
+```sh
+/usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+  ls-remote --exit-code \
+  https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
+  refs/heads/master
+```
+
+This contacts GitHub and reads the branch reference only. It does not clone,
+fetch into a checkout, build, install or authorize the returned revision. Return
+only the resulting commit/reference line or sanitized failure. Stop on a request
+to create a token or change authentication; do not send credentials. Verify the
+returned exact source and its unified-release/build inputs before preparing a
+new-directory pinned clone command. Never substitute the separate production
+repository's `main` branch, an old LSOA pin or an unchecked latest revision.
+
+Once the exact completed retained candidate is identified, prepare the existing
+**WI-SIGN-05** staging handoff with its real folder and source revision, followed
+by **WI-SIGN-06** review. These stage/review inputs only, not an unsigned runnable
+app. Keep signing in **WI-SIGN-04** blocked during unsigned qualification.
+Before any runtime test, separately establish the confined delivered dependency
+inventory, the unsigned candidate assembly path, isolated state/listeners and
+source/network isolation controls. Never disconnect or change the working Hub
+to manufacture an offline test.
 
 ## Start here — one manual, three levels
 
@@ -78,50 +648,66 @@ in this manual do not grant installation, database, stop/start or cutover author
 
 # Part I — Installation & commissioning
 
-## I-00. Pick the installation test and verify the input
+## I-00. Choose the rehearsal and check source applicability
 
-**Documentation comparison baseline — 2026-11-29:**
-canonical `master` at
-[`60a768db45ab794bd3255773e6b65c9b1ef7c76b`](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/60a768db45ab794bd3255773e6b65c9b1ef7c76b)
-includes the merged Jacob changes from PRs 155 and 156. That hash identifies
-the source reviewed for this documentation reconciliation; it is **not an
-approved installation pin** or evidence that a Mac contains those changes.
-Recheck live source and its exact applicable check results at I-02.
+This documentation reconciliation reviewed canonical `master` at
+[`60a768db45ab794bd3255773e6b65c9b1ef7c76b`](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/60a768db45ab794bd3255773e6b65c9b1ef7c76b),
+which includes the merged Jacob changes from PRs 155 and 156. This is a
+**documentation comparison baseline**, not an approved installation pin, a
+claim that every workspace change is on GitHub, or a verified installed release.
+Recheck live source and applicable checks at I-02 before approving any candidate.
+Do not automatically put this historical comparison hash into an installer.
 
-Canonical retained-state installer refusal, opt-in role-specific telemetry
-configuration, and the existing native-runtime/audit/CM work instructions are
-preserved. A separate workspace has additional QuickStart, platform-controller
-and public-download changes; those implementations are not imported by this PR.
-Do not assume either source tree's instructions prove feature parity with the
-other tree or with the installed Mac.
-
-**Historical readiness snapshot — 2026-11-19:** the
-[canonical `master` commit reviewed for this handoff](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/commit/c65b42c8301ca8180a6ede61eb4d5e9f44d72b49)
-had passing GitHub checks and Vercel status. Recheck the live commit at I-02.
-This is source evidence, not an approved installer or a target result.
-
-| Test | Input and instructions | Stop condition |
+| Rehearsal | Input and scope | Stop condition |
 |---|---|---|
-| Read-only source rehearsal | Use the canonical commit review at I-02 and source staging at I-03. Identify the target and any existing Hub state at I-04. Use an unoccupied staging directory and stop before prerequisite provisioning or installation. | Source pin mismatch, unknown service ownership, or any occupied destination. |
-| Source-based commissioning rehearsal | Only on a separately approved clean Apple Silicon test Mac, follow I-01 through I-05, then I-07 through I-13. Skip I-06 on a fresh target. For strict offline, use I-05's same-target preparation and reverify the source pin before I-07. | No approved exact commit or target, missing offline prerequisites, or existing Hub state. Do not use the fresh path to migrate a working Mac. |
-| Signed package installation test | **BLOCKED — no verified installer download for this handoff.** Obtain the exact package link from the approved release custodian, the independently trusted checksum and signer reference, and the test target approval. Verify the package, notarization staple, and Gatekeeper decision using [the exact final-package validation instructions](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/c65b42c8301ca8180a6ede61eb4d5e9f44d72b49/scripts/offline/core-release/PACKAGING.md#exact-final-package-validation) before opening it. | Missing package, trust input, or a failed verification. Do not substitute a preview, an unsigned build, or unrelated release assets. |
+| Read-only source rehearsal | Follow I-02 and I-03, identify the target and existing state at I-04, and stop before provisioning, migration or installation. | Unapproved source, mismatched pin, occupied destination or unknown service ownership. |
+| Fresh source commissioning | Only on a separately approved clean Apple Silicon test Mac, follow I-01 through I-05, then I-07 onward. Prepare same-target offline dependencies first if disconnected. | Existing Hub state, missing prerequisites or no approved exact source/target. A new folder on a working Mac is not a fresh machine. |
+| Existing-Hub migration | Preserve the old runtime and field fixes; require reviewed archive contents, a witnessed isolated restore and explicit maintenance approval before I-06/I-07. | Backup-only completion, unreviewed archive, untested restore, unknown custody or active old services. |
+| Signed package installation | Obtain independently approved exact media, checksum, signer/notarization evidence and target approval from the release custodian. Follow the packaging validation instructions delivered with that same source/release. | Missing trust inputs or failed package checks. A source build, preview, ZIP download or unrelated Jacob package is not full-Hub installer acceptance. |
 
-Historical packaging review references begin with
-[PR119](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/119).
-Review [native packaging inputs (PR124)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/124),
-[first-launch preflight (PR125)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/125),
-and [layout checks (PR126)](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/126)
-as source changes only. These links do not establish their current review state
-or supply an approved installer. Do not use these branches as the production install source.
-The current AppKit package design places a launcher in `/Applications`; it does
-not provision or enroll a fresh Hub. A successful package install and a clean-Hub
-commissioning pass are separate results.
+### Source differences that documentation cannot resolve
 
-On a test failure, save the target OS/architecture, exact source or package
-identity, first failing step, and redacted evidence in the private site record.
-Leave the test **BLOCKED** or **FAILED**; do not repeat setup, reset identities,
-or stop unrelated services to make a check pass. No download or execution
-authorization is granted by this section.
+The workspace and the compared canonical source are not interchangeable runtime
+releases. The following differences remain **source reconciliation holds**, not
+permission to edit the working Mac:
+
+| Difference | Required operator treatment |
+|---|---|
+| Canonical plain Mac installer refuses retained checkout markers; the workspace dispatcher has not been reconciled to that refusal. | Never use plain `install.sh` on an existing Hub as a migration shortcut. Do not assume every downloaded revision implements the same guard. An explicit migration still needs all recovery, source and service gates. |
+| Application inventory and platform implementations differ between sources. | Use the complete inventory generated from the selected candidate's maintained checker. A hand-typed frontend count, a visible menu or this document does not prove an application was built or accepted. |
+| Canonical manual has additional native-layout/dependency and audit/CM engineering instructions. | Retain those source-specific instructions in the pinned canonical reference; they are not automatically capabilities of this workspace or the installed Mac. Verify the corresponding implementation, tests, trust inputs and authority before use. |
+
+**Telemetry source hold resolved, target acceptance still required.** The
+workspace now matches the narrowly scoped `_nucleus_mirror_env` helper and its
+encoder/decoder call sites in the comparison baseline above. Synthetic source
+tests passed for both roles, spaces, trailing slash, unset/empty settings and
+unchanged Linux behavior. On macOS only, a nonempty
+`NUCLEUS_TELEMETRY_MIRROR_ROOT` selects `<root>/<role>/mirror-config.json`.
+When that root is unset or empty, existing role-specific
+`NUCLEUS_TELEMETRY_MIRROR_CONFIG` bindings remain unchanged; Linux never applies
+the root override. This is opt-in support, not an instruction to enable it.
+Credential setup and historical diagnostic/recovery byte pins remain unchanged;
+see the [source reconciliation and pin review](../../scripts/offline/nucleus-mirror-source-reconciliation.md).
+No private configuration was read, credentials rotated, traffic captured or real
+service restarted for this reconciliation. Preserve private evidence and each
+role's identity. Actual delivery and retained readback still require separately
+approved target acceptance; source checks do not establish either.
+
+The complete compared canonical document remains available as the
+[immutable source-specific engineering reference](https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/blob/60a768db45ab794bd3255773e6b65c9b1ef7c76b/docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md).
+Its source-only startup/layout/dependency prototypes, audit health/export/warning
+and key-registry instructions, and CM transaction/client/record/attempt sections
+are retained there rather than copied as executable instructions for a different
+source tree. For disconnected engineering review, retain that reference privately
+with the exact source under its own provenance; do not present it as a second
+current operator sequence. Reading this reference requires connectivity unless
+it was separately retained; the complete local manual is not proof that those
+additional implementations or reference bytes were delivered.
+
+On any rehearsal failure, retain the exact target/source identity, first failing
+step and sanitized evidence privately. Leave the result BLOCKED or FAILED.
+Do not reset identities, remove markers, stop unrelated services or retry with
+broader authority to obtain a pass.
 
 ## I-01. Establish the site card and change authority
 
@@ -242,16 +828,13 @@ replace the Mac and Pi qualification steps below.
 **Fresh** means no working Hub services or state to adopt, not merely a new
 directory. An operational Mac must follow the migration branch.
 
-On macOS, plain `install.sh` stops when the selected checkout contains a retained
-`.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, or `.spiderclaw`
-marker, including a directory or dangling link, rather than falling through to
-generic installation. This guard does not search the whole computer; a clean
-checkout does not establish that the Mac is fresh. Explicit repair remains a
-separate maintenance path, not migration approval.
-A new clone or a successful source build does not prove that the browser's
-URL reaches that clone: confirm the active service root, gateway destination and
-delivered UI identity before accepting a visual update. Do not clear caches,
-restart services or replace a gateway on the assumption that it is the cause.
+A new clone or successful source build does not prove that the browser reaches
+that clone. Confirm the active service root, gateway destination and delivered
+UI identity before accepting an update. Do not clear caches, restart services
+or replace the gateway merely because the page still looks old. The retained
+markers `.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus` and
+`.spiderclaw`, including directories and dangling links, are evidence to preserve,
+not files to delete to make an installer choose the fresh path.
 
 For an existing Hub, inventory its actual listeners, launchd jobs, gateway,
 database, external custody, models, Nucleus credentials, receipts and Pi bindings.
@@ -262,27 +845,28 @@ File migration does not back up PostgreSQL.
 
 1. Obtain backup-only approval separately from restore or installation approval.
    Bind the current API working directory, observed cluster/database fingerprints
-   and exact server version. A client version does not establish the server
-   version. Do not upgrade a working database to satisfy an old procedure.
-2. Use the reviewed pinned-backup handoff for the observed server profile.
-   Retain same-major dump/restore tools with matching actual versions and the
-   existing selected Node, services and database. Missing tools, safe ACLs,
-   protected storage or free space are stops, not repair permission.
-3. Confirm exclusion of the private recovery folder from cloud sync and external
-   export before consenting to local backup. This is operator attestation,
-   not independent enforcement evidence. Keep archives, schema-review material
-   and private receipt contents out of chat, Git and releases.
-4. Retain the new private directory and sanitized unsigned receipt. Never
-   overwrite an older backup; preserve partial files on failure.
-5. Readability and matching hashes do not establish recoverability. Review the
-   executable archive schema, obtain separate isolated-restore approval and
-   witness restoration into an approved isolated target before recovery
-   acceptance. Cluster roles, application files, models and signing keys remain
-   separate recovery scopes.
-6. `--backup-restore-confirmed` is an operator attestation, not a backup or
-   restore operation. A receipt that says archive review pending or restore
-   not tested cannot satisfy it. Backup completion does not authorize schema
-   changes, migration, startup, downtime or production acceptance.
+   and exact server version. A client path or version does not establish the
+   server version. Do not upgrade a working database to satisfy an old procedure.
+2. Use the reviewed, self-contained pinned-backup handoff for that observed
+   profile. The maintenance procedure has explicit server profiles for 16.14
+   and 15.18; the latter requires API-directory-bound identity-only observations.
+   This is backup-procedure support, not general release qualification.
+3. Keep the existing selected Node, services and database unchanged. Require an
+   existing same-major dump/restore pair with matching actual versions, protected
+   source and backup volumes, private ownership/access, safe ACLs and free space.
+   Missing tools or protections are stops, not installation or repair permission.
+4. Confirm the recovery folder's exclusion from cloud sync and external export
+   before typing `MAC_LOCAL_BACKUP_ONLY`. This is operator attestation, not
+   independent enforcement evidence. The new local archive contains sensitive
+   data; keep it and all schema-review material out of chat, Git and releases.
+5. Retain the new random private directory, archive, full ownership/grant review
+   material and unsigned receipt. Never overwrite earlier backups. Return only
+   the sanitized receipt; preserve partial files on failure.
+6. Archive readability and matching hashes do not establish recoverability.
+   Review the executable schema and obtain separate isolated-restore approval.
+   Cluster roles, application files, models and signing keys remain separate
+   recovery scopes. No upgrade, service restart, cutover or production acceptance
+   follows from backup completion.
 
 For a retained archive whose executable schema still requires private review,
 use the targeted [Mac archive consolidated read-only review](MAC_ARCHIVE_CONSOLIDATED_REVIEW.md)
@@ -380,23 +964,24 @@ For a prepared disconnected target add `--strict-offline` to the applicable
 command. There is no implicit online fallback. The backup flag is an operator
 attestation, not a backup/restore operation.
 
-The critical-stack commands above explicitly require the proof gate. Before
-installation, run `node scripts/offline/audit-first-install-coverage.mjs`
-from the reviewed source and follow
+The critical `--production-baseline` profile enforces the full proof gate even
+if the explicit `--with-isabelle` is omitted. Complete **WI-FORMAL-01**
+preparation first. These commands require verified native Isabelle2024
+and its dependencies. Set `ISABELLE_BIN` to the actual executable. A source audit,
+SMT-only result or skipped proof cannot satisfy `--with-isabelle`. Do not download
+a toolchain implicitly on a disconnected target. Required four-session kernel
+and SMT failures stop acceptance.
+
+For a separately approved non-production source-only evaluation, the lightweight
+audit does not become kernel verification merely because Isabelle is installed.
+Its audit/SMT results do not authorize production installation or hardware
+acceptance; do not substitute an evaluation path to bypass the required proof gate.
+
+Before installation, run `node scripts/offline/audit-first-install-coverage.mjs`
+from the reviewed source. Follow
 [the critical-stack commissioning checklist](FIRST_INSTALL_CRITICAL_STACK.md).
-Source coverage does not establish live sessions, signed release media,
-receipt acceptance or native RTOS service operation.
-
-The critical `--production-baseline` profile enforces the Isabelle gate even
-without an explicit proof flag. Complete **WI-FORMAL-01** preparation before
-installation. The `--with-isabelle` in the commands also documents the
-requirement for pre-staged Isabelle2024
-and successful four-session kernel plus SMT checks; it never downloads the
-toolchain. For disconnected use, those assets must already be present.
-
-For non-production evaluation without that option, the lightweight check explicitly audits all ten selected
-theory sources and runs SMT; it does not invoke Isabelle even if installed.
-That source-only result is not kernel verification or physical acceptance.
+The audit checks source coverage only; it does not execute installation or prove
+live sessions, signed release media, receipt acceptance or native RTOS service operation.
 
 The production-baseline profile requires the complete selected-source Hub frontend inventory rather than
 silently accepting an inherited core-only setting. The following inventory is
@@ -433,8 +1018,101 @@ save/reload against retained customer records. Do not auto-create demo records.
 The LSOA public product page is not the native desktop executable. Require the
 approved native package, local IPC/model behavior and protected-workflow
 acceptance; a source development launch is not a signed-release substitute.
+Consult the shared release catalogue (`config/gpjacob-release-catalogue.json`)
+for exact role, OS, architecture, availability, and publisher-verification
+status across Jacob Desktop (Windows, macOS, Linux) and GPJacob Reporting Hub
+(Apple Silicon macOS primary; Windows and Linux separate source paths).
+
+### First-user local Hub administrator setup (fresh Hub)
+
+Fresh GPJacob Reporting Hub installations ship with **zero local user accounts**
+and **no default password**. Local authentication works completely offline
+without Clerk or internet access.
+
+1. Open `/local-account` on the installed Hub (or click **Set up local account**
+   from the first-boot banner).
+2. Confirm the Hub displays **Set up the first local Hub administrator** (the
+   server reports `setupComplete: false`). If the status check is unavailable or
+   existing accounts are already present, stop and sign in with an existing
+   administrator rather than reinitializing.
+3. Enter the first administrator's **name**, **email**, and a **strong password**
+   (at least 12 characters, including an uppercase letter and a number), then
+   submit **Create first local administrator**.
+4. Verify the Hub signs you in with role `superAdmin` and locks first-user setup
+   permanently (`POST /api/platform/setup` returns HTTP 409 thereafter).
+5. To add team members offline, open **Local Hub administration** (`/admin`),
+   create a one-time invitation token (`viewer`, `operator`, or `admin`), and
+   deliver it directly to the recipient to redeem under `/local-account` →
+   **Create invited account**.
+6. On upgrades of an existing Hub, preserve existing `platform_users`, keys,
+   receipts, and database records. Never copy cloud Clerk credentials or merge
+   cloud ownership by email matching. Where Hub-computer installation-operator
+   access is enabled, it never hides first-administrator setup or promotes an
+   installation session into a human administrator.
+
+### Desktop-to-Hub setup (next native candidate)
+
+1. In Jacob, choose **Connect desktop** (`/desktop-connect`). Enter the confirmed
+   Hub API address, including its actual port and `/api` prefix. The displayed
+   loopback port is an editable example, not discovery.
+2. A compatible installed build can receive **Open installed Jacob** via the
+   `jacob-agent` address handoff. It only prefills the native Hub field. Older
+   builds require manually copying the address into their Guardian Hub panel.
+   Inspect the destination and press **Connect** using the existing native
+   approval flow. The handoff changes no saved settings and sends no request
+   to the proposed Hub. Previously approved startup and heartbeat behavior
+   remains unchanged.
+3. Review the native connection result. A configured endpoint or old receipt
+   does not establish a current connection. Reconnection must preserve existing
+   destination-bound credentials and unacknowledged evidence.
+4. On the same computer's activated Hub, choose **Connect SpiderClaw** in the
+   native read-only connection panel. The existing flow obtains its own
+   short-lived reader credential; never paste a shared platform/admin key.
+   An existing reader pairing is not overwritten. Reader credentials are bound
+   to their exact Hub API address and credential fingerprint. An older unbound
+   key is retained but cannot be sent; have the original Hub operator review
+   and revoke its prior pairing before explicitly reprovisioning it. Do not
+   invent a binding or copy an old key into a new Hub configuration.
+   This is not node enrollment,
+   active pentesting permission or evidence-source approval.
+5. For an existing VPN, use the Hub's HTTPS API address and its trusted
+   certificate. Do not install a second VPN or disable certificate checks.
+   The current automatic SpiderClaw observation-reader pairing is IP-loopback
+   only; VPN reachability does not extend it.
+6. Open the local SpiderClaw dashboard to review fresh observations, then use
+   the approved evidence collection/review workflow. Keep CMMC mappings,
+   source approvals and human review explicit. Neither this handoff nor a VPN
+   admits CUI or sends evidence to the cloud.
+
+The protocol is a source-candidate feature. Test cold and already-open launches,
+settings review/cancel, restart and the signed exact package on each target OS
+before claiming installed acceptance. Do not substitute a cloud screenshot or
+source tests for that native qualification.
 
 ## I-09. Commission Nucleus and integrated SpiderClaw
+
+**Product discovery and launch:** `/nucleus` (also `/kojie-tools/nucleus`) is
+the public compression offer. The canonical `/products` catalogue links NC2
+encoding/restoration to that offer, not to historical field-server SDK claims.
+Its launch link opens `/sovereign-wl-composer/launch`: sign in, open/create the
+workspace, save **Nucleus Only**, confirm a separate Nucleus entitlement,
+approve the current configuration as a superuser, and open the launched
+workspace. Preserve the saved `nucleus` profile identifier and existing owner
+and workspace membership; changing public links never grants entitlements.
+
+The compression console shows dependency availability and latest retained
+policy results per mode for the selected custody target. These are not release
+acceptance: independent installed-target qualification and exact-release
+signature verification remain blocking production gates, not inferred checks.
+No physical Mac/Pi acceptance is established by source or synthetic API tests.
+NC2 is GP's data codec; FFV1 and libx264 are third-party video encoders.
+PCM governs policy disposition separately; compression is neither encryption
+nor automatic compliance. Full Codebook evaluation/independent promotion,
+native field telemetry and file-console operation remain different paths.
+See [Nucleus compression acceptance](NUCLEUS_COMPRESSION_ACCEPTANCE.md) for
+reproducible synthetic measurements, exercised failure paths and the explicit
+target-by-target production blockers. Those source results are not customer
+workload predictions or physical installation acceptance.
 
 Use **WI-NUC-01** to inspect existing public credential bindings. Use
 **WI-NUC-02** only for approved missing fresh identities, not as a repair shortcut.
@@ -445,6 +1123,44 @@ Use **WI-NUC-03** for field health and the explicitly approved roundtrip.
 Require both preserved role identities, fresh owner-bound signed observations,
 exact-byte restoration, receiver acknowledgement and retained receipt verification.
 
+### Post-change Nucleus and PCM qualification
+
+In the maintained development or isolated source-build checkout, run:
+
+```sh
+pnpm run qualify:nucleus-pcm
+```
+
+The source and Sovereign release build commands require this check before
+their existing build steps. It builds the SDK, type-checks PCM and runs the
+SDK, PCM, signed-field receiver and governed-runtime tests with an isolated
+temporary home and without inheriting operator credentials or database
+connection settings. A failed, skipped, empty or unparseable test run blocks
+qualification. Missing tools are failures, not passes.
+The output reports selected source hashes before and after the run and writes
+`qualification.json` under a new `generated-artifacts/nucleus-pcm-qualification-*`
+directory. Logs and reports are local build output, not customer release content.
+
+`WORKSPACE_CHECKS_PASSED_NATIVE_NOT_VERIFIED` means these source checks passed;
+it never means production-ready. Path C uses real NC2 encoding, two loopback
+HTTP peers, independent fixture signing keys and synthetic capture. PCM
+library coverage includes surrogate hardware and mocked codec adapters.
+Neither establishes physical PCM hardware integration or a witnessed Pi run.
+The field receiver uses fixture storage; this command does not qualify the
+file-console database, hosted object storage or a complete staged release.
+Run the release-content gate separately on the actual staged delivery.
+
+For physical acceptance, keep the selected **Pi 1 source encoder → compressed
+transport → Mac Hub decoder** path and existing role credentials. After a
+separately approved release update, bind the actual source interface and
+approved capture window; stop at **60 seconds or 8 MiB**, whichever comes first.
+Do not infer capture permission from a workspace pass. Require exact restored
+hash and length, both signatures, the admission/source/acknowledgement/terminal
+bindings, and independent retained readback after restart. A receiver-only
+acknowledgement or lost response is incomplete, not success. Do not silently
+recapture a different input under the same admission to make it pass.
+Preserve the working installation until this acceptance succeeds.
+
 Integrated SpiderClaw is required and supervised under the Hub profile.
 Start with **WI-SC-01** below. It separates the integrated Mac path from a
 dedicated Linux collector and the Windows native service path.
@@ -452,10 +1168,71 @@ dedicated Linux collector and the Windows native service path.
 Do not load a codebook just because its digest can be computed. Follow
 **WI-NUC-04** for independent approval and exact-artifact checks.
 
+### Compression Operations Console (file jobs)
+
+This is a file workflow, separate from the native telemetry roundtrip in
+WI-NUC-03. On the hosted Composer, save the **Nucleus Only** profile with the
+Nucleus entitlement, then approve and launch it as a workspace superuser. An
+active workspace member or superuser can submit and retrieve their own jobs.
+On a local-auth installation, use `workspace.html?native=1&product=nucleus`
+on the confirmed loopback Composer address and sign in with a named Hub
+operator account. The automatic installation session is not file-processing
+authority. A local account does not authorize a hosted workspace.
+
+1. **Check target dependencies.** The API uses its configured PostgreSQL
+   database for durable jobs; the service account must be able to initialize
+   the compression table. Hosted custody requires private App Storage, with no
+   public IAM grants or public search-path overlap for the compression prefix.
+   Local custody writes only under `compression-jobs` in the governed Nucleus
+   state directory and never falls back to the cloud. Include that directory
+   and database in local access, backup and recovery planning. Use a patched
+   Linux API host with `unshare` (unprivileged user and network namespaces),
+   `prlimit`, and FFmpeg/ffprobe with FFV1, libx264, PCM, PSNR and SSIM. The
+   subprocesses have fixed arguments, no network namespace access to the host
+   and resource limits; this does not attest a complete filesystem sandbox.
+   macOS and Windows video execution is disabled. Installing FFmpeg by itself
+   does not qualify a native target. Local NC2 file processing does not need
+   FFmpeg. Do not modify the field codec services or enroll a codebook.
+2. **Submit only an authorized copy.** Input is limited to 8 MiB. Video accepts
+   MP4/MOV or Matroska with one progressive H.264/FFV1 8-bit YUV420 video track,
+   even dimensions up to 640 × 480, up to 30 fps and 15 seconds, plus optional
+   mono/stereo AAC, FLAC, Opus or 16-bit PCM audio. Extra tracks, chapters and
+   rotation side data are rejected; descriptive tags are not carried over.
+   The console displays the actual custody target before submission.
+3. **Verify the right claim.** NC2F is byte-exact; the downloadable decoder
+   (`node nc2f-v1-decode.cjs INPUT.nc2 NEW_OUTPUT`, Node 20+) checks the
+   restored hash and refuses to overwrite an existing file. Its size is included
+   once in net delivered savings. FFV1 verifies ordered canonical YUV420 frames
+   and optional signed 16-bit PCM samples, not original file bytes, absolute
+   timing, or original audio encoding. H.264/Matroska is lossy with CRF 18–34.
+   The PCM quality gate requires observed aggregate PSNR of at least 30 dB;
+   the console reports SSIM as a measurement, not a guarantee. Video needs a
+   compatible already-installed Matroska player; neither video mode uses NC2 or
+   a Nucleus codebook.
+4. **Review results and retention.** Baselines run against the same input:
+   gzip level 6 for data, FFV1 Rice coding for lossless video, and x264
+   `veryfast` CRF 23 for lossy video. The console reports the actual baseline
+   version, size, timing and applicable quality. Lossy comparison settings do
+   not imply equal quality. Wall times are software measurements, not hardware
+   throughput. Output access expires 24 hours after submission. Deleting copies
+   blocks download first, then the worker removes active stored objects; receipts
+   remain. Check storage soft-delete, replicas and backup retention separately.
+   No action deletes the original file selected by the operator. Receipts bind
+   to files and policy via an unkeyed checksum, not a signature or certification.
+5. **Qualify the exact target.** First run generated non-sensitive fixtures
+   through all available modes. Check negative savings, cancellation, retention
+   and cross-account denial before accepting wider use. Run representative
+   customer workloads only after custody approval and report codec settings,
+   quality, scope and timing with the result. Linux fixture results do not
+   qualify a physical Mac, Pi, data center, or production storage deployment.
+
 ### WI-SC-01 — Check, install through the approved path, then verify
 
 **Purpose:** Commission SpiderClaw for approved evidence collection. Do not
 start scans, remediation, or network changes as a setup test.
+For Layer 3 work, see the
+[SpiderClaw Networking Agent skill baseline](../governance/spiderclaw-networking-skills.md).
+Those skill contracts are under development, not shipped capabilities.
 
 1. **Pick the host and run the read-only check.**
    - **Existing Apple Silicon Mac Hub:** keep the integrated service. From
@@ -537,6 +1314,9 @@ For a separately approved fresh ARM64 Pi 2, the source installer is
 local configuration; do not run it on a working Pi just to clear a dashboard.
 Pi 1 enrollment, Pi 2 authority and a third SpiderClaw role are never interchangeable.
 
+For an existing Raspberry Pi OS Desktop session, **WI-PI-DESKTOP-01** adds
+an optional Guardian Posse shortcut. Skip it on headless devices.
+
 ## I-12. Accept every required capability or retain a visible hold
 
 Run the transport check from **WI-HUB-01**, then independently witness:
@@ -580,15 +1360,18 @@ model downloads, key changes or active Pi 2 scans.
 
 # Part III — Tool-specific work instructions
 
+## Hub stop and data-preserving deactivation
+
+{{HUB_STOP_UNINSTALL}}
+
 ## Audit signing qualification — targeted CMMC work instruction
 
 Follow this only under the existing approved site/change authority. Preparation
 does not authorize key generation, service activation, Pi enrollment or downtime.
-WI-HUB-04 below covers the existing audit-evidence review; WI-SIGN-01 and its
-follow-ons cover the separately scoped release-signing observations.
-A complete audit-signing qualification procedure is not included in this source
-candidate. Its reviewed procedure and actual target evidence remain required;
-neither source tests nor this manual grant audit-signing execution authority.
+The maintained work instruction is [audit signing qualification](AUDIT_SIGNING_QUALIFICATION.md);
+the assembled offline manual includes its full numbered procedure below.
+
+{{AUDIT_SIGNING_QUALIFICATION}}
 
 ## How to use a work instruction
 
@@ -617,6 +1400,86 @@ private, owner-only curl configuration through the site's secure process.
 It must target the approved service with the correct credential type. Never
 type a token into a command argument, export it into this manual, print the
 configuration, use verbose curl, or reuse another role's credentials.
+
+## WI-PI-DESKTOP-01 — Automatic Guardian Posse Pi shortcuts and recovery
+
+**Host:** Existing Raspberry Pi OS Desktop. **Authority:** the intended desktop
+user. Installers run their shortcut step as that user, not as root.
+**Prerequisites:** Python 3.9+, `xdg-open`, a default
+browser, and the user's existing desktop folder. For visible launch errors,
+the desktop needs `zenity`, `xmessage`, or `notify-send`.
+
+1. On each Pi, confirm the full browser URL already approved for that Pi in the
+   commissioned site card. Use the existing local application or authorized Hub
+   view for the assigned role; do not guess a port, copy the other Pi's URL, or
+   select a setup wizard, command API, or public fallback. Use HTTPS unless
+   the destination is localhost, a private IP, or a `.local` hostname. Do not
+   include credentials, queries, fragments, or sign-in links.
+2. Run the reviewed Pi installer normally. Shortcut creation is part of
+   installation; do **not** run a separate post-install shortcut command.
+   The full Pi 1 web installer uses its local nginx GUI. The dedicated
+   Pi 2 Pen Testing installer uses its configured local C2 web port; this is
+   the existing static C2 shell, not a claim of a local Node API or live metrics.
+   A Pi installed through the offline full-Hub path uses its configured
+   `GUARDIAN_PORT` (default 5173).
+
+   `sudo` installations select the invoking desktop user. First-boot/root
+   installations can select a single eligible local account. For multiple
+   accounts, set `GP_DESKTOP_USER` to the intended existing account **during
+   installation** and preserve that variable through sudo. Never choose root.
+   `GP_DESKTOP_APP_URL` supplies the approved GUI address during installation
+   when a profile has no local GUI, or overrides the default for a commissioned
+   custom address. It must contain no credentials, queries or fragments.
+   Agent-only profiles without an approved GUI URL report `PI_DESKTOP_SKIPPED`;
+   they never create a dead shortcut to a telemetry API or invent a cloud fallback.
+   Headless/Lite systems without an existing desktop folder also report a skip;
+   installing a desktop OS is a separate decision.
+
+   The installer works over SSH without an active display and does not launch
+   a browser during shortcut creation. Conflicting/customized shortcuts are
+   preserved and reported, not overwritten. A desktop's normal launcher trust
+   prompt may still appear; no global desktop security setting is disabled.
+
+   **Manual recovery only:** For a separately reviewed repair of an older
+   installation, the original user-level helper remains available:
+
+   ```sh
+   printf 'Approved app URL for this Pi: '
+   IFS= read -r GP_PI_APP_URL
+   printf 'Role (pi1 for Sovereign, pi2 for Pen Testing): '
+   IFS= read -r GP_PI_ROLE
+   python3 scripts/offline/install-pi-desktop-launcher.py install --role "$GP_PI_ROLE" --url "$GP_PI_APP_URL"
+   ```
+
+3. From the desktop, open **Guardian Posse · Pi 1 Sovereign** or
+   **Guardian Posse · Pi 2 Pen Testing** (yellow arrow on a forest-green
+   icon). If the desktop shows its normal trust prompt, run only the shortcut
+   you just installed from reviewed source. Confirm the browser opens the
+   expected destination for this Pi and retains the normal sign-in and role
+   checks. Record the Pi role, OS and desktop version, and observed result
+   separately. Verify the metric units and device timestamp against a new read
+   on that Pi, and record Live, Stale, Unavailable, or Unauthorized as shown.
+   Test unavailable and unauthorized behavior with fixtures, not by stopping
+   the running Pi service. The launcher checks the configured URL only and does
+   not treat browser handoff as authenticated metrics or signed fleet evidence.
+   If the approved GUI is the built-in status dashboard, its maintained path
+   is `/api/pi-dashboard`; confirm its origin locally rather than assuming a port.
+4. To remove the shortcut, use the same reviewed source:
+
+   ```sh
+   python3 scripts/offline/install-pi-desktop-launcher.py remove
+   ```
+
+   To change the URL or role, remove the known shortcut before reinstalling.
+   For a previously installed version, remove it using its original reviewed
+   installer before installing the new version. If the
+   installer reports conflicting or modified files, stop and inspect them;
+   it will not replace them. No services, app data, credentials, or
+   enrollment change during install, launch, or removal.
+
+**Verification boundary:** Linux fixture tests can check desktop-entry
+parsing, exact URL handoff, and safe removal. Physical desktop acceptance
+requires a separate observation on each intended Pi.
 
 ## WI-HUB-01 — Check application transport
 
@@ -692,13 +1555,6 @@ staging/pending bytes described below. These privileged shell commands are not a
 browser API or a grant of access to another customer's installation.
 
 ### A. Preserve a before-restart baseline
-
-Keep the same authenticated project session throughout the original-workbook
-save. A missing session stops reservation. If the session token changes while a
-step is pending, the browser stops before the next step and reports the save as
-unconfirmed, including when completion may already have committed. Sign back in
-and inspect saved history before retrying; this guard does not undo a dispatched
-write, reconcile an unknown completion, or synchronize local and hosted storage.
 
 1. In the existing project workspace, save a disposable or site-approved workbook
    and its unapproved calculation draft. Confirm its saved history entry.
@@ -2791,430 +3647,9 @@ installer-cache finding and all remaining gates into the final PR.
 Source verification uses the production-dependency, locked-workspace-plan and
 frozen-workspace-assembly suites. The legacy drift reproduction is an immutable
 test-local negative control, not a call through the repaired producer.
-The source-only `map-frozen-runtime.mjs` successor now binds explicit reviewed
-file selections to unchanged `hub/` and `runtime/` paths and preserves admitted
-package-link geometry. Its distinct proposal format is not accepted by the
-existing native packager and cannot grant approval. It requires complete
-inventoried API/SDK/frontend/dependency trees and refuses missing entries,
-unreviewed bytes and unsafe links. All readiness and activation flags stay false.
-Review its input schemas, synthetic test evidence and unresolved consumer/alias
-constraints in `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md`; this is source-runner
-engineering evidence, not a new Mac procedure or permission to copy a full repo.
-The separately approved source-only `project-source-alias.mjs` helper can now
-produce a fresh private projection after binding the exact known public alias,
-complete pinned source assets and retained build/artifact records. It omits only
-that source alias plus the documented installer caches, keeps built assets and
-package links, and requires the ordinary strict output review before emitting
-mapper-compatible review bytes. Its special input review is not a normal
-workspace approval; direct CLI/native execution remains refused. Missing/extra
-assets, changed targets, drift and occupied outputs stop rather than relax gates.
-This was exercised with synthetic fixtures only, not an actual retained Mac
-build or installed customer payload. Follow the existing engineering reference
-for the exact data/consent contract; no new Mac command is issued here.
-The separately approved source-only `stage-mapped-bundle.mjs` successor can
-stage that verified map into a new private review candidate, preserving selected
-files, modes and package links. It recomputes the map from independently pinned
-input reviews and rechecks original inputs plus exact delivered bytes/link
-targets before issuing a source-only staging receipt. Its distinct candidate
-inventory is not a native resource approval; default native inspection and the
-fixed workspace entry still refuse. The separately reviewed linked-resource and
-core-package schemas in NATIVE_APP.md/PACKAGING.md now preserve the exact internal
-Hub package links through source-tested app/package construction. They require
-distinct externally pinned reviews, including the exact mapped candidate hash
-for resource review; a proposal cannot approve itself. Escapes, arbitrary aliases,
-store/file links, linked ancestors and changed targets still refuse. The shared
-reviewed-package-links.mjs helper must travel with both builders in any future
-reviewed source/tool closure. No historical procedure is edited or replayed.
-Synthetic composition and refusal tests do not
-qualify dependency closure, runtime trust, Mac execution or signing. Review the
-engineering reference for the library-only consent contract; no actual retained
-Mac input was staged and no new Mac command or production permission is issued.
 Preserve the working installation, three consumed attempts, historical procedure
 bytes and inactive policies. Nothing in this section grants a push, merge,
 download, Mac execution, signing, installation or cloud publish.
-
-### Source-only prebuilt startup isolation — not an installer handoff
-
-The opt-in `start.sh` flag `--prebuilt-only` is an engineering profile, not a
-cutover instruction for the installed Hub. Default startup and
-`start-hub-full.sh` are unchanged. Before loading local configuration, this
-profile requires compiled API/worker/SDK entries, all eleven configured web
-outputs and a bounded inspection of module trees. Named build tools including
-picomatch, Vite, Vitest, tsx and TypeScript cause refusal; linked packages are
-inspected, escapes/state links/file links refuse, and no files are pruned.
-The inspector does not execute candidate application code and explicitly leaves
-runtime closure, build binding, native qualification and release readiness false.
-It assumes a trusted idle host, not protection against a malicious local writer.
-
-When admitted, this profile selects `NODE_ENV=production`, compiled Node API/SDK entries and the
-builtin-only `hub-built-web.mjs` loopback server instead of package-manager
-development commands or Vite. Missing/stale frontend build/authentication
-markers refuse rather than build or restamp. Those existing markers are not
-portable build attestations; this does not qualify relocating a source workspace
-or consume a new native resource review. Matching build provenance, dependency
-content and customer projection still require separate review. No new marker,
-credential, signing identity or approval is generated. Existing readiness,
-audit-storage and model gates remain; pnpm is no longer a runtime prerequisite
-only in this explicit profile.
-
-The web server serves built assets and HTML routes, forwards same-origin API
-requests to the selected loopback API without inventing authentication, preserves
-bearer/cookie/status/body semantics, and never retries an uncertain request.
-Forwarding headers are refused, not erased into local-operator authority.
-External Host names, filesystem escapes and hidden files refuse. WebSocket
-upgrades return 501; the API idle timeout is 120 seconds. External reverse-proxy,
-WebSocket and end-to-end installed-product compatibility are not qualified.
-
-The QS lint-config reference is now a development dependency, with only its
-lock importer classification changed. This alone does **not** exclude tooling:
-fresh Linux offline/frozen/hook-disabled production-only installs using either
-all 37 manifests or only the eleven declared API/SDK runtime-workspace manifests
-still physically installed picomatch 4.0.5 under the existing hoisted layout.
-Neither metadata fixture contained source/build outputs and neither is a
-customer payload. Do not copy either tree or delete files to satisfy the guard.
-The maintained mapper still requires every inventoried dependency file.
-An independently reviewed production dependency layout/content closure is
-unresolved. GitHub withdrew picomatch advisory GHSA-fc5q-39xc-vjpf on
-2026-11-18 at 15:38:56Z; the earlier audit failure is historical, not a current
-unpatched-advisory finding. Protected qualification must still pass on the
-exact source head at the unchanged audit threshold. The later recorded audit
-passed without changing that threshold. Withdrawal is not a patch
-or approval of untrusted patterns. No override, waiver or experimental
-mitigation was activated.
-
-Native planning now checks the repository's exact `>=22.23.4 <23` Node policy
-with pnpm 10.26.1 rather than the obsolete literal `22.x`. This does not change
-an externally approved executable hash or authorize a historical Mac attempt.
-The source HTTP/filesystem/CLI tests, frozen installation and build checks are
-engineering evidence only: no installed-Hub activation, Mac execution, signing,
-notarization, installation or release acceptance is granted here.
-
-### Source-only isolated runtime layout review — no customer install
-
-The separate `isolatedWorkspacePlan` is **not** the default producer command.
-It keeps the frozen lock, offline selection, disabled hooks, private copy store
-and explicit Node/pnpm policy, but proposes `node-linker=isolated`,
-`hoist=false` and `--filter-prod=@workspace/api-server...`. An actual pnpm
-10.26.1 Linux fixture reproduces an unrelated synthetic picomatch package in
-the hoisted control and excludes it from the isolated candidate, while
-preserving workspace data and links. A full-metadata Linux observation of the
-current source excluded the named build tools and resolved 1,007 literal
-compiled API/SDK imports without executing application code. One computed
-import and dependency-internal conditional imports remain unqualified.
-
-`inspectIsolatedWorkspace` inventories all bytes and modes, canonical
-workspace and virtual-store package links, package identity and pinned root
-lock. It reports, rather than suppresses, private-key markers and build-tool
-manifests. Strict review and the **separate, explicit** source-only copy
-refuse any such finding; the copy rechecks both inputs and output and
-preserves failed output and receipt. Neither inspection nor source-only copy
-calls pnpm, loads application code, removes arbitrary files or grants native
-approval. The old hoisted scanner, link consumer and native adapter retain
-their refusals. Copy review of a different lock or package version cannot
-reuse an older fixture exception.
-
-The retained Linux observation found 13 vendor private-key-header matches across
-six packages, including a fixture declaration with a complete key-shaped block.
-All 13 compared files matched public npm archive bytes whose integrity matched
-the retained lock. Public provenance is **not evidence of credential safety**,
-does not establish a live private key, and does not authorize content omission.
-The strict source copy still refuses this candidate. Its 1,078 observed links
-include 1,064 virtual-store links and 14 workspace links; existing native
-consumers reject virtual-store links even when supplied review rows.
-These are historical candidate observations, not a new built-candidate attestation.
-Separately authorized exact-content disposition, complete dependency/asset/ABI
-verification and a reviewed native virtual-store consumer remain required.
-GitHub's withdrawal of the picomatch advisory, described above, removes that
-specific historical advisory finding, not these content/native blockers or the
-requirement for fresh protected audit checks. Excluding build tooling from a
-runtime does not itself clear a source audit. Preserve the existing working Hub
-and historical source, tool, build and Mac evidence.
-No Mac install, signing, Keychain, service or operational database action is
-authorized by this source-only review.
-
-### Exact-content and native-layout prototype — source review only
-
-`isolated-content-policy.mjs` proposes dispositions for exactly thirteen
-hash/size/marker-count-bound files in six exact-version package manifests,
-bound to the retained root lock and provenance report. It does not reuse the
-historical content policy for different package versions. Twelve delimiter or
-documentation files are retained byte-for-byte. Only the exact Clerk backend
-3.23.1 fixture declaration is omitted from a **new source-only prototype**.
-The public archive matched that file, but public provenance alone is not
-credential safety. Its reviewed package exports do not expose the fixture;
-the prototype also refuses any literal `fixtures` reference in sibling
-JavaScript, declaration or JSON files. This bounded static check does not
-establish dynamic import, standalone consumer or runtime compatibility.
-Original packages and licenses are not edited.
-
-`isolated-native-prototype.mjs` requires external hash-pinned policy and full
-input review plus separate single-copy consent. It copies into a fresh owned
-private directory under `hub/`, preserves canonical workspace and virtual-store
-links, and omits only that fixture and the two existing installer metadata
-classes. Every link target manifest must remain in the payload inventory.
-It rechecks original input, policy, review, all copied bytes/modes, directories
-and link texts; a failed copy preserves its stopped receipt and output. No
-occupied output is overwritten, no dependency manager or application is run,
-and no CLI enables native execution.
-
-The prototype has a distinct `gp.source-only.isolated-native-prototype.v1`
-schema. It is **not** an app bundle or customer resource approval; it contains
-no newly qualified native runtime and is not accepted by the existing native
-resource/package consumers. Their guards, fixed native entry and global
-private-key scanner remain unchanged. All production, native-compatibility
-and release-readiness flags remain false, and policy approval is NOT_GRANTED.
-The Linux experiment preserved 1,078 links and 37,477 payload files, retained
-the twelve exact delimiter files, and omitted one fixture plus two installer
-metadata files without executing payloads. This is exact-copy engineering
-evidence, not frozen-install/build attestation, complete import/export/peer/data
-closure, ABI compatibility, signing, notarization or physical Mac/Pi acceptance.
-Native producer integration and customer promotion still need separate review.
-
-### Mac ARM64 dependency plan — library only, not a preparation command
-
-`mac-arm64-dependency-plan.mjs` exports `macArm64DependencyPlan` and its strict
-recomputation verifier. It emits a separate
-`gp.source-only.mac-arm64-dependency-preparation-plan.v1` data schema, not an
-executor, CLI, receipt approval or new installation procedure. The plan accepts
-only Darwin ARM64, an explicit offline/no-fallback or proposed registry-acquisition
-mode, a canonical absolute work location and closed declared evidence references.
-Source/build commit pins must match. The root lock and limited Node policy must
-match their reviewed exact hashes; source/configuration/build inventories,
-compatibility policy, Node receipt and pnpm review/entry hashes are mandatory.
-These are **declared references**, not inspected files or independent attestation.
-
-The proposed pnpm 10.26.1 arguments retain frozen, hook-disabled, production-only
-isolated selection and add Darwin/ARM64 package-selection flags. Those flags
-do not verify the running host. The two expected Mac packages are already
-locked: Sharp 0.35.5 and libvips 1.3.4. No version upgrade is proposed. The
-private child-environment template deliberately omits PATH: a future executor
-must bind the approved absolute Node/pnpm pair without borrowing the working
-HOME, service configuration or application secrets. The existing Node 22.23.5
-policy's parser/version scope is not permission for build or payload execution.
-
-No source, lock, tools, archives, directory ownership/freshness, binary formats
-or network availability are inspected by this library. It does not create a
-workspace, install packages, run hooks or payloads, or supply native resources.
-Even registry-acquisition mode leaves network/execution approval false.
-The old materializer remains hoisted, the isolated helper remains offline-only,
-and native consumers still refuse unapproved virtual-store resources.
-Any future executor needs separately reviewed code, an approved matching Mac
-build/source, actual fresh private-path checks, controlled acquisition/offline
-replay, archive/graph/asset/ABI review and target-host qualification. Historical
-evidence is immutable; neither matching lock bytes nor this data schema permits
-substituting the older content scope's source pin for the chosen release source.
-
-### Read-only Mac evidence preflight — no executor or approval
-
-`mac-arm64-evidence-preflight.mjs` exports `reviewMacArm64Evidence` as a library
-only. Supply an external plan file and its independently selected SHA-256, the
-matching plan options, separate source/build/records/pnpm roots and explicit
-paths for the original source inventory, package-manifest inventory, Node policy,
-Node receipt, pnpm review and compatibility policy. There is no CLI, output
-writer, automatic inventory generator, install command or native resource
-admission. The future work path is not created or checked for freshness.
-
-The library verifies exact plan bytes and recomputation, then reuses the
-maintained read-only dependency input checks. These run bounded Git
-`rev-parse`, `ls-files` and `ls-tree` probes with optional locks, lazy fetching
-and transports disabled, and
-read recorded file bytes; they do not run the package manager, private Node,
-compiler, application or payload. The clean local Git pin, original source
-inventory, completed Mac-build receipt, postbuild inventory, recorded compiled
-artifacts, reviewed pnpm tree/entry and Node policy/receipt must agree.
-Root manifest, workspace configuration and lock bytes must match both source
-and build. A declared generated-source change cannot waive those metadata pins.
-
-The separately pinned manifest inventory is a path-sorted JSON array containing
-exactly `{ "path": ..., "sha256": ... }` for the root and **all committed**
-`package.json` files, including dependency-free packages absent from lock
-importers. This is a conservative source manifest set, not workspace-pattern
-resolution or dependency-graph qualification. Ignored/unrecorded source files,
-unrecorded build files and installed dependency closure are not reviewed.
-
-Retained source without root manager/engine metadata continues to use the
-existing retained-build policy without changing its historical approval.
-Source declaring that metadata instead requires the distinct
-`gp.source-only.mac-arm64-input-binding-policy.v1` document: matching source
-commit, source-inventory hash, build-receipt hash, recorded build Node,
-preparation Node 22.23.5, pnpm 10.26.1 and pnpm-entry hash, with
-`approval=NOT_GRANTED`, `executionAuthorized=false` and `releaseReady=false`.
-That document states checksum bindings only; it is not an execution grant.
-
-A second complete readback and rechecks of the pinned evidence detect observed
-drift. Success emits a separate `gp.source-only.mac-arm64-evidence-readback.v1`
-result bound to the original plan SHA-256 and never edits the plan. Only
-`declaredInputReadbackVerified` becomes true: independent attestation, source
-approval, actual Node executable/host verification, execution/network authority,
-native compatibility and release readiness remain false. Receipt labels are
-not independent witnesses. Rechecks assume a trusted idle host, not protection
-against a malicious same-user process, an atomic filesystem snapshot or proven
-crash durability. The source-host Git behavior is fixture-tested; actual target
-Git/tool compatibility remains a separate host gate. Missing, inconsistent, unsafe or drifted inputs stop with
-sanitized errors; no new state, approval or recovery action is inferred.
-
-### Controlled Mac dependency executor — source review only, no operator CLI
-
-`mac-arm64-dependency-executor.mjs` adds a separate library
-`prepareMacArm64Dependencies`, not a default producer, installation command,
-native resource consumer or release-signing step. Direct invocation refuses.
-Do not run it on a Mac from this source-review handoff. A later operator
-procedure, exact source review and separate target execution approval are
-required. The existing plan, read-only preflight, limited Node policy and
-historical build/Node receipts are unchanged and grant no new execution scope.
-
-The closed library options are `preflightOptions`, `readbackFile`,
-`readbackSha256`, `approvalFile`, `approvalSha256` and `executionConsent`.
-The readback JSON must exactly equal a fresh `reviewMacArm64Evidence` result
-and match its externally selected hash. Consent must equal
-`EXPLICIT_SINGLE_FRESH_MAC_ARM64_DEPENDENCY_PREPARATION`. Neither input is a
-native resource approval.
-
-The separate, externally hashed approval JSON must contain exactly:
-
-- `schema=gp.mac-arm64-dependency-preparation-approval.v1` and
-  `scope=SINGLE_FRESH_ISOLATED_DEPENDENCY_INSTALL`;
-- the exact plan `sourceCommit`, `planSha256`, `readbackSha256`, fresh absolute
-  work root as `workingDirectory`, and matching `networkMode`;
-- `nodeExecutionScope=PINNED_PNPM_VERSION_AND_FROZEN_ISOLATED_INSTALL_ONLY`,
-  `executionAuthorized=true`, `nativeAdmissionAuthorized=false` and
-  `releaseReady=false`.
-
-This is an explicit operator instruction, not a cryptographically authenticated
-approval, publisher signature or independent attestation. Do not manufacture
-one merely because source tests passed. It authorizes neither compilation nor
-application execution and does not rewrite the earlier parser-only Node policy.
-The default runtime gate independently requires the exact qualified private
-Node path/member hash, Node 22.23.5, non-root Darwin ARM64 host and matching
-retained evidence. Fixture-only adapters do not establish any of those target
-facts; this library is not an untrusted-caller security boundary.
-
-Before creating anything, the executor recomputes the plan and complete input
-readback, checks the separate instruction, and requires a canonical operator-owned
-private parent. Work creation is exclusive: occupied directories, links and
-earlier attempts are never reused, removed or repaired. Only inventoried retained
-build rows and reviewed pnpm files are copied into the fresh private workspace;
-original source/build/tool records remain separate. The selected current Node
-runs the copied manager with fixed flags, a private allowlisted environment,
-disabled hooks/scripts and frozen isolated production selection. Inherited
-secrets, NODE_OPTIONS and NODE_PATH are not passed to that manager.
-
-Version checking is bounded to 30 seconds, installation to 600 seconds, with
-one MiB of combined output per invocation and bounded termination observation.
-These are per-invocation bounds, not a whole-operation deadline, disk quota,
-OS sandbox or proof against descendants escaping a process group. Offline
-mode never falls back to downloads. Its fresh private store is **unseeded by
-default**; the separate source-only import lane below can copy an explicitly
-reviewed snapshot. Cache misses still fail. Registry acquisition requires the matching explicit
-plan and separate instruction. No network availability or OS-level no-egress
-property is inferred from pnpm flags.
-
-Original input bindings, runtime, staged source and manager inventories are
-rechecked across dispatch. A zero child exit is not acceptance: isolated-layout
-metadata and final input checks must also pass. The private, inode-guarded
-`mac-preparation-receipt.json` records the current phase and sanitized failure;
-private bounded manager logs remain in that stage. Timeout, cancellation,
-output overflow, wrong version, drift and I/O failures stop without retry,
-fallback, deleting outputs or guessing completion. A receipt write/flush failure
-is itself a refusal: preserve the whole stage even if its JSON is incomplete.
-Power loss or parent-process death can prevent receipt completion and child
-cleanup; no crash durability or proven descendant termination is claimed.
-
-`MAC_DEPENDENCIES_PREPARED_REVIEW_REQUIRED` means only that the bounded install
-and declared checks completed. `inputApproval=NOT_GRANTED`, payload execution,
-dependency closure, content policy, native compatibility, customer payload,
-installation, signing and release readiness remain ungranted/false. The two
-installed metadata hashes are not a complete output inventory, workspace graph,
-archive verification, native ABI proof or protection against malicious same-user
-replacement. Existing native consumer refusals and final release gates remain.
-
-### Optional pinned offline-store import — source review only
-
-**Later native-consumer review is separate.** The source AppKit builder accepts
-`gp.native-hub-isolated-resource-review.v1` and the core preparer accepts the
-distinct `gp.core-package-isolated-input-review.v1`. Each is a new, externally
-hash-pinned full review, not a renamed preparation/prototype receipt. The
-resource review binds `rootLockSha256` to both clean source and delivered Hub
-lock bytes; the package review independently binds the delivered lock and full
-package paths. Both inventory exact files and package links, including their
-target-manifest hashes and `WORKSPACE_PACKAGE`/`VIRTUAL_STORE_PACKAGE` kinds.
-
-Only canonical, owned, in-Hub `.pnpm/<name@version[_peer-suffix]>/node_modules/`
-package targets with matching name/version are added. Store-internal workspace
-back-links, escapes, aliases, cycles, linked ancestors and hardlinks refuse.
-Default/old linked review schemas, private filename checks, fixed source-only
-entry and Python paths remain unchanged. No automatic fixture omission,
-content exception, dependency flattening, cache completion or native admission
-is granted by this consumer review. Empty/private trees may still refuse.
-
-After a separate review, the existing plan/build and plan/stage/package modes
-preserve that geometry and recheck input/output bytes and links. The package
-still needs app metadata and signature verification before pkgbuild. Commands
-in the engineering references remain separately approved future operations.
-Consumer tests use synthetic binaries and mocked Apple commands; no target Mac,
-candidate application/dependency installation, Keychain or installer operation
-was performed. Follow
-`NATIVE_APP.md` and `PACKAGING.md` for exact field sets, boundaries and maintained
-interfaces, not an alternate installation SOP. First-install bootstrap, native
-runtime closure and signed clean-target acceptance remain separate gates.
-
-The executor may additionally receive one `storeImport` object. Its exact keys
-are `source`, `manifestFile`, `manifestSha256`, `approvalFile`,
-`approvalSha256` and `consent`. Consent must be
-`EXPLICIT_PINNED_OFFLINE_STORE_COPY_ONLY`. Omission preserves the original empty
-store behavior; a present but malformed object refuses. There is no exporter,
-archive extractor, download, operator CLI or actual Mac execution in this handoff.
-Separate target approval and an operator-qualified snapshot preparation procedure
-are still required. Do not manufacture approvals from passing source fixtures.
-
-`source` is an explicit canonical, safely owned, non-writable-by-other directory
-outside the fresh workspace, containing only a quiescent, independently reviewed
-pnpm v10 `v10/files` and `v10/index` snapshot. The trees' contents are opaque to
-this copier. No internal pnpm index, SRI association, package completeness or
-publisher authenticity is inferred. Do not pass a working global store,
-credentials, private configuration or a live cache into this source interface.
-Root input and workspace may not contain one another. Evidence files must be
-external to both. All links, hardlinks, special files, unsafe names, private-key
-content and case/Unicode-colliding paths refuse. Input bounds are 20,000 total
-entries, 32 MiB per file, 256 MiB aggregate file bytes and an 8 MiB manifest.
-These are byte/entry limits, not a filesystem-operation deadline or disk quota.
-
-The externally SHA-256-pinned manifest must have exactly
-`schema=gp.offline-dependency-store-snapshot.v1`, `packageManager=pnpm@10.26.1`,
-`target={platform:"darwin",architecture:"arm64"}`, the plan's `sourceCommit`
-and `rootLockSha256`, and exact `directories`, `files`, `bytes`. Directories
-and files use the maintained sorted depth-first traversal; each file row is
-`{path,size,sha256,mode}` with normalized 0644/0755 modes. Empty directories
-count too. Complete set equality is required: the copier does not silently
-select a subset of an occupied cache or ignore extra metadata.
-
-The independently pinned approval must have exactly
-`schema=gp.offline-dependency-store-import-approval.v1`,
-`scope=COPY_PINNED_STORE_INTO_SINGLE_FRESH_PREPARATION`, the canonical input
-`source`, executor work root as `workingDirectory`, `planSha256`,
-`readbackSha256`, `preparationApprovalSha256`, `manifestSha256`,
-`networkMode=OFFLINE_NO_FALLBACK`, `copyAuthorized=true`,
-`nativeAdmissionAuthorized=false`, `releaseReady=false`. This binds the copy
-instruction to the exact existing preparation approval; it is not a signature
-or independent custody attestation. Registry-mode plans cannot use this lane.
-
-Only the freshly created, empty, private executor `store` directory is filled.
-Directories are created privately and files exclusively copied to independent
-inodes, short writes refused, modes set and each file flushed. The full output
-inventory and original snapshot/instruction are rechecked before manager
-version dispatch and again before installation. Manager writes during the
-installation are not misreported as an unchanged installed-output inventory.
-The receipt's `offlineStoreImport` binds the manifest/approval and copied file
-count, byte count and inventory hash. Its status
-`PINNED_STORE_COPIED_NOT_CACHE_COMPLETENESS` leaves authentication, cache
-completeness, native admission and release readiness false.
-
-Failure records the stopped phase and preserves partial copies without cleanup,
-retry, merging, stale-lock stealing or fallback. A cache miss is still an
-installation failure, never permission to acquire packages. File flushes do not
-establish directory/power-loss durability. Private copied files are not an OS
-sandbox, malicious-same-user TOCTOU defense, native ABI/resource closure or
-customer payload. All earlier Node/runtime and native-consumer gates remain.
 
 ## WI-QUAL-01 — Run the RTOS and Pi 2 source qualification gate
 
@@ -3541,8 +3976,10 @@ pin; they must not be represented as validating this newer candidate.
    commit without review. Require fresh compilation and ARM64-only architecture
    before the self-test. On failure, stop without retrying, cleaning historical
    build files, or falling back to an archived executable. The builder removes
-   its own temporary workspace on exit; retain Terminal output and any published
-   candidate files for review.
+   its own temporary workspace on exit; the private sibling
+   `<approved-output>.self-test` survives that cleanup when evidence was created.
+   Retain it, Terminal output and any published candidate files for review. Never
+   reuse an occupied evidence path or reconstruct a pass when `result.json` is missing.
 6. **Identify the result before separate signing.** Confirm the retained
    `gp_rtos_service` is Mach-O arm64, its SHA-256 matches its original
    `candidate-manifest.txt`, the source commit matches the approval, and the
@@ -4084,6 +4521,11 @@ failure, abrupt supervisor/host loss and deliberately escaped sessions retain
 their existing limitations; this is not a sandbox or a durable live identity
 observer.
 
+The workspace supervisor also stops signaling the group once its leader has
+been reaped. At that point the group ID can be reused by an unrelated process.
+A later cleanup error remains an unverified stop, not permission to signal the
+old group ID.
+
 Disposable Python workers and injected OS, selector, observation and wait errors
 exercise this revision in the workspace. This does not establish the original
 Mac error or native macOS correctness. The reviewed canonical source pin and
@@ -4108,6 +4550,11 @@ The new behavior, measured only with disposable Python worker/tool fixtures here
 - A new private sibling `<approved-output>.self-test` retains `intent.json`,
   `worker.snapshot`, bounded original `stdout.bin` and `stderr.bin`, and a
   terminal `result.json`. An occupied or symlinked evidence destination is refused.
+  The parent must be canonical, operator-owned and private. The directory is
+  mode 0700, evidence files 0600, and the executable snapshot 0700. Retention is
+  bounded to a 20,000,000-byte executable and 16 KiB per raw stream plus small
+  intent/result records. There is no automatic deletion or rotation of attempts;
+  each separately approved attempt requires a new destination.
 - The supervisor copies the exact unsigned executable before spawning it with
   `--once`, a scrubbed environment, no input and an isolated process group. It
   does not poll/reap the group leader before cleanup, keeping the owned group
@@ -4148,6 +4595,12 @@ physical source staging was separately authorized and operator-reported
 verified. One build and one bounded self-test were separately operator-approved.
 The operator reported that attempt failed with process termination unknown;
 execution approval is consumed and no retry is authorized.
+
+The workspace revision also explicitly rejects empty, deeply nested, multiple
+or trailing JSON without normalizing the retained output. It refuses occupied
+candidate directories and members at publication. If publication fails after a
+passing self-test, preserve the evidence and any partial candidate without signing
+it. These revisions do not change the reviewed pin or authorize another run.
 
 #### Production acceptance — Mac Hub and existing Pis
 
@@ -4333,7 +4786,16 @@ the original build manifest is not edited. The tool verifies ARM64, code
 signature, exact Team ID and Gatekeeper against a private byte snapshot. It
 refuses existing output and reports NOT_READY, NOT_PERFORMED activation and
 NOT_CREATED archive publisher signature. These checks do not prove a reproducible
-source build or native action-adapter acceptance.
+source build or native action-adapter acceptance. The packaging report explicitly
+labels sibling self-test evidence `NOT_VERIFIED_NOT_PACKAGED` and unsigned-to-signed
+equivalence `NOT_VERIFIED`; the unsigned digest is a claim from the unchanged
+original manifest, not a re-verification. Packaging neither requires nor reads
+the private sibling folder. Before separately approving signing or release, the
+reviewer must inspect the complete terminal report, zero exit and exact original
+stdout, and match the source pin and snapshot hash to the original manifest.
+Missing, failed or incomplete evidence is a hold. Keep that evidence private
+alongside the original manifest; do not add it to the install archive or edit
+either historical record.
 
 Next the existing external GP_RTOS release authority must sign the exact archive.
 The existing `scripts/sign-gp-rtos-release.sh` is Linux-media-specific: do not call
@@ -5015,6 +5477,97 @@ fresh owner-bound Hub evidence. Local observation is not Hub admission.
 **Stop:** missing key, stale replay, wrong owner/role or full evidence storage.
 Do not reinstall, reenroll, delete spool or change network settings.
 
+### Recover the existing Pi 1 connection without replacing enrollment
+
+This is the canonical SpiderClaw/Pi 1 recovery procedure. It uses the maintained
+fleet agent and its existing native supervisor, not another installer or startup
+stack. Perform status reads only on the approved physical Pi and existing Mac
+Hub. A cloud workspace cannot witness their service state or local custody.
+Do not repeat enrollment details or copy private configuration, keys, tickets
+or connection strings into chat.
+
+1. **Separate the sources.** Cybersecurity → Pen Testing Hub → SpiderClaw C2
+   is the authorized assessment bridge. Its key is not Pi 1 enrollment.
+   “Handlers registered” means handlers exist, not that a Pi is connected.
+   An empty assessment registry says nothing about Sovereign Pi 1.
+   Bridge findings/attach buffers reset on API restart; they are not a durable
+   evidence archive. Use the existing owner-scoped Composer fleet with the
+   **Mac Hub source**, not the cloud source, to inspect retained Pi 1 identity.
+2. **Read existing custody.** On the existing Mac Hub, use its current authorized
+   owner session to read `/api/telemetry/hub-local/signed-fleet/mine`.
+   Keep the returned Hub ID, public node/key references, receipt hash, sequence,
+   signed issue time and receiver acceptance time. A 401 is missing/rejected
+   session authority; a 403 is an unsupported owner binding; a 409 means this
+   is not the Mac source; a 503 can mean missing local database or Hub identity.
+   These failures are **not** absent enrollment. Do not join a cloud account
+   to a local account by email, IP, MAC or discovery name. An authorized empty
+   response means no enrollment in that exact owner/source only. Revoked,
+   enrolled without reporting, stale and fresh verified records remain distinct.
+3. **Read the Pi without changing it.** Run WI-PI1-01 above. With the updated
+   maintained agent, `identity-status` additionally reports the configured
+   destination, installed agent SHA-256 and last delivery observation.
+   The build hash identifies bytes, not release qualification. Compare the
+   public signing fingerprint and approved destination with the retained Hub
+   record. Do not change an address just because mDNS/DHCP advertises another.
+   Existing HTTP LAN transport does not authenticate the Hub; preserve its
+   binding for diagnosis and require independently authenticated Hub readback.
+   If the installed destination is a hosted service rather than the Mac Hub,
+   check that exact receiver before attributing local absence to an agent
+   failure. An independently verified signature and matching receiver receipt
+   establish only that receipt's delivery there. A legacy record with no owner
+   or deployment binding must not be silently assigned to the current browser
+   account or copied into Mac custody. Likewise, `setupComplete: false` describes
+   local platform accounts only; it does not establish loss of historical SSO
+   accounts or authorize first-administrator setup. Locate the retained Mac
+   runtime and account store before changing identities or destinations.
+4. **Locate the stopped stage.** Read the commissioned unit's non-secret
+   supervisor properties (never print its environment):
+
+   ```sh
+   sudo systemctl show pi-fleet-agent.service --property=ActiveState,SubState,UnitFileState,Result,ExecMainStatus,NRestarts,ActiveEnterTimestamp
+   ```
+
+   The delivery observation is historical, retained across agent restart.
+   `attempt_started` without completion may mean interruption, not acceptance.
+   `authentication_rejected` is not a transport outage or proof of revocation;
+   verify revocation only in owner-scoped Hub custody. `transport_unavailable`
+   retries with bounded backoff (30 seconds through five minutes).
+   Other rejection, local/unverified response and spool-capacity failures need
+   operator investigation. No diagnostic clears the spool, rotates a key,
+   substitutes a new Hub or authorizes commands. A missing diagnostic on an
+   older build is an evidence gap, not a failed enrollment.
+5. **Approve installed changes separately.** If a source-only repair must be
+   installed, obtain target-specific approval, identify the exact approved
+   release bytes and use the existing maintained installer, which preserves
+   enrolled keys, destination and spool. Stop on identity/destination conflict;
+   do not create a competing unit or run installation in the cloud workspace.
+6. **Witness physical recovery only during an approved disruption window.**
+   Record a baseline fresh signed receipt and owner-scoped acceptance first.
+   With explicit approval for each target, test the commissioned Pi agent
+   service restart, the existing Mac Hub API service restart, a Pi reboot and
+   a temporary outage of that Hub service. Keep the original supervisor and
+   destination. After each case, allow the bounded retry interval, retain the
+   same public fingerprint, require continuity through queued exact receipt
+   replay, then require a **newly issued** fresh signed receipt and owner-scoped
+   Mac Hub acceptance. Receipt arrival alone is not fresh presence.
+
+| Acceptance case | Required retained observation | Without physical access/approval |
+|---|---|---|
+| Baseline | Installed build/destination, native unit state, attempt and fresh signed Hub readback | BLOCKED |
+| Pi service restart | Same key, replay continuity and newly issued accepted receipt | NOT PERFORMED |
+| Hub service restart | Rejection/retry history and restored owner-scoped acceptance | NOT PERFORMED |
+| Pi reboot | Native boot supervision, same key/spool and fresh accepted receipt | NOT PERFORMED |
+| Temporary Hub outage | Bounded retry, no credential/destination change, exact replay then fresh acceptance | NOT PERFORMED |
+
+Do not mark the physical connection fixed from source tests, a service's
+restart policy, a cached acknowledgement, bridge health or discovery hints.
+Keep Pi 2, active scans, capture, network/router settings and containment out
+of this recovery operation.
+
+## WI-CLOUD-01 — Migrate cloud reporting without replacing device identity
+
+{{CLOUD_REPORTING_DOMAIN_MIGRATION}}
+
 ## WI-PI2-01 — Check assessment readiness without starting a scan
 
 **Host:** physical Pi 2. **Authority:** delegated readiness checks.
@@ -5121,6 +5674,38 @@ and retain the outcome.
 **Stop/escalate:** unexplained execution, missing result, stop failure or scope
 breach. Preserve evidence; do not retry with broader privileges or a new campaign.
 
+## WI-APP-01 — Verify local recruiting results without sending outreach
+
+**Host:** the commissioned Mac Hub, local CRM and native Jacob/LSOA application.
+**Authority:** approved local recruiting tasks and installation-operator review
+only. Use disposable fixtures before any separately approved real résumé.
+
+1. Open Talent Scout's local recruiting handoff or CRM's Offline Recruiting
+   view on the actual commissioned sibling application URL. Do not assume that
+   sibling applications share the Hub's frontend port.
+2. Queue a labelled résumé-profile, role-matching or outreach-draft task.
+   Supply résumé text and, for matching or outreach, the role/job text required
+   by that workflow. This local task handoff takes text; do not assume it
+   parses PDF/DOCX uploads.
+3. In the existing native Jacob application, verify the literal loopback Hub
+   API URL ending in `/api`, local model and connection approval. List queued
+   tasks, select one and authorize its governed execution. Do not install a
+   second application instance or introduce a cloud-model fallback.
+4. Verify the result was saved to the dedicated CRM recruiting task as
+   `needs_review`. This means saved, not approved, and does not automatically
+   create a general Contacts record. Review/edit, approve as authorized, reload
+   CRM and check persistence for each of the three task types.
+5. Retain the outcome. Cancellation revokes the CRM save lease; an already
+   running model can continue until the native governance stop control takes
+   effect. Treat an interrupted or expired task with an unknown outcome as
+   failed, not successfully saved or safe to retry automatically.
+
+**Limits:** no automatic internet sourcing, email dispatch, hiring decision,
+cloud recruiting ownership transfer or independently verified human identity is
+implied. Missing controls are an unsupported installed-version gap, not authority
+to update the working Mac. Preserve its source, records, keys, service ownership
+and recovery artifacts through separately approved migration and acceptance.
+
 ## WI-REC-01 — Preserve evidence and hand over an unresolved failure
 
 **Host:** affected device; evidence retained under the site's custody policy.
@@ -5131,67 +5716,6 @@ requested action, public authority reference, start/end time, exact exit/status,
 sanitized error, terminal outcome and reviewer. Retain original evidence privately.
 Use Part II's fault procedure and the approved recovery plan; no generic wipe,
 key reset, unrestricted shell or reinstall command is authorized here.
-
-## WI-AUD-HEALTH — Read collector observations without activating recovery
-
-**Host and authority:** the installed Hub computer, through its verified local
-operator session. This work instruction authorizes observation only, not a
-database migration, journal enablement, replay, service restart or release signing.
-
-1. Open **Hub Logs** and retain the source/release identity, process start time and
-   observation time under the approved evidence-custody procedure.
-2. Read HTTP capture-stage counts separately from audit delivery counts.
-   Completed/interrupted responses are transport observations, not business
-   action outcomes. Capacity/admission/terminal-storage warnings can occur before
-   a delivery is attempted. Multiple stage warnings are not unique failed actions.
-3. Delivery commits mean the current process received transaction acknowledgement.
-   Failed/unconfirmed deliveries include uncertain commit acknowledgement, not
-   proven rollback. Skipped deliveries wrote no event in that attempt; an earlier
-   attempt or another worker may have committed it. Do not retry a governed action
-   on the basis of these counters.
-4. Journal readback is **disabled**, **observed**, or **unavailable**, never inferred
-   from service uptime. Disabled/unavailable counts are unknown, not zero.
-   Readback uses a bounded read-only snapshot of at most 100 oldest undelivered
-   records. If limited, counts are lower bounds. An empty observed sample does
-   not prove complete event capture. Admission-only entries retain unknown outcomes.
-5. Review the latest Governor recovery observation and sticky failed-pass/retained-
-   unknown totals. A later successful pass does not establish that earlier unknown
-   executions were resolved. Follow the separately approved reconciliation procedure;
-   this page performs no recovery and invokes no action adapter.
-6. Treat unkeyed event/receipt labels as lack of demonstrated authentication, not
-   chain verification. Preserve warnings and escalate missing or unavailable
-   observations through the site's incident process.
-
-These process-local counters reset on restart and do not cover all writers,
-other processes, pre-admission losses or every application action. Journal metadata
-is host-wide and remains restricted to the verified local operator. Independent
-alert delivery, external chain-head custody,
-backup/restore, native-runtime closure and signed-media acceptance remain separate
-qualification gates. No installed capability is established by source tests alone.
-
-## WI-AUD-EXPORT — Retain a consistent Governor evidence export
-
-Use the existing authenticated Governor evidence download for the selected owned
-project, or the existing explicitly authorized administrator path. The API rechecks
-project ownership inside the same read-only repeatable-read transaction used for
-agents, tools, policies, proposals, approvals and primary receipts. The v1 format,
-receipt order, approval receipt references and chain-head calculation are unchanged.
-
-1. Retain the complete downloaded bytes and verify them with the source-matched
-   offline Governor verifier. A successful HTTP response is not proof that the
-   operator's browser saved a usable file.
-2. Concurrent committed changes after the database snapshot begins appear only
-   in a later export. Preserve each export unchanged; do not combine arrays from
-   different downloads or treat an earlier export as the latest live authority.
-3. A project unavailable to the actor returns 404. A snapshot/query failure or
-   lock wait beyond one second returns 503 without a partial evidence document.
-   Statements are limited to five seconds each; this is not a whole-request
-   deadline or a pagination limit. Retry the read after investigating availability,
-   never retry an action merely because its export failed.
-4. A consistent database view is not a signature, an independent chain-head
-   anchor, a trusted-clock observation, complete action capture, a cross-store
-   snapshot or evidence of WORM/backup acceptance. Installed behavior still
-   requires deployment and target-host qualification.
 
 # Appendix — Existing-Mac preservation-first plan
 
@@ -5214,693 +5738,20 @@ Supporting source references are for the maintainer, not extra operator guides:
 - `scripts/offline/provision-nucleus-credentials.mjs` — non-rotating provisioning implementation.
 - `artifacts/api-server/src/routes/pentest-pi.ts` — campaign/receipt API contract.
 
-## WI-AUD-WARN — Retain collector warning observations locally
+### Removed competing handoffs
 
-**Scope: built source, separately enabled and qualified per installation.** This
-optional spool is independent of PostgreSQL so a failed audit database write
-does not need that same database to retain its warning. Existing stderr warnings
-and current-process health counters remain; the spool does not replace them.
-Merging source neither provisions storage nor enables this option.
+The generic root `INSTALL-LOCAL.md` and one-time
+`docs/mac-hub-reinstall-recruiting.html` handoff have been removed from current
+source delivery. The former repeated platform setup outside the current
+profile-specific gates; the latter retained an old source baseline and
+candidate-publication instructions. Use this manual's platform guidance and
+preservation-first installation procedure instead; its local recruiting work
+instruction retains the useful handoff steps.
 
-1. Obtain separate site approval for the storage location, capacity monitoring,
-   access, retention/backup and recovery procedure. The operator must provide an
-   existing, same-UID, private directory: no group/other permissions, no symlinked
-   path components, and a canonical absolute path. Ancestors must belong to
-   root/the service UID and must not be group/other writable without the sticky
-   bit (a conventional root-owned sticky temporary parent is accepted).
-   Nothing creates or repairs this directory automatically. Do not choose application source, a customer
-   archive, a network share, or an occupied unrelated directory. Do not change
-   working service configuration as part of source qualification.
-2. Only after that approval, the optional runtime setting is
-   `GP_AUDIT_WARNING_CUSTODY_DIR`. An absent/empty setting leaves this sink
-   disabled. This is distinct from `GP_API_AUDIT_JOURNAL_ENABLED`; no journal
-   table, database flag, DDL, remote endpoint or replay is added here.
-3. When enabled, capture gaps, unconfirmed deliveries, unsigned-event/receipt
-   observations and Governor recovery failures/unknowns enqueue small records.
-   Only schema, random observation/process-session IDs, observation time,
-   enumerated warning kind and a valid UUID correlation ID (otherwise null)
-   are retained. No actor, email, IP, route, request body, headers, exception,
-   signing key or arbitrary caller string is stored. Process-session IDs are
-   grouping labels, not authenticated node identity.
-4. The sink permits at most 32 pending observations and 1,024 record files,
-   each at most 1,024 bytes. It serializes its queue and uses an exclusive
-   `.writer.lock` across processes. Before staging any bytes, an existing lock
-   permits at most four acquisition attempts with 15/30/45 ms waits (90 ms
-   scheduled waiting total, not an I/O deadline). This reduces transient
-   contention loss; it never steals or removes another writer's lock.
-   A persistently busy/stale lock, full queue/directory,
-   unsafe entry or I/O failure reports
-   `GP_AUDIT_WARNING_CUSTODY_UNCONFIRMED` to stderr. It does not delete, rotate,
-   overwrite, retry uncertain writes, replay or acknowledge old records to
-   make room. Only pre-write lock `EEXIST` is retried; permission, write,
-   publication and synchronization failures are not. Operators must monitor
-   stderr as well as storage capacity.
-5. A record is exclusively staged as `.pending-ID`, file-synchronized, published
-   without replacement, and directory-synchronized. A successful writer result
-   follows publication and lock-removal directory synchronization. Partial or
-   unconfirmed bytes may remain after failure; a directory-sync failure may
-   leave a readable final record despite an unconfirmed writer result.
-   Never relabel this as proven rollback. Preserve candidates and locks for
-   separately approved inspection; do not automatically erase a stale lock or
-   reuse an uncertain spool after a crash.
-6. In the reviewed source workspace, using the qualified Node/pnpm pair, the
-   read-only source CLI is:
-
-   ```sh
-   pnpm --config.ignore-pnpmfile=true --filter @workspace/api-server exec tsx scripts/read-audit-warning-custody.ts ABSOLUTE_PRIVATE_DIRECTORY 100
-   ```
-
-   Supply the actual approved canonical directory, not the argument label.
-   The reader validates ownership, permissions, file identity/link count,
-   record shape and bounded sizes before returning any JSON. Unexpected,
-   partial or locked storage fails without a partial successful report.
-   Output remains private operational metadata; retaining it elsewhere needs
-   its own approved custody procedure. The CLI makes no database connection,
-   sends nothing remotely and does not delete/acknowledge/replay warnings.
-   The default limit is 100; an explicit limit up to 1,024 can inspect every
-   listed record in a full spool. Selection is UUID filename order, not a
-   verified timeline. A limited result is not the complete observation set.
-   When full/unavailable, preserve the whole directory and stderr for review;
-   switching to a fresh private directory requires separate configuration
-   approval. Never delete old records merely to resume admission.
-7. If full readback is blocked, the same CLI accepts `--status` instead of the
-   numeric limit. This read-only diagnostic makes no database connection and
-   reads no record/lock contents. It returns bounded metadata counts for
-   record-shaped files, pending candidates, unsafe entries and lock presence.
-   At most 1,026 entries receive per-entry metadata checks; an overflow
-   filename marks a larger scan incomplete without inspecting its contents.
-   A record-shaped filename is **not** a validated record. Lock presence does
-   not establish whether its owner is alive or stale. Queue occupancy in
-   another process is explicitly not observable, never reported as zero.
-   An empty safe directory reports `metadata-only`, not healthy/complete.
-   Diagnostic success never overrides failed strict readback or authorizes
-   deleting a file, clearing a lock, replaying an action or enabling the sink.
-
-**Interpretation:** readback has `authenticated: false`. SHA-256 values describe
-the bytes read, not signatures, original writer acknowledgements, trusted
-timestamps or power-loss qualification. The listing is not an atomic directory
-snapshot; concurrent new files may be absent. Separate warnings can refer to
-the same action. Missing warnings, an empty directory or fresh health counters
-do not establish complete capture, action success or absence of failures.
-
-The action does not wait for warning custody. Process death before file
-synchronization, queue overflow, a blocked filesystem or full/unavailable
-storage can still lose observations. Filesystem I/O has no new wall-clock
-deadline. Tests cover actual process exit/readback and synthetic write/sync/
-publication failures, not physical power loss, native Mac filesystems, network
-storage or reboot acceptance. The same OS account can alter these unsigned
-files; this is not a malicious-same-user sandbox or tamper-proof archive.
-Independent alert delivery, external anchoring, WORM retention, restore/reboot
-qualification and complete action-boundary coverage remain separate release
-gates. Current Hub health counters still reset on process restart and do not
-automatically import this spool.
-
-## WI-AUD-COVERAGE — Source review of governance action coverage
-
-**Review baseline:** `2da34fbc77632e7ea67172d83b492153eeb22832`.
-This is a bounded source audit, not installed-system qualification or permission
-to change action authority. Warning-spool hardening does not fix the business
-mutation gaps below. No operational database, native agent or external action
-was exercised for this review.
-
-An AST inventory found **29 direct mutation route definitions in six selected
-router files**, not 29 proven governed workflows or a complete platform count.
-The primary trace covered Governor (10 definitions), CM (11), agent execution
-(1) and the shared-feed approval route (1). Local Governor project creation (1)
-and project-file governance (5) were inventoried as separate evidence lanes;
-their producer/receiver completeness is not qualified by this review. Other
-routers, background jobs, installed binaries and bypass paths remain outside
-this denominator. Route availability and deployment configuration were not
-independently witnessed.
-
-| Boundary | Source observation | Remaining coverage gate |
-|---|---|---|
-| Governor register/revoke, policy create/activate, proposals, decisions and deterministic execution | Successful mutations and primary receipt appends share database transactions and project locks in `routes/guardian-governor.ts`. Execution rejects stale leases, payload changes and replay before its bounded adapter. | Primary receipt coverage is not every attempted request. Registry conflicts, missing revocation targets, missing policy versions, invalid input, ownership denials and the pre-handler selected-super-admin denial can return without a primary denial receipt. Decide a privacy-preserving known-actor denial contract; do not broaden anonymous logging or reveal other tenants. |
-| Governor execution and recovery | Current adapter claim/result/receipt are transaction-bound. Legacy stale execution recovery preserves `unknown`; it does not retry external effects. | The v1 deterministic transaction is not a network/host-effect lifecycle. Native actions still need durable pre-effect admission, exact scope, terminal/unknown recovery and independent target evidence. A database outage before admission cannot produce a committed database receipt. |
-| CM configuration-item and repository deletion | `routes/cm.ts` deletes the row, then calls `audit()`. That helper catches and discards audit insertion failures. These two handlers do not call the shared governance request/completion helpers. | **High-priority coverage gap:** deletion can succeed without a retained primary governance terminal record. Add action-bound, transaction-coupled evidence and failure-injection tests before claiming complete CM coverage. A generic HTTP audit is not that terminal record. |
-| CM repository creation at the reviewed baseline | Follow-up tracing found a third best-effort-only path: repository and default-branch inserts had no shared primary governance request/completion calls. The earlier review incorrectly grouped this with the governed paths. | Correct the coverage denominator: three best-effort-only mutations, eight separately appended mutations, eleven CM mutation definitions total. Repository and initial branch also need one transaction with primary evidence. |
-| Other eight CM mutation definitions | Shared request/authorization calls precede the mutation; completion/evidence calls follow it. `appendGovernanceAction()` returns `rowId: null` for some append failures, and CM does not check that result. The appender opens its own transaction rather than joining the CM mutation. | **High-priority coverage gap:** missing admission can go unnoticed; a committed mutation can lack terminal evidence or be followed by an error response. Introduce an explicit same-transaction CM protocol/outbox and acknowledged-result handling, preserving existing committed facts. Do not simply add a post-commit exception or global outage gate. |
-| CM action identity | `requestCmGovernance()` derives its action/request IDs from the actor, project, action and a redacted/bucketed input. Config-item create excludes the item number/title; update hashes field names/count rather than their new values. | **High-priority coverage gap:** distinct mutations can share an action identity and replay earlier receipts. For example, two distinct item creates with the same type/classification/field-count bucket derive the same input identity. Use an explicit stable per-operation ID plus exact private-input digest; do not rewrite old receipts or export raw configuration. |
-| Agent shell execution | `routes/agents.ts` requires a committed execution claim before `runShell()`, refuses a replayed claim, and reports uncommitted terminal receipts rather than successful receipt completion. | Host effects and terminal append are separate. Death or storage failure after dispatch can leave an allowed claim without a terminal outcome. Governor's stale-proposal recovery is not recovery of this separate shell stream. Qualify supervised reconciliation and actual process-group stop/outcome evidence; never automatically repeat a possibly executed command. Terminal timestamps currently use completion time for several lifecycle fields and do not independently witness the real start time. |
-| Shared governance approval | `routes/governance-actions.ts` checks pending scope and requires a non-null committed approval row; optional local-authority bindings are checked. | An approval receipt is not an execution receipt. Its presence does not prove that downstream producers check null returns, exact payload identity or native effects. Qualify each consuming action separately. |
-| Generic HTTP collection | `middleware/security.ts` records request transport completion/interruption asynchronously, with a 128-request in-flight bound and a separately enabled journal. | HTTP status/transport interruption is not business action success/cancellation. Pre-admission failure, in-flight capacity loss, unverified identities and process death remain explicit omissions. Warning files retain warning observations, not missing business facts or all endpoints. |
-| Shared chain/export and operator health | A serialized append chain, a consistent Governor export, signed labels, process counters and unsigned local warning files each serve different purposes. | None establishes an externally anchored head, independent archive/restore, full writer inventory, complete action coverage, target hardware acceptance or readiness to sign. Source checks and inventory hashes remain unsigned qualification evidence. |
-
-**Evidence locations:** `artifacts/api-server/src/routes/guardian-governor.ts`
-(guards and registration conflicts at 47–67/124–150; revoke/activation
-misses at 158–176/213–231/249–265; decisions at 323–398; execution at 399–489);
-`routes/cm.ts` under the same source directory (helpers 62–113, best-effort
-audit 198–216, item create/update/delete 285–357, repository delete 774–787);
-`routes/agents.ts` (claim 349–390, shell/result 396–484);
-`routes/governance-actions.ts` (approval 96–160);
-`lib/governance-action.ts` (append/replay/null result 329–363);
-`lib/audit-chain.ts` (separate append transaction 81–136).
-Line references apply to the pinned baseline and the unchanged audited files,
-not to an arbitrary future release.
-
-**Promotion plan:** first qualify CM unique operation identity and transactional
-admission/terminal evidence with real database rollback, concurrency and lost-
-acknowledgement tests. Separately define known-actor denial coverage and native
-effect reconciliation. Extend the route/worker inventory only with explicit
-actor, resource, policy, start/terminal, storage-failure and export-verification
-evidence for each lane. Keep old evidence immutable. These audit findings are
-open; this warning-storage PR does not remediate or silently approve them.
-
-## WI-CM-TX — Transaction-bound CM operations and retry interpretation
-
-**Source implementation; not an installed acceptance receipt.** The follow-up
-CM repair uses `cm-transaction/v2` context on the existing `governance-action/v1`
-envelope. It addresses the eleven successful CM mutation definitions identified
-above, not every API, denied attempt, SQL writer or native effect.
-
-1. Existing authentication and project ownership/admin scope remain required.
-   The mutation transaction locks and rechecks the project owner. Resource
-   predicates remain project-bound; revision/commit change-request authority is
-   rechecked under a shared row lock. No new approver or automatic authority is
-   introduced.
-2. For requests that must be recognizable after an uncertain reply, the caller
-   generates and retains a UUID **before the first attempt**, sends it as
-   `Idempotency-Key`, and reuses it only for that same CM operation. The response
-   exposes `X-CM-Operation-Id`. The key is an operation label, not a credential.
-   Calls without a key receive a fresh server UUID; repeating a headerless
-   request is a **new operation** and is not safe lost-reply recovery.
-3. The action identity binds actor, project and operation UUID. The v2 input
-   digest separately binds the action, route parameters and full canonical
-   parsed JSON body, not redacted field names or size buckets. Object-key order
-   is canonicalized; this is not an exact raw HTTP-byte digest. Private input
-   values are hashed before entering the ledger. The output digest binds the
-   returned business value, artifact ID, status and exact item count; JSON date
-   serialization precedes canonical hashing. Hashes are not encryption.
-4. Successful business writes and all four primary phases—request,
-   authorization, execution and evidence—commit in the **same transaction**.
-   Repository creation includes its initial branch; commits include branch/repo
-   heads; revisions include superseding/current pointers; approvals include
-   baseline superseding. Deletions have primary evidence too. A missing insert
-   acknowledgement throws rather than silently accepting a null receipt.
-   These are database-only operations: no uncommitted external/host effect is
-   permitted through this helper.
-5. The mutation stays invisible outside its transaction until primary receipt
-   insertion succeeds. The shared chain advisory lock is acquired after
-   resource reads/writes and held through predecessor read, all primary receipt
-   inserts and commit. Request/authorization timestamps describe the decision
-   before mutation; the four rows become durable together, not as a separately
-   committed pre-effect journal. Existing best-effort append callers keep their
-   prior error contract. Old receipt bytes, keys and v1 identities are not
-   rewritten or retroactively qualified.
-6. A retained operation key with the same actor/project/action/input returns
-   `409 cm_operation_already_committed` with its primary receipt reference,
-   **without rerunning the mutation**. This is a reconciliation response, not
-   another business success body. Key reuse for different input/action returns
-   `409 cm_operation_id_conflict`. Incomplete retained operation evidence
-   requires review; it never authorizes automatic repetition.
-   Recognition depends on retaining the primary v2 request/execution rows.
-   Deleting or pruning those rows removes that protection; this is not an
-   independent immutable idempotency store. Do not automatically repeat an
-   uncertain operation when evidence custody cannot be established.
-7. A transaction/commit acknowledgement error returns
-   `503 cm_operation_unconfirmed`, operation ID and action ID. It is **not**
-   proof of rollback. Retain the original key and reconcile; do not invent a
-   new key to force a repeat. Current authorization/validation can still deny a
-   retry. Known database constraints retain their existing bounded 4xx handling.
-   The primary transaction uses 1 s lock and 5 s per-statement timeouts; these
-   are not a complete request deadline or a guarantee for external key services.
-8. Existing ordinary CM audit rows and training signals are secondary,
-   post-commit observations. A failed training signal is reported separately
-   and does not turn a committed primary outcome into a failed action.
-   Their delivery is not transaction-coupled or automatically recovered.
-9. Qualify source using the disposable PostgreSQL runner. CM tests shadow only
-   their own private audit table; they do not delete or tamper with a shared
-   signed stream. Test each primary-phase failure, a null insert result,
-   multi-row rollback, concurrent keyed requests, dropped HTTP reply,
-   commit-acknowledgement ambiguity, exact-input conflicts, scope denial and
-   secondary delivery failure. Preserve configured audit-key authority;
-   disposable fixture keys are not deployment signing keys.
-
-**Remaining gates:** validation/denial and rolled-back attempts do not gain a
-separately retained primary denial/failure receipt from this repair; primary
-rows in an aborted transaction roll back too. HTTP observations remain a
-different evidence lane. This protocol does not fix arbitrary SQL deletion,
-independent retention/anchors/restore, every referenced CM snapshot/tag resource,
-shell/native execution recovery, full-platform action coverage or signed
-customer-media acceptance. No schema migration, live flag, installed service,
-customer package or historical archive is changed by preparing this source PR.
-WI-CM-ATTEMPTS below adds a separate attempt lane; it does not turn the v2
-committed-operation phases into denial or rollback receipts.
-
-## WI-CM-CLIENT — Per-tab operation-key custody
-
-The maintained QS CM Vault now uses retained operation keys for its **nine**
-mutation definitions: CI creation/deletion, revision creation, baseline
-creation/approval, repository creation, commits, branches and tags. CI updates
-and repository deletion have server endpoints but no current Vault UI mutation
-caller; do not describe this as eleven browser flows or platform-wide adoption.
-Deploy this client with the source-matched CM v2 API from WI-CM-TX.
-
-1. Use a secure browser context with Web Crypto (HTTPS or supported loopback)
-   and writable/readable `sessionStorage`. Missing crypto, denied/quota-full
-   storage, a corrupt record or failed write readback blocks the affected
-   mutation before its HTTP request. No keyless fallback is permitted.
-2. Before dispatch, retain a cryptographic UUID plus canonical parsed-input
-   and current server-actor fingerprints under an account-, API-target- and
-   method-bound slot. Do not retain form values, response bodies or tokens in
-   this operation store. Fingerprints are not encryption or independent custody.
-   The verified account namespace is not a local/cloud ownership join.
-3. A lost reply, 5xx, malformed/missing acknowledgement or review/conflict
-   response keeps that key. Explicitly re-enter the same inputs if the form
-   was reloaded, then submit to reconcile. Object key order does not change the
-   fingerprint. Form values themselves are **not** restored across reloads.
-   There is no automatic mutation retry, expiry, eviction or reset button
-   silently discarding an uncertain operation.
-   CM mutations do not pause into React Query's offline queue: the guarded
-   submission runs immediately, and reconnection does not resume it later.
-   Authentication, storage and transport failures remain explicit.
-4. A changed input on an unresolved target is blocked before dispatch.
-   Duplicate in-flight submits in one loaded document are blocked. This is
-   per-tab custody, not cross-tab/process exclusion. Account/session changes
-   during dispatch keep the old record without applying its response to the
-   new account; a changed server-actor binding for the same account is refused.
-   Routine token refresh for the same actor does not rotate the operation key.
-5. A matching `X-CM-Operation-Id` plus successful JSON acknowledgement retires
-   the key. A matching `409 cm_operation_already_committed`, operation UUID
-   and positive receipt reference resolves as **previously committed**, refreshes
-   the affected query and resets the form without inventing the missing business
-   result or rerunning the mutation. New explicitly submitted operations after
-   acknowledged completion get fresh UUIDs, even for equal inputs.
-6. A first-attempt structured 400/401/403/404/422 rejection retires its fresh
-   key so corrected requests can proceed against the matched API. Such a denial
-   during reconciliation never disproves the earlier outcome and keeps the
-   retained key. A key-cleanup failure after acknowledgement warns separately;
-   it never relabels a known committed action as an uncertain server outcome.
-   That warning is the final success notification, not overwritten by a normal
-   creation toast. A failed cleanup after a fresh rejection is also reported
-   explicitly while the rejected record remains retained for review.
-
-**Limits and remaining gates:** closing/clearing the tab, browser profile loss,
-unavailable retained input values, evidence pruning on the server, old/keyless
-clients, unqualified older APIs and direct callers remain outside this custody
-guarantee. Manually review the operation and primary receipts when reconciliation
-cannot establish the outcome; do not clear storage or generate a new key to
-force a repeat. These client fingerprints are not receipt authentication,
-immutable retention, independently anchored/WORM storage, physical crash
-qualification, full action/denial coverage or signed-media acceptance.
-No live API/DB/service/custody setting or installed package is changed by this
-source-only procedure.
-
-## WI-CM-RECORDS — Five-tab configuration records workflow
-
-**Purpose and boundary:** Qualify the existing Config Items, Baselines,
-Software Repos, Records Plan and Audit Trail workflow. These tabs are not an
-adopted organizational records-management program. Before release acceptance,
-the accountable records authority must separately approve the record classes,
-retention periods, custodian, legal-hold controls, disposition authorization,
-independent archive and restore procedure. This source change invents none of
-those rules and authorizes no destruction or live deployment.
-
-1. Read records with the current verified account token, without cookie-based
-   API authority or cached-token fallback. CM reads and mutations allow
-   same-origin transport cookies for a protected gateway; cookies do not
-   replace the API's required verified bearer and are not sent cross-origin.
-   A missing token, changed account/session,
-   HTTP error or invalid response shape is an unavailable read, not an empty
-   register. Read caches are account/session scoped. A successful mutation
-   invalidates all active CM views for that project, including report and audit
-   readback; it does not automatically retry an uncertain mutation.
-2. Create a uniquely numbered CI, add a released revision, add a later draft,
-   and inspect history after reload. The current released pointer remains
-   eligible for a baseline while the successor is in review. A later release
-   supersedes that pointed-to revision rather than merely the most recent draft.
-   Open Recorded revision content to read the stored inline value after reload.
-   A displayed content digest is not independent reconstruction or signature
-   verification of the revision.
-3. Freeze a baseline and approve it using the existing authority controls.
-   Submitted CI/revision references must belong to the project, refer to a
-   released or formerly released revision, and match its stored digest.
-   Item labels come from the database, not caller-supplied snapshot metadata.
-   Automatic snapshots reject inconsistent current pointers. Compare CI changes
-   separately from EVM bridge metadata. Existing historical snapshots are not
-   silently rewritten or retroactively qualified by this source change.
-4. Create a repository and commit metadata using its actual default branch.
-   An explicitly supplied parent must exist in that same repository; a named
-   source branch must exist. Tags require a commit in that repository and, if
-   linked, a baseline in that project. A baseline link or protected-branch flag
-   is not independent release approval. This is repository metadata management,
-   not a replacement for a Git server or a complete content repository.
-   Read stored commit trees in repository history. External file references are
-   not fetched or independently reconstructed by these read-only views.
-5. The API refuses deletion of CIs with revisions or baseline references and
-   repositories with commits or tags. Empty-row deletion retains the existing
-   transaction-coupled receipt protocol. These are application guards under
-   project/parent locks, not a retention schedule or new database constraints:
-   direct SQL, project deletion cascades, privileged changes and historic loss
-   require separate controls. Do not claim immutable custody.
-6. Open Records Plan and download the Markdown report. Both preview and
-   download use authenticated requests. The server rechecks ownership inside
-   one read-only repeatable-read transaction and scopes child reads in SQL.
-   The report includes revisions, baselines, repository branches/tags, all
-   selected project commits and retained CM audit records; it no longer
-   silently selects only the last 50 commits. It contains metadata, not all
-   original record payloads or a restorable content backup.
-   Database failures return an unavailable response, never a partial report.
-   Timeouts are 1 s for a lock and 5 s per statement, not a total request deadline.
-7. Audit Trail displays at most the latest 200 records. Distinguish primary
-   transaction receipts, separate attempt receipts and secondary best-effort events; four primary phases
-   and a secondary event are multiple records for one operation, not multiple
-   operations. The view/report do not verify signatures, independently anchor
-   a head or prove completeness. Use the matching offline verification lane
-   and independently retained artifacts where required.
-8. Preserve the WI-CM-CLIENT operation key on an uncertain result. Unversioned
-   deletion, baseline approval and all other maintained mutations continue
-   through the same CM v2 transaction and acknowledgment checks. No new startup
-   task, schema migration, signing authority, warning-spool activation or
-   operational database configuration is introduced here.
-
-**Coverage audit result:** Committed CM mutations retain their existing
-transaction-bound primary phases. WI-CM-ATTEMPTS now separately captures
-authenticated attempts at these eleven mutation definitions, including known
-denials and acknowledged rollback. Attempt records are not successful v2 phases,
-transport completion, a warning spool or proof of capture outside this boundary.
-Selected Governor denials, shell terminal recovery, cross-store consistency,
-independent anchors/WORM/restore, full-platform coverage and actual native
-closure/signing acceptance remain separate gates.
-
-**Qualification:** Use the guarded disposable PostgreSQL suite for real HTTP
-mutation, retained history, reference rejection, transaction failure, tenant
-isolation and concurrent export/writer tests. Browser qualification may use
-the actual component/router and disposable database with an explicitly
-synthetic identity/training signal; that is not a real Clerk-account test,
-live-records acceptance, power-loss test or customer-installation proof.
-
-## WI-CM-ATTEMPTS — Denied and rolled-back CM attempts
-
-This source protocol covers the eleven maintained CM mutation definitions in
-`artifacts/api-server/src/routes/cm.ts`. Deployment is separate approval.
-There is no new table, startup task, replay loop, service, flag or automatic
-schema change. Reads and unrelated routers do not acquire this admission gate.
-
-1. After the existing authentication middleware identifies an actor, the
-   matched mutation must first commit a `cm-attempt/v1` **started** record in
-   the separate `cm-attempts` hash-chain stream in `qs_audit_logs`. The server
-   generates a fresh attempt UUID per HTTP attempt, independently of the
-   client's retained business-operation UUID. This admission record is not
-   authorization to mutate.
-2. Capture stores only a hashed verified actor, canonical action identifier,
-   hash of the exact route/input, hash of the requested project reference,
-   timestamps and bounded outcome metadata. It stores no request body, raw
-   path/query, credentials, IP, user agent, email, messages or record payload.
-   Hashes are not encryption or protection from low-entropy guessing.
-   Admission records do not claim project ownership. Scope failures stay
-   unverified and are excluded from the project owner's CM report/timeline.
-3. Admission error or missing returned row blocks this business dispatch with
-   503 `cm_attempt_capture_unavailable`, `businessDispatched:false` and the
-   attempt UUID. The admission write itself may have committed before a lost
-   acknowledgement; never retry that write or invent a terminal outcome.
-   No existing successful operation is undone by failure of a later attempt.
-4. The existing v2 business transaction, locks, exact-input idempotency and
-   four atomic success phases remain authoritative. A separate terminal
-   attempt record is written **after** the business transaction resolves:
-   `denied` means a known pre-dispatch 4xx; `not_dispatched` means a pre-dispatch
-   non-denial error; `rolled_back` requires the transaction callback error to
-   return unchanged after the pinned Drizzle implementation acknowledges
-   ROLLBACK. It is not inferred from a 4xx/5xx response. A COMMIT error or
-   different/unacknowledged rollback error stays `unconfirmed`.
-5. `committed` requires the business transaction acknowledgement.
-   `prior_commit_observed` identifies exact-input reconciliation against
-   previously retained v2 rows, not a newly executed operation or independent
-   signature verification. The terminal record links the primary action ID
-   when available. No attempt record reopens, retries, compensates or dispatches
-   a business action. A later denied request cannot disprove an earlier commit.
-   Terminal `httpStatus` is the planned response code, not proof the client
-   received it; a start has null `httpStatus`. The common audit-row status
-   default is not an observed transport result or business-outcome classifier.
-6. Terminal capture failure preserves the original business response and any
-   committed primary facts. `X-CM-Attempt-Capture: terminal_unconfirmed` and
-   JSON `cmAttemptCapture` disclose the gap; acknowledged terminals include
-   their returned receipt ID. This JSON field does not rely on CORS exposing
-   custom headers. The CM client does not yet display a dedicated terminal-gap
-   toast: inspect the response and retained attempt trail rather than infer
-   complete capture from its ordinary successful-operation notification.
-7. Both attempt writes use the shared cross-process advisory-lock appender,
-   in independent transactions with 1 s lock and 2 s **per-statement** limits.
-   These are not total deadlines for pool acquisition, signing or HTTP
-   delivery. No automatic retry follows a write error. Configured audit-key
-   authority remains unchanged; without a key the persisted integrity envelope
-   explicitly says unsigned. This is not independent WORM custody or a new
-   signing identity.
-8. Authorized terminal records appear as **attempt receipts** in CM Audit
-   Trail and Records Plan, separately from primary success receipts and
-   secondary best-effort events. The display does not verify signatures.
-   Unscoped starts/denials require a separately authorized operator read of
-   the underlying stream; a project owner never receives them by guessing
-   another actor's attempt UUID.
-   The source-only offline **structural inspector** below checks supplied
-   attempt projections without server keys. It does not authenticate their
-   HMAC/PQC envelopes, primary business receipts or complete stream history.
-   The existing v2 business-receipt and Governor evidence formats are unchanged;
-   do not interpret those exports as including this separate stream.
-
-For an independently authorized database operator, the following is a bounded
-readback template, not permission to connect to or change an operational DB.
-Substitute the known UUID returned by that attempt; do not use this as a
-tenant-facing API. A timeout is unavailable evidence, not an empty result.
-
-```sql
-BEGIN READ ONLY;
-SET LOCAL statement_timeout = '2s';
-SELECT id, metadata->'cmAttempt' AS attempt,
-       metadata->'integrity'->>'keyed' AS keyed
-FROM qs_audit_logs
-WHERE metadata->'chain'->>'stream' = 'cm-attempts'
-  AND metadata->'cmAttempt'->>'attemptId' = '<known-attempt-uuid>'
-ORDER BY id LIMIT 10;
-ROLLBACK;
-```
-
-**Unknown is retained:** process death, an interrupted handler, the second
-authentication check, or unavailable terminal storage can leave only a start.
-It is not automatically relabeled rollback, failure or cancellation. A start
-alone cannot reconstruct the business operation; reconciliation requires
-current authority, the retained operation key, exact inputs and primary/record
-readback. No recovery worker guesses the missing outcome.
-Unauthenticated traffic, JSON parsing/size rejection before this router,
-unknown routes, other products, arbitrary SQL and malicious writers remain
-outside this lane. There is no deletion/retention-policy, completeness, physical
-power-loss, native installation, real-account or signing acceptance claim.
-
-**Qualification:** Run the guarded disposable PostgreSQL suite. Cases exercise
-all eleven denials, four business receipt failures, null acknowledgements,
-scope/privacy isolation, commit/admission/terminal/rollback acknowledgement
-ambiguity, independent attempt-chain verification, and report readback.
-Mocked transaction-API acknowledgement loss is not a physical network fault.
-
-### Offline attempt structure inspection (source-only)
-
-This is an operator tool, not a tenant-facing export endpoint. Separately
-authorize any database read and custody transfer. Never export audit HMAC
-keys, key rings, application credentials or unreviewed records to customers.
-No database connection, network request, signing, business replay or input-file
-write is performed by `scripts/offline/verify-cm-attempts.mjs`.
-
-An independently authorized operator may create a UTF-8 JSON file from a
-**read-only consistent snapshot**, with this shape:
-
-```json
-{"schema":"gp.cm-attempt-export.v1","rows":[]}
-```
-
-Each row must retain exactly the database's `id`, `eventType` (SQL
-`event_type`), `method`, `statusCode` (SQL `status_code`), and full `metadata`.
-Select only `metadata->'chain'->>'stream' = 'cm-attempts'`, order by ascending
-`id`, and retain both start and terminal rows for the approved attempt scope.
-IDs may have gaps because other streams share the table. Do not fabricate,
-renumber, normalize timestamps, discard unmatched starts or repair outcomes.
-Unverified project references require operator authority; never expose the
-unscoped stream as a project-owner download. Use restrictive local file
-permissions and the organization's approved retention/access controls.
-
-For example, within an independently approved operator read transaction, a
-single known attempt can be projected without loading business payloads:
-
-```sql
-BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
-SET LOCAL statement_timeout = '2s';
-SET LOCAL lock_timeout = '1s';
-SELECT jsonb_build_object('schema', 'gp.cm-attempt-export.v1',
-  'rows', COALESCE(jsonb_agg(to_jsonb(r) ORDER BY r.id), '[]'::jsonb))
-FROM (
-  SELECT id, event_type AS "eventType", method,
-         status_code AS "statusCode", metadata
-  FROM qs_audit_logs
-  WHERE metadata->'chain'->>'stream' = 'cm-attempts'
-    AND metadata->'cmAttempt'->>'attemptId' = '<known-attempt-uuid>'
-  ORDER BY id LIMIT 10001
-) r;
-ROLLBACK;
-```
-
-Retain the scalar JSON output (not a SQL console's table headings) as the
-approved input file. If the safety cap/timeout is reached, stop and review the
-scope; never label that capture complete. Capture SQL is a template, not an
-automated exporter or approval to connect to an operational database.
-
-Have the approved custody process retain SHA-256 of the **exact file bytes**
-separately before transfer. Computing a fresh hash from an untrusted file does
-not establish its provenance or completeness. Invoke the reviewed source tool
-with the separately retained checksum (shell variables below are operator
-inputs, not supplied credentials):
-
-```sh
-node scripts/offline/verify-cm-attempts.mjs "$APPROVED_ATTEMPT_FILE" \
-  --expected-sha256 "$RETAINED_FILE_SHA256"
-```
-
-The inspector accepts at most 16 MiB and 10,000 rows, refuses final-component
-symlinks/non-regular files, and emits only receipt IDs, attempt UUIDs, observed
-outcome labels and gaps—not raw metadata or signing keys. It rejects reordered
-or duplicate IDs/stages, mismatched paired identity/input/action/project-reference
-hashes, malformed stages/timestamps/scope, and inconsistent planned status codes.
-It does not recompute hashes without their intentionally omitted private
-preimages. Signed/unsigned envelope labels are not cryptographic verification.
-
-- Exit **0**, `STRUCTURALLY_CONSISTENT_UNAUTHENTICATED`: supplied projections
-  have consistent paired structure only. This is not a business-success verdict.
-- Exit **2**, `INCOMPLETE_OR_UNKNOWN`: no records, missing start/terminal, or
-  an `unconfirmed` business outcome. A standalone terminal does not prove its
-  omitted admission; a standalone start stays unknown.
-- Exit **1**, `INVALID_OR_UNAVAILABLE`: invalid arguments, unreadable/oversized
-  input, byte-checksum mismatch or inconsistent structure. Private input and
-  filesystem error details are withheld.
-
-All reports explicitly keep `authenticated`, `chainVerified`,
-`primaryBusinessReceiptsVerified`, `streamCompletenessVerified`, and
-`releaseReady` **false**. A checksum can bind reviewed bytes, not prove truth.
-Deleting a whole pair/tail, rewriting both projections, forged integrity labels
-or a malicious operator cannot be ruled out by this tool. `committed`,
-`rolled_back`, `denied` and `prior_commit_observed` are retained server
-observations, not independently witnessed effects, transport delivery or
-reconciliation authority. Never use exit 0 to automatically retry/compensate,
-approve retention/disposition, close a capture gap, or sign a release.
-
-**Qualification:** `node --test scripts/offline/test-cm-attempts.mjs` exercises
-synthetic adversarial structure/file/CLI cases; the guarded CM PostgreSQL suite
-also feeds real HTTP-produced committed/rolled-back/denied projections to a
-fresh process with an empty environment. Neither test is an independent
-production custody or signed-release acceptance result.
-
-## WI-AUD-VERIFY — Required hybrid policy and historical receipt bytes
-
-The server audit verifier checks algorithm/tag agreement before authentication.
-Local SHA-256 retains its bare 64-hex tag, SHA-384 its `1:` prefix and SHA-512
-its `2:` prefix. Existing KMS SHA-384 receipts retain their bare 96-hex tag,
-admitted only for an `aws-kms:` identity and `HMAC-SHA384` label. The KMS
-authority accepts exactly 48 returned MAC bytes. This is format compatibility,
-not proof that a live HSM call or validated deployment has been qualified.
-
-When `AUDIT_REQUIRE_PQC=1` is already selected, `verifyAuditRecord().valid`
-requires both classical authentication and the ML-DSA-65 overlay. Its explicit
-`policy` result records `pqcRequired`, `classicalValid` and `satisfied`.
-Missing, malformed, invalid or wrong-key overlays cannot pass required policy,
-even with a valid HMAC; a valid PQC signature cannot rescue a failed HMAC.
-Chain verification propagates that failure; empty evidence cannot satisfy
-required policy. Without this required setting, the existing classical verdict
-and independently reported optional PQC result retain their prior meanings.
-
-This source change does not enable the setting, provision or rotate keys,
-re-sign records or rewrite historical envelopes. Before an independently
-approved required-policy cutover, retain an inventory of unsigned/legacy
-evidence and the intended historical verification policy. A legacy receipt
-without PQC remains unchanged but fails required hybrid policy; never add a
-new signature to pretend it had that signature when originally captured.
-Old clients that only display the classical verdict must not call that
-required hybrid acceptance.
-
-**Qualification:** the synthetic key tests exercise removed/corrupt/wrong-key/
-wrong-algorithm overlays, classical failure and chain propagation. A mocked SDK
-tests actual KMS receipt serialization, byte preservation, content tampering,
-tag relabeling and malformed responses without a network call. No live KMS,
-production key, customer record or native/signing acceptance is implied.
-Historical KMS key routing, adoption/custody of the verification policy below,
-independently trusted export keys, approved export custody, external anchors
-and archive/restore acceptance remain separate gaps. The structural CM
-inspector above remains unauthenticated.
-
-## WI-AUD-KEYS — Verification-only historical key registry
-
-**Source capability, not a production activation instruction.** The optional
-`AUDIT_VERIFY_KEY_REGISTRY` and `AUDIT_VERIFY_KEY_REGISTRY_SHA256` settings
-select an externally approved verification policy. Neither is set by this
-source change. Acquire real receipt preimages and trust configuration only on
-the separately approved local verification host; do not upload them here.
-Keep keys, producer services, installed state and historical envelopes unchanged.
-
-The registry is compact `JSON.stringify` output with schema
-`gp.audit-verify-key-registry.v1` and a `keys` array. Its separately retained
-SHA-256 pins the exact UTF-8 bytes, not a reconstructed object. Maximum size:
-65,536 bytes and 128 entries. Both settings must be present together.
-Duplicate JSON fields, duplicate key IDs, unknown fields, malformed bounds or
-fingerprints, bad checksum and unsupported authorities reject the registry.
-A checksum does not prove approval: someone able to replace both policy and
-its expected checksum can replace trust. Policy distribution, custody and
-anti-rollback acceptance need their own authority; no runtime approval service
-or automatic policy refresh is introduced.
-
-Each entry requires `keyId`, `authority`, `algorithms`, `status`, `validFrom`
-and `validUntil`. Status is exactly `active`, `retired` or `revoked`; bounds
-are exact UTC ISO timestamps with milliseconds, inclusive and ordered.
-Operators must supply adopted bounds, not invent dates to make old evidence pass.
-Supported authorities in this first registry version are:
-
-- `local`: allowed HMAC algorithms explicitly selected from SHA-256/384/512.
-  Secret material stays in existing current/retired protected configuration;
-  the registry rejects a `key` field. HMAC verification still requires a
-  symmetric secret capable of forging MACs, so this is not an independently
-  distributable public verifier or non-repudiation proof.
-- `pqc`: ML-DSA-65 only, with the complete public key and full SHA-256
-  `fingerprint`. The stored legacy `mldsa65:` ID must equal the first 24 hex
-  characters of that fingerprint. Duplicate or colliding shortened IDs
-  reject; no prefix search or guess is permitted. Historical verification
-  needs no retired PQC private key.
-
-Signing continues to use only the current signing configuration, never the
-registry or retired ring. Historical `active`/`retired` entries may verify
-within their preserved claimed issuance window even after ordinary expiry.
-Revoked entries are never trusted, including when a historical receipt claims
-an earlier date. A bound `signedAt` is not an independently witnessed timestamp or proof
-of when compromise began. No original signature, date or identity is rewritten.
-
-When selected, record verification exposes `trust.classicalValid` separately
-from `trust.classical`, optional `trust.pqc`, `trust.satisfied` and the policy
-checksum. `trust.satisfied` describes key-policy predicates, not valid MACs.
-The existing required-PQC `policy.satisfied` describes the hybrid cryptographic
-predicate, not complete key-trust acceptance.
-Final `valid` requires classical authentication and classical trust, plus
-both PQC authentication and PQC trust when required hybrid policy is selected.
-Optional PQC may remain untrusted without overturning valid classical evidence;
-its separate negative result must not be presented as PQC acceptance.
-The existing stricter hosted-evidence checker rejects an untrusted present
-overlay even when optional, just as it already rejects a present invalid
-signature. Its scripted-SQL regressions are not PostgreSQL durability evidence.
-Missing/invalid configured registries fail closed, as does an empty chain.
-Missing registry entries never fall back to today's PQC public key.
-
-The legacy HMAC ring now rejects malformed entries and duplicate IDs rather
-than silently choosing the last value. A conflicting current/retired ID makes
-verification unavailable; staging the identical outgoing pair remains allowed.
-Malformed selected rings also make normal local verification unavailable,
-without changing signing configuration. Review those conditions before any
-deployment; sanitized diagnostics do not echo key material.
-
-This registry deliberately does **not** route KMS identities. With it selected,
-KMS receipts fail unavailable before any SDK verification call. With it absent,
-the existing KMS behavior remains unchanged. Immutable historical KMS routing
-is a separate source change and must never guess a key from a shortened ID.
-
-**Qualification:** synthetic old/new keys exercise rotation, verification
-without retired PQC secrets, unchanged receipt bytes, revocation, issuance
-bounds, unknown/colliding identities, malformed policy and separate
-cryptographic/trust verdicts. Mocked SDK tests confirm no KMS call for this
-registry. These tests do not qualify live keys, trust adoption, custody,
-tenant/source ownership, chain completeness, external anchors, archive/restore,
-physical runtime or signed-release acceptance.
+`INSTALL.md` is only the repository's short directory to this manual.
+Do not recreate the removed files as copied manuals. Historical source/recovery
+inventories and acceptance evidence retain their original bytes and may still
+name an old file; those observations are not current installation instructions.
 
 ## Appendix — Critical-stack first-install checklist
 
@@ -5910,6 +5761,158 @@ physical runtime or signed-release acceptance.
 
 {{GOVERNANCE_CUSTOMER_ALPHA}}
 
+### Governance source reconciliation
+
+The current governance source includes project-history retention, transactional
+CM outcomes, independently retained denial/rollback attempts, interruption-aware
+audit capture, optional journal/warning custody, and current CM administrator
+revalidation. See `docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md` for
+the preserved local identity boundaries and target-specific migration gates.
+This does not enable journal capture or alter an installed database/release.
+
+The separate CM attempt lane now includes a key-free offline structural
+inspector. See `docs/deployment/CM_ATTEMPT_EVIDENCE_INSPECTION.md` for approved
+read-only projection templates, independent checksum custody, exit meanings and
+the explicit unauthenticated/incomplete-evidence boundary. CM admission and
+terminal capture failures also enter the existing private warning spool only
+when that spool is separately qualified and enabled. Neither feature exports
+server keys, enables storage, proves full capture or authorizes replay.
+
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may
 not require updates / revision as operational data arrives.
+
+## WI-SIGN-41 — Prepare the full Jacob desktop candidate
+
+**Scope:** Jacob desktop v1.1 uses this workspace's unified application, not a
+separate imported v1.1 repository. One installation contains the complete
+frontend, reviewed Hub runtime and an isolated native Jacob helper. The helper
+retains its actual component version (currently 0.1.0), application identity,
+`.lsoa` configuration, seal and receipt history. Product-version equality is
+neither required nor evidence of compatibility. This procedure prepares
+candidates; it does not supersede Mac runtime or clean-Mac qualification.
+
+1. **Preserve the working installation.** Select separate native build and
+   disposable acceptance computers. Do not overwrite a Hub, copy its database,
+   export Keychain/DPAPI credentials, rotate keys or regenerate historical pins.
+   Existing Pi roles and supervisor ownership are unchanged.
+2. **Admit the source before execution.** The canonical source-integration
+   repository remains
+   `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`,
+   branch `master`. The workspace is the selected v1.1 source, not proof that
+   those changes are available there. Verify the reviewed exact commit through
+   authorized GitHub access and protected checks before staging remotely or
+   dispatching a native job. Do not substitute the production repository,
+   silently merge branches or provide a runnable handoff with an unavailable pin.
+3. **Run the read-only audit:** `pnpm check:jacob-desktop`. It reports secret
+   **presence only**, resource presence, selected-filesystem free space and
+   whether local identity files exist. It never opens key material or proves
+   matching keys, a connected Hub, database recovery, bucket ownership or signer
+   permissions. `MISSING`, `INACCESSIBLE` and `UNVERIFIED` are distinct outcomes.
+   Running it in Replit says nothing about the Mac/Windows target's storage.
+4. **Resolve storage by feature and profile.** The local file workspace, approved
+   database and cloud Object Storage are separate custody paths. Cloud uploads
+   need the intended `DEFAULT_OBJECT_STORAGE_BUCKET_ID`,
+   `PUBLIC_OBJECT_SEARCH_PATHS` and `PRIVATE_OBJECT_DIR` plus actual access.
+   Do not provision an empty replacement bucket, copy cloud application keys
+   into the installer or introduce the Replit storage sidecar into an offline
+   installation. Missing cloud configuration blocks those features, not unrelated
+   engineering calculations. Verify existing encrypted data against its
+   established keys through the approved installation, without exporting them.
+5. **Build matching inputs.** Use the frozen qualified source/toolchain and
+   established isolated-build procedures. Build the SDK before dependent API/
+   frontend work, then generate the current operator manual before packaging
+   the native agent. The frontend must have the native-loopback build record.
+   The native helper must pass its existing compiled-source/content checks
+   and be built for the same reviewed source on its actual target OS.
+   Use a complete native `--dir` package, not a ZIP renamed as a directory.
+   Keep models and externally authorized integrations explicitly separate.
+6. **Inventory before assembly.** The read-only
+   `desktop_payload.py --inventory` interface emits the portable
+   `gp.jacob.desktop-inputs.v1` code inventory to stdout. Keep its saved file
+   outside its input tree. Individually approved public environment templates
+   and public trust keys require exact path/digest declarations through
+   `--reviewed-public-files`; private keys and state are refused. Hashes observe
+   bytes; they do not approve them. Independently review both runtime and agent
+   inventory pins before using `prepare_jacob_desktop.py`.
+7. **Assemble a new proposed tree.** The preparation helper takes separate
+   runtime and native-agent directories, their independently supplied inventory
+   paths/pins, the exact reviewed commit, target platform and a new output path.
+   Windows also requires the approved publisher CN through `--publisher`.
+   It verifies real unified assets, declared dependencies and native resources,
+   copies into a fresh stage and emits `hub-runtime/`, a **proposed** inventory
+   and a non-ready receipt. Review the new combined tree independently.
+   Do not relabel the base build receipt or feed a self-computed hash back as
+   independent approval. Mac app inputs still require matching build records,
+   approved source/public-file declarations and the native closure gate.
+8. **Configure authorized signing hosts.** The manual-only
+   `release-jacob-desktop.yml` workflow requires the exact admitted source,
+   pre-provisioned native tools/inputs and a separately protected
+   `jacob-native-signing` environment with required reviewers and allowed refs.
+   Configure `JACOB_RELEASE_SOURCE_REPOSITORY` explicitly. Never run this
+   workflow for untrusted pull requests or on the working Hub.
+   - **Mac:** retain the existing Developer ID Application identity in Keychain;
+     supply only its approved public SHA-1 selector, Team ID and exact tool
+     versions. The `mac-app` phase produces a signed **unnotarized candidate**.
+     Review that app and its exact external inventory separately. Only then
+     select `mac-finalize`, using the approved app inventory pin and existing
+     notarytool Keychain profile. It copies rather than modifies the approved
+     app, notarizes/staples the copy and DMG, verifies Gatekeeper and retains
+     new post-stapling inventory/archive hashes. No Installer certificate is
+     implied by this DMG path; PKG signing remains its separate procedure.
+   - **Windows:** use the existing Azure Artifact Signing account/profile.
+     Verify identity validation, region endpoint, approved certificate CN and
+     the effective **Artifact Signing Certificate Profile Signer** role.
+     Subscription Owner is not evidence of those gates. Configure short-lived
+     GitHub/Azure OIDC and non-secret environment variables rather than a client
+     secret. Electron Builder's Azure backend signs the application and NSIS
+     installer/uninstaller path; the native verification gate discovers PE files
+     regardless of extension and checks signatures/timestamps, main publisher
+     and x64 application architecture. NSIS's x86 bootstrapper is permitted
+     only for the exact named installer;
+     both application executables still require x64. Vendor payloads must pass
+     approved native signature policy; unexpected byte changes fail packaging.
+     Actual installed-uninstaller/clean-Windows behavior remains unwitnessed.
+   - Native commands fail closed on missing authority, input drift or invalid
+     signatures. No unsigned fallback or automatic public release exists.
+     Provider/role provisioning, legal attestations and new charges need
+     separate operator approval. Absence of repository-level secrets does not
+     establish that OIDC or the host Keychain is missing.
+9. **Commission explicitly, then follow the workflow.** Open Jacob → verify
+   connections → select the project → perform approved actions → review results
+   and history. Use **Open native agent skills…** for local agent actions.
+   The helper runs in its own Electron process/session; web pages receive no
+   privileged native-agent IPC. Live monitoring/logging still requires its
+   existing explicit controls and approvals; packaging does not activate it.
+   A managed Mac Hub is attached without changing or stopping its supervisor.
+   Standalone setup requires confirmation and a new private working copy bound
+   to the approved input pin; it never writes configuration into the signed app.
+   Different/partial runtime copies stop for review instead of being overwritten.
+   Windows supervisor discovery, service closure and target behavior remain
+   separate qualification gates. Cancel if an existing Hub was not recognized.
+10. **Retain the CM checklist.** Keep source/ref and tool approval, input pins,
+    native helper version/platform/source evidence, governance/compliance adapter
+    observations, owner/approval/denial results, dependency/native ABI evidence,
+    signer identity/chain/timestamps, notarization/stapling/Gatekeeper or Windows
+    Authenticode observations, exact final hashes and save/reload/history/recovery
+    results. Keep pre-stapling and post-stapling records separately. Source tests,
+    signed archives and version metadata do not establish clean-machine
+    acceptance, CUI admission, live connection, certification or publication.
+
+Portable source regression: `pnpm test:jacob-desktop`.
+Linux fixtures never substitute for native Mac/Windows signing or hardware tests.
+
+Frontend receipts describe the original frontend producer only. Native assembly
+is checked separately against the newly approved complete-input inventory; never
+rewrite an earlier receipt to add later assembly facts. Windows validation must
+also pass with Unix-only filesystem constants absent. The maintained source
+archive-parser override is `tar` 8.0.4 (Node 22 or newer), retaining the project's
+release-age policy and verified CommonJS archive compatibility. This source
+dependency audit does not qualify separately provisioned native tooling.
+
+On Windows, the controlled builder excludes only the exact approved runtime
+executable paths from extra-resource re-signing. Outer application, installer
+and uninstaller signing stay enabled, and the original runtime inventory must
+still match afterward. Both controlled packages deliver the PowerShell verifier
+as a real resource outside ASAR; Jacob checks it against the archived original
+before invoking PowerShell. Missing or changed verifier bytes stop the action.

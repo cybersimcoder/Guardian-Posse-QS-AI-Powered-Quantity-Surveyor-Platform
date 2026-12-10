@@ -1,6 +1,8 @@
 import { Router, type IRouter } from "express";
 import { hubIntelligenceMode } from "../services/hubIntelligencePolicy.js";
 import { createConnection } from "net";
+import { hubObservationStore } from "../services/spiderclawHubObservation.js";
+import { localObservationHost } from "./spiderclaw-hub-observation.js";
 
 /**
  * Hub deep-health endpoint — `/api/hub/health`
@@ -144,12 +146,18 @@ router.get("/hub/health", async (req, res) => {
   const allOk = apiHostOnly ? postgres.status === "ok" : Object.values(services).every((s) => s.status === "ok");
 
   const status = anyCriticalError ? "error" : allOk ? "ok" : "degraded";
+  const timestamp = new Date().toISOString();
+  const hubId = process.env.GP_LOCAL_HUB_ID;
+  // Reuse completed full Hub probes only. Reading Jacob's feed never runs these.
+  if (!apiHostOnly && localObservationHost() && hubId && /^[A-Za-z0-9._:-]{2,128}$/.test(hubId)) {
+    hubObservationStore.record(hubId, status, timestamp);
+  }
 
   res.status(anyCriticalError ? 503 : 200).json({
     status,
     services,
     uptime_s: Math.floor(process.uptime()),
-    timestamp: new Date().toISOString(),
+    timestamp,
     observationScope: apiHostOnly ? "api-host-services" : "hub-service-probes",
     deployment: {
       profile: process.env.GP_HUB_PROFILE === "all-in-one" && process.env.NODE_ROLE === "hub"

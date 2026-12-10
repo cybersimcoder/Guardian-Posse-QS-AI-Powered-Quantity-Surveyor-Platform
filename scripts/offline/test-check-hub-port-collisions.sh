@@ -26,6 +26,24 @@ chmod +x "$TMP/bin/ss"
 pass() { printf '  PASS  %s\n' "$*"; }
 fail() { printf '  FAIL  %s\n' "$*" >&2; exit 1; }
 
+if [ -f "$SCRIPT_DIR/../jacob/packaging-inputs.cjs" ]; then
+  UNIFIED_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
+    -u GUARDIAN_PORT -u CORE_ONLY PATH="$TMP/bin:$PATH" \
+    bash "$CHECK" --env-file "$TMP/no-env")"
+  grep -q '"service":"guardian-qs","port":5173' <<<"$UNIFIED_OUT" ||
+    fail "unified Hub must retain its frontend"
+  ! grep -q '"service":"autospec"\|"service":"forward-plan-engine"' <<<"$UNIFIED_OUT" ||
+    fail "unified Hub must not reserve dormant sibling listeners"
+  pass "unified source reserves one frontend, API and Nucleus listeners"
+fi
+
+# Preserve the historical non-unified contract and all probe failure cases
+# independently of the current checkout's single-frontend descriptor.
+mkdir -p "$TMP/legacy/scripts/offline/lib"
+cp "$CHECK" "$TMP/legacy/scripts/offline/check-hub-port-collisions.sh"
+cp "$SCRIPT_DIR/lib/hub-port-config.sh" "$TMP/legacy/scripts/offline/lib/"
+CHECK="$TMP/legacy/scripts/offline/check-hub-port-collisions.sh"
+
 # Defaults must match start.sh, including the corrected Guardian QS port.
 DEFAULT_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
   -u GUARDIAN_PORT -u CORE_ONLY PATH="$TMP/bin:$PATH" \

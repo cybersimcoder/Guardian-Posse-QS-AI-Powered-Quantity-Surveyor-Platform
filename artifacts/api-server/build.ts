@@ -49,11 +49,15 @@ const allowlist = [
 // Packages that must always be treated as external (resolved at runtime).
 // Native drivers remain external; the pure-JavaScript pg driver is bundled so
 // the shared API does not depend on a pnpm workspace symlink in production.
-const alwaysExternal = [];
+// @aws-sdk/client-s3 is an optional runtime require inside unzipper@0.12.5.
+const alwaysExternal = ["@aws-sdk/client-s3"];
 
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
   const workspaceRoot = path.resolve(__dirname, "../..");
+  execFileSync(process.execPath, ["scripts/generate-pi-desktop-assets.mjs"], {
+    cwd: workspaceRoot, stdio: "inherit",
+  });
   // Do not ship a stale declared-source fingerprint.
   execFileSync(process.execPath, ["scripts/qualification/defense-case-manifest.mjs", "--check"], {
     cwd: workspaceRoot, stdio: "inherit",
@@ -131,6 +135,7 @@ async function buildAll() {
     entryPoints: {
       index: path.resolve(__dirname, "src/index.ts"),
       aiEscapeSimulationWorker: path.resolve(__dirname, "src/services/aiEscapeSimulationWorker.ts"),
+      approveObserverRecovery: path.resolve(__dirname, "src/cli/approveObserverRecovery.ts"),
     },
     platform: "node",
     bundle: true,
@@ -191,6 +196,10 @@ async function buildAll() {
     await readFile(path.join(__dirname, "src/assets/edge-hosted-presence.cjs")),
   );
   await buildPi1Governance(workspaceRoot, path.join(distDir, "pi1-governance"));
+  await writeFile(path.join(distDir, "release-content-gate.py"),
+    await readFile(path.join(workspaceRoot, "scripts/release-content-gate.py")));
+  execFileSync("python3", [path.join(workspaceRoot, "scripts/release-content-gate.py"), distDir],
+    { stdio: "inherit" });
   assertApiBuildInputsUnchanged(workspaceRoot, inputDigest);
   await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
   console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);

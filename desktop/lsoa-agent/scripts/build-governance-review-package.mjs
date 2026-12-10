@@ -48,6 +48,8 @@ with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compressleve
 `, root, manifestFile, zip], { stdio: "inherit" });
 if (result.error) throw result.error;
 if (result.status !== 0) throw new Error("Review ZIP creation failed.");
+const contentCheck = spawnSync("python3", [path.join(root, "scripts/release-content-gate.py"), zip], { stdio: "inherit" });
+if (contentCheck.status !== 0) throw new Error("Review ZIP content check failed.");
 fs.writeFileSync(zip + ".sha256", hash(fs.readFileSync(zip)) + "\n");
 console.log(JSON.stringify({ archive: path.relative(root, zip), manifest: path.relative(root, manifestFile),
   sha256: hash(fs.readFileSync(zip)), productionReady: false, installableNativeRelease: false }, null, 2));

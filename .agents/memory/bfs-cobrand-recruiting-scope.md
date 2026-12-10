@@ -17,7 +17,7 @@ port and source inventories. Do not reimport its uploaded PPTX or reinstate it
 from an older source pin. Preserve independent BFS business features and
 historical receipts; never rewrite old twelve-frontend observations as eleven.
 
-Use the supplied Brown Federal Services logo as the authoritative BFS artwork, preserving its full wordmark and proportions. The agreed co-brand placements are the Guardian QS header and Talent Scout landing hero; BFS white-label branding is an explicit choice for the selected authorized workspace, never a global override.
+Use the supplied Brown Federal Services logo as the authoritative BFS artwork, preserving its full wordmark and proportions. The agreed co-brand placements are the Guardian QS header, Talent Scout landing hero and Guardian Posse Software About header in Kojie Tools; BFS white-label branding is an explicit choice for the selected authorized workspace, never a global override.
 
 Guardian Posse is the primary platform identity; retain Brown Federal Services as the visible approved co-brand. Guardian QS remains a product/workspace name, not a replacement parent brand.
 
@@ -42,6 +42,17 @@ The approved BFS artwork may use a background-removed transparent derivative and
 **How to apply:** Preserve all logo lettering, colors and proportions; remove only the background and surplus transparent margins. Keep the original artwork available rather than replacing it with a newly drawn mark.
 
 Keep Talent Scout navigation focused on recruiting tools, human outreach reviews, and signed-in identity. Do not restore unrelated Governance, SpiderClaw Operations, admin job-moderation navigation, or extra footer links.
+
+The public product name is **Talent Scout**, under Guardian Posse. The header
+does not use “Kojie” or “Verified AI Systems.” Use Verified Legal AI as the
+visual reference, and lead the landing page with DOE and nuclear recruiting.
+
+**Why:** The user explicitly set the name, visual reference, and lead
+recruiting verticals when reviewing the Talent Scout landing page.
+
+**How to apply:** Keep the existing routes and recruiting functions; this is
+brand and positioning, not a claim of DOE affiliation or a removal of other
+supported recruiting verticals.
 
 **Why:** The user explicitly selected removal of all extra groups and footer links while retaining the recruiting workflow and account controls.
 

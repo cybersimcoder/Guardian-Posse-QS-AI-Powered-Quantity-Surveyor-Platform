@@ -7,6 +7,7 @@ description: Topic pointers for dependency compatibility, source-control access,
 - [SovereignPi ARM64 release boundary](sovereignpi-arm64-release-boundary.md) — an x64 archive is not an ARM64 Pi installer.
 - [Package delivery proof scope](package-delivery-proof-scope.md) — hash actual delivered bytes and prove each selected component activation.
 - [Sovereign release integrity generation](sovereign-release-integrity-generation.md) — regenerate the complete delivered-file trust root after builds.
+- [Release dependency link custody](release-dependency-link-custody.md) — package-manager success does not prove offline relocation; verify actual link confinement.
 - [Secure API generator upgrades](secure-api-generator-upgrades.md) — mature patched dependencies, explicitly selected Zod major and normalized generated output.
 - [Cross-platform release signing](cross-platform-release-signing.md) — OS, payload and evidence signatures remain separate authorities.
 - [Static archive delivery encoding](static-archive-delivery-encoding.md) — preserve checksum-bound bytes through preview transport.

@@ -1,0 +1,38 @@
+# Dedicated staging ingress only. Never add to the shared production gateway.
+# Before installation, render the certificate and client network placeholders
+# using values approved by the infrastructure owner. Missing values must fail.
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    server_name pilot-staging.guardianposse.com;
+    ssl_certificate @APPROVED_CERTIFICATE_PATH@;
+    ssl_certificate_key @APPROVED_CERTIFICATE_KEY_PATH@;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    client_max_body_size 4k;
+
+    # Do not rely on X-Forwarded-For for this allowlist.
+    allow @APPROVED_REHEARSAL_CLIENT_CIDR@;
+    allow @APPROVED_SYNTHETIC_HUB_EGRESS_CIDR@;
+    deny all;
+
+    if ($http_host != "pilot-staging.guardianposse.com") { return 421; }
+    add_header Strict-Transport-Security "max-age=86400" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:18444;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header Forwarded "";
+        proxy_redirect off;
+        proxy_cache off;
+        proxy_read_timeout 15s;
+    }
+}

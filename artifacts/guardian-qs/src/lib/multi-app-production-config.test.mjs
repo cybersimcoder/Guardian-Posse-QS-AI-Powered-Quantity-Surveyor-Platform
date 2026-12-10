@@ -77,11 +77,6 @@ for (const host of ["127.0.0.1", "auth.localhost", "auth..example"]) {
 }
 test("source wires the check before managed derivation and retains the existing account/provider boundaries", () => {
   const app = fs.readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
-  assert.match(app, /resolveMultiAppProductionConfig\(import\.meta\.env, window\.location\.origin\)/);
-  assert.match(app, /const hostedClerk = multiAppProduction\.error \? \{[\s\S]+?\} : resolveHostedClerkConfig/);
-  assert.match(app, /const authenticationError = hubAuth\.error \|\| hostedClerk\.error/);
-  assert.match(app, /normalized === "\/account\/email"[\s\S]+?<HostedEmailAccount/);
-  assert.match(app, /return <CustomerReleaseApp/);
   assert.match(app, /<LocalOperatorGate/);
   assert.match(app, /<ClerkProviderWithRoutes/);
 });

@@ -10,10 +10,17 @@ assessments and Nucleus key operations.
 
 **Why:** On 2026-11-02, the operator identified the proliferation of separate
 installation handoffs as confusing and explicitly requested this hierarchy.
+On 2026-11-29, the operator again raised the confusion and explicitly approved
+consolidating valid instructions and deleting verified obsolete guides.
 
 **How to apply:** Deliver one assembled manual as the operator starting point.
 Keep underlying engineering references and historical evidence, but do not
 present them as competing installation sequences or silently delete them.
+After checking references and retaining useful instructions in the controlled
+manual, delete confirmed superseded handoffs rather than preserving competing
+copies or creating another standalone manual. Distinct platform instructions,
+recovery records and historical source inventories are not obsolete merely
+because they are old.
 Separate action authority and physical qualification from documentation readiness.
 
 The operator selected “KojieHub-linked apps and existing Pis,” not the entire
@@ -178,3 +185,51 @@ operator/agent runbook.
 confirmed field lesson into a repeatable check; leave unknown serving-root,
 unwitnessed activation and physical-acceptance gaps explicit rather than making
 installation completion or service health stand in for production readiness.
+
+## Critical first-install coverage
+
+Treat RTOS with Isabelle, every in-scope Nucleus live API session, and VeriGate
+as critical commissioning requirements. Capture field work in maintained
+first-install scripts, regression gates and a canonical-baseline PR when absent;
+do not leave it as working-Mac-only repairs.
+
+**Why:** The operator explicitly prioritized these three capabilities and asked
+whether ongoing offline Hub work would actually work on the first installation.
+
+**How to apply:** Check a clean canonical source candidate without development
+credentials, preserve stronger remote safeguards, and distinguish source
+coverage from executed kernel proofs, complete session evidence and fresh-target
+acceptance. A bounded recent-receipt view cannot establish every live session.
+
+## Operator workbook source and completeness
+
+Use the operator-designated final PDF as the workbook baseline, even when
+repository manual sources have a later revision. Preserve that PDF unchanged
+and identify additional repository procedures separately.
+
+**Why:** The operator supplied the actual final PDF after receiving a workbook
+paired with a different export, and required full populated instructions for
+Nucleus compression and every product rather than placeholders or bookmarks.
+
+**How to apply:** Include actual procedures, prerequisites, commands, acceptance
+and recovery information, with complete catalogue coverage and source identity.
+Never imply a proposed product has qualified installation media. Site-specific
+authority, addresses and credentials cannot be invented to fill a workbook.
+Verify page-text coverage and exact source command preservation before delivery.
+
+## Cross-platform operator entry points
+
+Customer installation packaging should include desktop entry points and locally
+available QuickStart, stop and uninstall guidance for Mac, Windows and Linux,
+with product-specific starts for Jacob, SpiderClaw, white-label and other
+installed tools. This is the requested packaging direction, not evidence that
+every platform or product is qualified.
+
+**Why:** The operator raised this requirement before testing Windows and asked
+to review the lifecycle logic first.
+
+**How to apply:** Reuse the canonical operator manual, tailor instructions to
+the actual installed profile and verified runtime, and distinguish opening a
+window, starting services, stopping them, data-preserving deactivation and
+permanent deletion. Never expose a shortcut as evidence of product activation
+or substitute Mac lifecycle commands for a missing Windows implementation.

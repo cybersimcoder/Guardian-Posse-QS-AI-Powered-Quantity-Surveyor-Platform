@@ -192,9 +192,10 @@ async function runOfflineCheck() {
 }
 
 // Start the watcher (2-min cadence, 30-sec initial delay)
-if (!CLOUD_PILOT_BUILD) setTimeout(() => {
-  runOfflineCheck();
-  setInterval(runOfflineCheck, 2 * 60 * 1000);
+import { backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
+if (!CLOUD_PILOT_BUILD) backgroundTimeout(async () => {
+  await runOfflineCheck();
+  backgroundInterval(runOfflineCheck, 2 * 60 * 1000);
 }, 30_000);
 
 // ─── router ───────────────────────────────────────────────────────────────────

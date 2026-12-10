@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { getApiBase } from "@/lib/api";
 import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
 import { InstallationStart } from "./InstallationStart";
+import type { MacInstallationMode } from "./InstallationStart";
 import { useLocation } from "wouter";
+import "./FullHubInstallPage.css";
 import { hubInstallCommands, hubSourceRepository } from "@/lib/hubInstallationCopy";
 
 type Delivery = {
@@ -15,7 +17,7 @@ type Delivery = {
   files: { name: string; bytes: number; sha256: string }[];
 };
 
-export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
+export function FullHubInstallFlow({ apiBase, mode = "existing" }: { apiBase: string; mode?: MacInstallationMode }) {
   const endpoint = `${apiBase}/api/kojie/full-hub`;
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [error, setError] = useState(false);
@@ -45,17 +47,17 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
   const downloadUrl = (name: string) =>
     `${endpoint}/${name}?sha256=${delivery?.files.find(file => file.name === name)?.sha256}`;
 
-  return <section data-testid="full-hub-install-flow" className="min-w-0 space-y-5 text-base leading-relaxed text-slate-300">
-    <h3 className="text-xl font-semibold text-emerald-300">Mac Hub: prepare, install, and verify</h3>
+  return <section data-testid="full-hub-install-flow" className="space-y-4 text-xs text-slate-400">
+    <h3 className="font-semibold text-emerald-300">Full native Mac Hub · all local platforms</h3>
     <p>Use the maintained installer from a reviewed, complete source checkout. It selects local
       authentication and full-platform startup. No Clerk key or cloud sign-in is required for
       supported local workflows. This replaces the older Node 20/nginx bootstrap for this path.</p>
     <div data-testid="full-hub-live-branch-process" className="rounded-lg border border-slate-700 p-3 space-y-2">
-      <h4 className="text-lg font-semibold text-emerald-300">Start with an approved source checkout</h4>
+      <h4 className="font-semibold text-emerald-300">Review master → download separately → install → start → verify</h4>
       <p>Canonical source: <code>{hubSourceRepository}</code>, protected <code>master</code>—not the separate production repository’s main.
         Read the numbered installation guide before copying commands. Verify GitHub checks, approve the full commit
         and stage it in a new, unoccupied Home folder; stop if the branch advances.</p>
-      <pre className="overflow-x-auto rounded bg-slate-950 p-3 text-sm">{hubInstallCommands.liveBranch}</pre>
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.liveBranch}</pre>
       <p>This read-only branch query does not download or approve source. Use the guide’s complete pinned-download procedure.
         Set GP_SOURCE_ROOT and GP_APPROVED_COMMIT there; never paste credentials into a clone URL.</p>
       <p>Choose fresh installation or existing-Hub migration. Existing Hub: retain a tested database recovery point,
@@ -70,7 +72,7 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
         are reused; global Node links and shell profiles are not replaced.
         Approve native macOS or administrator prompts when requested.</p>
       <p>For a disconnected installation, prepare this same Mac and checkout while connected:</p>
-      <pre className="overflow-x-auto rounded bg-slate-950 p-3 text-sm">{hubInstallCommands.prepareOffline}</pre>
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.prepareOffline}</pre>
       <p>Then use the pinned strict-offline installation command for the applicable fresh/migration path. Missing offline prerequisites
         remain explicit blockers, never permission for a network fallback. Preparation is not installation
         or production acceptance. The downloadable guide contains the numbered SOP and configuration-management checklist.</p>
@@ -86,7 +88,7 @@ export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
         missing the maintained source. Downloading one script does not update that checkout.
         Do not run a full install or start a second stack over the working Hub.
         Preserve the existing source, database, gateway and keys; use the approved migration/cutover process.</p>
-      <pre className="overflow-x-auto rounded bg-slate-950 p-3 text-sm">{`# Read-only checks from your complete repository root:
+      <pre className="overflow-x-auto rounded bg-slate-950 p-2">{`# Read-only checks from your complete repository root:
 test -f scripts/offline/install-mac-hub.sh && echo "Mac Hub installer present"
 bash scripts/offline/install-mac-hub.sh --help
 bash scripts/offline/install.sh --full-hub --help`}</pre>
@@ -102,7 +104,7 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
       <div className="flex flex-wrap gap-3">
         <a className="text-emerald-300 underline" href={downloadUrl("install-mac-hub.sh")} download>Native installer source</a>
         <a className="text-emerald-300 underline" href={downloadUrl("check-full-hub-links.mjs")} download>Read-only link checker</a>
-        <a className="text-emerald-300 underline" href={downloadUrl("FULL_HUB_INSTALL.md")} download>Installation and Pi acceptance guide</a>
+        <a className="text-emerald-300 underline" href={downloadUrl("FULL_HUB_INSTALL.md")} download>Installation engineering reference</a>
         <a className="text-emerald-300 underline" href={`${endpoint}/SHA256SUMS`} download>SHA-256 checksums</a>
       </div>
       <ol className="list-decimal space-y-3 pl-5">
@@ -117,8 +119,10 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
           <p>A matching checksum is not an independent release signature or whole-source verification.</p>
         </li>
         <li>After source/recovery approval, choose the applicable command in the starting section.
-          For a fresh online Mac only:
-          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.freshOnline}</pre>
+          {mode === "fresh" ? <>For a fresh online Mac only:
+            <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.freshOnline}</pre>
+          </> : <p>For this existing Mac, follow the GPJacob preparation checklist and the manual's
+            existing-Mac procedure. Installation and cutover are separate approved steps.</p>}
           <p>An existing Hub must instead use the separately approved migration path. Use the approved port/network/model options.
             Do not overwrite an occupied gateway or runtime. A successful installer is not physical acceptance.</p>
         </li>
@@ -139,27 +143,23 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
 /** Public, read-only installation information; never a private Kojie identity bypass. */
 export function FullHubInstallPage() {
   const [, setLocation] = useLocation();
-  return <main className="mx-auto max-w-4xl space-y-6 px-6 py-10">
-    <header className="space-y-3">
-      <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Guardian Posse · Setup</p>
-      <h1 className="text-4xl font-semibold sm:text-5xl">What are you setting up?</h1>
-      <p className="max-w-2xl text-lg leading-relaxed text-slate-300">Jacob runs on your desktop. Kojie Hub is a separate installation for the Hub and its linked applications.</p>
-      <nav aria-label="Installation paths" className="grid gap-3 sm:grid-cols-2">
-        <a href="/lsoa-desktop-agent/#install" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 hover:bg-emerald-500/15">
-          <span className="block text-xl font-semibold text-emerald-200">Install Jacob</span>
-          <span className="mt-1 block text-base text-slate-300">Desktop setup for Windows, macOS, or Linux.</span>
-        </a>
-        <a href="#hub-setup" className="rounded-xl border border-slate-700 p-4 hover:bg-slate-800/70">
-          <span className="block text-xl font-semibold text-slate-100">Set up Kojie Hub</span>
-          <span className="mt-1 block text-base text-slate-300">Choose Hub hardware and follow the platform guide.</span>
-        </a>
-      </nav>
-    </header>
-    <section id="hub-setup" className="scroll-mt-24">
-      <InstallationStart
-        onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
-        macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
-      />
-    </section>
+  return <main className="fhi-page gp-forest-stage">
+    <div className="fhi-wrap mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
+      <header className="fhi-head flex items-center gap-4 pb-6">
+        <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="h-12 w-12 shrink-0 object-contain" />
+        <div className="min-w-0">
+          <p className="fhi-eyebrow">Guardian Posse · PCM nuclear operations</p>
+          <h1 className="gp-forest-display text-3xl font-semibold text-[hsl(150_30%_95%)]">GPJacob Hub + Desktop</h1>
+        </div>
+      </header>
+      <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
+        Installation tools and checks are available without granting access to personal command-center records.</p>
+      <div className="fhi-body p-4 sm:p-6">
+        <InstallationStart
+          onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
+          macFlow={mode => <FullHubInstallFlow apiBase={getApiBase()} mode={mode} />}
+        />
+      </div>
+    </div>
   </main>;
 }

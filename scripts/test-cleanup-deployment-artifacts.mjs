@@ -58,7 +58,7 @@ test("cache permission and I/O errors remain fatal", () => {
 });
 
 const config = readFileSync(new URL("../.replit", import.meta.url), "utf8");
-const postBuild = config.match(/\[deployment\.postBuild\][\s\S]*?"(set -e;[^"\n]+)",/)?.[1];
+const postBuild = config.match(/\[deployment\.postBuild\][\s\S]*?"(set -e;[^"\n]+)"\s*[,\]]/)?.[1];
 
 for (const stageStatus of [0, 47]) {
   test(`configured postBuild preserves staging failure boundaries (stage exit ${stageStatus})`, () => {
@@ -68,8 +68,16 @@ for (const stageStatus of [0, 47]) {
     const dependency = path.join(root, "artifacts/api-server/node_modules/fixture/index.js");
     const buildDependency = path.join(root, "node_modules/build-only/index.js");
     const archive = path.join(root, "desktop/lsoa-agent/release/fixture.pkg");
+    const candidate = path.join(root, "generated-artifacts/old-review/node_modules/fixture/index.js");
+    const manifest = path.join(root, "generated-artifacts/signed-release/release-manifest.json");
+    const internalReport = path.join(root, ".agents/outputs/retained-report.json");
+    const manual = path.join(root, "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md");
+    const manualInput = path.join(root, "docs/offline-edition/FULL_HUB_INSTALL.md");
+    const skill = path.join(root, ".agents/skills/explain-governance-records/SKILL.md");
+    const evidence = path.join(root, "patent-filing/fixture.md");
     try {
-      for (const file of [marker, dependency, buildDependency, archive]) {
+      for (const file of [marker, dependency, buildDependency, archive, candidate, manifest,
+        internalReport, manual, manualInput, skill, evidence]) {
         mkdirSync(path.dirname(file), { recursive: true });
         writeFileSync(file, "fixture");
       }
@@ -89,6 +97,15 @@ for (const stageStatus of [0, 47]) {
       assert.equal(existsSync(buildDependency), stageStatus !== 0,
         "Root build dependencies are removed only after successful production staging");
       assert.equal(existsSync(archive), true, "Final native media must survive cleanup");
+      assert.equal(existsSync(candidate), stageStatus !== 0,
+        "Disposable candidate dependencies must not remain in the published image");
+      assert.equal(existsSync(manifest), stageStatus !== 0,
+        "Workspace-only release staging is removed from the image only after successful production staging");
+      assert.equal(existsSync(internalReport), stageStatus !== 0,
+        "Internal reports leave only the production image, and only after staging succeeds");
+      for (const protectedFile of [manual, manualInput, skill, evidence]) {
+        assert.equal(existsSync(protectedFile), true, "Required documentation, skills and evidence survive image cleanup");
+      }
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 }

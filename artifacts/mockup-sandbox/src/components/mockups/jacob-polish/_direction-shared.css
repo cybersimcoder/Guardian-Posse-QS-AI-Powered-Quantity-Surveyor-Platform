@@ -1,0 +1,46 @@
+.jp-direction {
+  --jp-ink: #182a2d;
+  --jp-muted: #526467;
+  --jp-paper: #f1f3ed;
+  --jp-card: #fbfcf8;
+  --jp-line: #d2ddd6;
+  --jp-teal: #126b68;
+  --jp-teal-dark: #0c4e4d;
+  --jp-teal-soft: #dcece7;
+  --jp-gold: #c79b44;
+  --jp-gold-soft: #f3e9d4;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.jp-direction *, .jp-direction *::before, .jp-direction *::after { box-sizing: border-box; }
+.jp-direction button, .jp-direction input, .jp-direction textarea, .jp-direction select { font: inherit; }
+.jp-direction button { cursor: pointer; }
+.jp-direction :focus-visible { outline: 3px solid #d6a84e; outline-offset: 3px; }
+.jp-direction .jp-eyebrow {
+  margin: 0 0 .7rem; color: var(--jp-teal); font: 750 .72rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.jp-direction .jp-display { font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif; letter-spacing: -.045em; }
+.jp-direction .jp-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 50px;
+  border: 1px solid transparent; border-radius: 10px; padding: .8rem 1.15rem; font-size: .96rem;
+  font-weight: 750; line-height: 1.2; text-decoration: none; transition: background-color .18s ease, transform .18s ease, border-color .18s ease;
+}
+.jp-direction .jp-button:hover { transform: translateY(-1px); }
+.jp-direction .jp-button-primary { background: var(--jp-teal); color: #fff; }
+.jp-direction .jp-button-primary:hover { background: var(--jp-teal-dark); }
+.jp-direction .jp-button-quiet { border-color: var(--jp-line); background: transparent; color: var(--jp-ink); }
+.jp-direction .jp-button-quiet:hover { background: var(--jp-teal-soft); border-color: #9abbb2; }
+.jp-direction .jp-note { color: var(--jp-muted); font-size: .875rem; line-height: 1.6; }
+.jp-direction .jp-preview-label {
+  display: inline-flex; align-items: center; gap: .5rem; border: 1px solid rgba(199,155,68,.55);
+  border-radius: 999px; background: rgba(243,233,212,.62); color: #5d481f; padding: .42rem .75rem;
+  font-size: .76rem; font-weight: 800; letter-spacing: .04em;
+}
+.jp-direction .jp-preview-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b2822c; }
+.jp-direction .jp-status-row { display: flex; align-items: center; gap: .65rem; color: inherit; }
+.jp-direction .jp-status-dot { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; background: #b6842d; }
+.jp-direction .jp-status-dot.teal { background: #3e9890; }
+@media (prefers-reduced-motion: reduce) {
+  .jp-direction *, .jp-direction *::before, .jp-direction *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

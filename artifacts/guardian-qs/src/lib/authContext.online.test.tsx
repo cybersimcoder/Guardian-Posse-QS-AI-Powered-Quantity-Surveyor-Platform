@@ -19,7 +19,8 @@ function Reader() {
     <button onClick={auth.signOut}>Sign out fixture</button></>;
 }
 const ui = () => <AuthProvider><Reader /></AuthProvider>;
-const reply = (token: string) => new Response(JSON.stringify({ token }));
+const reply = (token: string, clerkUserId = identity.userId, clerkSessionId = identity.sessionId) =>
+  new Response(JSON.stringify({ token, clerkUserId, clerkSessionId }));
 beforeEach(() => {
   identity.userId = "user-a"; identity.sessionUserId = "user-a"; identity.sessionId = "session-a";
   identity.signOut.mockClear(); selectHostedApiIdentity(null); clearHostedApiToken();

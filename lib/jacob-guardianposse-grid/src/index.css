@@ -1,0 +1,365 @@
+@layer theme, base, components, utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@workspace/brand-tokens/a11y.css";
+@import "@workspace/brand-tokens/palette.css";
+@import "@workspace/brand-tokens/nuclear-baseline.css";
+@import "@workspace/brand-tokens/forest-chrome.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-serif: 'Cormorant Garamond', serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Grid chrome follows the approved QS forest/grid/gold presentation.
+   Verification-status colors and customer-owned palettes remain separate. */
+:root, .dark {
+  /* QS forest/grid/gold chrome (mirrors guardian-qs landing.css) */
+  --background: 152 34% 7%;
+  --foreground: 150 20% 96%;
+  --border: 151 21% 27%;
+  --input: 151 28% 11%;
+  --ring: 47 91% 65%;
+  --card: 151 28% 11%;
+  --card-foreground: 150 20% 96%;
+  --card-border: 151 21% 27%;
+  --popover: 151 30% 9%;
+  --popover-foreground: 150 20% 96%;
+  --popover-border: 151 21% 30%;
+  --primary: 151 53% 66%;
+  --primary-foreground: 152 40% 8%;
+  --secondary: 151 20% 17%;
+  --secondary-foreground: 150 20% 96%;
+  --muted: 151 20% 17%;
+  --muted-foreground: 150 14% 80%;
+  --accent: 47 91% 65%;
+  --accent-foreground: 152 40% 8%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --app-font-sans: 'Inter', system-ui, sans-serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 0.625rem;
+}
+
+@layer base {
+  /* Fluid type scale: 18 px @ 375 px viewport → 22 px @ 1280 px+.
+     All Tailwind rem utilities (text-sm/base/lg/xl/…) scale in lockstep.
+     Minimum 18 px for readability. */
+  html {
+    font-size: clamp(18px, calc(15px + 0.85vw), 22px);
+    /* Thin brand scrollbar — Talent Scout polish */
+    scrollbar-width: thin;
+    scrollbar-color: hsl(151 53% 66% / .3) transparent;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(151 53% 66% / .25); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(151 53% 66% / .45); }
+
+  /* Brand selection highlight */
+  ::selection {
+    background: hsl(47 91% 65% / .3);
+    color: hsl(0 0% 100%);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  /* ── Global editorial heading treatment — Talent Scout typography lift ──
+     All h1s inside <main> get the GP serif display font by default.
+     Any h1 that explicitly carries .font-mono wins via class specificity,
+     so technical/mono-style pages are unaffected.
+     Chain pages, Verticals, and Nucleus sub-pages all get the serif lift
+     without a single page file change.                                    */
+  main h1 {
+    font-family: 'Cormorant Garamond', serif;
+    letter-spacing: -0.015em;
+    line-height: 1.07;
+  }
+
+  /* GP serif headline treatment — VeriGate pages (existing, kept) */
+  .verigate-page h1 {
+    font-family: 'Cormorant Garamond', serif;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Custom noise overlay */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* CRT scanline effect */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 49;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+  background-size: 100% 4px;
+  opacity: 0.15;
+}
+
+/* Tech grid background */
+.bg-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+/* PCM multi-level cell grid — global fixed background layer */
+@keyframes pcm-cell-breathe {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1;    }
+}
+
+/* PCM multi-level cell grid — for sticky/fixed headers (absolute position variant) */
+.pcm-header-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    16px 16px,
+    16px 16px,
+    32px 32px;
+}
+
+.pcm-panel-bg {
+  background-image:
+    /* Radial spotlight — faint cyan glow at the top of every sticky chain header */
+    radial-gradient(ellipse 100% 200% at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 60%),
+    linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
+  background-size:
+    100% 100%,
+    32px 32px,
+    32px 32px,
+    16px 16px,
+    16px 16px,
+    32px 32px;
+}
+
+.pcm-grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background-image: var(--gp-forest-grid);
+  background-size: 32px 32px;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, hsl(var(--foreground)) 0%, hsl(var(--muted-foreground)) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-volt {
+  background: linear-gradient(135deg, #00E5FF 0%, #0AA6F1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #00E5FF 0%, #0AA6F1 60%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-amber {
+  background: linear-gradient(135deg, #F59E0B 0%, #FDE68A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle teal glow on interactive cards */
+.card-glow {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card-glow:hover {
+  box-shadow: 0 0 0 1px rgba(0,229,255,0.18), 0 4px 24px rgba(0,229,255,0.10);
+  border-color: rgba(0,229,255,0.30);
+}
+
+/* Radial spotlight — use on hero sections for depth */
+.hero-radial {
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0,229,255,0.07) 0%, transparent 70%);
+}
+
+/* Print / Save-as-PDF: render the team dossier as a clean document.
+   Scoped to the team-matrix page so other artifact pages are unaffected. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  .team-matrix-doc,
+  .team-matrix-doc *,
+  .team-matrix-doc *::before,
+  .team-matrix-doc *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .team-matrix-doc > header,
+  .team-matrix-doc > footer,
+  .team-matrix-doc .no-print {
+    display: none !important;
+  }
+  .team-matrix-doc main {
+    padding-top: 0 !important;
+    max-width: none !important;
+  }
+  /* Keep small blocks intact; let long dossier sections break naturally. */
+  .team-matrix-doc article,
+  .team-matrix-doc [data-testid^="incoming-"] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+
+/* Guardian QS-approved brand scope (mirrors QS .evidence-brand): applied only to
+   the header, home hero/page and Pi operations bridge, never to diagrams. */
+.gp-qs-brand { font-family: 'Inter', system-ui, sans-serif; }
+.gp-qs-brand :where(h1,h2,h3) { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.025em; font-weight: 700; }
+.gp-qs-brand :where(.font-mono, code) { font-family: var(--app-font-mono); }
+.gp-qs-surface { background-color: hsl(var(--background)); }
+.gp-qs-card { background-color: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+.gp-qs-card:hover { border-color: hsl(var(--primary) / 0.55); }
+
+/* ── Grid welcome + calm control system (scoped to Grid, mirrors QS Hub) ── */
+.gp-welcome {
+  background-color: hsl(var(--background));
+  background-image: var(--gp-forest-grid);
+  background-size: 32px 32px;
+  color: #e2e8f0;
+}
+.gp-welcome-brand { font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 0.95rem; color: #a5f3fc; }
+.gp-welcome-title { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 2.2rem; line-height: 1.15; letter-spacing: -0.02em; color: #f1f5f9; }
+.gp-welcome-note { border-radius: 1rem; padding: 1rem 1.25rem; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+.gp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.65rem 1.4rem; border-radius: 0.75rem;
+  font-family: 'Inter', system-ui, sans-serif; font-weight: 600; font-size: 0.9rem;
+  text-align: center; transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.gp-btn-primary { background: hsl(var(--gp-forest-gold)); color: hsl(152 40% 8%); }
+.gp-btn-primary:hover { background: hsl(47 95% 74%); }
+.gp-btn-quiet { background: hsl(var(--card) / 0.85); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); }
+.gp-btn-quiet:hover { border-color: hsl(var(--gp-forest-gold) / .7); color: #f8fafc; }
+.gp-btn-link { color: #cbd5e1; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(148,163,184,.4); }
+.gp-btn-link:hover { color: hsl(var(--gp-forest-mint)); }
+.gp-btn:focus-visible, .gp-focus:focus-visible { outline: 2px solid hsl(var(--gp-forest-gold)); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .gp-btn { transition: none; }
+  .gp-qs-brand .animate-pulse { animation: none; }
+}
+
+/* Signed-out welcome: opt-in green/yellow baseline, presentation only.
+   Scoped to .gp-welcome.gp-nuclear-brand; auth behaviour and copy unchanged. */
+.gp-welcome.gp-nuclear-brand {
+  --gp-nuclear-yellow: hsl(var(--gp-forest-gold));
+  --gp-lsoa-green: hsl(var(--gp-forest-gold));
+  --gp-lsoa-green-soft: hsl(var(--gp-forest-mint));
+  border-top: 4px solid hsl(var(--gp-forest-gold));
+}
+.gp-welcome.gp-nuclear-brand .gp-welcome-brand { color: var(--gp-lsoa-green-soft); font-size: max(16px, 0.95rem); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-accent { color: var(--gp-nuclear-yellow); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-note { border-color: rgba(0, 200, 160, 0.45); border-left: 4px solid var(--gp-lsoa-green); }
+.gp-welcome.gp-nuclear-brand .gp-welcome-note-title { color: var(--gp-lsoa-green-soft); }
+.gp-welcome.gp-nuclear-brand .gp-btn-primary { background: var(--gp-lsoa-green); color: var(--gp-nuclear-ink); }
+.gp-welcome.gp-nuclear-brand .gp-btn-primary:hover { background: var(--gp-lsoa-green-soft); }
+.gp-welcome.gp-nuclear-brand .gp-btn-quiet:hover { border-color: var(--gp-nuclear-yellow); }
+
+/* ── Grid operator workspace (forest / grid / gold) ───────────────────── */
+.gw-stage { background-color: hsl(var(--gp-forest-base)); background-image: var(--gp-forest-grid),
+  radial-gradient(ellipse at 8% 0%, hsl(var(--gp-forest-gold) / .09), transparent 34rem);
+  background-size: 32px 32px, 32px 32px, 32px 32px, auto; background-repeat: repeat, repeat, repeat, no-repeat; }
+.gw-display { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: -.025em; }
+.gw-eyebrow { font-family: var(--app-font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: hsl(var(--gp-forest-gold)); }
+.gw-panel { background: hsl(var(--gp-forest-panel)); border: 1px solid hsl(var(--gp-forest-border)); border-radius: .875rem; }
+.gw-link { display: block; border-radius: .6rem; border: 1px solid transparent; padding: .7rem .85rem; transition: background-color .15s ease, border-color .15s ease; }
+.gw-link:hover { background: hsl(var(--gp-forest-muted) / .7); border-color: hsl(var(--gp-forest-border)); }
+.gw-link:hover .gw-link-title { color: hsl(var(--gp-forest-gold)); }
+.gw-link-title { font-weight: 600; color: hsl(var(--foreground)); transition: color .15s ease; }
+.gw-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .6rem 1.2rem;
+  border-radius: .6rem; font-weight: 600; font-size: .9rem; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.gw-btn-gold { background: hsl(var(--gp-forest-gold)); color: hsl(152 40% 8%); }
+.gw-btn-gold:hover { background: hsl(47 95% 74%); }
+.gw-btn-line { border: 1px solid hsl(var(--gp-forest-border)); color: hsl(var(--foreground)); background: hsl(var(--gp-forest-panel) / .8); }
+.gw-btn-line:hover { border-color: hsl(var(--gp-forest-gold) / .7); }
+.gw-tag { font-family: var(--app-font-mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding: .15rem .45rem;
+  border-radius: .3rem; border: 1px solid hsl(var(--gp-forest-border)); color: hsl(var(--muted-foreground)); white-space: nowrap; }
+.gw-focus:focus-visible, .gw-btn:focus-visible, .gw-link:focus-visible { outline: 2px solid hsl(var(--gp-forest-gold)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .gw-link, .gw-btn, .gw-link-title { transition: none; } }

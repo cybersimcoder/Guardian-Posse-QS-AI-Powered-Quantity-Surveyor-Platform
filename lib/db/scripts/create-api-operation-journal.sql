@@ -10,6 +10,7 @@ CREATE TABLE gp_api_operation_journal (
   user_agent text,
   started_at timestamptz NOT NULL,
   user_email text,
+  actor jsonb,
   terminal_at timestamptz,
   completion text,
   status_code integer,

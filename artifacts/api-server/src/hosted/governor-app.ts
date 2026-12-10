@@ -121,7 +121,7 @@ export async function createGovernorApp(
     req.log = {
       error: () => console.error("[hosted-governor] request failed"),
       warn: () => console.warn("[hosted-governor] identity lookup unavailable"),
-    } as typeof req.log;
+    } as unknown as typeof req.log;
     next();
   });
   const general = limiter(200), exchange = limiter(60);

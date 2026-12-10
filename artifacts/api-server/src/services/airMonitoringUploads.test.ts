@@ -36,7 +36,7 @@ vi.mock("../lib/objectStorage.js", () => ({
   }) }) },
 }));
 import { airStorageMode, reserveAirUpload, writeLocalAirUpload, completeAirUploadRecord,
-  readRetainedAirUpload, readAirCalculation, listAirUploadRecords, verifyAirBytes, validateAirDraft } from "./airMonitoringUploads.js";
+  readRetainedAirUpload, readAirCalculation, listAirUploadRecords, verifyAirBytes, validateAirDraft, airDraftLabels, AIR_UPLOAD_LIMIT } from "./airMonitoringUploads.js";
 
 const bytes = Buffer.from("PK\u0003\u0004bounded-test-xlsx");
 const digest = (b: Buffer) => createHash("sha256").update(b).digest("hex");
@@ -73,6 +73,37 @@ beforeEach(async () => {
 afterEach(async () => { vi.unstubAllEnvs(); await fs.rm(directory, { recursive: true, force: true }); });
 
 describe("private project iCAM upload retention", () => {
+  it("retains and reads an individual 25 MB source while rejecting a reservation above 50 MB", async () => {
+    const big = Buffer.alloc(25_000_000); big.write("PK");
+    const sha256 = digest(big);
+    const reservation = await reserveAirUpload(4, "operator", { filename: "large.xlsx", bytes: big.length, sha256 });
+    await writeLocalAirUpload(4, reservation.id, big);
+    await completeAirUploadRecord(4, reservation.id, JSON.stringify({ ...JSON.parse(draft()), sourceSha256: sha256 }));
+    const retained = await readRetainedAirUpload(4, reservation.id);
+    expect(retained.bytes.length).toBe(big.length);
+    expect(digest(retained.bytes)).toBe(sha256);
+    await expect(reserveAirUpload(4, "operator", { ...input(), bytes: AIR_UPLOAD_LIMIT + 1 })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("keeps thirteen monitor downloads separately in one project and preserves assignment labels", async () => {
+    for (let n = 1; n <= 13; n++) {
+      const r = await reserveAirUpload(4, "operator", { ...input(), filename: `monitor-${n}.xlsx` });
+      await writeLocalAirUpload(4, r.id, bytes);
+      await completeAirUploadRecord(4, r.id, JSON.stringify({ ...JSON.parse(draft()), rawContext: {
+        serial: String(100 + n), assignment: { monitorId: `ICAM-${String(n).padStart(2, "0")}`,
+          building: n <= 6 ? "Building A" : "Building B", location: `Location ${n}`, startDate: "2026-11-01", endDate: "2026-11-07" },
+      } }));
+    }
+    const list = await listAirUploadRecords(4, 0);
+    expect(list.uploads).toHaveLength(13);
+    expect(new Set(list.uploads.map(r => r.id)).size).toBe(13);
+    expect(list.uploads[0]).toMatchObject({ monitorId: "ICAM-01", building: "Building A", instrumentSerial: "101" });
+    expect(list.uploads[12]).toMatchObject({ monitorId: "ICAM-13", building: "Building B" });
+    expect((await listAirUploadRecords(9, 0)).uploads).toHaveLength(0);
+    expect(airDraftLabels(null)).toEqual({});
+    expect(airDraftLabels({ rawContext: { serial: { forged: true }, assignment: { monitorId: ["ICAM-01"] } } })).toEqual({});
+  });
+
   it("retains exact local source bytes and calculation after reload without making an approval claim", async () => {
     const r = await reserveAirUpload(4, "local-operator", input());
     expect(r.storageMode).toBe("hub-local");

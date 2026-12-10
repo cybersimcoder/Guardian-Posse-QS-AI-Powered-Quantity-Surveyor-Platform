@@ -4,6 +4,7 @@ import { getApiBase, apiHeaders } from "@/lib/api";
 import { OperationalLogExplanation } from "@/components/OperationalLogExplanation";
 import { NativeHubLogsPanel } from "@/components/NativeHubLogsPanel";
 import { AurVerificationPanel } from "@/components/AurVerificationPanel";
+import HubActivityPage from "@/pages/HubActivityPage";
 import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
@@ -106,9 +107,11 @@ export function validateIngestResponse(payload: unknown, httpOk: boolean): Inges
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function LogAggPage() {
-  if (new URLSearchParams(window.location.search).get("view") === "aur") return <AurVerificationPanel />;
-  return new URLSearchParams(window.location.search).get("view") === "native"
-    ? <NativeHubLogsPanel /> : <AggregatedLogPage />;
+  const view = new URLSearchParams(window.location.search).get("view");
+  if (view === "aur") return <AurVerificationPanel />;
+  if (view === "native") return <NativeHubLogsPanel />;
+  if (view === "advanced") return <AggregatedLogPage />;
+  return <HubActivityPage />;
 }
 
 function AggregatedLogPage() {
@@ -525,6 +528,7 @@ function AggregatedLogPage() {
                       {!!ev.metadata && Object.keys(ev.metadata as object).length > 0 && (
                         <pre className="text-[10px] text-slate-500 bg-slate-950 px-3 py-2 rounded border border-slate-800 overflow-x-auto">{JSON.stringify(ev.metadata, null, 2)}</pre>
                       )}
+                      <OperationalLogExplanation eventId={ev.id} eventVersion={`${ev.ts}:${ev.message}`} />
                       <div className="flex gap-2 mt-2">
                         <button
                           onClick={() => { setTab("ai"); setChatInput(`What caused event #${ev.id}: "${ev.message}" on ${ev.node_id} at ${ev.ts}?`); setChatMode("causal"); }}

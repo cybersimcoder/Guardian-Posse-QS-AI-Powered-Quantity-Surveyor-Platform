@@ -27,7 +27,7 @@ export function EcosystemDirectory({ simulations }: { simulations: SimulationAct
   const reduce = useReducedMotion();
   return (
     <section data-testid="home-full-library" className="relative z-[1] border-b border-border/40">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-14">
+      <div className="qs-landing-inner py-12">
         <div data-testid="home-library-surface" className="space-y-12">
           <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
@@ -51,7 +51,7 @@ export function EcosystemDirectory({ simulations }: { simulations: SimulationAct
           </header>
 
           {DESTINATION_GROUPS.map((g, gi) => (
-            <div key={g.id} className="grid gap-5 lg:grid-cols-[15rem_1fr]">
+            <div key={g.id} id={`hub-${g.id}`} data-destination-group={g.id} className="grid gap-5 lg:grid-cols-[15rem_1fr]">
               <div className="lg:pt-2">
                 <span className="font-mono text-xs text-foreground/40">{String(gi + 1).padStart(2, "0")}</span>
                 <h3 className="mt-1 text-lg font-bold leading-snug">{g.title}</h3>

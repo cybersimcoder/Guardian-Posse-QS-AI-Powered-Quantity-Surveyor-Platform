@@ -45,6 +45,7 @@ TMP="$(/usr/bin/mktemp -d "${TMPDIR:-/tmp/}gp-rtos-mac-candidate.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 /usr/bin/git -C "$ROOT" archive "$REV" native/gp-rtos-harness native/vendor/freertos-kernel |
   /usr/bin/tar -xf - -C "$TMP"
+/usr/bin/python3 "$ROOT/scripts/release-content-gate.py" "$TMP"
 # Git archives can contain tracked Linux build products with source-identical
 # timestamps. Never let make reuse them: compile into a new directory outside
 # the archived native tree. No retained checkout or historical output is cleaned.
@@ -60,12 +61,19 @@ printf 'Self-test evidence destination: %s\n' "$EVIDENCE"
 /usr/bin/python3 -I -S -B "$HELPER" --binary "$BIN" --evidence "$EVIDENCE" \
   --source-commit "$REV" ||
   die "bounded host self-test failed; preserve evidence and do not retry"
-/bin/mkdir "$OUT"
-/bin/cp "$EVIDENCE/worker.snapshot" "$OUT/gp_rtos_service"
+# Explicit guards also preserve failure meaning if this script is invoked by a
+# conditional shell caller. Never adopt a concurrently created output directory
+# or overwrite a candidate member; retain partial publication for review.
+/bin/mkdir "$OUT" || die "candidate destination occupied or unavailable; preserve evidence"
+(set -o noclobber; /bin/cat "$EVIDENCE/worker.snapshot" >"$OUT/gp_rtos_service") ||
+  die "tested snapshot could not be published; preserve evidence and partial candidate"
+/bin/chmod 700 "$OUT/gp_rtos_service" ||
+  die "candidate permissions failed; preserve evidence and partial candidate"
 /usr/bin/shasum -a 256 "$OUT/gp_rtos_service" |
   /usr/bin/awk -v rev="$REV" '
     { printf "source_commit=%s\nbinary_sha256=%s\narchitecture=arm64\nreadiness=NOT_READY\n", rev, $1 }
-  ' >"$OUT/candidate-manifest.txt"
+  ' | (set -o noclobber; /bin/cat >"$OUT/candidate-manifest.txt") ||
+  die "candidate manifest publication failed; preserve evidence and partial candidate"
 printf 'Built unsigned NOT_READY candidate in %s\n' "$OUT"
 printf 'Preserve the original build manifest and self-test evidence unchanged.\n'
 printf 'Separate signing/release approval is required; the packager writes a\n'

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
+import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
+import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
-import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation, matchRoute, useRouter } from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,13 +12,13 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider, useAuth } from "@/lib/authContext";
+import { findJacobModule, JacobModuleFrame } from "@/components/JacobModuleFrame";
+import { clearJacobModuleCaches } from "@/lib/jacob-query-cache";
+import { jacobSessionTransition } from "@/lib/jacob-session-transition";
+import { loadWorkspaceAccess } from "@/lib/workspace-access";
 import CybersecurityResponses from "@/pages/CybersecurityResponses";
-import { LocalOperatorGate, CloudLocalAccountGate } from "@workspace/api-client-react";
+import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
-import { resolveHostedClerkConfig } from "@/lib/hosted-clerk-config";
-import { resolveMultiAppProductionConfig } from "@/lib/multi-app-production-config";
-import { getHostedSubscriptionStatus } from "@/lib/hosted-read-client";
-import HostedEmailAccount from "@/pages/HostedEmailAccount";
 import GovernanceLegacyRedirect, { legacyGovernanceDestination } from "@/components/GovernanceLegacyRedirect";
 import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
@@ -195,7 +196,11 @@ import RtosTelemetry from "@/pages/rtos-telemetry";
 import RadiologicalSurveyDemo from "@/pages/radiological-survey-demo";
 import Team from "@/pages/team";
 import Family from "@/pages/family";
-import Trust from "@/pages/trust";
+import { CompanyNav, EvidenceOverview, NucleusOverview, TrustOverview } from "@workspace/brand-tokens/company-nav";
+import WhiteLabelOverview from "@workspace/brand-tokens/white-label-overview";
+import { ServicesOverview } from "@workspace/brand-tokens/services-overview";
+import SiteMeta from "@/components/SiteMeta";
+import publicPages from "@/lib/public-seo.json";
 import NLSPartner from "@/pages/partners/nls";
 import BrownAiPartner from "@/pages/partners/brown-ai";
 import WhitelabelPolicy from "@/pages/partners/whitelabel-policy";
@@ -204,8 +209,13 @@ import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
+import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
+import JacobEntry from "@/pages/JacobEntry";
+import JacobWelcome from "@/pages/JacobWelcome";
+import JacobCmmcBoundary from "@/pages/JacobCmmcBoundary";
+import JacobTools from "@/pages/JacobTools";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
@@ -328,10 +338,10 @@ import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
 import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
+import DesktopConnect from "@/pages/DesktopConnect";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 import { PentestPi, PentestHub, PcapAnalyzer } from "@workspace/kojie-tools/pi-pages";
 import { HubPiEnclave, HubPiCalculatorBridge } from "@/pages/HubPiTools";
-import CustomerReleaseApp from "@/pages/CustomerWorkspace";
 
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
@@ -348,18 +358,18 @@ const queryClient = new QueryClient({
 });
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const multiAppProduction = resolveMultiAppProductionConfig(import.meta.env, window.location.origin);
-const hostedClerk = multiAppProduction.error ? {
-  error: multiAppProduction.error, publishableKey: undefined, proxyUrl: undefined,
-} : resolveHostedClerkConfig({
-  local: hubAuth.local,
-  key: configuredClerkPubKey,
-  transport: import.meta.env.VITE_GP_CLERK_TRANSPORT,
-  proxyUrl: import.meta.env.VITE_CLERK_PROXY_URL,
-  development: import.meta.env.DEV,
-}, key => publishableKeyFromHost(window.location.hostname, key));
-const clerkPubKey = hostedClerk.publishableKey;
-const clerkProxyUrl = hostedClerk.proxyUrl;
+const clerkPubKey = !hubAuth.local && configuredClerkPubKey
+  ? (import.meta.env.DEV ? configuredClerkPubKey : publishableKeyFromHost(window.location.hostname, configuredClerkPubKey))
+  : undefined;
+
+// Replit-managed Clerk talks directly to its development FAPI in preview.
+// The managed production build supplies /api/__clerk, where the API server's
+// production-only proxy is active. Some workspaces expose that managed value
+// to Vite dev as well, so explicitly ignore it in development rather than
+// sending Clerk JS to a proxy endpoint that intentionally no-ops there.
+const clerkProxyUrl = import.meta.env.DEV
+  ? undefined
+  : import.meta.env.VITE_CLERK_PROXY_URL;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -387,15 +397,15 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(189 100% 50%)",
+    colorPrimary: "hsl(47 91% 65%)",
     colorForeground: "hsl(0 0% 100%)",
-    colorMutedForeground: "hsl(215 25% 75%)",
+    colorMutedForeground: "hsl(145 12% 74%)",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "#162036",
-    colorInput: "#0D2440",
+    colorBackground: "hsl(151 28% 11%)",
+    colorInput: "hsl(152 34% 7%)",
     colorInputForeground: "hsl(0 0% 100%)",
-    colorNeutral: "#1E3A55",
-    fontFamily: "'Space Grotesk', 'Inter', sans-serif",
+    colorNeutral: "hsl(140 20% 93%)",
+    fontFamily: "var(--gp-font-ui, 'Inter', sans-serif)",
     borderRadius: "0.375rem",
   },
   elements: {
@@ -407,15 +417,15 @@ const clerkAppearance = {
     headerSubtitle: "text-[hsl(215_25%_75%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
-    footerActionLink: "text-[hsl(189_100%_50%)] font-medium",
+    footerActionLink: "text-[hsl(47_91%_65%)] font-medium",
     footerActionText: "text-[hsl(215_25%_75%)]",
     dividerText: "text-[hsl(215_25%_75%)]",
-    identityPreviewEditButton: "text-[hsl(189_100%_50%)]",
+    identityPreviewEditButton: "text-[hsl(47_91%_65%)]",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
     logoImage: "h-10 w-auto",
-    formButtonPrimary: "bg-[hsl(189_100%_50%)] hover:bg-[hsl(189_100%_50%)]/90 text-[hsl(222_47%_11%)]",
-    formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
+    formButtonPrimary: "bg-[hsl(47_91%_65%)] hover:bg-[hsl(47_91%_65%)]/90 text-[hsl(152_34%_7%)]",
+    formFieldInput: "bg-[hsl(152_34%_7%)] border-[hsl(151_21%_27%)] text-[hsl(0_0%_100%)]",
   },
 };
 
@@ -432,12 +442,15 @@ const brownClerkAppearance = {
     colorBackground: "#0A1628",
     colorInput: "#081224",
     colorNeutral: "#294869",
+    colorMutedForeground: "hsl(215 25% 75%)",
     fontFamily: "'Inter', sans-serif",
   },
   elements: {
     ...clerkAppearance.elements,
     formButtonPrimary: "bg-[#1A6FD6] hover:bg-[#2680E8] text-white",
     footerActionLink: "text-[#6A9ED8] font-medium",
+    identityPreviewEditButton: "text-[hsl(189_100%_50%)]",
+    formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
   },
 };
 
@@ -505,6 +518,8 @@ function AuthShell({
   children: React.ReactNode;
   brownFederal?: boolean;
 }) {
+  // The shared application is Jacob; customer-branded access stays separate below.
+  const jacob = true;
   if (brownFederal) {
     return (
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 overflow-hidden bg-[#050D1A] px-4 py-12">
@@ -529,20 +544,25 @@ function AuthShell({
   }
 
   return (
-    <div data-testid="auth-shell-default" className="evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden bg-[#0f172a]">
-      <div className="pointer-events-none absolute inset-0 opacity-30" style={{
-        backgroundImage: "linear-gradient(rgba(0,212,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,.05) 1px, transparent 1px)",
-        backgroundSize: "32px 32px",
-      }} />
+    <div data-testid="auth-shell-default" className="gp-forest-stage evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden">
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
-        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">Guardian Posse™</span>
-        <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#00d4ff]">
-          Secure sign-in · Guardian QS workspace
+        {jacob
+          ? <JacobIdentity size={64} className="rounded-xl" data-testid="img-auth-jacob-identity" />
+          : <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />}
+        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">{jacob ? "Jacob · Guardian Posse™" : "Guardian Posse™"}</span>
+        <span className="gp-forest-gold inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
+          Secure sign-in · {jacob ? "Jacob workspace" : "Guardian QS workspace"}
         </span>
       </a>
 
+      <section className="relative z-10 max-w-xl text-center" aria-label="What Jacob does">
+        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Engineering AI tools for the field.</h1>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          Support compliance auditing and software-driven compliance with engineering
+          calculations, organized evidence and human-reviewed results.
+        </p>
+      </section>
       <div className="relative z-10">{children}</div>
       <SdvosbBadge className="relative z-10" />
     </div>
@@ -690,27 +710,22 @@ function SubscriptionPending({
 function ClerkGate({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
   const { signOut } = useClerk();
-  const { getToken } = useClerkAuth();
   const [location] = useLocation();
 
   const API_BASE = getApiBase();
 
-  const { data: subData, isLoading: subLoading, isError: subError, refetch: retryAccess } = useQuery({
+  const { data: subData, isLoading: subLoading } = useQuery({
     queryKey: ["subscription-status", user?.id, user?.primaryEmailAddress?.emailAddress],
     enabled: !!user && isLoaded,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const email = user!.primaryEmailAddress?.emailAddress ?? "";
-      if (isAdminEmail(email)) return { active: true, isAdmin: true };
-      return getHostedSubscriptionStatus({ apiBase: API_BASE, email, getToken });
+      if (isAdminEmail(email)) return { active: true, trialActive: false, isAdmin: true };
+      return loadWorkspaceAccess(API_BASE, email, signal);
     },
     staleTime: 60_000,
   });
 
-  if (!isLoaded || subLoading) return (
-    <div className="min-h-screen flex items-center justify-center px-6">
-      <p role="status">Checking your sign-in and application access…</p>
-    </div>
-  );
+  if (!isLoaded || subLoading) return null;
 
   if (!user) {
     const dest = location && location !== "/" && location !== "/sign-in"
@@ -720,12 +735,6 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
   }
 
   const email = user.primaryEmailAddress?.emailAddress ?? "";
-  if (subError && !isAdminEmail(email)) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6">
-      <p role="alert">Application access could not be verified. This does not mean your subscription is inactive.</p>
-      <button type="button" onClick={() => { void retryAccess(); }}>Retry access check</button>
-    </div>
-  );
   const hasAccess = isAdminEmail(email) || subData?.active || subData?.trialActive;
 
   if (!hasAccess) {
@@ -746,19 +755,30 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
 
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
+  const { isLoaded } = useUser();
   const qc = useQueryClient();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+  const prevUserIdRef = useRef<string | undefined>(undefined);
+  const lastVerifiedSession = useRef<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+    if (!isLoaded) return;
+    const unsubscribe = addListener(({ user, session }) => {
+      const transition = jacobSessionTransition(
+        prevUserIdRef.current, lastVerifiedSession.current,
+        user?.id ?? null, session?.id ?? null,
+      );
+      if (transition.clearCaches) {
         qc.clear();
+        clearJacobModuleCaches();
       }
-      prevUserIdRef.current = userId;
+      // Reset dormant legacy credential stores only on another verified session.
+      // Clerk itself must finish sign-out before its configured redirect.
+      if (transition.reload) window.location.replace(`${basePath}/jacob`);
+      prevUserIdRef.current = transition.key;
+      lastVerifiedSession.current = transition.lastVerified;
     });
     return unsubscribe;
-  }, [addListener, qc]);
+  }, [isLoaded, addListener, qc]);
 
   return null;
 }
@@ -779,7 +799,6 @@ function ContextualOllamaBanner() {
   const [location] = useLocation();
   const normalized = normalizedAppPath(location);
   if (
-    normalized === "/account/email" ||
     normalized === "/brown-federal-demo" ||
     normalized === "/brown-federal-workspace" ||
     isBrownFederalAuthFlow()
@@ -802,15 +821,24 @@ function PublicShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function GatedRouter() {
-  const content = (
-    <AuthProvider>
-        <AppLayout>
-          <NavLogger />
+function CompanyPage({ path, title, description, children }: { path: string; title?: string; description?: string; children: React.ReactNode }) {
+  return <PublicShell>
+    {title && description && <SiteMeta title={`${title} | Guardian Posse Software`} description={description} path={path} />}
+    <CompanyNav base={import.meta.env.BASE_URL} current={path} />
+    <main>{children}</main>
+  </PublicShell>;
+}
+
+function workspaceRoutes() {
+  return (
           <Switch>
-            <Route path="/" component={Hub} />
+            <Route path="/" component={JacobEntry} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/projects" component={Dashboard} />
+            <Route path="/jacob" component={JacobEntry} />
+            <Route path="/cmmc-desktop-boundary" component={JacobCmmcBoundary} />
+            <Route path="/jacob/tools" component={JacobTools} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
@@ -892,6 +920,9 @@ function GatedRouter() {
             <Route path="/community" component={Community} />
             <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
             <Route path="/knowledge-graph" component={KnowledgeGraph} />
+            <Route path="/nuclear-project-tools/:tool">
+              {params => <ProjectToolLauncher tool={params.tool} />}
+            </Route>
             <Route path="/database-intelligence" component={DatabaseIntelligence} />
             <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
             <Route path="/reg-assist" component={RegAssist} />
@@ -983,6 +1014,7 @@ function GatedRouter() {
             <Route path="/arc-certification" component={ArcCertification} />
             <Route path="/nuclear-compliance" component={NuclearComplianceWorkspace} />
           <Route path="/connection-fabric" component={GuardianConnectionFabric} />
+          <Route path="/desktop-connect" component={DesktopConnect} />
             <Route path="/sovereign-visibility" component={SovereignVisibility} />
             <Route path="/ai-transparency" component={AiTransparency} />
             <Route path="/grid-sovereignty" component={GridSovereignty} />
@@ -1108,12 +1140,38 @@ function GatedRouter() {
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
+  );
+}
+
+function GatedRouter() {
+  const [location] = useLocation();
+  const router = useRouter();
+  const routes = workspaceRoutes();
+  // Match the actual route table before applying auth. Unknown URLs must not
+  // masquerade as sign-in pages. Matching a route NEVER grants workspace access.
+  const known = React.Children.toArray(routes.props.children).some(child =>
+    React.isValidElement<{ path?: string }>(child) && child.props.path &&
+    matchRoute(router.parser, child.props.path, location)[0],
+  );
+  if (!known) return <NotFound />;
+  const content = (
+    <AuthProvider>
+        <AppLayout>
+          <NavLogger />
+          {routes}
         </AppLayout>
       </AuthProvider>
   );
   // Offline Pi: skip ClerkGate (no Clerk key, no internet — pass straight through)
   if (isOfflineMode) return content;
   return <ClerkGate>{content}</ClerkGate>;
+}
+
+function PublicCompanyMeta() {
+  const [location] = useLocation();
+  const path = normalizedAppPath(location);
+  const page = publicPages[path as keyof typeof publicPages];
+  return page ? <SiteMeta title={page.title} description={page.description} path={path} /> : null;
 }
 
 function Router() {
@@ -1126,14 +1184,6 @@ function Router() {
   const normalized = _raw.startsWith("/guardian-qs/") || _raw === "/guardian-qs"
     ? _raw.slice("/guardian-qs".length) || "/"
     : _raw;
-  // Identity self-service is separate from subscriptions and application APIs.
-  // Never render Clerk hooks in a local build.
-  if (normalized === "/account/email") {
-    return isOfflineMode ? <main className="p-8" role="alert">
-      <h1>Hosted email settings are unavailable</h1>
-      <p>Configure hosted sign-in before managing a cloud email. Local Hub accounts remain separate.</p>
-    </main> : <HostedEmailAccount />;
-  }
   const governanceDestination = legacyGovernanceDestination(normalized);
   if (governanceDestination) return <GovernanceLegacyRedirect destination={governanceDestination} />;
 
@@ -1154,33 +1204,53 @@ function Router() {
     return null;
   }
 
-  // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
-  if (normalized === "/" || normalized === "") return <Hub />;
+  // Cloud visitors choose when to log in. Installed Hubs retain their existing
+  // local entry; the workspace at /jacob remains behind its original gates.
+  if (normalized === "/" || normalized === "") {
+    if (isOfflineMode) return <Redirect to={`/jacob${window.location.search}${window.location.hash}`} />;
+    return <JacobWelcome loginHref={`${basePath}/sign-in?next=%2Fjacob`} />;
+  }
+  if (normalized === "/guardian-hub" || normalized === "/hub-reference") return <Hub />;
+
+  if (normalized === "/talent-scout" || normalized.startsWith("/talent-scout/")) {
+    return <Redirect to={`/kojie-talent-scout${normalized.slice("/talent-scout".length)}${window.location.search}${window.location.hash}`} />;
+  }
+  const jacobModule = findJacobModule(normalized);
+  if (jacobModule) {
+    // Each real domain implementation retains its own guards/session bridges.
+    // This does not impose QS entitlements on public product information or
+    // transfer a QS/local identity into another product's owned records.
+    return <AuthProvider><NavLogger /><JacobModuleFrame moduleId={jacobModule.id} clerkProvided={!isOfflineMode} clerkPublishableKey={clerkPubKey} /></AuthProvider>;
+  }
 
   // Installation documentation and source tools only; no private workspace access.
   if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
 
-  if (normalized === "/about") return <PublicShell><About /></PublicShell>;
+  if (normalized === "/about") return <CompanyPage path="/about"><About showNavigation={false} /></CompanyPage>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/family") return <PublicShell><Family /></PublicShell>;
   if (normalized === "/office-governance-demo") return <PublicShell><OfficeGovernanceDemo /></PublicShell>;
   if (normalized === "/rtos-telemetry") return <PublicShell><RtosTelemetry /></PublicShell>;
   if (normalized === "/radiological-survey-demo") return <PublicShell><RadiologicalSurveyDemo /></PublicShell>;
   if (normalized === "/air-monitoring-sandbox") return <PublicShell><AirMonitoringSandbox /></PublicShell>;
-  if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
+  if (normalized === "/trust") return <CompanyPage path="/trust" title="Trust" description="Review deployment options, evidence limits and compliance readiness."><TrustOverview servicesHref={`${basePath}/services`} evidenceHref={`${basePath}/audit-trail`} /></CompanyPage>;
+  if (normalized === "/audit-trail") return <CompanyPage path="/audit-trail" title="Evidence" description="Organize work for review and verify signed evidence where supported."><EvidenceOverview evidenceHref="/ai-governance-evidence/" verificationHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
+  if (normalized === "/nucleus") return <CompanyPage path="/nucleus" title="Nucleus compression" description="Byte-exact data compression and separately attributed video workflows with explicit custody."><NucleusOverview detailHref="/sovereign-wl-composer/launch" integrityHref="/sovereign-wl-composer/nucleus-verigate" /></CompanyPage>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
   if (normalized === "/whitelabel-policy") return <PublicShell><WhitelabelPolicy /></PublicShell>;
   if (normalized === "/whitelabel-program") return <PublicShell><WhitelabelProgram /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
+  if (normalized === "/white-label") return <CompanyPage path="/white-label" title="CMMC White Label" description="Protected document exchange for approved testers. Current pilot is non-CUI only; cloud CUI qualification is pending."><WhiteLabelOverview documentsHref={import.meta.env.VITE_WL_DOCUMENTS_WORKSPACE_URL} /></CompanyPage>;
   if (normalized === "/products") return <PublicShell><Products /></PublicShell>;
   if (normalized === "/verigate-squared") return <AuthProvider><VeigateSquaredPricing /></AuthProvider>;
-  if (normalized === "/services") return <PublicShell><AuthProvider><Services /></AuthProvider></PublicShell>;
+  if (normalized === "/services") return <CompanyPage path="/services" title="Services" description="CMMC and FedRAMP readiness, NIST support, security testing and purpose-built software."><ServicesOverview contactHref="/guardianposse-grid/contact" softwareHref={`${basePath}/products`} /></CompanyPage>;
+  if (normalized === "/service-catalogue") return <PublicShell><AuthProvider><Services /></AuthProvider></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
   if (normalized === "/baselines") return <AuthProvider><BaselinesHub /></AuthProvider>;
   if (normalized === "/baseline-compare") return <AuthProvider><BaselineCompareHub /></AuthProvider>;
-  if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
+  if (normalized === "/ai-console") return <PublicShell><AuthProvider><AIConsole /></AuthProvider></PublicShell>;
   if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/demo-station") return <DemoStation />;
@@ -1216,17 +1286,7 @@ class ClerkErrorBoundary extends React.Component<
     console.warn("[guardian-qs] Clerk init error — falling back to public mode", err);
   }
   render() {
-    if (this.state.failed) {
-      // A failed cloud account page must not become a local-account fallback.
-      if (normalizedAppPath(window.location.pathname) === "/account/email") {
-        return <main className="p-8" role="alert">
-          <h1>Hosted sign-in is unavailable</h1>
-          <p>No local account or application permission has been granted. Restore hosted authentication before retrying.</p>
-          <button onClick={() => window.location.reload()}>Retry hosted sign-in</button>
-        </main>;
-      }
-      return <OfflineApp />;
-    }
+    if (this.state.failed) return <OfflineApp />;
     return this.props.children;
   }
 }
@@ -1234,6 +1294,7 @@ class ClerkErrorBoundary extends React.Component<
 function ClerkProviderWithRoutes() {
   const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
+  const jacobAuth = !brownFederalAuth;
 
   // The existing root landing document is public, too. Keep the marketing CTA
   // available without initializing identity; Router preserves domain redirects.
@@ -1280,14 +1341,14 @@ function ClerkProviderWithRoutes() {
       localization={{
         signIn: {
           start: {
-            title: brownFederalAuth ? "Sign in to Brown Federal Services" : "Sign in to Guardian QS",
-            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : "Access your nuclear D&D project workspace",
+            title: brownFederalAuth ? "Sign in to Brown Federal Services" : jacobAuth ? "Sign in to Jacob" : "Sign in to Guardian QS",
+            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : jacobAuth ? "Your projects, connections, actions and history" : "Access your nuclear D&D project workspace",
           },
         },
         signUp: {
           start: {
             title: brownFederalAuth ? "Activate your pilot account" : "Create your account",
-            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : "Start your Guardian QS trial today",
+            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : jacobAuth ? "Start in Jacob; existing workspace permissions still apply" : "Start your Guardian QS trial today",
           },
         },
       }}
@@ -1334,24 +1395,14 @@ function OfflineApp() {
 }
 
 function App() {
-  const customerMode = import.meta.env.VITE_GP_CUSTOMER_WORKSPACE;
-  if (customerMode !== undefined && customerMode !== "0") {
-    if (customerMode !== "1" || hubAuth.local || hubAuth.error || hostedClerk.error ||
-        import.meta.env.VITE_GP_AUTH_MODE !== "clerk" ||
-        import.meta.env.VITE_GP_CLERK_TRANSPORT !== "direct" || !clerkPubKey ||
-        !import.meta.env.VITE_GP_CUSTOMER_ORIGIN || basePath) {
-      return <main role="alert" className="p-6"><h1>Production workspace configuration is unavailable</h1></main>;
-    }
-    return <CustomerReleaseApp publishableKey={clerkPubKey} origin={import.meta.env.VITE_GP_CUSTOMER_ORIGIN} />;
-  }
-  const authenticationError = hubAuth.error || hostedClerk.error;
-  if (authenticationError) return <main className="p-8" role="alert">
-    <h1>Application login needs configuration</h1><p>{authenticationError}</p>
+  if (hubAuth.error) return <main className="p-8" role="alert">
+    <h1>Application login needs configuration</h1><p>{hubAuth.error}</p>
     <p>No unauthenticated access has been granted. Retry after configuration is restored.</p>
     <button onClick={() => window.location.reload()}>Retry</button>
   </main>;
   return (
     <WouterRouter base={basePath}>
+      <PublicCompanyMeta />
       {isOfflineMode ? <LocalOperatorGate apiUrl={`${getApiBase()}/api`} appName="Guardian QS"><OfflineApp /></LocalOperatorGate> : (
         <ClerkErrorBoundary>
           <ClerkProviderWithRoutes />
@@ -1361,6 +1412,4 @@ function App() {
   );
 }
 
-export default function CloudReadyApp() {
-  return <CloudLocalAccountGate appName="Guardian QS" queryClient={queryClient}><App /></CloudLocalAccountGate>;
-}
+export default App;

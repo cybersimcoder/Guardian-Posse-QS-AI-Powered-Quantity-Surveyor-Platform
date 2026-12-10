@@ -5,6 +5,910 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type GovernedCloudConsultationInputWorkflow = typeof GovernedCloudConsultationInputWorkflow[keyof typeof GovernedCloudConsultationInputWorkflow];
+
+
+export const GovernedCloudConsultationInputWorkflow = {
+  jacob: 'jacob',
+  cmmc: 'cmmc',
+  'calculator-engineering': 'calculator-engineering',
+  'calculator-nuclear': 'calculator-nuclear',
+} as const;
+
+export interface GovernedCloudConsultationInput {
+  workflow: GovernedCloudConsultationInputWorkflow;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  question: string;
+  /** @maxLength 24000 */
+  context?: string;
+  /**
+     * @maxLength 120
+     * @pattern ^[a-z0-9][a-z0-9/_-]{0,119}$
+     */
+  calculator?: string;
+  approvedNonCui: true;
+}
+
+export type CloudCalculatorReviewFindingsItemSeverity = typeof CloudCalculatorReviewFindingsItemSeverity[keyof typeof CloudCalculatorReviewFindingsItemSeverity];
+
+
+export const CloudCalculatorReviewFindingsItemSeverity = {
+  info: 'info',
+  warning: 'warning',
+  critical: 'critical',
+} as const;
+
+export type CloudCalculatorReviewFindingsItem = {
+  severity: CloudCalculatorReviewFindingsItemSeverity;
+  title: string;
+  body: string;
+};
+
+export interface CloudCalculatorReview {
+  summary: string;
+  /** @maxItems 12 */
+  findings: CloudCalculatorReviewFindingsItem[];
+}
+
+export type InferenceExecutionTraceSchema = typeof InferenceExecutionTraceSchema[keyof typeof InferenceExecutionTraceSchema];
+
+
+export const InferenceExecutionTraceSchema = {
+  gpinferenceexecutionv1: 'gp.inference.execution.v1',
+} as const;
+
+export type InferenceExecutionTraceProvider = typeof InferenceExecutionTraceProvider[keyof typeof InferenceExecutionTraceProvider];
+
+
+export const InferenceExecutionTraceProvider = {
+  'replit-openai': 'replit-openai',
+} as const;
+
+export interface InferenceExecutionTrace {
+  schema: InferenceExecutionTraceSchema;
+  runId: string;
+  /** @minimum 1 */
+  attempt: number;
+  workflow: string;
+  provider: InferenceExecutionTraceProvider;
+  requestedModel: string;
+  /** @nullable */
+  resolvedModel: string | null;
+  /** @nullable */
+  providerResponseId: string | null;
+  /** @nullable */
+  providerRequestId: string | null;
+  /** Exact UTC ISO-8601 string retained in the inference receipt */
+  startedAt: string;
+  /** Exact UTC ISO-8601 string retained in the inference receipt */
+  completedAt: string;
+  /** @minimum 0 */
+  durationMs: number;
+  providerInvoked: boolean;
+  /** @nullable */
+  finishReason: string | null;
+  /** @minimum 0 */
+  inputBytes: number;
+  /** @minimum 0 */
+  outputBytes: number;
+  inputHash?: string;
+  outputHash?: string;
+  /** @nullable */
+  toolId?: string | null;
+  /** @nullable */
+  providerCreatedAt?: string | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  inputTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  outputTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  totalTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  reasoningTokens: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  cachedTokens: number | null;
+  parametersJson: string;
+  /** @nullable */
+  contextHash: string | null;
+  approvedNonCui: boolean;
+  /** @nullable */
+  errorCategory: string | null;
+  /** @nullable */
+  httpStatus: number | null;
+}
+
+export type JillNetworkEvidenceStatus = typeof JillNetworkEvidenceStatus[keyof typeof JillNetworkEvidenceStatus];
+
+
+export const JillNetworkEvidenceStatus = {
+  RECORDED: 'RECORDED',
+  UNAVAILABLE: 'UNAVAILABLE',
+} as const;
+
+export type JillNetworkEvidenceGovernance = typeof JillNetworkEvidenceGovernance[keyof typeof JillNetworkEvidenceGovernance];
+
+
+export const JillNetworkEvidenceGovernance = {
+  LINKED: 'LINKED',
+  UNAVAILABLE: 'UNAVAILABLE',
+  NOT_ATTEMPTED: 'NOT_ATTEMPTED',
+} as const;
+
+export interface JillNetworkEvidence {
+  status: JillNetworkEvidenceStatus;
+  id?: number;
+  eventId?: string;
+  receiptHash?: string;
+  governance: JillNetworkEvidenceGovernance;
+  receiverAdmission: 'NOT_VERIFIED';
+}
+
+export interface GovernedCloudConsultationResult {
+  answer: string;
+  model: string;
+  review?: CloudCalculatorReview;
+  trace: InferenceExecutionTrace;
+  evidence: JillNetworkEvidence;
+}
+
+export type LocalNetworkAddressFamily = typeof LocalNetworkAddressFamily[keyof typeof LocalNetworkAddressFamily];
+
+
+export const LocalNetworkAddressFamily = {
+  IPv4: 'IPv4',
+  IPv6: 'IPv6',
+} as const;
+
+export interface LocalNetworkAddress {
+  address: string;
+  netmask: string;
+  /** @nullable */
+  cidr: string | null;
+  family: LocalNetworkAddressFamily;
+  internal: boolean;
+}
+
+export interface LocalNetworkInterface {
+  name: string;
+  /** @nullable */
+  mac: string | null;
+  addresses: LocalNetworkAddress[];
+}
+
+export interface LocalNetworkVlan {
+  name: string;
+  /**
+     * @minimum 0
+     * @maximum 4094
+     */
+  vlanId: number;
+  /** @nullable */
+  parent: string | null;
+}
+
+export type LocalNetworkRouteFamily = typeof LocalNetworkRouteFamily[keyof typeof LocalNetworkRouteFamily];
+
+
+export const LocalNetworkRouteFamily = {
+  IPv4: 'IPv4',
+  IPv6: 'IPv6',
+} as const;
+
+export interface LocalNetworkRoute {
+  family: LocalNetworkRouteFamily;
+  destination: string;
+  /** @nullable */
+  gateway: string | null;
+  /** @nullable */
+  interface: string | null;
+  /** @nullable */
+  flags: string | null;
+  /** @nullable */
+  table: string | null;
+  /** @nullable */
+  type: string | null;
+}
+
+export type LocalNetworkSourceId = typeof LocalNetworkSourceId[keyof typeof LocalNetworkSourceId];
+
+
+export const LocalNetworkSourceId = {
+  interfaces: 'interfaces',
+  vlans: 'vlans',
+  'routes-v4': 'routes-v4',
+  'routes-v6': 'routes-v6',
+} as const;
+
+export type LocalNetworkSourceState = typeof LocalNetworkSourceState[keyof typeof LocalNetworkSourceState];
+
+
+export const LocalNetworkSourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface LocalNetworkSource {
+  id: LocalNetworkSourceId;
+  state: LocalNetworkSourceState;
+  source: string;
+  detail: string;
+}
+
+export type LocalNetworkInventoryScope = typeof LocalNetworkInventoryScope[keyof typeof LocalNetworkInventoryScope];
+
+
+export const LocalNetworkInventoryScope = {
+  'local-hub': 'local-hub',
+} as const;
+
+export interface LocalNetworkInventory {
+  capturedAt: string;
+  platform: string;
+  scope: LocalNetworkInventoryScope;
+  /** @minimum 0 */
+  collectionDurationMs: number;
+  interfaces: LocalNetworkInterface[];
+  vlans: LocalNetworkVlan[];
+  routes: LocalNetworkRoute[];
+  sources: LocalNetworkSource[];
+  truncated: boolean;
+}
+
+export interface SpiderClawObserverRecoveryRequest {
+  /** @pattern ^[a-f0-9]{32}$ */
+  requestId: string;
+  /** @pattern ^[A-Za-z0-9._:-]{2,128}$ */
+  hubId: string;
+  /** @maxLength 256 */
+  api: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  oldHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  newHash: string;
+  /**
+     * Original-Hub retained initial issuance, required when the desktop has no old reader. Never evidence of delivery.
+     * @pattern ^[a-f0-9]{32}$
+     */
+  issuanceId?: string;
+}
+
+export type SpiderClawObserverRecoveryAcknowledgementKind = typeof SpiderClawObserverRecoveryAcknowledgementKind[keyof typeof SpiderClawObserverRecoveryAcknowledgementKind];
+
+
+export const SpiderClawObserverRecoveryAcknowledgementKind = {
+  recovered: 'recovered',
+} as const;
+
+export type SpiderClawObserverRecoveryAcknowledgementCredentialType = typeof SpiderClawObserverRecoveryAcknowledgementCredentialType[keyof typeof SpiderClawObserverRecoveryAcknowledgementCredentialType];
+
+
+export const SpiderClawObserverRecoveryAcknowledgementCredentialType = {
+  'observation-reader': 'observation-reader',
+} as const;
+
+export interface SpiderClawObserverRecoveryAcknowledgement {
+  kind: SpiderClawObserverRecoveryAcknowledgementKind;
+  hubId: string;
+  expiresAt: string;
+  credentialType: SpiderClawObserverRecoveryAcknowledgementCredentialType;
+}
+
+export type JillReportingConfigurationAudit = {
+  authority: string;
+  configured: boolean;
+  qualification: 'NOT_VERIFIED';
+  historicalUnsignedRewritten: false;
+};
+
+export interface JillReportingConfiguration {
+  capturedAt: string;
+  source: 'current-api-configuration';
+  approvedOrigins: string[];
+  jacobProductionOrigin: string;
+  receiverAdmission: 'NOT_VERIFIED';
+  audit: JillReportingConfigurationAudit;
+}
+
+export type JillNetworkTopic = typeof JillNetworkTopic[keyof typeof JillNetworkTopic];
+
+
+export const JillNetworkTopic = {
+  layer2: 'layer2',
+  layer3: 'layer3',
+  firewall: 'firewall',
+  evidence: 'evidence',
+  platform: 'platform',
+} as const;
+
+export interface JillNetworkPlan {
+  id: JillNetworkTopic;
+  title: string;
+  focus: string;
+  steps: string[];
+  collect: string[];
+  cautions: string[];
+  destination: string;
+}
+
+export interface JillNetworkCatalog {
+  plans: JillNetworkPlan[];
+  deviceObserved: false;
+}
+
+export type JillNetworkGuidanceInputMode = typeof JillNetworkGuidanceInputMode[keyof typeof JillNetworkGuidanceInputMode];
+
+
+export const JillNetworkGuidanceInputMode = {
+  reference: 'reference',
+  'local-model': 'local-model',
+} as const;
+
+export interface JillNetworkGuidanceInput {
+  topic: JillNetworkTopic;
+  mode: JillNetworkGuidanceInputMode;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  question?: string;
+  approvedNonCui?: true;
+}
+
+export interface JillCloudNetworkInput {
+  topic: JillNetworkTopic;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  question: string;
+  approvedNonCui: true;
+}
+
+export type JillNetworkResultSource = typeof JillNetworkResultSource[keyof typeof JillNetworkResultSource];
+
+
+export const JillNetworkResultSource = {
+  'reference-guide': 'reference-guide',
+  'local-model': 'local-model',
+  'cloud-model': 'cloud-model',
+  'synthetic-sandbox': 'synthetic-sandbox',
+} as const;
+
+export interface JillNetworkResult {
+  execution?: InferenceExecutionTrace;
+  topic: JillNetworkTopic;
+  answer: string;
+  plan: JillNetworkPlan;
+  source: JillNetworkResultSource;
+  /** @nullable */
+  model: string | null;
+  generatedAt: string;
+  deviceObserved: false;
+  changesExecuted: false;
+  /** Applies to the channel audit store, not independent local-model service logging or hosted provider processing. */
+  rawContentRetained: false;
+  evidence: JillNetworkEvidence | null;
+}
+
+export type PrivateMeetingCommand = {
+  action: 'members';
+} | {
+  action: 'create';
+  /** @minimum 1 */
+  peerMemberId: number;
+  nonCuiConfirmed: true;
+} | {
+  action: 'inspect' | 'admit' | 'revoke';
+  /** @pattern ^private-[0-9a-f-]{36}$ */
+  roomId: string;
+};
+
+export interface PrivateMeetingParticipant {
+  memberId: number;
+  email: string;
+}
+
+export type PrivateMeetingResult = {
+  members: PrivateMeetingParticipant[];
+} | {
+  roomId: string;
+  workspace: string;
+  expiresAt: number;
+  canRevoke: boolean;
+  cuiAllowed: false;
+  participants: PrivateMeetingParticipant[];
+} | {
+  ticket: string;
+  expiresAt: number;
+} | {
+  revoked: true;
+};
+
+export type SpiderclawHubObservationObservationStatus = typeof SpiderclawHubObservationObservationStatus[keyof typeof SpiderclawHubObservationObservationStatus];
+
+
+export const SpiderclawHubObservationObservationStatus = {
+  observed: 'observed',
+  failed: 'failed',
+  unknown: 'unknown',
+  blocked: 'blocked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsDns = typeof SpiderclawHubObservationObservationSignalsDns[keyof typeof SpiderclawHubObservationObservationSignalsDns];
+
+
+export const SpiderclawHubObservationObservationSignalsDns = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsConnection = typeof SpiderclawHubObservationObservationSignalsConnection[keyof typeof SpiderclawHubObservationObservationSignalsConnection];
+
+
+export const SpiderclawHubObservationObservationSignalsConnection = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsTls = typeof SpiderclawHubObservationObservationSignalsTls[keyof typeof SpiderclawHubObservationObservationSignalsTls];
+
+
+export const SpiderclawHubObservationObservationSignalsTls = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignalsHealth = typeof SpiderclawHubObservationObservationSignalsHealth[keyof typeof SpiderclawHubObservationObservationSignalsHealth];
+
+
+export const SpiderclawHubObservationObservationSignalsHealth = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type SpiderclawHubObservationObservationSignals = {
+  dns: SpiderclawHubObservationObservationSignalsDns;
+  connection: SpiderclawHubObservationObservationSignalsConnection;
+  tls: SpiderclawHubObservationObservationSignalsTls;
+  health: SpiderclawHubObservationObservationSignalsHealth;
+};
+
+/**
+ * @nullable
+ */
+export type SpiderclawHubObservationObservation = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$ */
+  checkedAt: string;
+  status: SpiderclawHubObservationObservationStatus;
+  signals: SpiderclawHubObservationObservationSignals;
+} | null;
+
+export interface SpiderclawHubObservation {
+  source: 'spiderclaw';
+  signedReceipt: false;
+  sourceDetail: 'existing-local-hub-health-service-probes';
+  deviceScope: 'same-device-hub-only';
+  maxAgeMs: 60000;
+  /** @nullable */
+  observation: SpiderclawHubObservationObservation;
+}
+
+export interface NetworkJacobApproval {
+  approved: true;
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  publicKey: string;
+}
+
+export interface NetworkJacobRevocation {
+  approved: true;
+}
+
+export type NetworkJacobHandoffPayloadSchema = typeof NetworkJacobHandoffPayloadSchema[keyof typeof NetworkJacobHandoffPayloadSchema];
+
+
+export const NetworkJacobHandoffPayloadSchema = {
+  'spiderclaw-jacob-network-summary/1': 'spiderclaw-jacob-network-summary/1',
+} as const;
+
+export type NetworkJacobHandoffPayloadAuthority = typeof NetworkJacobHandoffPayloadAuthority[keyof typeof NetworkJacobHandoffPayloadAuthority];
+
+
+export const NetworkJacobHandoffPayloadAuthority = {
+  'advisory-only': 'advisory-only',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummarySource = typeof NetworkJacobHandoffPayloadSummarySource[keyof typeof NetworkJacobHandoffPayloadSummarySource];
+
+
+export const NetworkJacobHandoffPayloadSummarySource = {
+  'local-hub-retained-network-observation': 'local-hub-retained-network-observation',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummaryVerification = typeof NetworkJacobHandoffPayloadSummaryVerification[keyof typeof NetworkJacobHandoffPayloadSummaryVerification];
+
+
+export const NetworkJacobHandoffPayloadSummaryVerification = {
+  'retained-bytes-verified;_source-unsigned': 'retained-bytes-verified; source-unsigned',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute = typeof NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute[keyof typeof NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute];
+
+
+export const NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute = {
+  observed: 'observed',
+  unavailable: 'unavailable',
+} as const;
+
+export type NetworkJacobHandoffPayloadSummaryFindings = {
+  defaultRoute: NetworkJacobHandoffPayloadSummaryFindingsDefaultRoute;
+  /**
+     * @maxLength 32
+     * @nullable
+     */
+  defaultInterface: string | null;
+  /**
+     * @minimum 0
+     * @maximum 8
+     * @nullable
+     */
+  wiredInterfacesObserved: number | null;
+};
+
+/**
+ * Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity.
+ */
+export type NetworkJacobHandoffPayloadSummary = {
+  source: NetworkJacobHandoffPayloadSummarySource;
+  hubId: string;
+  deviceScope: string;
+  recordId: string;
+  sourceDigest: string;
+  observedAt: string;
+  freshUntil: string;
+  verification: NetworkJacobHandoffPayloadSummaryVerification;
+  findings: NetworkJacobHandoffPayloadSummaryFindings;
+  gaps: string[];
+};
+
+export type NetworkJacobHandoffPayload = {
+  schema: NetworkJacobHandoffPayloadSchema;
+  handoffId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  workspaceScope: string;
+  recipientFingerprint: string;
+  approvalId: string;
+  expiresAt: string;
+  authority: NetworkJacobHandoffPayloadAuthority;
+  /** Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity. */
+  summary: NetworkJacobHandoffPayloadSummary;
+};
+
+export interface NetworkJacobHandoff {
+  handoffCode: string;
+  fingerprint: string;
+  payload: NetworkJacobHandoffPayload;
+}
+
+export type CompressionMode = typeof CompressionMode[keyof typeof CompressionMode];
+
+
+export const CompressionMode = {
+  'data-lossless': 'data-lossless',
+  'video-lossless': 'video-lossless',
+  'video-lossy': 'video-lossy',
+} as const;
+
+export type CompressionSubmissionCustodyConfirmed = typeof CompressionSubmissionCustodyConfirmed[keyof typeof CompressionSubmissionCustodyConfirmed];
+
+
+export const CompressionSubmissionCustodyConfirmed = {
+  true: 'true',
+} as const;
+
+export interface CompressionSubmission {
+  file: Blob;
+  mode: CompressionMode;
+  requestId: string;
+  custodyConfirmed: CompressionSubmissionCustodyConfirmed;
+  /** @pattern ^(18|19|2[0-9]|3[0-4])$ */
+  crf?: string;
+}
+
+export interface CompressionAvailability {
+  available: boolean;
+  /** @nullable */
+  reason: string | null;
+}
+
+export type CompressionIndexModes = {
+  'data-lossless': CompressionAvailability;
+  'video-lossless': CompressionAvailability;
+  'video-lossy': CompressionAvailability;
+};
+
+export type CompressionJobState = typeof CompressionJobState[keyof typeof CompressionJobState];
+
+
+export const CompressionJobState = {
+  queued: 'queued',
+  running: 'running',
+  succeeded: 'succeeded',
+  rejected: 'rejected',
+  failed: 'failed',
+  cancelled: 'cancelled',
+  interrupted: 'interrupted',
+  deleted: 'deleted',
+} as const;
+
+export type CompressionResultDetails = { [key: string]: unknown };
+
+export type CompressionResultBaseline = {
+  encoder: string;
+  bytes: number;
+  encodeMs: number;
+};
+
+export interface CompressionResult {
+  encoder: string;
+  scope: string;
+  inputBytes: number;
+  outputBytes: number;
+  decoderOverheadBytes: number;
+  netSavingsBytes: number;
+  netSavingsPercent: number;
+  inputSha256: string;
+  outputSha256: string;
+  restoredSha256?: string;
+  encodeMs: number;
+  verifyMs: number;
+  elapsedMs: number;
+  nucleus: string;
+  /** @nullable */
+  codebook: null;
+  pcmVerdict: string;
+  policyId: string;
+  details: CompressionResultDetails;
+  baseline: CompressionResultBaseline;
+}
+
+export interface CompressionReceiptSummary {
+  digest: string;
+  result: CompressionResult;
+}
+
+export interface CompressionJob {
+  id: string;
+  name: string;
+  mode: CompressionMode;
+  /** @nullable */
+  crf: number | null;
+  state: CompressionJobState;
+  phase: string;
+  createdAt: string;
+  expiresAt: string;
+  /** @nullable */
+  error: string | null;
+  receipt: CompressionReceiptSummary | null;
+}
+
+export interface CompressionIndex {
+  target: string;
+  maxBytes: number;
+  retentionHours: number;
+  modes: CompressionIndexModes;
+  jobs: CompressionJob[];
+}
+
+export type CustomerDeploymentConfigProfileId = typeof CustomerDeploymentConfigProfileId[keyof typeof CustomerDeploymentConfigProfileId];
+
+
+export const CustomerDeploymentConfigProfileId = {
+  nucleus: 'nucleus',
+  secure: 'secure',
+  nuclear: 'nuclear',
+  home: 'home',
+} as const;
+
+export interface CustomerDeploymentConfig {
+  profileId: CustomerDeploymentConfigProfileId;
+  /**
+     * @minItems 1
+     * @maxItems 8
+     * @items.maxLength 32
+     */
+  products: string[];
+  /**
+     * @minItems 1
+     * @maxItems 5
+     * @items.maxLength 32
+     */
+  targets: string[];
+}
+
+export interface CustomerDeploymentPreset {
+  id: string;
+  name: string;
+  description: string;
+  products: string[];
+  targets: string[];
+  optionalProducts: string[];
+  optionalTargets: string[];
+}
+
+export interface CustomerDeploymentProduct {
+  id: string;
+  name: string;
+  entitled: boolean;
+  canOpen: boolean;
+  reason: string;
+  installation: string;
+  runtime: string;
+  readiness: string;
+}
+
+export type CustomerDeploymentViewVersion = typeof CustomerDeploymentViewVersion[keyof typeof CustomerDeploymentViewVersion];
+
+
+export const CustomerDeploymentViewVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type CustomerDeploymentViewProductNames = {[key: string]: string};
+
+export type CustomerDeploymentViewTargetNames = {[key: string]: string};
+
+export interface CustomerDeploymentView {
+  version: CustomerDeploymentViewVersion;
+  workspaceSlug: string;
+  configuration: CustomerDeploymentConfig | null;
+  presets: CustomerDeploymentPreset[];
+  productNames: CustomerDeploymentViewProductNames;
+  targetNames: CustomerDeploymentViewTargetNames;
+  approved: boolean;
+  products: CustomerDeploymentProduct[];
+}
+
+export interface CustomerNucleusInput {
+  /**
+     * @minLength 1
+     * @maxLength 16384
+     */
+  text: string;
+}
+
+export type CustomerNucleusMeasurementCodec = typeof CustomerNucleusMeasurementCodec[keyof typeof CustomerNucleusMeasurementCodec];
+
+
+export const CustomerNucleusMeasurementCodec = {
+  NC2: 'NC2',
+} as const;
+
+export interface CustomerNucleusMeasurement {
+  codec: CustomerNucleusMeasurementCodec;
+  originalBytes: number;
+  compressedBytes: number;
+  savingsPercent: number;
+  sha256: string;
+}
+
+export type WhiteLabelPilotWorkspaceWorkspace = {
+  slug: string;
+  name: string;
+};
+
+export type WhiteLabelPilotWorkspaceStage = typeof WhiteLabelPilotWorkspaceStage[keyof typeof WhiteLabelPilotWorkspaceStage];
+
+
+export const WhiteLabelPilotWorkspaceStage = {
+  staging: 'staging',
+} as const;
+
+export type WhiteLabelPilotEvidenceKind = typeof WhiteLabelPilotEvidenceKind[keyof typeof WhiteLabelPilotEvidenceKind];
+
+
+export const WhiteLabelPilotEvidenceKind = {
+  'installation-observation': 'installation-observation',
+  'governance-observation': 'governance-observation',
+} as const;
+
+export type WhiteLabelPilotEvidenceOutcome = typeof WhiteLabelPilotEvidenceOutcome[keyof typeof WhiteLabelPilotEvidenceOutcome];
+
+
+export const WhiteLabelPilotEvidenceOutcome = {
+  reported: 'reported',
+  incomplete: 'incomplete',
+} as const;
+
+export type WhiteLabelPilotEvidenceVerification = typeof WhiteLabelPilotEvidenceVerification[keyof typeof WhiteLabelPilotEvidenceVerification];
+
+
+export const WhiteLabelPilotEvidenceVerification = {
+  'hub-signature-at-ingest': 'hub-signature-at-ingest',
+} as const;
+
+export interface WhiteLabelPilotEvidence {
+  id: string;
+  hubId: string;
+  kind: WhiteLabelPilotEvidenceKind;
+  outcome: WhiteLabelPilotEvidenceOutcome;
+  observedAt: string;
+  receivedAt: string;
+  digest: string;
+  verification: WhiteLabelPilotEvidenceVerification;
+}
+
+export interface WhiteLabelPilotWorkspace {
+  workspace: WhiteLabelPilotWorkspaceWorkspace;
+  hubAssigned: boolean;
+  stage: WhiteLabelPilotWorkspaceStage;
+  evidence: WhiteLabelPilotEvidence[];
+}
+
+export type WhiteLabelPilotSubmissionKind = typeof WhiteLabelPilotSubmissionKind[keyof typeof WhiteLabelPilotSubmissionKind];
+
+
+export const WhiteLabelPilotSubmissionKind = {
+  'installation-observation': 'installation-observation',
+  'governance-observation': 'governance-observation',
+} as const;
+
+export type WhiteLabelPilotSubmissionOutcome = typeof WhiteLabelPilotSubmissionOutcome[keyof typeof WhiteLabelPilotSubmissionOutcome];
+
+
+export const WhiteLabelPilotSubmissionOutcome = {
+  reported: 'reported',
+  incomplete: 'incomplete',
+} as const;
+
+export interface WhiteLabelPilotSubmission {
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  id: string;
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  workspace: string;
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  hubId: string;
+  /** @pattern ^[a-zA-Z0-9_-]{1,80}$ */
+  keyId: string;
+  kind: WhiteLabelPilotSubmissionKind;
+  outcome: WhiteLabelPilotSubmissionOutcome;
+  observedAt: string;
+  /** @pattern ^[a-zA-Z0-9_-]{86}$ */
+  signature: string;
+}
+
 export type AurCustodySnapshotStorageMode = typeof AurCustodySnapshotStorageMode[keyof typeof AurCustodySnapshotStorageMode];
 
 
@@ -180,6 +1084,93 @@ export interface AurVerification {
   limitations: string[];
 }
 
+export type AgentActivityEntrySource = typeof AgentActivityEntrySource[keyof typeof AgentActivityEntrySource];
+
+
+export const AgentActivityEntrySource = {
+  'api-request': 'api-request',
+  inference: 'inference',
+} as const;
+
+export type AgentActivityEntryAgent = typeof AgentActivityEntryAgent[keyof typeof AgentActivityEntryAgent];
+
+
+export const AgentActivityEntryAgent = {
+  Jacob: 'Jacob',
+  Jill: 'Jill',
+  SpiderClaw: 'SpiderClaw',
+} as const;
+
+export type AgentActivityEntryOutcome = typeof AgentActivityEntryOutcome[keyof typeof AgentActivityEntryOutcome];
+
+
+export const AgentActivityEntryOutcome = {
+  'response-recorded': 'response-recorded',
+  'output-recorded': 'output-recorded',
+  denied: 'denied',
+  failed: 'failed',
+  unknown: 'unknown',
+} as const;
+
+export type AgentActivityEntryVerification = typeof AgentActivityEntryVerification[keyof typeof AgentActivityEntryVerification];
+
+
+export const AgentActivityEntryVerification = {
+  'not-checked': 'not-checked',
+} as const;
+
+export interface AgentActivityEntry {
+  execution?: InferenceExecutionTrace;
+  id: string;
+  source: AgentActivityEntrySource;
+  agent: AgentActivityEntryAgent;
+  /** @nullable */
+  occurredAt: string | null;
+  /** @nullable */
+  recordedAt: string | null;
+  title: string;
+  summary: string;
+  outcome: AgentActivityEntryOutcome;
+  evidenceRef: string;
+  verification: AgentActivityEntryVerification;
+  /** @nullable */
+  durationMs: number | null;
+  governanceLinked: boolean;
+}
+
+export type AgentActivitySourceId = typeof AgentActivitySourceId[keyof typeof AgentActivitySourceId];
+
+
+export const AgentActivitySourceId = {
+  'api-request': 'api-request',
+  inference: 'inference',
+} as const;
+
+export type AgentActivitySourceState = typeof AgentActivitySourceState[keyof typeof AgentActivitySourceState];
+
+
+export const AgentActivitySourceState = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface AgentActivitySource {
+  id: AgentActivitySourceId;
+  label: string;
+  state: AgentActivitySourceState;
+  detail: string;
+}
+
+export interface AgentActivityFeed {
+  checkedAt: string;
+  scope: string;
+  from: string;
+  entries: AgentActivityEntry[];
+  sources: AgentActivitySource[];
+  hasMore: boolean;
+  limitations: string[];
+}
+
 export interface NativeHubLogFile {
   name: string;
   bytes: number;
@@ -319,6 +1310,74 @@ export interface OperationalLogExplanation {
      */
   suggestedChecks: string[];
   limitation: string;
+}
+
+export type NativeHubLogApprovalSource = typeof NativeHubLogApprovalSource[keyof typeof NativeHubLogApprovalSource];
+
+
+export const NativeHubLogApprovalSource = {
+  'api-server': 'api-server',
+  'guardian-qs': 'guardian-qs',
+  'nucleus-encoder': 'nucleus-encoder',
+  'nucleus-decoder': 'nucleus-decoder',
+  'update-checker': 'update-checker',
+} as const;
+
+export interface NativeHubLogApproval {
+  source: NativeHubLogApprovalSource;
+  approved: boolean;
+}
+
+export type NativeHubLogBatchEvidence = { [key: string]: unknown };
+
+export type NativeHubLogBatchStatus = typeof NativeHubLogBatchStatus[keyof typeof NativeHubLogBatchStatus];
+
+
+export const NativeHubLogBatchStatus = {
+  received: 'received',
+} as const;
+
+export interface NativeHubLogBatch {
+  id: string;
+  installation_id: string;
+  source: string;
+  digest: string;
+  evidence: NativeHubLogBatchEvidence;
+  created_at: string;
+  status: NativeHubLogBatchStatus;
+  checksumVerified: boolean;
+  signatureVerified: false;
+}
+
+/**
+ * @nullable
+ */
+export type NativeHubLogStateLatestCollection = { [key: string]: unknown } | null;
+
+export interface NativeHubLogState {
+  collectionAvailable: boolean;
+  /** @nullable */
+  installationId: string | null;
+  /** @nullable */
+  directory: string | null;
+  quotaUsed: number;
+  quotaLimit: number;
+  sources: NativeHubLogApproval[];
+  batches: NativeHubLogBatch[];
+  truncated: boolean;
+  /** @nullable */
+  latestCollection: NativeHubLogStateLatestCollection;
+  gaps: string[];
+}
+
+export interface NativeHubLogCollectionResult {
+  source: string;
+  status: string;
+  cursorAdvanced: boolean;
+}
+
+export interface NativeHubLogCollection {
+  results: NativeHubLogCollectionResult[];
 }
 
 export type AuditActivityPageEventsItem = {
@@ -622,7 +1681,7 @@ export interface AirUploadInput {
   filename: string;
   /**
      * @minimum 1
-     * @maximum 12000000
+     * @maximum 50000000
      */
   bytes: number;
   /** @pattern ^[a-f0-9]{64}$ */
@@ -661,6 +1720,12 @@ export interface AirUploadRecord {
   storageMode: AirUploadRecordStorageMode;
   createdAt: string;
   status: AirUploadRecordStatus;
+  monitorId?: string;
+  building?: string;
+  location?: string;
+  instrumentSerial?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export type AirUploadReservationStorageMode = typeof AirUploadReservationStorageMode[keyof typeof AirUploadReservationStorageMode];
@@ -4242,6 +5307,30 @@ export interface GuardianGovernorProposal {
   /** @nullable */
   executingAt?: string | null;
   createdAt: string;
+}
+
+export interface GuardianGovernorAttentionItem {
+  id: number;
+  projectId: number;
+  projectName: string;
+  proposalId: string;
+  agentId: string;
+  toolId: string;
+  action: string;
+  payloadHash: string;
+  policyDigest: string;
+  policyVersion: number;
+  leaseId: string;
+  leaseExpiresAt: string;
+}
+
+export interface GuardianGovernorAttentionPage {
+  ok: boolean;
+  canApprove: boolean;
+  /** @maxItems 50 */
+  items: GuardianGovernorAttentionItem[];
+  /** @nullable */
+  nextCursor: number | null;
 }
 
 export interface GuardianGovernorProposalList {
@@ -8041,6 +9130,514 @@ export interface Pi2EvidenceList {
   evidence: Pi2EvidenceItem[];
 }
 
+export type JacobCmmcCommandOperation = typeof JacobCmmcCommandOperation[keyof typeof JacobCmmcCommandOperation];
+
+
+export const JacobCmmcCommandOperation = {
+  configure: 'configure',
+  asset: 'asset',
+  flow: 'flow',
+  'remove-asset': 'remove-asset',
+  'remove-flow': 'remove-flow',
+  collect: 'collect',
+  review: 'review',
+  export: 'export',
+} as const;
+
+export type JacobCmmcCommandClassification = typeof JacobCmmcCommandClassification[keyof typeof JacobCmmcCommandClassification];
+
+
+export const JacobCmmcCommandClassification = {
+  synthetic: 'synthetic',
+  'approved-non-cui': 'approved-non-cui',
+} as const;
+
+export type JacobCmmcCommandDestination = typeof JacobCmmcCommandDestination[keyof typeof JacobCmmcCommandDestination];
+
+
+export const JacobCmmcCommandDestination = {
+  'project-store': 'project-store',
+  'approved-download': 'approved-download',
+} as const;
+
+export interface JacobCmmcCommand {
+  operation: JacobCmmcCommandOperation;
+  /** @minimum 0 */
+  revision: number;
+  requestId: string;
+  classification: JacobCmmcCommandClassification;
+  destination: JacobCmmcCommandDestination;
+  [key: string]: unknown;
+ }
+
+export type RemoteObserverIntentConsent = typeof RemoteObserverIntentConsent[keyof typeof RemoteObserverIntentConsent];
+
+
+export const RemoteObserverIntentConsent = {
+  'remote-sanitized-observation-only-v1': 'remote-sanitized-observation-only-v1',
+} as const;
+
+export interface RemoteObserverIntent {
+  /** @pattern ^[a-f0-9]{64}$ */
+  proofSha256: string;
+  consent: RemoteObserverIntentConsent;
+}
+
+export interface RemoteObserverChallenge {
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  challenge: string;
+  expiresAt: string;
+  api: string;
+  hubId: string;
+}
+
+export interface RemoteObserverProof {
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  challenge: string;
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  proof: string;
+}
+
+export type RemoteObserverCredentialCredentialType = typeof RemoteObserverCredentialCredentialType[keyof typeof RemoteObserverCredentialCredentialType];
+
+
+export const RemoteObserverCredentialCredentialType = {
+  'remote-observation-reader-v1': 'remote-observation-reader-v1',
+} as const;
+
+export interface RemoteObserverCredential {
+  /** @pattern ^[A-Za-z0-9_-]{43}$ */
+  credential: string;
+  credentialType: RemoteObserverCredentialCredentialType;
+  expiresAt: string;
+  api: string;
+  hubId: string;
+}
+
+export type RemoteObserverSnapshotSource = typeof RemoteObserverSnapshotSource[keyof typeof RemoteObserverSnapshotSource];
+
+
+export const RemoteObserverSnapshotSource = {
+  spiderclaw: 'spiderclaw',
+} as const;
+
+export type RemoteObserverSnapshotDeviceScope = typeof RemoteObserverSnapshotDeviceScope[keyof typeof RemoteObserverSnapshotDeviceScope];
+
+
+export const RemoteObserverSnapshotDeviceScope = {
+  'approved-remote-hub-only': 'approved-remote-hub-only',
+} as const;
+
+export type RemoteObserverSnapshotMaxAgeMs = typeof RemoteObserverSnapshotMaxAgeMs[keyof typeof RemoteObserverSnapshotMaxAgeMs];
+
+
+export const RemoteObserverSnapshotMaxAgeMs = {
+  NUMBER_60000: 60000,
+} as const;
+
+export type RemoteObserverSnapshotObservationStatus = typeof RemoteObserverSnapshotObservationStatus[keyof typeof RemoteObserverSnapshotObservationStatus];
+
+
+export const RemoteObserverSnapshotObservationStatus = {
+  observed: 'observed',
+  failed: 'failed',
+  unknown: 'unknown',
+  blocked: 'blocked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsDns = typeof RemoteObserverSnapshotObservationSignalsDns[keyof typeof RemoteObserverSnapshotObservationSignalsDns];
+
+
+export const RemoteObserverSnapshotObservationSignalsDns = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsConnection = typeof RemoteObserverSnapshotObservationSignalsConnection[keyof typeof RemoteObserverSnapshotObservationSignalsConnection];
+
+
+export const RemoteObserverSnapshotObservationSignalsConnection = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsTls = typeof RemoteObserverSnapshotObservationSignalsTls[keyof typeof RemoteObserverSnapshotObservationSignalsTls];
+
+
+export const RemoteObserverSnapshotObservationSignalsTls = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignalsHealth = typeof RemoteObserverSnapshotObservationSignalsHealth[keyof typeof RemoteObserverSnapshotObservationSignalsHealth];
+
+
+export const RemoteObserverSnapshotObservationSignalsHealth = {
+  passed: 'passed',
+  failed: 'failed',
+  unknown: 'unknown',
+  'not-applicable': 'not-applicable',
+  'not-checked': 'not-checked',
+} as const;
+
+export type RemoteObserverSnapshotObservationSignals = {
+  dns: RemoteObserverSnapshotObservationSignalsDns;
+  connection: RemoteObserverSnapshotObservationSignalsConnection;
+  tls: RemoteObserverSnapshotObservationSignalsTls;
+  health: RemoteObserverSnapshotObservationSignalsHealth;
+};
+
+/**
+ * @nullable
+ */
+export type RemoteObserverSnapshotObservation = {
+  /** @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$ */
+  checkedAt: string;
+  status: RemoteObserverSnapshotObservationStatus;
+  signals: RemoteObserverSnapshotObservationSignals;
+} | null;
+
+export interface RemoteObserverSnapshot {
+  source: RemoteObserverSnapshotSource;
+  signedReceipt: false;
+  deviceScope: RemoteObserverSnapshotDeviceScope;
+  api: string;
+  hubId: string;
+  maxAgeMs: RemoteObserverSnapshotMaxAgeMs;
+  /** @nullable */
+  observation: RemoteObserverSnapshotObservation;
+}
+
+export type DocumentMemberRole = typeof DocumentMemberRole[keyof typeof DocumentMemberRole];
+
+
+export const DocumentMemberRole = {
+  owner: 'owner',
+  contributor: 'contributor',
+  reader: 'reader',
+} as const;
+
+export type DocumentMemberStatus = typeof DocumentMemberStatus[keyof typeof DocumentMemberStatus];
+
+
+export const DocumentMemberStatus = {
+  invited: 'invited',
+  active: 'active',
+  revoked: 'revoked',
+} as const;
+
+export interface DocumentMember {
+  id: string;
+  email: string;
+  role: DocumentMemberRole;
+  status: DocumentMemberStatus;
+}
+
+export type WorkspaceDocumentStatus = typeof WorkspaceDocumentStatus[keyof typeof WorkspaceDocumentStatus];
+
+
+export const WorkspaceDocumentStatus = {
+  pending_upload: 'pending_upload',
+  available: 'available',
+  quarantined: 'quarantined',
+  deletion_pending: 'deletion_pending',
+  deleted: 'deleted',
+} as const;
+
+export type WorkspaceDocumentGrantExpirations = {[key: string]: string};
+
+export interface WorkspaceDocument {
+  id: string;
+  name: string;
+  size: number;
+  sha256: string;
+  status: WorkspaceDocumentStatus;
+  createdAt: string;
+  uploadedBy: string;
+  canManage: boolean;
+  grants: string[];
+  grantExpirations?: WorkspaceDocumentGrantExpirations;
+  returnFor?: string;
+}
+
+export interface DocumentActivity {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  target: string;
+}
+
+export type DocumentNotificationStatus = typeof DocumentNotificationStatus[keyof typeof DocumentNotificationStatus];
+
+
+export const DocumentNotificationStatus = {
+  queued: 'queued',
+  provider_accepted: 'provider_accepted',
+  failed: 'failed',
+} as const;
+
+export type DocumentNotificationDeliveryEvidence = typeof DocumentNotificationDeliveryEvidence[keyof typeof DocumentNotificationDeliveryEvidence];
+
+
+export const DocumentNotificationDeliveryEvidence = {
+  not_collected: 'not_collected',
+} as const;
+
+export interface DocumentNotification {
+  id: string;
+  memberId: string;
+  documentId?: string;
+  status: DocumentNotificationStatus;
+  attempts: number;
+  createdAt: string;
+  failure?: string;
+  deliveryEvidence: DocumentNotificationDeliveryEvidence;
+}
+
+export interface DocumentWorkspace {
+  name: string;
+  accent: string;
+  nonCuiOnly: boolean;
+  maxBytes: number;
+  allowedExtensions: string[];
+  me: DocumentMember;
+  documents: WorkspaceDocument[];
+  members: DocumentMember[];
+  activity: DocumentActivity[];
+  notificationsConfigured?: boolean;
+  notifications?: DocumentNotification[];
+}
+
+export type DocumentWorkspaceChangeAction = typeof DocumentWorkspaceChangeAction[keyof typeof DocumentWorkspaceChangeAction];
+
+
+export const DocumentWorkspaceChangeAction = {
+  rename: 'rename',
+  delete: 'delete',
+  grant: 'grant',
+  revokeGrant: 'revokeGrant',
+  invite: 'invite',
+  revokeMember: 'revokeMember',
+  branding: 'branding',
+  notify: 'notify',
+  retryNotification: 'retryNotification',
+} as const;
+
+export type DocumentWorkspaceChangeRole = typeof DocumentWorkspaceChangeRole[keyof typeof DocumentWorkspaceChangeRole];
+
+
+export const DocumentWorkspaceChangeRole = {
+  reader: 'reader',
+  contributor: 'contributor',
+} as const;
+
+export interface DocumentWorkspaceChange {
+  action: DocumentWorkspaceChangeAction;
+  notificationId?: string;
+  id?: string;
+  memberId?: string;
+  /** @maxLength 160 */
+  name?: string;
+  /** @maxLength 254 */
+  email?: string;
+  role?: DocumentWorkspaceChangeRole;
+  accent?: string;
+  nonCuiAcknowledged: boolean;
+}
+
+export interface DocumentUploadInput {
+  /** @maxLength 160 */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  size: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+  nonCuiAcknowledged: boolean;
+  returnFor?: string;
+}
+
+export type DocumentUploadTicketHeaders = {[key: string]: string};
+
+export interface DocumentUploadTicket {
+  id: string;
+  uploadUrl: string;
+  expiresAt: string;
+  headers: DocumentUploadTicketHeaders;
+}
+
+export type DocumentChangeResultStatus = typeof DocumentChangeResultStatus[keyof typeof DocumentChangeResultStatus];
+
+
+export const DocumentChangeResultStatus = {
+  committed: 'committed',
+  available: 'available',
+  quarantined: 'quarantined',
+  deletion_pending: 'deletion_pending',
+  deleted: 'deleted',
+} as const;
+
+export interface DocumentChangeResult {
+  status: DocumentChangeResultStatus;
+}
+
+export interface CommsProject {
+  id: number;
+  name: string;
+}
+
+export interface CommsProjectBinding {
+  /** @minimum 1 */
+  projectId: number;
+  nonCuiConfirmed: boolean;
+}
+
+export type CommsActionAction = typeof CommsActionAction[keyof typeof CommsActionAction];
+
+
+export const CommsActionAction = {
+  recipient: 'recipient',
+  policy: 'policy',
+  draft: 'draft',
+  review: 'review',
+  send: 'send',
+  read: 'read',
+  delete: 'delete',
+  connect: 'connect',
+  disconnect: 'disconnect',
+  readback: 'readback',
+  signal: 'signal',
+  end: 'end',
+} as const;
+
+export type CommsActionChannel = typeof CommsActionChannel[keyof typeof CommsActionChannel];
+
+
+export const CommsActionChannel = {
+  messenger: 'messenger',
+  email: 'email',
+  video: 'video',
+} as const;
+
+export type CommsActionClassification = typeof CommsActionClassification[keyof typeof CommsActionClassification];
+
+
+export const CommsActionClassification = {
+  NON_CUI: 'NON_CUI',
+} as const;
+
+export type CommsActionSignalType = typeof CommsActionSignalType[keyof typeof CommsActionSignalType];
+
+
+export const CommsActionSignalType = {
+  offer: 'offer',
+  answer: 'answer',
+} as const;
+
+export interface CommsAction {
+  action: CommsActionAction;
+  /** @maxLength 80 */
+  id?: string;
+  /** @maxLength 254 */
+  email?: string;
+  approved?: boolean;
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  days?: number;
+  /**
+     * @maxItems 20
+     * @items.maxLength 253
+     */
+  domains?: string[];
+  channel?: CommsActionChannel;
+  classification?: CommsActionClassification;
+  nonCuiConfirmed?: boolean;
+  /** @maxLength 200 */
+  subject?: string;
+  /** @maxLength 16000 */
+  body?: string;
+  /** @maxLength 254 */
+  recipient?: string;
+  /** @maxLength 64 */
+  digest?: string;
+  authorized?: boolean;
+  signalType?: CommsActionSignalType;
+  /** @maxLength 32000 */
+  sdp?: string;
+}
+
+export type CommsViewClassification = typeof CommsViewClassification[keyof typeof CommsViewClassification];
+
+
+export const CommsViewClassification = {
+  NON_CUI: 'NON_CUI',
+} as const;
+
+export interface CommsRecipient {
+  email: string;
+  approved: boolean;
+}
+
+export type CommsMessageChannel = typeof CommsMessageChannel[keyof typeof CommsMessageChannel];
+
+
+export const CommsMessageChannel = {
+  messenger: 'messenger',
+  email: 'email',
+  video: 'video',
+} as const;
+
+export interface CommsMessage {
+  id: string;
+  author: string;
+  recipient: string;
+  channel: CommsMessageChannel;
+  subject: string;
+  body: string;
+  status: string;
+  digest: string;
+  expiresAt: string;
+  read: boolean;
+  reviewedDigest?: string;
+  offer?: string;
+  answer?: string;
+  providerResult?: string;
+}
+
+export interface CommsAudit {
+  id: string;
+  action: string;
+  at: string;
+  actorRef?: string;
+}
+
+export interface CommsView {
+  classification: CommsViewClassification;
+  role: string;
+  email: string;
+  days: number;
+  domains: string[];
+  recipients: CommsRecipient[];
+  messages: CommsMessage[];
+  connected: boolean;
+  audit: CommsAudit[];
+  limits: string[];
+}
+
 /**
  * Invalid request
  */
@@ -8093,6 +9690,10 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  */
 export type GeospatialGovernanceSignatureParameter = string;
 
+export type GetJacobCmmcWorkspace200 = { [key: string]: unknown };
+
+export type CommandJacobCmmcWorkspace200 = { [key: string]: unknown };
+
 export type ListAurCustody200 = {
   snapshots: AurCustodySnapshot[];
   truncated: boolean;
@@ -8113,6 +9714,25 @@ export type GetAurVerificationParams = {
  */
 expectedSnapshotDigest?: string;
 };
+
+export type GetAgentActivityFeedParams = {
+hours?: GetAgentActivityFeedHours;
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+limit?: number;
+};
+
+export type GetAgentActivityFeedHours = typeof GetAgentActivityFeedHours[keyof typeof GetAgentActivityFeedHours];
+
+
+export const GetAgentActivityFeedHours = {
+  NUMBER_1: 1,
+  NUMBER_24: 24,
+  NUMBER_168: 168,
+  NUMBER_720: 720,
+} as const;
 
 export type GetNativeHubLogsParams = {
 file?: GetNativeHubLogsFile;
@@ -8246,6 +9866,11 @@ export const ListCalendlyMeetingsStatus = {
   canceled: 'canceled',
 } as const;
 
+export type GetCustomerCommunicationsProjects200 = {
+  projects: CommsProject[];
+  ownedProjects: CommsProject[];
+};
+
 export type ListObserverDelegations200 = {
   delegations: ObserverDelegation[];
   hasMore: boolean;
@@ -8315,6 +9940,17 @@ export type ReadCandidatePocketImport200 = {
 
 export type DeleteCandidatePocketImport200 = {
   deleted: boolean;
+};
+
+export type RevokeNetworkJacobHandoff200Status = typeof RevokeNetworkJacobHandoff200Status[keyof typeof RevokeNetworkJacobHandoff200Status];
+
+
+export const RevokeNetworkJacobHandoff200Status = {
+  revoked: 'revoked',
+} as const;
+
+export type RevokeNetworkJacobHandoff200 = {
+  status: RevokeNetworkJacobHandoff200Status;
 };
 
 export type ListCrmCandidatesParams = {
@@ -8734,6 +10370,47 @@ export type GetCrmAuditTrailParams = {
 limit?: number;
 };
 
+export type GetJacobReleaseParams = {
+/**
+ * @maxLength 100
+ */
+desktopRelease?: string;
+};
+
+export type GetJacobRelease200Qualification = typeof GetJacobRelease200Qualification[keyof typeof GetJacobRelease200Qualification];
+
+
+export const GetJacobRelease200Qualification = {
+  candidate: 'candidate',
+} as const;
+
+export type GetJacobRelease200CompatibilityStatus = typeof GetJacobRelease200CompatibilityStatus[keyof typeof GetJacobRelease200CompatibilityStatus];
+
+
+export const GetJacobRelease200CompatibilityStatus = {
+  unknown: 'unknown',
+  incompatible: 'incompatible',
+  candidate: 'candidate',
+  qualified: 'qualified',
+} as const;
+
+export type GetJacobRelease200ComponentsItem = {
+  id: string;
+  kind: string;
+  signing: string;
+  delivery: string;
+};
+
+export type GetJacobRelease200 = {
+  schema: string;
+  releaseId: string;
+  protocolVersion: number;
+  qualification: GetJacobRelease200Qualification;
+  entryPath: string;
+  compatibilityStatus: GetJacobRelease200CompatibilityStatus;
+  components: GetJacobRelease200ComponentsItem[];
+};
+
 export type ListPhotosParams = {
 building?: string;
 wing?: string;
@@ -8816,6 +10493,18 @@ projectId: number;
 export type CheckOTComplyReadObservationBody = {
   /** @minimum 1 */
   projectId: number;
+};
+
+export type ListGuardianGovernorAttentionParams = {
+/**
+ * @minimum 0
+ */
+after?: number;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
 };
 
 export type ListGuardianGovernorProposalsParams = {

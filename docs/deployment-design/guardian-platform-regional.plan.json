@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "kind": "review-only-deployment-design",
+  "status": "PREPARED_NOT_APPROVED",
+  "projectId": "creatorvault-467515",
+  "displayName": "Guardian Posse Platform",
+  "proposedRegion": "us-central1",
+  "inventory": {
+    "status": "UNKNOWN_PENDING_OWNER_REVIEW",
+    "requiredBeforeImplementation": true,
+    "reviewRecord": "docs/deployment-design/guardian-platform-inventory-review.md"
+  },
+  "source": {
+    "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+    "branch": "master",
+    "admittedCommit": null
+  },
+  "excludedReceiver": {
+    "projectId": "cpwe-ai-pcaas",
+    "domain": "gpcybersecurity.com",
+    "changesAllowed": false
+  },
+  "authorization": {
+    "linkBilling": false,
+    "enableApis": false,
+    "changeIam": false,
+    "provisionResources": false,
+    "uploadImagesOrSecrets": false,
+    "migrateData": false,
+    "accessExistingDataFromCandidate": false,
+    "publishOrDeploy": false,
+    "changeDns": false,
+    "alterReceiver": false
+  },
+  "data": {
+    "existingCustody": "UNCHANGED",
+    "candidateDataset": "SYNTHETIC_ONLY_AFTER_SEPARATE_APPROVAL",
+    "candidateUsesExistingDatabase": false,
+    "candidateUsesExistingBuckets": false,
+    "regulatedDataTransferAuthorized": false
+  },
+  "proposedServices": [
+    {"name": "gp-platform-web", "type": "Cloud Run", "region": "us-central1", "cpu": 1, "memoryMiB": 512, "minInstances": 0, "maxInstances": 2, "billing": "request", "ingress": "internal-and-cloud-load-balancing"},
+    {"name": "gp-platform-api", "type": "Cloud Run", "region": "us-central1", "cpu": 1, "memoryMiB": 1024, "minInstances": 1, "maxInstances": 1, "concurrency": 10, "billing": "instance", "ingress": "internal-and-cloud-load-balancing"}
+  ],
+  "proposedDependencies": [
+    {"type": "regional external HTTPS Application Load Balancer", "region": "us-central1", "name": null},
+    {"type": "Cloud SQL synthetic PostgreSQL", "region": "us-central1", "name": null},
+    {"type": "Cloud Storage private synthetic objects", "region": "us-central1", "name": null},
+    {"type": "Artifact Registry", "region": "us-central1", "name": null},
+    {"type": "Secret Manager user-managed replication", "region": "us-central1", "name": null}
+  ],
+  "routing": {
+    "hostname": null,
+    "apiPaths": ["/api", "/api/*"],
+    "preserveApiPrefix": true,
+    "unknownApiReturnsSpa": false,
+    "webFallback": "artifact-local-index",
+    "directInternetRunAppIngress": false
+  },
+  "secrets": {
+    "valuesIncluded": false,
+    "versionPolicy": "pinned-numeric-after-approval",
+    "referencePattern": "projects/creatorvault-467515/secrets/<approved-name>/versions/<number>",
+    "runtimeReleaseSigningKeysAllowed": false
+  },
+  "implementationBlockers": [
+    "Owner-reviewed reused-project inventory and isolation disposition",
+    "Canonical exact-head source admission and runtime/build-input closure",
+    "Qualified candidate mode denying startup schema, seeds, jobs and outbound effects",
+    "ADC storage adapter with tenant authorization and signed-URL qualification",
+    "Managed identity external-hosting authorization and exact-host session tests",
+    "Approved external-provider adapters or explicit feature disablement",
+    "Dependency-aware readiness, worker fencing and synthetic rollback evidence",
+    "Dated cost estimate and separate scoped execution approvals"
+  ],
+  "artifacts": [
+    {"directory": "guardian-qs", "kind": "web", "path": "/", "publicDir": "artifacts/guardian-qs/dist/public"},
+    {"directory": "guardianposse-grid", "kind": "web", "path": "/guardianposse-grid/", "publicDir": "artifacts/guardianposse-grid/dist/public"},
+    {"directory": "guardian-crm", "kind": "web", "path": "/guardian-crm/", "publicDir": "artifacts/guardian-crm/dist/public"},
+    {"directory": "verified-legal-ai", "kind": "web", "path": "/verified-legal-ai/", "publicDir": "artifacts/verified-legal-ai/dist/public"},
+    {"directory": "kojie-talent-scout", "kind": "web", "path": "/talent-scout/", "publicDir": "artifacts/kojie-talent-scout/dist/public"},
+    {"directory": "kojie-tools", "kind": "web", "path": "/kojie-tools/", "publicDir": "artifacts/kojie-tools/dist/public"},
+    {"directory": "forward-plan-engine", "kind": "web", "path": "/forward-plan-engine/", "publicDir": "artifacts/forward-plan-engine/dist/public"},
+    {"directory": "ai-governance-evidence", "kind": "web", "path": "/ai-governance-evidence/", "publicDir": "artifacts/ai-governance-evidence/dist/public"},
+    {"directory": "lsoa-desktop-agent", "kind": "web", "path": "/lsoa-desktop-agent/", "publicDir": "artifacts/lsoa-desktop-agent/dist/public"},
+    {"directory": "sovereign-wl-composer", "kind": "web", "path": "/sovereign-wl-composer/", "publicDir": "artifacts/sovereign-wl-composer/dist/public"},
+    {"directory": "api-server", "kind": "api", "path": "/api", "publicDir": null}
+  ]
+}

@@ -1337,6 +1337,7 @@ router.get("/compliance-archive/:id",
 
 // ── Auto-snapshot: runs every 24 h — satisfies FedRAMP AU-11 continuous archival ──
 // Snapshots cover each receipt type separately so auditors can pull Pi/Hub/Edge in isolation.
+import { backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) (function scheduleAutoSnapshot() {
   const INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
   async function runAutoSnapshot() {
@@ -1380,7 +1381,7 @@ if (!CLOUD_PILOT_BUILD) (function scheduleAutoSnapshot() {
     }
   }
   // First run after 5 min (give the server time to fully start), then every 24 h
-  setTimeout(() => { void runAutoSnapshot(); setInterval(() => { void runAutoSnapshot(); }, INTERVAL_MS); }, 5 * 60 * 1000);
+  backgroundTimeout(async () => { await runAutoSnapshot(); backgroundInterval(runAutoSnapshot, INTERVAL_MS); }, 5 * 60 * 1000);
 })();
 
 // ─────────────────────────────────────────────────────────────────────────────

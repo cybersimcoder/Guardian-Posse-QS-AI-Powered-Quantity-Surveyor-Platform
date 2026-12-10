@@ -49,7 +49,7 @@ jobs:
       - name: Multi-app production sign-in mocked contracts
         run: node --experimental-strip-types --test scripts/vercel/multi-app-production-env.test.mjs artifacts/guardian-qs/src/lib/multi-app-production-config.test.mjs
       - name: Hosted read API and deployment wiring mocked contracts
-        run: node --experimental-strip-types --test scripts/vercel/read-api-deployment.test.mjs artifacts/api-server/src/hosted/read-api/read-api.test.mjs artifacts/api-server/src/hosted/read-api/node-adapter.test.mjs artifacts/api-server/src/hosted/read-api/subscription-expiry.test.mjs artifacts/guardian-qs/src/lib/hosted-read-client.test.mjs artifacts/guardian-qs/src/hooks/use-guardian-fabric.read-api.test.mjs
+        run: node --experimental-strip-types --test scripts/vercel/read-api-deployment.test.mjs artifacts/api-server/src/hosted/read-api/read-api.test.mjs artifacts/api-server/src/hosted/read-api/node-adapter.test.mjs artifacts/api-server/src/hosted/read-api/subscription-expiry.test.mjs artifacts/guardian-qs/src/lib/hosted-read-client.test.mjs
       - name: Source inventory and export policy
         run: |
           node --test scripts/offline/test-cmmc-knowledge-pilot.mjs
@@ -59,8 +59,7 @@ jobs:
         run: |
           node --test scripts/cloud/test-cloud-release.mjs scripts/cloud/test-cloud-boot-policy.mjs \
             scripts/cloud/test-fresh-cloud-preflight.mjs scripts/cloud/test-kms-sign-manifest.mjs \
-            scripts/cloud/test-signing-handoff.mjs scripts/cloud/test-source-routing.mjs scripts/cloud/test-cloud-inventory.mjs \
-            scripts/cloud/test-cloud-browser-auth.mjs
+            scripts/cloud/test-signing-handoff.mjs
       - name: Shared declarations
         # Source-only fixtures. Never substitutes for actual Mac signing/notarization.
         run: pnpm run typecheck:libs

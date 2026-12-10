@@ -82,6 +82,22 @@ test("lookup distinguishes neighboring IDs and ignores incidental prose cross-re
   assert.deepEqual(requestedCmmcRequirements("MARSSIM section 3.1.1"), []);
 });
 
+test("gap-assessment guidance separates requested evidence from operating facts and human determinations", () => {
+  const question = "Prepare CMMC gap-assessment evidence requests for 3.1.1. A synthetic policy is supplied, but no access review or interview records.";
+  const selected = retrieveSubjectSources(question, pack);
+  const messages = buildSubjectMessages(question, pack, selected);
+  assert.equal(selected[0].sourceId, "fixture-3.1.1");
+  for (const phrase of ["responsible owner", "source and collection date", "system boundary",
+    "examine/interview/test", "evidence actually supplied", "missing, stale, contradictory",
+    "a policy document alone", "human review"]) {
+    assert.ok(messages[0].content.includes(phrase), phrase);
+  }
+  assert.match(messages[0].content, /Do not assign MET, NOT MET, N\/A/);
+  assert.match(messages[0].content, /Never invent a citation/);
+  assert.match(messages[0].content, /not training|with model training/);
+  assert.ok(messages.some(message => message.content.includes("no access review")));
+});
+
 test("bounded multi-requirement selection discloses every omitted ID", () => {
   const question = "3.1.1, 3.1.2, 3.1.3, 3.1.4, 3.1.5 and 3.99.99";
   const selected = retrieveSubjectSources(question, pack);

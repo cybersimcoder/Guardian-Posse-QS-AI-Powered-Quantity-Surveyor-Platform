@@ -1,8 +1,8 @@
 import { jsPDF } from "jspdf";
 import nucleusPcmNotice from "./nucleus-pcm-installation-notice.json";
 
-const EFFECTIVE_DATE = "6 October 2026";
-const VERSION = "v4.13.0";
+const EFFECTIVE_DATE = "23 November 2026";
+const VERSION = "v4.14.0";
 
 const dark = [10, 15, 28] as [number, number, number];
 const mid = [20, 30, 55] as [number, number, number];
@@ -117,8 +117,8 @@ function addFooter(doc: jsPDF, currentTab?: string) {
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   doc.text(currentTab === "privacy" || currentTab === "terms"
-    ? "Guardian Posse, LLC · Kojie.works · Jurisdiction and obligations follow the applicable policy and agreement."
-    : "Verified AI Systems · Guardian QS  ·  kojie@kojie.works  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
+    ? "Guardian Posse, LLC · guardianposse.com · Jurisdiction and obligations follow the applicable policy and agreement."
+    : "Verified AI Systems · Guardian QS  ·  kojie@guardianposse.com  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
   doc.text("KOJIE", w - 10, h - 9, { align: "right" });
@@ -240,7 +240,7 @@ export function exportLegalPDF(tab: string) {
       "• Correction: Request correction of any inaccurate project, survey, or financial data",
       "• AI Decision Review: Request human review of any 4-Agent Consensus result used in a progress claim",
       "• Audit Trail Access: Full Sovereign 144 audit trail available to WCOC and Guardian Posse Federal",
-      "Contact: kojie@kojie.works or your Guardian Posse Federal project representative",
+      "Contact: kojie@guardianposse.com or your Guardian Posse Federal project representative",
     ], pageW, tab);
     y = addSection(doc, y, "6. Retention Schedule", [
       "• Site Investigation Photos (ECGS): 10 years post-project — 10 CFR 50.75(g) NRC decommissioning records",
@@ -253,21 +253,21 @@ export function exportLegalPDF(tab: string) {
     ], pageW, tab);
   } else if (tab === "cookies") {
     y = addSection(doc, y, "1. Cookies We Set (First-Party)", [
-      "Kojie.works itself sets a single first-party cookie, strictly necessary for the user interface:",
-      "• sidebar_state — kojie.works (first-party). Remembers whether the left navigation sidebar is open or collapsed. Duration: 7 days. Category: Strictly necessary.",
-      "Kojie.works does not set any other first-party cookies. It does not embed Google Tag Manager, Google Analytics, Hotjar, Segment, Mixpanel, LinkedIn Insight, or TikTok Pixel.",
+      "guardianposse.com itself sets a single first-party cookie, strictly necessary for the user interface:",
+      "• sidebar_state — guardianposse.com (first-party). Remembers whether the left navigation sidebar is open or collapsed. Duration: 7 days. Category: Strictly necessary.",
+      "guardianposse.com does not set any other first-party cookies. It does not embed Google Tag Manager, Google Analytics, Hotjar, Segment, Mixpanel, LinkedIn Insight, or TikTok Pixel.",
     ], pageW, tab);
     y = addSection(doc, y, "2. Meta (Facebook) Pixel — Marketing Landing Page Only", [
-      "The public marketing landing page at kojie.works/ loads the Meta Pixel (ID 877133066350332) from connect.facebook.net for advertising conversion measurement. The Pixel fires PageView on load and additional track events on paywall interactions (e.g. checkout start). Authenticated app surfaces beyond the landing page do not fire new Pixel events.",
+      "The public marketing landing page at guardianposse.com/ loads the Meta Pixel (ID 877133066350332) from connect.facebook.net for advertising conversion measurement. The Pixel fires PageView on load and additional track events on paywall interactions (e.g. checkout start). Authenticated app surfaces beyond the landing page do not fire new Pixel events.",
       "Cookies set as a result of loading the Pixel:",
-      "• _fbp (.kojie.works) — Meta browser identifier. Duration: 90 days.",
-      "• _fbc (.kojie.works) — click identifier set when the visit originated from a Meta ad click (fbclid). Duration: 90 days.",
+      "• _fbp (.guardianposse.com) — Meta browser identifier. Duration: 90 days.",
+      "• _fbc (.guardianposse.com) — click identifier set when the visit originated from a Meta ad click (fbclid). Duration: 90 days.",
       "• fr, sb, datr, others (.facebook.com) — set directly by Meta. Governed by Meta's data policy.",
       "Opt-out options: (1) any tracking-protection mode in Firefox / Brave / Safari, or any standard ad-blocker, will prevent the Pixel script from loading; (2) configure Meta ad preferences at facebook.com/adpreferences; (3) send the Global Privacy Control (GPC) signal; (4) use the authenticated app surfaces only.",
       "Meta acts as an independent data controller for Pixel data. Meta's cookie disclosures: facebook.com/policies/cookies/. Meta's data policy: facebook.com/privacy/policy/.",
     ], pageW, tab);
     y = addSection(doc, y, "3. Browser Storage (localStorage / sessionStorage)", [
-      "Authentication, in-app preferences and inter-tool calculator hand-offs are stored in browser storage. These keys never travel as cookies, are scoped to the kojie.works origin, and are deleted when site data is cleared:",
+      "Authentication, in-app preferences and inter-tool calculator hand-offs are stored in browser storage. These keys never travel as cookies, are scoped to the guardianposse.com origin, and are deleted when site data is cleared:",
       "• kojie_user_email (localStorage) — authenticated user's work email. Sent as X-User-Email request header.",
       "• kojie_session_token (localStorage) — bearer token issued at sign-in. Sent as Authorization: Bearer header. Cleared on sign-out.",
       "• kojie_lang (localStorage) — selected interface language for the i18n layer.",
@@ -303,7 +303,7 @@ export function exportLegalPDF(tab: string) {
     ], pageW, tab);
   } else if (tab === "regulation") {
     y = addSection(doc, y, "Regulatory Compliance Overview", [
-      "Kojie.works supports — and never substitutes for — independent licensed certification by the Consultant of record. All AI-generated outputs are decision-support tools only; the licensed Quantity Surveyor / Radiation Protection Surveyor must independently review and certify outputs before any regulatory submission.",
+      "guardianposse.com supports — and never substitutes for — independent licensed certification by the Consultant of record. All AI-generated outputs are decision-support tools only; the licensed Quantity Surveyor / Radiation Protection Surveyor must independently review and certify outputs before any regulatory submission.",
     ], pageW, tab);
     y = addSection(doc, y, "Nuclear Decommissioning (Guardian QS)", [
       "• 10 CFR 50.75(g) — NRC decommissioning record retention (10 years).",
@@ -416,7 +416,7 @@ export function exportLegalPDF(tab: string) {
   } else if (tab === "government-contracts") {
     y = addSection(doc, y, "FAR Warranty & Representations — Effective 4 August 2026", [
       "Guardian Posse, LLC makes the following express warranties and representations to any U.S. Federal Government prime contractor, subcontractor, or contracting officer acquiring the Licensed Software or related services under a Federal contract.",
-      "Representations effective: 4 August 2026. Entity: Guardian Posse, LLC · Pulaski County, Arkansas. Contact: kojie@kojie.works.",
+      "Representations effective: 4 August 2026. Entity: Guardian Posse, LLC · Pulaski County, Arkansas. Contact: kojie@guardianposse.com.",
     ], pageW, tab);
     y = addSection(doc, y, "§ 1 · FAR 52.204-21 — Basic CUI Safeguarding (Level 1 Baseline)", [
       "Guardian Posse, LLC applies the 15 basic safeguarding requirements from NIST SP 800-171 Rev. 2 Appendix E to all covered contractor information systems processing Federal Contract Information (FCI).",
@@ -457,7 +457,7 @@ export function exportLegalPDF(tab: string) {
       "No Waiver: Delivery of Licensed Software to the Federal Government under any contract does not constitute a waiver of Guardian Posse's trade secrets, copyrights, or patent rights.",
     ], pageW, tab);
     y = addSection(doc, y, "§ 6 · Additional FAR/DFARS Obligations", [
-      "• FAR 52.203-13 — Contractor Code of Business Ethics: Maintained. Ethics contact: kojie@kojie.works.",
+      "• FAR 52.203-13 — Contractor Code of Business Ethics: Maintained. Ethics contact: kojie@guardianposse.com.",
       "• FAR 52.204-25 — Prohibition on Certain Telecommunications: Compliant; covered by § 2 representation above.",
       "• FAR 52.212-4(u) — Commercial Items Cyber: Acknowledged. Incident reporting to US-CERT within 8 hours of discovery.",
       "• DFARS 252.204-7012 — Safeguarding Covered Defense Information: Covered. NIST SP 800-171 controls applied. Cyber incident reporting procedures active.",
@@ -466,7 +466,7 @@ export function exportLegalPDF(tab: string) {
     y = addSection(doc, y, "§ 7 · Flow-Down & Contact", [
       "Flow-down to subcontractors: When acting as prime, Guardian Posse, LLC will include applicable FAR clause equivalents in all subcontracts at every tier where required.",
       "Subcontractor obligations: Prime contractors incorporating Guardian Posse's software must identify it in the Technical Data and Computer Software Rights assertion schedule and include the FAR 52.227-14 restricted rights legend in all deliverables.",
-      "Contact: kojie@kojie.works | Guardian Posse, LLC · Pulaski County, Arkansas",
+      "Contact: kojie@guardianposse.com | Guardian Posse, LLC · Pulaski County, Arkansas",
       "CAGE Code / DUNS: Available upon request to verified contracting officers.",
       "SAM.gov registration: Maintained active for the duration of any Federal contract period.",
     ], pageW, tab);

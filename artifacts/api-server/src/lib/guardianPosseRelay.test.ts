@@ -45,7 +45,7 @@ describe("all-in-one Hub relay policy", () => {
     const send = vi.fn(); vi.stubGlobal("fetch", send);
     await startRelay(); await checkin();
     expect((await forceProvision()).ok).toBe(false);
-    expect(activateWithCredentials("other-fixture", "other-fixture-key").ok).toBe(false);
+    expect((await activateWithCredentials("other-fixture", "other-fixture-key")).ok).toBe(false);
     expect((await submitEvidence({} as Parameters<typeof submitEvidence>[0])).status).toBe("local-only");
     expect(relayState.relayId).toBe("fixture-relay");
     expect(relayState.jwtSecret).toBe("fixture-key");

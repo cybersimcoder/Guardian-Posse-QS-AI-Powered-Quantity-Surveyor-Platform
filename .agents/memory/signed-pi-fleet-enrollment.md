@@ -44,3 +44,29 @@ An enrollment command issued on a Mac must use that Mac Hub's LAN-reachable API 
 **Why:** `localhost` in a Mac browser refers to the Mac, but the same text in a command executed on a Pi refers to the Pi. A ticket issued correctly on the Hub can therefore fail enrollment even though both machines are healthy.
 
 **How to apply:** Publish the installer-selected LAN endpoint for the local wizard, verify it belongs to the issuing Hub, and allow an operator correction if DHCP changes. Continue to require the one-time ticket, node key, and fresh signed receipt; never promote the address itself to a verified identity.
+
+Sovereign Pi 1 recovery must not adopt SpiderClaw's legacy assessment registry
+as enrollment custody, even when entered through the same Cybersecurity menu.
+
+**Why:** Assessment credentials, handler registration and assessment check-ins
+are separate from the existing owner's signed Pi enrollment. Repairing the
+bridge cannot establish that the physical Sovereign Pi has reconnected.
+
+**How to apply:** Diagnose the assessment bridge separately; recover Pi 1 from
+the existing Mac Hub's owner-scoped custody. Require separately approved,
+witnessed service restart, reboot and outage reporting before declaring the
+physical connection fixed.
+
+Locate the actual configured receiver before treating an empty local fleet as
+a Pi reconnection failure. A signature-valid legacy receipt can lack both owner
+and deployment bindings.
+
+**Why:** Operator-supplied Pi status can show recent acceptance at a hosted
+destination while a separately opened Mac Hub has no local platform accounts.
+Signature validity proves neither local custody nor which browser owner may
+adopt that legacy record.
+
+**How to apply:** Compare the exact retained public fingerprint and receipt at
+the configured receiver, report missing authority bindings explicitly, and
+preserve the original key and chain. Do not assign ownerless records to a new
+local administrator or infer missing SSO accounts from local setup status.

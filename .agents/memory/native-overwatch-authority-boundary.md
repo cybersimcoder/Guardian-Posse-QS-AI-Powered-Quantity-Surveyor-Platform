@@ -11,6 +11,16 @@ Shared catalogue parity proves matching metadata, not signed node identity, curr
 
 **How to apply:** Distinguish local observations, catalogue parity, trusted identity, authorization, dispatched action, and independently verified effect. Treat failed, stale, truncated, or unclassified observations as gaps. Preserve outbound-only native networking rather than adding competing local listeners.
 
+Observation-feed development does not authorize native installation, installed
+service changes or credential provisioning; each needs separate operator approval.
+
+**Why:** The operator explicitly separated connecting Jacob's compatible feed
+from making changes on the installed Hub.
+
+**How to apply:** Use disposable compatible Hubs for source qualification.
+Report real-device activation as unperformed until separately authorized;
+never reuse enrollment, node or relay authority for observation reads.
+
 Supported enrolled Pis and Mac minis must automatically start their installed
 services and advertise discovery when powered on. Production governance and
 cybersecurity must support actual authorized changes, not monitoring alone.
@@ -58,6 +68,18 @@ recommended automatic-correction option.
 **How to apply:** Require approval bound to the exact device, operation and
 parameters. Preserve existing boot supervision, but never let an agent, model,
 discovery announcement or transport credential manufacture human consent.
+
+Keyless observation pairing must preserve native same-device restrictions,
+finite expiry, exact Hub identity and the existing observation source. It removes
+manual credential copying, not the reader's trust boundaries.
+
+**Why:** The canonical desktop pairing feature used a simpler reader while
+this workspace already had a stricter early-mounted observation feed. Adding a
+second route would be shadowed on the exact path and could weaken alternate paths.
+
+**How to apply:** Authenticate paired readers at the existing feed; never add an
+independent collector or downgrade the manual-credential path. Read requests
+must not initialize schema, and legacy unbound pairings require operator review.
 
 The operator expects the installed Sovereign Hub's twelve bounded-agent tiles
 to support evidence collection and inspection, not just a connected status or

@@ -26,6 +26,10 @@ const linuxArm64PackageCheck = fs.readFileSync(
   path.join(packageRoot, "scripts", "check-linux-arm64-package.sh"),
   "utf8",
 );
+const linuxSignScript = fs.readFileSync(
+  path.join(packageRoot, "scripts", "sign-linux-release.sh"),
+  "utf8",
+);
 const windowsPackageCheck = fs.readFileSync(
   path.join(packageRoot, "scripts", "check-windows-x64-package.mjs"),
   "utf8",
@@ -94,11 +98,11 @@ test("Mac CI retains a frozen install using the source workspace pnpm generation
   assert.doesNotMatch(mac, /--no-frozen-lockfile/);
 });
 test("native release surface does not reference admin credentials", () => {
-  for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck, linuxArm64PackageCheck, windowsPackageCheck, releaseHashCheck]) {
+  for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck, linuxArm64PackageCheck, linuxSignScript, windowsPackageCheck, releaseHashCheck]) {
     assert.doesNotMatch(JSON.stringify(source), /ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);
   }
   assert.doesNotMatch(
-    `${smoke}\n${linuxPackageCheck}`,
+    `${smoke}\n${linuxPackageCheck}\n${linuxSignScript}`,
     /process\.env|ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/,
   );
 });
@@ -139,4 +143,20 @@ test("tagged releases publish every declared target only after manifest hash ver
   assert.match(workflow, /\$hash  GuardianPosse-LSOA-0\.1\.0-win-x64\.zip/);
   assert.match(releaseHashCheck, /deliveryIntegrity/);
   assert.match(releaseHashCheck, /SHA-256 mismatch/);
+});
+
+test("Linux CI release job signs tarballs and checksums with fail-closed GPG verification", () => {
+  assert.match(packageJson.scripts["sign:linux"], /sign-linux-release\.sh/);
+  const linux = workflow.split("  linux:\n")[1].split("\n  windows-x64:")[0];
+  assert.match(linux, /GPG_PRIVATE_KEY_BASE64:\s*\$\{\{\s*secrets\.GPG_PRIVATE_KEY_BASE64\s*\}\}/);
+  assert.match(linux, /GPG_PASSPHRASE:\s*\$\{\{\s*secrets\.GPG_PASSPHRASE\s*\}\}/);
+  assert.match(linux, /GPG_KEY_ID:\s*\$\{\{\s*secrets\.GPG_KEY_ID\s*\}\}/);
+  assert.match(linux, /ALLOW_UNSIGNED:\s*\$\{\{\s*inputs\.allow_unsigned\s*\}\}/);
+  assert.match(linux, /bash desktop\/lsoa-agent\/scripts\/sign-linux-release\.sh/);
+  assert.match(linux, /LINUX-SHA256SUMS\.txt\*/);
+  assert.match(workflow.split("  publish:\n")[1], /release-artifacts\/\*-SHA256SUMS\.txt\*/);
+  assert.match(linuxSignScript, /--passphrase-file/);
+  assert.match(linuxSignScript, /--detach-sign/);
+  assert.match(linuxSignScript, /--verify/);
+  assert.match(linuxSignScript, /Refusing unsigned Linux release/);
 });

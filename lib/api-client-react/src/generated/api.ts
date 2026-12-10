@@ -21,6 +21,7 @@ import type {
 
 import type {
   AddWhiteLabelGovernanceNote201,
+  AgentActivityFeed,
   AiAssistRequest,
   AiAssistResponse,
   AirCalculationInput,
@@ -72,6 +73,13 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  CommandJacobCmmcWorkspace200,
+  CommsAction,
+  CommsProjectBinding,
+  CommsView,
+  CompressionIndex,
+  CompressionJob,
+  CompressionSubmission,
   ConfirmCandidatePocketImport200,
   ConventionContactLink,
   CreateBoqItemRequest,
@@ -118,6 +126,10 @@ import type {
   CrmStrategyApplication,
   CrmStrategyApproval,
   CrmStrategyImportReview,
+  CustomerDeploymentConfig,
+  CustomerDeploymentView,
+  CustomerNucleusInput,
+  CustomerNucleusMeasurement,
   CybersecurityResponseInput,
   CybersecurityResponseRecord,
   CybersecurityResponseTransition,
@@ -127,6 +139,11 @@ import type {
   DcglRegulatoryRunList,
   DcglRegulatoryRunResponse,
   DeleteCandidatePocketImport200,
+  DocumentChangeResult,
+  DocumentUploadInput,
+  DocumentUploadTicket,
+  DocumentWorkspace,
+  DocumentWorkspaceChange,
   EmptyObjectInput,
   EngineeringReceiverQualificationEnvelope,
   EngineeringReceiverQualificationInput,
@@ -162,12 +179,17 @@ import type {
   GeospatialGovernanceEventPage,
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
+  GetAgentActivityFeedParams,
   GetAurCustodyBaseline200,
   GetAurVerificationParams,
   GetCrmAuditTrailParams,
   GetCrmCandidateRelationshipParams,
+  GetCustomerCommunicationsProjects200,
   GetCybersecuritySourcesParams,
   GetGovernanceProvenanceParams,
+  GetJacobCmmcWorkspace200,
+  GetJacobRelease200,
+  GetJacobReleaseParams,
   GetLocalGovernorEvidenceParams,
   GetLocalHubLearningCensus200,
   GetLocalHubLearningPacks200,
@@ -198,9 +220,12 @@ import type {
   GovernanceReportWorkspaceInput,
   GovernanceReportWorkspaceUpdate,
   GovernanceSourceChain,
+  GovernedCloudConsultationInput,
+  GovernedCloudConsultationResult,
   GrokDraftResult,
   GuardianGovernorApprovalEnvelope,
   GuardianGovernorApprovalInput,
+  GuardianGovernorAttentionPage,
   GuardianGovernorDecisionEnvelope,
   GuardianGovernorDecisionInput,
   GuardianGovernorDenial,
@@ -219,6 +244,12 @@ import type {
   ImportFpeFileBody,
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
+  JacobCmmcCommand,
+  JillCloudNetworkInput,
+  JillNetworkCatalog,
+  JillNetworkGuidanceInput,
+  JillNetworkResult,
+  JillReportingConfiguration,
   LandingTelemetry,
   LinkRecruitingHistoricalPipelineResume200,
   LinkRecruitingHistoricalPipelineResumeBody,
@@ -240,6 +271,7 @@ import type {
   ListCrmSalesAiRunsParams,
   ListFpeActivitiesParams,
   ListGeospatialGovernanceEventsParams,
+  ListGuardianGovernorAttentionParams,
   ListGuardianGovernorProposalsParams,
   ListMeasurementsParams,
   ListMyDcglRegulatoryCalculationRunsParams,
@@ -254,13 +286,20 @@ import type {
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
   LocalGovernorRegistration,
+  LocalNetworkInventory,
   MacHubNetworkBaseline,
   MacHubNetworkDraft,
   MacHubNetworkStatus,
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NativeHubLogApproval,
+  NativeHubLogCollection,
+  NativeHubLogState,
   NativeHubLogs,
+  NetworkJacobApproval,
+  NetworkJacobHandoff,
+  NetworkJacobRevocation,
   NetworkNucleusCollectionInput,
   NetworkNucleusEvidence,
   NetworkNucleusPath,
@@ -309,6 +348,8 @@ import type {
   PocketConfirmation,
   PocketLinkInput,
   PocketPreviewResult,
+  PrivateMeetingCommand,
+  PrivateMeetingResult,
   ProgressClaim,
   Project,
   ProjectStats,
@@ -332,8 +373,14 @@ import type {
   RecruitingMoodBoardDetail,
   RegisterPhotoRequest,
   RegulationsReference,
+  RemoteObserverChallenge,
+  RemoteObserverCredential,
+  RemoteObserverIntent,
+  RemoteObserverProof,
+  RemoteObserverSnapshot,
   RetainAurCustody201,
   ReviewLocalHubLearningCandidate200,
+  RevokeNetworkJacobHandoff200,
   RtosEvidenceInput,
   RtosTelemetryRun,
   RtosTimingSubmission,
@@ -341,10 +388,13 @@ import type {
   ScoutCsvBatch,
   ScoutCsvBatchResult,
   SecureCommsEnrollmentList,
+  SpiderClawObserverRecoveryAcknowledgement,
+  SpiderClawObserverRecoveryRequest,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
   SpiderClawOverwatchPublicCatalog,
+  SpiderclawHubObservation,
   SpiderclawWorkspaceSettings,
   StaffedEmployeeArchive,
   StaffedEmployeeInput,
@@ -366,6 +416,8 @@ import type {
   VerigateNativeEvidence,
   VerigateOperationalEvidence,
   WhiteLabelGovernanceNoteInput,
+  WhiteLabelPilotSubmission,
+  WhiteLabelPilotWorkspace,
   WhiteLabelWorkspaceTelemetry,
   WorkspacePackageManifest,
   ZoConnection,
@@ -402,6 +454,2868 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getRequestGovernedCloudConsultationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/cloud/consultation`
+}
+
+/**
+ * Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const requestGovernedCloudConsultation = async (governedCloudConsultationInput: GovernedCloudConsultationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernedCloudConsultationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernedCloudConsultationResult>(getRequestGovernedCloudConsultationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(governedCloudConsultationInput)
+  }
+);}
+
+
+
+
+
+export const getRequestGovernedCloudConsultationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext> => {
+
+const mutationKey = ['requestGovernedCloudConsultation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, RequestGovernedCloudConsultationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestGovernedCloudConsultation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestGovernedCloudConsultationMutationResult = NonNullable<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>>
+    export type RequestGovernedCloudConsultationMutationBody = BodyType<GovernedCloudConsultationInput>
+    export type RequestGovernedCloudConsultationMutationError = ErrorType<void>
+    export type RequestGovernedCloudConsultationMutationVariables = {data: BodyType<GovernedCloudConsultationInput>}
+
+    /**
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const useRequestGovernedCloudConsultation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestGovernedCloudConsultation>>,
+        TError,
+        RequestGovernedCloudConsultationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestGovernedCloudConsultationMutationOptions(options));
+    }
+
+export const getGetLocalNetworkInventoryUrl = () => {
+
+
+
+
+  return `/api/local/network-inventory`
+}
+
+/**
+ * Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+export const getLocalNetworkInventory = async ( options?: Parameters<typeof customFetch>[1]): Promise<LocalNetworkInventory> => {
+
+  return customFetch<LocalNetworkInventory>(getGetLocalNetworkInventoryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalNetworkInventoryQueryKey = () => {
+    return [
+    `/api/local/network-inventory`
+    ] as const;
+    }
+
+
+export const getGetLocalNetworkInventoryQueryOptions = <TData = Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalNetworkInventoryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalNetworkInventory>>> = ({ signal }) => getLocalNetworkInventory({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalNetworkInventoryQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalNetworkInventory>>>
+export type GetLocalNetworkInventoryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+
+export function useGetLocalNetworkInventory<TData = Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalNetworkInventoryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecoverSpiderClawObserverUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/observer/pair/recover`
+}
+
+/**
+ * Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+ * @summary Complete an independently approved native reader recovery
+ */
+export const recoverSpiderClawObserver = async (spiderClawObserverRecoveryRequest: SpiderClawObserverRecoveryRequest, options?: Parameters<typeof customFetch>[1]): Promise<SpiderClawObserverRecoveryAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<SpiderClawObserverRecoveryAcknowledgement>(getRecoverSpiderClawObserverUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(spiderClawObserverRecoveryRequest)
+  }
+);}
+
+
+
+
+
+export const getRecoverSpiderClawObserverMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext> => {
+
+const mutationKey = ['recoverSpiderClawObserver'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, RecoverSpiderClawObserverMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recoverSpiderClawObserver(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecoverSpiderClawObserverMutationResult = NonNullable<Awaited<ReturnType<typeof recoverSpiderClawObserver>>>
+    export type RecoverSpiderClawObserverMutationBody = BodyType<SpiderClawObserverRecoveryRequest>
+    export type RecoverSpiderClawObserverMutationError = ErrorType<void>
+    export type RecoverSpiderClawObserverMutationVariables = {data: BodyType<SpiderClawObserverRecoveryRequest>}
+
+    /**
+ * @summary Complete an independently approved native reader recovery
+ */
+export const useRecoverSpiderClawObserver = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recoverSpiderClawObserver>>,
+        TError,
+        RecoverSpiderClawObserverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecoverSpiderClawObserverMutationOptions(options));
+    }
+
+export const getGetJillReportingStatusUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/reporting-status`
+}
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+export const getJillReportingStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<JillReportingConfiguration> => {
+
+  return customFetch<JillReportingConfiguration>(getGetJillReportingStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJillReportingStatusQueryKey = () => {
+    return [
+    `/api/spiderclaw/jill/networking/reporting-status`
+    ] as const;
+    }
+
+
+export const getGetJillReportingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getJillReportingStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJillReportingStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJillReportingStatus>>> = ({ signal }) => getJillReportingStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJillReportingStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getJillReportingStatus>>>
+export type GetJillReportingStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+
+export function useGetJillReportingStatus<TData = Awaited<ReturnType<typeof getJillReportingStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJillReportingStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJillNetworkCatalogUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/catalog`
+}
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+export const getJillNetworkCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkCatalog> => {
+
+  return customFetch<JillNetworkCatalog>(getGetJillNetworkCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJillNetworkCatalogQueryKey = () => {
+    return [
+    `/api/spiderclaw/jill/networking/catalog`
+    ] as const;
+    }
+
+
+export const getGetJillNetworkCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJillNetworkCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJillNetworkCatalog>>> = ({ signal }) => getJillNetworkCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJillNetworkCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getJillNetworkCatalog>>>
+export type GetJillNetworkCatalogQueryError = ErrorType<void>
+
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+
+export function useGetJillNetworkCatalog<TData = Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJillNetworkCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRequestJillNetworkGuidanceUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/guidance`
+}
+
+/**
+ * No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const requestJillNetworkGuidance = async (jillNetworkGuidanceInput: JillNetworkGuidanceInput, options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<JillNetworkResult>(getRequestJillNetworkGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jillNetworkGuidanceInput)
+  }
+);}
+
+
+
+
+
+export const getRequestJillNetworkGuidanceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext> => {
+
+const mutationKey = ['requestJillNetworkGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, RequestJillNetworkGuidanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestJillNetworkGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestJillNetworkGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof requestJillNetworkGuidance>>>
+    export type RequestJillNetworkGuidanceMutationBody = BodyType<JillNetworkGuidanceInput>
+    export type RequestJillNetworkGuidanceMutationError = ErrorType<void>
+    export type RequestJillNetworkGuidanceMutationVariables = {data: BodyType<JillNetworkGuidanceInput>}
+
+    /**
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const useRequestJillNetworkGuidance = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestJillNetworkGuidance>>,
+        TError,
+        RequestJillNetworkGuidanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestJillNetworkGuidanceMutationOptions(options));
+    }
+
+export const getRequestJillCloudNetworkGuidanceUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/cloud-guidance`
+}
+
+/**
+ * Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const requestJillCloudNetworkGuidance = async (jillCloudNetworkInput: JillCloudNetworkInput, options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<JillNetworkResult>(getRequestJillCloudNetworkGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jillCloudNetworkInput)
+  }
+);}
+
+
+
+
+
+export const getRequestJillCloudNetworkGuidanceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext> => {
+
+const mutationKey = ['requestJillCloudNetworkGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, RequestJillCloudNetworkGuidanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestJillCloudNetworkGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestJillCloudNetworkGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>>
+    export type RequestJillCloudNetworkGuidanceMutationBody = BodyType<JillCloudNetworkInput>
+    export type RequestJillCloudNetworkGuidanceMutationError = ErrorType<void>
+    export type RequestJillCloudNetworkGuidanceMutationVariables = {data: BodyType<JillCloudNetworkInput>}
+
+    /**
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const useRequestJillCloudNetworkGuidance = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>,
+        TError,
+        RequestJillCloudNetworkGuidanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestJillCloudNetworkGuidanceMutationOptions(options));
+    }
+
+export const getCommandPrivateMeetingUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/private-meetings`
+}
+
+/**
+ * Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const commandPrivateMeeting = async (slug: string,
+    privateMeetingCommand: PrivateMeetingCommand, options?: Parameters<typeof customFetch>[1]): Promise<PrivateMeetingResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<PrivateMeetingResult>(getCommandPrivateMeetingUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(privateMeetingCommand)
+  }
+);}
+
+
+
+
+
+export const getCommandPrivateMeetingMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext> => {
+
+const mutationKey = ['commandPrivateMeeting'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commandPrivateMeeting>>, CommandPrivateMeetingMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  commandPrivateMeeting(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommandPrivateMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof commandPrivateMeeting>>>
+    export type CommandPrivateMeetingMutationBody = BodyType<PrivateMeetingCommand>
+    export type CommandPrivateMeetingMutationError = ErrorType<void>
+    export type CommandPrivateMeetingMutationVariables = {slug: string;data: BodyType<PrivateMeetingCommand>}
+
+    /**
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const useCommandPrivateMeeting = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commandPrivateMeeting>>,
+        TError,
+        CommandPrivateMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommandPrivateMeetingMutationOptions(options));
+    }
+
+export const getGetJacobCmmcWorkspaceUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/jacob-cmmc/projects/${projectId}`
+}
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+export const getJacobCmmcWorkspace = async (projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<GetJacobCmmcWorkspace200> => {
+
+  return customFetch<GetJacobCmmcWorkspace200>(getGetJacobCmmcWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJacobCmmcWorkspaceQueryKey = (projectId: number,) => {
+    return [
+    `/api/jacob-cmmc/projects/${projectId}`
+    ] as const;
+    }
+
+
+export const getGetJacobCmmcWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError = ErrorType<void>>(projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJacobCmmcWorkspaceQueryKey(projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>> = ({ signal }) => getJacobCmmcWorkspace(projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJacobCmmcWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>>
+export type GetJacobCmmcWorkspaceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+
+export function useGetJacobCmmcWorkspace<TData = Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError = ErrorType<void>>(
+ projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJacobCmmcWorkspaceQueryOptions(projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCommandJacobCmmcWorkspaceUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/jacob-cmmc/projects/${projectId}`
+}
+
+/**
+ * Strict command validation. Configure, propose topology, collect fixed projections, review or export. No arbitrary content, files, URLs, scan commands or CUI are accepted. Optimistic revision and idempotency keys prevent duplicate effects.
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const commandJacobCmmcWorkspace = async (projectId: number,
+    jacobCmmcCommand: JacobCmmcCommand, options?: Parameters<typeof customFetch>[1]): Promise<CommandJacobCmmcWorkspace200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CommandJacobCmmcWorkspace200>(getCommandJacobCmmcWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jacobCmmcCommand)
+  }
+);}
+
+
+
+
+
+export const getCommandJacobCmmcWorkspaceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext> => {
+
+const mutationKey = ['commandJacobCmmcWorkspace'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, CommandJacobCmmcWorkspaceMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  commandJacobCmmcWorkspace(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommandJacobCmmcWorkspaceMutationResult = NonNullable<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>>
+    export type CommandJacobCmmcWorkspaceMutationBody = BodyType<JacobCmmcCommand>
+    export type CommandJacobCmmcWorkspaceMutationError = ErrorType<void>
+    export type CommandJacobCmmcWorkspaceMutationVariables = {projectId: number;data: BodyType<JacobCmmcCommand>}
+
+    /**
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const useCommandJacobCmmcWorkspace = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>,
+        TError,
+        CommandJacobCmmcWorkspaceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommandJacobCmmcWorkspaceMutationOptions(options));
+    }
+
+export const getCreateSpiderclawRemoteChallengeUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/challenge`
+}
+
+/**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const createSpiderclawRemoteChallenge = async (remoteObserverIntent: RemoteObserverIntent, options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RemoteObserverChallenge>(getCreateSpiderclawRemoteChallengeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteObserverIntent)
+  }
+);}
+
+
+
+
+
+export const getCreateSpiderclawRemoteChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['createSpiderclawRemoteChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, CreateSpiderclawRemoteChallengeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSpiderclawRemoteChallenge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSpiderclawRemoteChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>>
+    export type CreateSpiderclawRemoteChallengeMutationBody = BodyType<RemoteObserverIntent>
+    export type CreateSpiderclawRemoteChallengeMutationError = ErrorType<void>
+    export type CreateSpiderclawRemoteChallengeMutationVariables = {data: BodyType<RemoteObserverIntent>}
+
+    /**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const useCreateSpiderclawRemoteChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>,
+        TError,
+        CreateSpiderclawRemoteChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSpiderclawRemoteChallengeMutationOptions(options));
+    }
+
+export const getRedeemSpiderclawRemoteChallengeUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/redeem`
+}
+
+export const redeemSpiderclawRemoteChallenge = async (remoteObserverProof: RemoteObserverProof, options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverCredential> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RemoteObserverCredential>(getRedeemSpiderclawRemoteChallengeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteObserverProof)
+  }
+);}
+
+
+
+
+
+export const getRedeemSpiderclawRemoteChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['redeemSpiderclawRemoteChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, RedeemSpiderclawRemoteChallengeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  redeemSpiderclawRemoteChallenge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RedeemSpiderclawRemoteChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>>
+    export type RedeemSpiderclawRemoteChallengeMutationBody = BodyType<RemoteObserverProof>
+    export type RedeemSpiderclawRemoteChallengeMutationError = ErrorType<void>
+    export type RedeemSpiderclawRemoteChallengeMutationVariables = {data: BodyType<RemoteObserverProof>}
+
+    export const useRedeemSpiderclawRemoteChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>,
+        TError,
+        RedeemSpiderclawRemoteChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRedeemSpiderclawRemoteChallengeMutationOptions(options));
+    }
+
+export const getGetSpiderclawRemoteObservationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/reader`
+}
+
+export const getSpiderclawRemoteObservation = async ( options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverSnapshot> => {
+
+  return customFetch<RemoteObserverSnapshot>(getGetSpiderclawRemoteObservationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderclawRemoteObservationQueryKey = () => {
+    return [
+    `/api/spiderclaw/overwatch/remote-observer/reader`
+    ] as const;
+    }
+
+
+export const getGetSpiderclawRemoteObservationQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderclawRemoteObservationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>> = ({ signal }) => getSpiderclawRemoteObservation({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderclawRemoteObservationQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>>
+export type GetSpiderclawRemoteObservationQueryError = ErrorType<void>
+
+
+
+export function useGetSpiderclawRemoteObservation<TData = Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderclawRemoteObservationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeSpiderclawRemoteReaderUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/reader`
+}
+
+export const revokeSpiderclawRemoteReader = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeSpiderclawRemoteReaderUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeSpiderclawRemoteReaderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext> => {
+
+const mutationKey = ['revokeSpiderclawRemoteReader'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, void> = () => {
+
+
+          return  revokeSpiderclawRemoteReader(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSpiderclawRemoteReaderMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>>
+
+    export type RevokeSpiderclawRemoteReaderMutationError = ErrorType<void>
+
+
+    export const useRevokeSpiderclawRemoteReader = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRevokeSpiderclawRemoteReaderMutationOptions(options));
+    }
+
+export const getRevokeSpiderclawRemoteOwnerReadersUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/owner-readers`
+}
+
+export const revokeSpiderclawRemoteOwnerReaders = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeSpiderclawRemoteOwnerReadersUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeSpiderclawRemoteOwnerReadersMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext> => {
+
+const mutationKey = ['revokeSpiderclawRemoteOwnerReaders'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, void> = () => {
+
+
+          return  revokeSpiderclawRemoteOwnerReaders(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSpiderclawRemoteOwnerReadersMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>>
+
+    export type RevokeSpiderclawRemoteOwnerReadersMutationError = ErrorType<void>
+
+
+    export const useRevokeSpiderclawRemoteOwnerReaders = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRevokeSpiderclawRemoteOwnerReadersMutationOptions(options));
+    }
+
+export const getGetSpiderclawHubObservationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/latest-hub-check`
+}
+
+/**
+ * Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
+ * @summary Read the existing same-device Hub health snapshot without running probes
+ */
+export const getSpiderclawHubObservation = async ( options?: Parameters<typeof customFetch>[1]): Promise<SpiderclawHubObservation> => {
+
+  return customFetch<SpiderclawHubObservation>(getGetSpiderclawHubObservationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderclawHubObservationQueryKey = () => {
+    return [
+    `/api/spiderclaw/overwatch/latest-hub-check`
+    ] as const;
+    }
+
+
+export const getGetSpiderclawHubObservationQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderclawHubObservationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderclawHubObservation>>> = ({ signal }) => getSpiderclawHubObservation({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderclawHubObservationQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderclawHubObservation>>>
+export type GetSpiderclawHubObservationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the existing same-device Hub health snapshot without running probes
+ */
+
+export function useGetSpiderclawHubObservation<TData = Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawHubObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderclawHubObservationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetWhiteLabelDocumentsUrl = () => {
+
+
+
+
+  return `/api/white-label-documents/state`
+}
+
+export const getWhiteLabelDocuments = async ( options?: Parameters<typeof customFetch>[1]): Promise<DocumentWorkspace> => {
+
+  return customFetch<DocumentWorkspace>(getGetWhiteLabelDocumentsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhiteLabelDocumentsQueryKey = () => {
+    return [
+    `/api/white-label-documents/state`
+    ] as const;
+    }
+
+
+export const getGetWhiteLabelDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhiteLabelDocumentsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhiteLabelDocuments>>> = ({ signal }) => getWhiteLabelDocuments({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhiteLabelDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof getWhiteLabelDocuments>>>
+export type GetWhiteLabelDocumentsQueryError = ErrorType<unknown>
+
+
+
+export function useGetWhiteLabelDocuments<TData = Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhiteLabelDocumentsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getChangeWhiteLabelDocumentsUrl = () => {
+
+
+
+
+  return `/api/white-label-documents/command`
+}
+
+export const changeWhiteLabelDocuments = async (documentWorkspaceChange: DocumentWorkspaceChange, options?: Parameters<typeof customFetch>[1]): Promise<DocumentChangeResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<DocumentChangeResult>(getChangeWhiteLabelDocumentsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(documentWorkspaceChange)
+  }
+);}
+
+
+
+
+
+export const getChangeWhiteLabelDocumentsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, TError,ChangeWhiteLabelDocumentsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, TError,ChangeWhiteLabelDocumentsMutationVariables, TContext> => {
+
+const mutationKey = ['changeWhiteLabelDocuments'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, ChangeWhiteLabelDocumentsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  changeWhiteLabelDocuments(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ChangeWhiteLabelDocumentsMutationResult = NonNullable<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>>
+    export type ChangeWhiteLabelDocumentsMutationBody = BodyType<DocumentWorkspaceChange>
+    export type ChangeWhiteLabelDocumentsMutationError = ErrorType<unknown>
+    export type ChangeWhiteLabelDocumentsMutationVariables = {data: BodyType<DocumentWorkspaceChange>}
+
+    export const useChangeWhiteLabelDocuments = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeWhiteLabelDocuments>>, TError,ChangeWhiteLabelDocumentsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof changeWhiteLabelDocuments>>,
+        TError,
+        ChangeWhiteLabelDocumentsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getChangeWhiteLabelDocumentsMutationOptions(options));
+    }
+
+export const getRequestWhiteLabelDocumentUploadUrl = () => {
+
+
+
+
+  return `/api/white-label-documents/uploads`
+}
+
+export const requestWhiteLabelDocumentUpload = async (documentUploadInput: DocumentUploadInput, options?: Parameters<typeof customFetch>[1]): Promise<DocumentUploadTicket> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<DocumentUploadTicket>(getRequestWhiteLabelDocumentUploadUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(documentUploadInput)
+  }
+);}
+
+
+
+
+
+export const getRequestWhiteLabelDocumentUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, TError,RequestWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, TError,RequestWhiteLabelDocumentUploadMutationVariables, TContext> => {
+
+const mutationKey = ['requestWhiteLabelDocumentUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, RequestWhiteLabelDocumentUploadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestWhiteLabelDocumentUpload(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestWhiteLabelDocumentUploadMutationResult = NonNullable<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>>
+    export type RequestWhiteLabelDocumentUploadMutationBody = BodyType<DocumentUploadInput>
+    export type RequestWhiteLabelDocumentUploadMutationError = ErrorType<unknown>
+    export type RequestWhiteLabelDocumentUploadMutationVariables = {data: BodyType<DocumentUploadInput>}
+
+    export const useRequestWhiteLabelDocumentUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>, TError,RequestWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestWhiteLabelDocumentUpload>>,
+        TError,
+        RequestWhiteLabelDocumentUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestWhiteLabelDocumentUploadMutationOptions(options));
+    }
+
+export const getCompleteWhiteLabelDocumentUploadUrl = (id: string,) => {
+
+
+
+
+  return `/api/white-label-documents/${id}/complete`
+}
+
+export const completeWhiteLabelDocumentUpload = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<DocumentChangeResult> => {
+
+  return customFetch<DocumentChangeResult>(getCompleteWhiteLabelDocumentUploadUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCompleteWhiteLabelDocumentUploadMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, TError,CompleteWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, TError,CompleteWhiteLabelDocumentUploadMutationVariables, TContext> => {
+
+const mutationKey = ['completeWhiteLabelDocumentUpload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, CompleteWhiteLabelDocumentUploadMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  completeWhiteLabelDocumentUpload(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteWhiteLabelDocumentUploadMutationResult = NonNullable<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>>
+
+    export type CompleteWhiteLabelDocumentUploadMutationError = ErrorType<unknown>
+    export type CompleteWhiteLabelDocumentUploadMutationVariables = {id: string}
+
+    export const useCompleteWhiteLabelDocumentUpload = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>, TError,CompleteWhiteLabelDocumentUploadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof completeWhiteLabelDocumentUpload>>,
+        TError,
+        CompleteWhiteLabelDocumentUploadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteWhiteLabelDocumentUploadMutationOptions(options));
+    }
+
+export const getDownloadWhiteLabelDocumentUrl = (id: string,) => {
+
+
+
+
+  return `/api/white-label-documents/${id}/download`
+}
+
+export const downloadWhiteLabelDocument = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadWhiteLabelDocumentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadWhiteLabelDocumentQueryKey = (id: string,) => {
+    return [
+    `/api/white-label-documents/${id}/download`
+    ] as const;
+    }
+
+
+export const getDownloadWhiteLabelDocumentQueryOptions = <TData = Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError = ErrorType<unknown>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadWhiteLabelDocumentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>> = ({ signal }) => downloadWhiteLabelDocument(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadWhiteLabelDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>>
+export type DownloadWhiteLabelDocumentQueryError = ErrorType<unknown>
+
+
+
+export function useDownloadWhiteLabelDocument<TData = Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadWhiteLabelDocument>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadWhiteLabelDocumentQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCustomerDeploymentProfileUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/deployment-profile`
+}
+
+export const getCustomerDeploymentProfile = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<CustomerDeploymentView> => {
+
+  return customFetch<CustomerDeploymentView>(getGetCustomerDeploymentProfileUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerDeploymentProfileQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/deployment-profile`
+    ] as const;
+    }
+
+
+export const getGetCustomerDeploymentProfileQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerDeploymentProfileQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>> = ({ signal }) => getCustomerDeploymentProfile(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerDeploymentProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>>
+export type GetCustomerDeploymentProfileQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerDeploymentProfile<TData = Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerDeploymentProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerDeploymentProfileQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveCustomerDeploymentProfileUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/deployment-profile`
+}
+
+export const saveCustomerDeploymentProfile = async (slug: string,
+    customerDeploymentConfig: CustomerDeploymentConfig, options?: Parameters<typeof customFetch>[1]): Promise<CustomerDeploymentView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CustomerDeploymentView>(getSaveCustomerDeploymentProfileUrl(slug),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customerDeploymentConfig)
+  }
+);}
+
+
+
+
+
+export const getSaveCustomerDeploymentProfileMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, TError,SaveCustomerDeploymentProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, TError,SaveCustomerDeploymentProfileMutationVariables, TContext> => {
+
+const mutationKey = ['saveCustomerDeploymentProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, SaveCustomerDeploymentProfileMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  saveCustomerDeploymentProfile(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCustomerDeploymentProfileMutationResult = NonNullable<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>>
+    export type SaveCustomerDeploymentProfileMutationBody = BodyType<CustomerDeploymentConfig>
+    export type SaveCustomerDeploymentProfileMutationError = ErrorType<void>
+    export type SaveCustomerDeploymentProfileMutationVariables = {slug: string;data: BodyType<CustomerDeploymentConfig>}
+
+    export const useSaveCustomerDeploymentProfile = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>, TError,SaveCustomerDeploymentProfileMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveCustomerDeploymentProfile>>,
+        TError,
+        SaveCustomerDeploymentProfileMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCustomerDeploymentProfileMutationOptions(options));
+    }
+
+export const getGetCustomerCompressionIndexUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression`
+}
+
+export const getCustomerCompressionIndex = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionIndex> => {
+
+  return customFetch<CompressionIndex>(getGetCustomerCompressionIndexUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerCompressionIndexQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/compression`
+    ] as const;
+    }
+
+
+export const getGetCustomerCompressionIndexQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerCompressionIndexQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerCompressionIndex>>> = ({ signal }) => getCustomerCompressionIndex(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerCompressionIndexQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerCompressionIndex>>>
+export type GetCustomerCompressionIndexQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerCompressionIndex<TData = Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerCompressionIndexQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitCustomerCompressionJobUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression`
+}
+
+export const submitCustomerCompressionJob = async (slug: string,
+    compressionSubmission: CompressionSubmission, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+    const formData = new FormData();
+formData.append(`file`, compressionSubmission.file);
+formData.append(`mode`, compressionSubmission.mode);
+formData.append(`requestId`, compressionSubmission.requestId);
+formData.append(`custodyConfirmed`, compressionSubmission.custodyConfirmed);
+if(compressionSubmission.crf !== undefined) {
+ formData.append(`crf`, compressionSubmission.crf);
+ }
+
+  return customFetch<CompressionJob>(getSubmitCustomerCompressionJobUrl(slug),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSubmitCustomerCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, TError,SubmitCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, TError,SubmitCustomerCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['submitCustomerCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, SubmitCustomerCompressionJobMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  submitCustomerCompressionJob(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitCustomerCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof submitCustomerCompressionJob>>>
+    export type SubmitCustomerCompressionJobMutationBody = BodyType<CompressionSubmission>
+    export type SubmitCustomerCompressionJobMutationError = ErrorType<void>
+    export type SubmitCustomerCompressionJobMutationVariables = {slug: string;data: BodyType<CompressionSubmission>}
+
+    export const useSubmitCustomerCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCustomerCompressionJob>>, TError,SubmitCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitCustomerCompressionJob>>,
+        TError,
+        SubmitCustomerCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitCustomerCompressionJobMutationOptions(options));
+    }
+
+export const getReadCustomerCompressionJobUrl = (slug: string,
+    id: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}`
+}
+
+export const readCustomerCompressionJob = async (slug: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getReadCustomerCompressionJobUrl(slug,id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadCustomerCompressionJobQueryKey = (slug: string,
+    id: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/compression/${id}`
+    ] as const;
+    }
+
+
+export const getReadCustomerCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError = ErrorType<void>>(slug: string,
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadCustomerCompressionJobQueryKey(slug,id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readCustomerCompressionJob>>> = ({ signal }) => readCustomerCompressionJob(slug,id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadCustomerCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof readCustomerCompressionJob>>>
+export type ReadCustomerCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useReadCustomerCompressionJob<TData = Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError = ErrorType<void>>(
+ slug: string,
+    id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadCustomerCompressionJobQueryOptions(slug,id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteCustomerCompressionJobUrl = (slug: string,
+    id: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}`
+}
+
+export const deleteCustomerCompressionJob = async (slug: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getDeleteCustomerCompressionJobUrl(slug,id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCustomerCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, TError,DeleteCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, TError,DeleteCustomerCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['deleteCustomerCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, DeleteCustomerCompressionJobMutationVariables> = (props) => {
+          const {slug,id} = props ?? {};
+
+          return  deleteCustomerCompressionJob(slug,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCustomerCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>>
+
+    export type DeleteCustomerCompressionJobMutationError = ErrorType<void>
+    export type DeleteCustomerCompressionJobMutationVariables = {slug: string;id: string}
+
+    export const useDeleteCustomerCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCustomerCompressionJob>>, TError,DeleteCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCustomerCompressionJob>>,
+        TError,
+        DeleteCustomerCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCustomerCompressionJobMutationOptions(options));
+    }
+
+export const getCancelCustomerCompressionJobUrl = (slug: string,
+    id: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}/cancel`
+}
+
+export const cancelCustomerCompressionJob = async (slug: string,
+    id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getCancelCustomerCompressionJobUrl(slug,id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelCustomerCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, TError,CancelCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, TError,CancelCustomerCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['cancelCustomerCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, CancelCustomerCompressionJobMutationVariables> = (props) => {
+          const {slug,id} = props ?? {};
+
+          return  cancelCustomerCompressionJob(slug,id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelCustomerCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>>
+
+    export type CancelCustomerCompressionJobMutationError = ErrorType<void>
+    export type CancelCustomerCompressionJobMutationVariables = {slug: string;id: string}
+
+    export const useCancelCustomerCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelCustomerCompressionJob>>, TError,CancelCustomerCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelCustomerCompressionJob>>,
+        TError,
+        CancelCustomerCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelCustomerCompressionJobMutationOptions(options));
+    }
+
+export const getDownloadCustomerCompressionJobUrl = (slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/compression/${id}/download/${kind}`
+}
+
+export const downloadCustomerCompressionJob = async (slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadCustomerCompressionJobUrl(slug,id,kind),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadCustomerCompressionJobQueryKey = (slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+    return [
+    `/api/white-label-customers/${slug}/compression/${id}/download/${kind}`
+    ] as const;
+    }
+
+
+export const getDownloadCustomerCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError = ErrorType<void>>(slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadCustomerCompressionJobQueryKey(slug,id,kind);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>> = ({ signal }) => downloadCustomerCompressionJob(slug,id,kind, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined && id !== null && id !== undefined && kind !== null && kind !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadCustomerCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>>
+export type DownloadCustomerCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useDownloadCustomerCompressionJob<TData = Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError = ErrorType<void>>(
+ slug: string,
+    id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadCustomerCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadCustomerCompressionJobQueryOptions(slug,id,kind,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetLocalCompressionIndexUrl = () => {
+
+
+
+
+  return `/api/nucleus/local-compression`
+}
+
+export const getLocalCompressionIndex = async ( options?: Parameters<typeof customFetch>[1]): Promise<CompressionIndex> => {
+
+  return customFetch<CompressionIndex>(getGetLocalCompressionIndexUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalCompressionIndexQueryKey = () => {
+    return [
+    `/api/nucleus/local-compression`
+    ] as const;
+    }
+
+
+export const getGetLocalCompressionIndexQueryOptions = <TData = Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalCompressionIndexQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalCompressionIndex>>> = ({ signal }) => getLocalCompressionIndex({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalCompressionIndexQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalCompressionIndex>>>
+export type GetLocalCompressionIndexQueryError = ErrorType<void>
+
+
+
+export function useGetLocalCompressionIndex<TData = Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalCompressionIndex>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalCompressionIndexQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitLocalCompressionJobUrl = () => {
+
+
+
+
+  return `/api/nucleus/local-compression`
+}
+
+export const submitLocalCompressionJob = async (compressionSubmission: CompressionSubmission, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+    const formData = new FormData();
+formData.append(`file`, compressionSubmission.file);
+formData.append(`mode`, compressionSubmission.mode);
+formData.append(`requestId`, compressionSubmission.requestId);
+formData.append(`custodyConfirmed`, compressionSubmission.custodyConfirmed);
+if(compressionSubmission.crf !== undefined) {
+ formData.append(`crf`, compressionSubmission.crf);
+ }
+
+  return customFetch<CompressionJob>(getSubmitLocalCompressionJobUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getSubmitLocalCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitLocalCompressionJob>>, TError,SubmitLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitLocalCompressionJob>>, TError,SubmitLocalCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['submitLocalCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitLocalCompressionJob>>, SubmitLocalCompressionJobMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitLocalCompressionJob(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitLocalCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof submitLocalCompressionJob>>>
+    export type SubmitLocalCompressionJobMutationBody = BodyType<CompressionSubmission>
+    export type SubmitLocalCompressionJobMutationError = ErrorType<void>
+    export type SubmitLocalCompressionJobMutationVariables = {data: BodyType<CompressionSubmission>}
+
+    export const useSubmitLocalCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitLocalCompressionJob>>, TError,SubmitLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitLocalCompressionJob>>,
+        TError,
+        SubmitLocalCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitLocalCompressionJobMutationOptions(options));
+    }
+
+export const getReadLocalCompressionJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}`
+}
+
+export const readLocalCompressionJob = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getReadLocalCompressionJobUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReadLocalCompressionJobQueryKey = (id: string,) => {
+    return [
+    `/api/nucleus/local-compression/${id}`
+    ] as const;
+    }
+
+
+export const getReadLocalCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof readLocalCompressionJob>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadLocalCompressionJobQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readLocalCompressionJob>>> = ({ signal }) => readLocalCompressionJob(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readLocalCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReadLocalCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof readLocalCompressionJob>>>
+export type ReadLocalCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useReadLocalCompressionJob<TData = Awaited<ReturnType<typeof readLocalCompressionJob>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof readLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReadLocalCompressionJobQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteLocalCompressionJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}`
+}
+
+export const deleteLocalCompressionJob = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getDeleteLocalCompressionJobUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteLocalCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, TError,DeleteLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, TError,DeleteLocalCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['deleteLocalCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, DeleteLocalCompressionJobMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteLocalCompressionJob(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteLocalCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteLocalCompressionJob>>>
+
+    export type DeleteLocalCompressionJobMutationError = ErrorType<void>
+    export type DeleteLocalCompressionJobMutationVariables = {id: string}
+
+    export const useDeleteLocalCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteLocalCompressionJob>>, TError,DeleteLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteLocalCompressionJob>>,
+        TError,
+        DeleteLocalCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteLocalCompressionJobMutationOptions(options));
+    }
+
+export const getCancelLocalCompressionJobUrl = (id: string,) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}/cancel`
+}
+
+export const cancelLocalCompressionJob = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<CompressionJob> => {
+
+  return customFetch<CompressionJob>(getCancelLocalCompressionJobUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelLocalCompressionJobMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, TError,CancelLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, TError,CancelLocalCompressionJobMutationVariables, TContext> => {
+
+const mutationKey = ['cancelLocalCompressionJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, CancelLocalCompressionJobMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  cancelLocalCompressionJob(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelLocalCompressionJobMutationResult = NonNullable<Awaited<ReturnType<typeof cancelLocalCompressionJob>>>
+
+    export type CancelLocalCompressionJobMutationError = ErrorType<void>
+    export type CancelLocalCompressionJobMutationVariables = {id: string}
+
+    export const useCancelLocalCompressionJob = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelLocalCompressionJob>>, TError,CancelLocalCompressionJobMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof cancelLocalCompressionJob>>,
+        TError,
+        CancelLocalCompressionJobMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelLocalCompressionJobMutationOptions(options));
+    }
+
+export const getDownloadLocalCompressionJobUrl = (id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+
+
+
+
+  return `/api/nucleus/local-compression/${id}/download/${kind}`
+}
+
+export const downloadLocalCompressionJob = async (id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadLocalCompressionJobUrl(id,kind),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadLocalCompressionJobQueryKey = (id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder',) => {
+    return [
+    `/api/nucleus/local-compression/${id}/download/${kind}`
+    ] as const;
+    }
+
+
+export const getDownloadLocalCompressionJobQueryOptions = <TData = Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError = ErrorType<void>>(id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadLocalCompressionJobQueryKey(id,kind);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadLocalCompressionJob>>> = ({ signal }) => downloadLocalCompressionJob(id,kind, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined && kind !== null && kind !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadLocalCompressionJobQueryResult = NonNullable<Awaited<ReturnType<typeof downloadLocalCompressionJob>>>
+export type DownloadLocalCompressionJobQueryError = ErrorType<void>
+
+
+
+export function useDownloadLocalCompressionJob<TData = Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError = ErrorType<void>>(
+ id: string,
+    kind: 'output' | 'restored' | 'receipt' | 'decoder', options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadLocalCompressionJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadLocalCompressionJobQueryOptions(id,kind,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getVerifyCustomerNucleusPayloadUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/deployment-profile/nucleus`
+}
+
+export const verifyCustomerNucleusPayload = async (slug: string,
+    customerNucleusInput: CustomerNucleusInput, options?: Parameters<typeof customFetch>[1]): Promise<CustomerNucleusMeasurement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CustomerNucleusMeasurement>(getVerifyCustomerNucleusPayloadUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customerNucleusInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyCustomerNucleusPayloadMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, TError,VerifyCustomerNucleusPayloadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, TError,VerifyCustomerNucleusPayloadMutationVariables, TContext> => {
+
+const mutationKey = ['verifyCustomerNucleusPayload'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, VerifyCustomerNucleusPayloadMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  verifyCustomerNucleusPayload(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyCustomerNucleusPayloadMutationResult = NonNullable<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>>
+    export type VerifyCustomerNucleusPayloadMutationBody = BodyType<CustomerNucleusInput>
+    export type VerifyCustomerNucleusPayloadMutationError = ErrorType<void>
+    export type VerifyCustomerNucleusPayloadMutationVariables = {slug: string;data: BodyType<CustomerNucleusInput>}
+
+    export const useVerifyCustomerNucleusPayload = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>, TError,VerifyCustomerNucleusPayloadMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyCustomerNucleusPayload>>,
+        TError,
+        VerifyCustomerNucleusPayloadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifyCustomerNucleusPayloadMutationOptions(options));
+    }
+
+export const getGetWhiteLabelPilotWorkspaceUrl = () => {
+
+
+
+
+  return `/api/white-label-pilot/workspace`
+}
+
+export const getWhiteLabelPilotWorkspace = async ( options?: Parameters<typeof customFetch>[1]): Promise<WhiteLabelPilotWorkspace> => {
+
+  return customFetch<WhiteLabelPilotWorkspace>(getGetWhiteLabelPilotWorkspaceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhiteLabelPilotWorkspaceQueryKey = () => {
+    return [
+    `/api/white-label-pilot/workspace`
+    ] as const;
+    }
+
+
+export const getGetWhiteLabelPilotWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhiteLabelPilotWorkspaceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>> = ({ signal }) => getWhiteLabelPilotWorkspace({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhiteLabelPilotWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>>
+export type GetWhiteLabelPilotWorkspaceQueryError = ErrorType<void>
+
+
+
+export function useGetWhiteLabelPilotWorkspace<TData = Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhiteLabelPilotWorkspaceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitWhiteLabelPilotEvidenceUrl = () => {
+
+
+
+
+  return `/api/white-label-pilot/evidence`
+}
+
+export const submitWhiteLabelPilotEvidence = async (whiteLabelPilotSubmission: WhiteLabelPilotSubmission, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getSubmitWhiteLabelPilotEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(whiteLabelPilotSubmission)
+  }
+);}
+
+
+
+
+
+export const getSubmitWhiteLabelPilotEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, TError,SubmitWhiteLabelPilotEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, TError,SubmitWhiteLabelPilotEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['submitWhiteLabelPilotEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, SubmitWhiteLabelPilotEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitWhiteLabelPilotEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitWhiteLabelPilotEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>>
+    export type SubmitWhiteLabelPilotEvidenceMutationBody = BodyType<WhiteLabelPilotSubmission>
+    export type SubmitWhiteLabelPilotEvidenceMutationError = ErrorType<void>
+    export type SubmitWhiteLabelPilotEvidenceMutationVariables = {data: BodyType<WhiteLabelPilotSubmission>}
+
+    export const useSubmitWhiteLabelPilotEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>, TError,SubmitWhiteLabelPilotEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitWhiteLabelPilotEvidence>>,
+        TError,
+        SubmitWhiteLabelPilotEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitWhiteLabelPilotEvidenceMutationOptions(options));
+    }
+
+export const getGetWhiteLabelPilotSupportUrl = () => {
+
+
+
+
+  return `/api/white-label-pilot/support`
+}
+
+export const getWhiteLabelPilotSupport = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getGetWhiteLabelPilotSupportUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWhiteLabelPilotSupportQueryKey = () => {
+    return [
+    `/api/white-label-pilot/support`
+    ] as const;
+    }
+
+
+export const getGetWhiteLabelPilotSupportQueryOptions = <TData = Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWhiteLabelPilotSupportQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>> = ({ signal }) => getWhiteLabelPilotSupport({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWhiteLabelPilotSupportQueryResult = NonNullable<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>>
+export type GetWhiteLabelPilotSupportQueryError = ErrorType<void>
+
+
+
+export function useGetWhiteLabelPilotSupport<TData = Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWhiteLabelPilotSupport>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWhiteLabelPilotSupportQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListAurCustodyUrl = () => {
 
@@ -1041,6 +3955,91 @@ export function useGetAurVerificationBundle<TData = Awaited<ReturnType<typeof ge
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAurVerificationBundleQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAgentActivityFeedUrl = (params?: GetAgentActivityFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/log-agg/agent-activity?${stringifiedParams}` : `/api/log-agg/agent-activity`
+}
+
+/**
+ * Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+export const getAgentActivityFeed = async (params?: GetAgentActivityFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<AgentActivityFeed> => {
+
+  return customFetch<AgentActivityFeed>(getGetAgentActivityFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAgentActivityFeedQueryKey = (params?: GetAgentActivityFeedParams,) => {
+    return [
+    `/api/log-agg/agent-activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAgentActivityFeedQueryOptions = <TData = Awaited<ReturnType<typeof getAgentActivityFeed>>, TError = ErrorType<void>>(params?: GetAgentActivityFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentActivityFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentActivityFeed>>> = ({ signal }) => getAgentActivityFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAgentActivityFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentActivityFeed>>>
+export type GetAgentActivityFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+
+export function useGetAgentActivityFeed<TData = Awaited<ReturnType<typeof getAgentActivityFeed>>, TError = ErrorType<void>>(
+ params?: GetAgentActivityFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAgentActivityFeedQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -1735,6 +4734,215 @@ export function useVerifyOwnedAuditEvidenceChain<TData = Awaited<ReturnType<type
 
 
 
+
+export const getGetNativeHubLogEvidenceUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/native-logs`
+}
+
+export const getNativeHubLogEvidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogState> => {
+
+  return customFetch<NativeHubLogState>(getGetNativeHubLogEvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNativeHubLogEvidenceQueryKey = () => {
+    return [
+    `/api/audit-evidence/native-logs`
+    ] as const;
+    }
+
+
+export const getGetNativeHubLogEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNativeHubLogEvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNativeHubLogEvidence>>> = ({ signal }) => getNativeHubLogEvidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetNativeHubLogEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getNativeHubLogEvidence>>>
+export type GetNativeHubLogEvidenceQueryError = ErrorType<unknown>
+
+
+
+export function useGetNativeHubLogEvidence<TData = Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getNativeHubLogEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetNativeHubLogEvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getApproveNativeHubLogsUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/native-logs/approval`
+}
+
+export const approveNativeHubLogs = async (nativeHubLogApproval: NativeHubLogApproval, options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogState> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NativeHubLogState>(getApproveNativeHubLogsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(nativeHubLogApproval)
+  }
+);}
+
+
+
+
+
+export const getApproveNativeHubLogsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNativeHubLogs>>, TError,ApproveNativeHubLogsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveNativeHubLogs>>, TError,ApproveNativeHubLogsMutationVariables, TContext> => {
+
+const mutationKey = ['approveNativeHubLogs'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveNativeHubLogs>>, ApproveNativeHubLogsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  approveNativeHubLogs(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveNativeHubLogsMutationResult = NonNullable<Awaited<ReturnType<typeof approveNativeHubLogs>>>
+    export type ApproveNativeHubLogsMutationBody = BodyType<NativeHubLogApproval>
+    export type ApproveNativeHubLogsMutationError = ErrorType<unknown>
+    export type ApproveNativeHubLogsMutationVariables = {data: BodyType<NativeHubLogApproval>}
+
+    export const useApproveNativeHubLogs = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNativeHubLogs>>, TError,ApproveNativeHubLogsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveNativeHubLogs>>,
+        TError,
+        ApproveNativeHubLogsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveNativeHubLogsMutationOptions(options));
+    }
+
+export const getCollectNativeHubLogsUrl = () => {
+
+
+
+
+  return `/api/audit-evidence/native-logs/collect`
+}
+
+export const collectNativeHubLogs = async ( options?: Parameters<typeof customFetch>[1]): Promise<NativeHubLogCollection> => {
+
+  return customFetch<NativeHubLogCollection>(getCollectNativeHubLogsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCollectNativeHubLogsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNativeHubLogs>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof collectNativeHubLogs>>, TError,void, TContext> => {
+
+const mutationKey = ['collectNativeHubLogs'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof collectNativeHubLogs>>, void> = () => {
+
+
+          return  collectNativeHubLogs(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CollectNativeHubLogsMutationResult = NonNullable<Awaited<ReturnType<typeof collectNativeHubLogs>>>
+
+    export type CollectNativeHubLogsMutationError = ErrorType<unknown>
+
+
+    export const useCollectNativeHubLogs = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof collectNativeHubLogs>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof collectNativeHubLogs>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCollectNativeHubLogsMutationOptions(options));
+    }
 
 export const getGetAuditEvidenceClockUrl = () => {
 
@@ -5759,6 +8967,301 @@ export function useListCalendlyMeetings<TData = Awaited<ReturnType<typeof listCa
 
 
 
+export const getGetCustomerCommunicationsProjectsUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications`
+}
+
+export const getCustomerCommunicationsProjects = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<GetCustomerCommunicationsProjects200> => {
+
+  return customFetch<GetCustomerCommunicationsProjects200>(getGetCustomerCommunicationsProjectsUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerCommunicationsProjectsQueryKey = (slug: string,) => {
+    return [
+    `/api/white-label-customers/${slug}/communications`
+    ] as const;
+    }
+
+
+export const getGetCustomerCommunicationsProjectsQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError = ErrorType<void>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerCommunicationsProjectsQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>> = ({ signal }) => getCustomerCommunicationsProjects(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerCommunicationsProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>>
+export type GetCustomerCommunicationsProjectsQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerCommunicationsProjects<TData = Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError = ErrorType<void>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunicationsProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerCommunicationsProjectsQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getBindCustomerCommunicationsProjectUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications`
+}
+
+export const bindCustomerCommunicationsProject = async (slug: string,
+    commsProjectBinding: CommsProjectBinding, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getBindCustomerCommunicationsProjectUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(commsProjectBinding)
+  }
+);}
+
+
+
+
+
+export const getBindCustomerCommunicationsProjectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, TError,BindCustomerCommunicationsProjectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, TError,BindCustomerCommunicationsProjectMutationVariables, TContext> => {
+
+const mutationKey = ['bindCustomerCommunicationsProject'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, BindCustomerCommunicationsProjectMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  bindCustomerCommunicationsProject(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BindCustomerCommunicationsProjectMutationResult = NonNullable<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>>
+    export type BindCustomerCommunicationsProjectMutationBody = BodyType<CommsProjectBinding>
+    export type BindCustomerCommunicationsProjectMutationError = ErrorType<void>
+    export type BindCustomerCommunicationsProjectMutationVariables = {slug: string;data: BodyType<CommsProjectBinding>}
+
+    export const useBindCustomerCommunicationsProject = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>, TError,BindCustomerCommunicationsProjectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bindCustomerCommunicationsProject>>,
+        TError,
+        BindCustomerCommunicationsProjectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBindCustomerCommunicationsProjectMutationOptions(options));
+    }
+
+export const getGetCustomerCommunicationsUrl = (slug: string,
+    projectId: number,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications/${projectId}`
+}
+
+export const getCustomerCommunications = async (slug: string,
+    projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<CommsView> => {
+
+  return customFetch<CommsView>(getGetCustomerCommunicationsUrl(slug,projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerCommunicationsQueryKey = (slug: string,
+    projectId: number,) => {
+    return [
+    `/api/white-label-customers/${slug}/communications/${projectId}`
+    ] as const;
+    }
+
+
+export const getGetCustomerCommunicationsQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerCommunications>>, TError = ErrorType<void>>(slug: string,
+    projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerCommunicationsQueryKey(slug,projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerCommunications>>> = ({ signal }) => getCustomerCommunications(slug,projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined && projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunications>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerCommunicationsQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerCommunications>>>
+export type GetCustomerCommunicationsQueryError = ErrorType<void>
+
+
+
+export function useGetCustomerCommunications<TData = Awaited<ReturnType<typeof getCustomerCommunications>>, TError = ErrorType<void>>(
+ slug: string,
+    projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerCommunications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerCommunicationsQueryOptions(slug,projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getActCustomerCommunicationsUrl = (slug: string,
+    projectId: number,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/communications/${projectId}`
+}
+
+export const actCustomerCommunications = async (slug: string,
+    projectId: number,
+    commsAction: CommsAction, options?: Parameters<typeof customFetch>[1]): Promise<CommsView> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CommsView>(getActCustomerCommunicationsUrl(slug,projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(commsAction)
+  }
+);}
+
+
+
+
+
+export const getActCustomerCommunicationsMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actCustomerCommunications>>, TError,ActCustomerCommunicationsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof actCustomerCommunications>>, TError,ActCustomerCommunicationsMutationVariables, TContext> => {
+
+const mutationKey = ['actCustomerCommunications'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof actCustomerCommunications>>, ActCustomerCommunicationsMutationVariables> = (props) => {
+          const {slug,projectId,data} = props ?? {};
+
+          return  actCustomerCommunications(slug,projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ActCustomerCommunicationsMutationResult = NonNullable<Awaited<ReturnType<typeof actCustomerCommunications>>>
+    export type ActCustomerCommunicationsMutationBody = BodyType<CommsAction>
+    export type ActCustomerCommunicationsMutationError = ErrorType<void>
+    export type ActCustomerCommunicationsMutationVariables = {slug: string;projectId: number;data: BodyType<CommsAction>}
+
+    export const useActCustomerCommunications = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof actCustomerCommunications>>, TError,ActCustomerCommunicationsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof actCustomerCommunications>>,
+        TError,
+        ActCustomerCommunicationsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getActCustomerCommunicationsMutationOptions(options));
+    }
+
 export const getGetPlatformSecureCommsEnrollmentsUrl = () => {
 
 
@@ -8742,6 +12245,164 @@ export function useGetNetworkNucleusEvidence<TData = Awaited<ReturnType<typeof g
 
 
 
+
+export const getApproveNetworkJacobHandoffUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/${id}/jacob`
+}
+
+/**
+ * @summary Approve bounded retained network metadata for one local Jacob recipient
+ */
+export const approveNetworkJacobHandoff = async (id: string,
+    networkJacobApproval: NetworkJacobApproval, options?: Parameters<typeof customFetch>[1]): Promise<NetworkJacobHandoff> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<NetworkJacobHandoff>(getApproveNetworkJacobHandoffUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(networkJacobApproval)
+  }
+);}
+
+
+
+
+
+export const getApproveNetworkJacobHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, TError,ApproveNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, TError,ApproveNetworkJacobHandoffMutationVariables, TContext> => {
+
+const mutationKey = ['approveNetworkJacobHandoff'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, ApproveNetworkJacobHandoffMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  approveNetworkJacobHandoff(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveNetworkJacobHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>>
+    export type ApproveNetworkJacobHandoffMutationBody = BodyType<NetworkJacobApproval>
+    export type ApproveNetworkJacobHandoffMutationError = ErrorType<void>
+    export type ApproveNetworkJacobHandoffMutationVariables = {id: string;data: BodyType<NetworkJacobApproval>}
+
+    /**
+ * @summary Approve bounded retained network metadata for one local Jacob recipient
+ */
+export const useApproveNetworkJacobHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveNetworkJacobHandoff>>, TError,ApproveNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveNetworkJacobHandoff>>,
+        TError,
+        ApproveNetworkJacobHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveNetworkJacobHandoffMutationOptions(options));
+    }
+
+export const getRevokeNetworkJacobHandoffUrl = (id: string,) => {
+
+
+
+
+  return `/api/platform/network-nucleus/jacob/${id}/revoke`
+}
+
+/**
+ * @summary Withdraw network-report recipient consent in the current workspace
+ */
+export const revokeNetworkJacobHandoff = async (id: string,
+    networkJacobRevocation: NetworkJacobRevocation, options?: Parameters<typeof customFetch>[1]): Promise<RevokeNetworkJacobHandoff200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RevokeNetworkJacobHandoff200>(getRevokeNetworkJacobHandoffUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(networkJacobRevocation)
+  }
+);}
+
+
+
+
+
+export const getRevokeNetworkJacobHandoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, TError,RevokeNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, TError,RevokeNetworkJacobHandoffMutationVariables, TContext> => {
+
+const mutationKey = ['revokeNetworkJacobHandoff'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, RevokeNetworkJacobHandoffMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  revokeNetworkJacobHandoff(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeNetworkJacobHandoffMutationResult = NonNullable<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>>
+    export type RevokeNetworkJacobHandoffMutationBody = BodyType<NetworkJacobRevocation>
+    export type RevokeNetworkJacobHandoffMutationError = ErrorType<void>
+    export type RevokeNetworkJacobHandoffMutationVariables = {id: string;data: BodyType<NetworkJacobRevocation>}
+
+    /**
+ * @summary Withdraw network-report recipient consent in the current workspace
+ */
+export const useRevokeNetworkJacobHandoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>, TError,RevokeNetworkJacobHandoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeNetworkJacobHandoff>>,
+        TError,
+        RevokeNetworkJacobHandoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeNetworkJacobHandoffMutationOptions(options));
+    }
 
 export const getDownloadNetworkNucleusPayloadUrl = (id: string,) => {
 
@@ -15274,6 +18935,90 @@ export function useGetCrmAuditVerification<TData = Awaited<ReturnType<typeof get
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCrmAuditVerificationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJacobReleaseUrl = (params?: GetJacobReleaseParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jacob-release?${stringifiedParams}` : `/api/jacob-release`
+}
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+export const getJacobRelease = async (params?: GetJacobReleaseParams, options?: Parameters<typeof customFetch>[1]): Promise<GetJacobRelease200> => {
+
+  return customFetch<GetJacobRelease200>(getGetJacobReleaseUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJacobReleaseQueryKey = (params?: GetJacobReleaseParams,) => {
+    return [
+    `/api/jacob-release`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetJacobReleaseQueryOptions = <TData = Awaited<ReturnType<typeof getJacobRelease>>, TError = ErrorType<unknown>>(params?: GetJacobReleaseParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJacobReleaseQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJacobRelease>>> = ({ signal }) => getJacobRelease(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJacobReleaseQueryResult = NonNullable<Awaited<ReturnType<typeof getJacobRelease>>>
+export type GetJacobReleaseQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+
+export function useGetJacobRelease<TData = Awaited<ReturnType<typeof getJacobRelease>>, TError = ErrorType<unknown>>(
+ params?: GetJacobReleaseParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJacobReleaseQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -23563,6 +27308,91 @@ export const useCheckOTComplyReadObservation = <TError = ErrorType<void>,
       > => {
       return useMutation(getCheckOTComplyReadObservationMutationOptions(options));
     }
+
+export const getListGuardianGovernorAttentionUrl = (params?: ListGuardianGovernorAttentionParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/guardian-governor/attention?${stringifiedParams}` : `/api/guardian-governor/attention`
+}
+
+/**
+ * Metadata only, not approval authority. Access and approver role are resolved on every request. Review the exact project proposal before deciding. Cursor is an exclusive proposal row ID, not a grant of access.
+ * @summary Page through active approval requests in currently accessible projects
+ */
+export const listGuardianGovernorAttention = async (params?: ListGuardianGovernorAttentionParams, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorAttentionPage> => {
+
+  return customFetch<GuardianGovernorAttentionPage>(getListGuardianGovernorAttentionUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGuardianGovernorAttentionQueryKey = (params?: ListGuardianGovernorAttentionParams,) => {
+    return [
+    `/api/guardian-governor/attention`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListGuardianGovernorAttentionQueryOptions = <TData = Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError = ErrorType<void>>(params?: ListGuardianGovernorAttentionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGuardianGovernorAttentionQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGuardianGovernorAttention>>> = ({ signal }) => listGuardianGovernorAttention(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGuardianGovernorAttentionQueryResult = NonNullable<Awaited<ReturnType<typeof listGuardianGovernorAttention>>>
+export type ListGuardianGovernorAttentionQueryError = ErrorType<void>
+
+
+/**
+ * @summary Page through active approval requests in currently accessible projects
+ */
+
+export function useListGuardianGovernorAttention<TData = Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError = ErrorType<void>>(
+ params?: ListGuardianGovernorAttentionParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorAttention>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGuardianGovernorAttentionQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListGuardianGovernorProposalsUrl = (params: ListGuardianGovernorProposalsParams,) => {
   const normalizedParams = new URLSearchParams();

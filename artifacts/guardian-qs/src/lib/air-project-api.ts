@@ -1,9 +1,10 @@
-import { apiHeaders, getApiBase, getStoredToken } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
+import { ICAM_XLSX_LIMIT } from "./icam-workbook";
 
 import type { AirUploadList, AirUploadRecord } from "@workspace/api-client-react";
 export type { AirUploadList, AirUploadRecord };
 export type AirStorageMode = AirUploadRecord["storageMode"];
-export const AIR_XLSX_MAX = 12_000_000;
+export const AIR_XLSX_MAX = ICAM_XLSX_LIMIT;
 export const AIR_PAGE = 50;
 
 const root = (projectId: number) => `${getApiBase()}/api/projects/${projectId}/air-monitoring/uploads`;
@@ -41,16 +42,10 @@ function isLocalApiUrl(url: string) {
 
 export async function saveAirDraft(projectId: number, file: File, sha256: string, draftJson: string): Promise<AirUploadRecord> {
   if (draftJson.length > 500_000) throw new Error("Calculation snapshot exceeds the 500,000 character limit. Narrow the report dates.");
-  const token = getStoredToken();
-  if (!token) throw new Error("An authenticated project session is required. Nothing saved.");
-  const sameSession = () => {
-    if (getStoredToken() !== token) throw new Error("Project session changed during upload. Save is unconfirmed; no further upload step was sent.");
-  };
   const reserve = await json<{ id: string; uploadUrl: string; storageMode: AirStorageMode }>(
     await fetch(root(projectId), { method: "POST", credentials: "include", headers: apiHeaders(), body: JSON.stringify({ filename: file.name, bytes: file.size, sha256 }) }),
     "Reserving upload",
   );
-  sameSession();
   const local = isLocalApiUrl(reserve.uploadUrl);
   const target = local && reserve.uploadUrl.startsWith("/api") ? `${getApiBase()}${reserve.uploadUrl}` : reserve.uploadUrl;
   const put = await fetch(target, {
@@ -58,14 +53,11 @@ export async function saveAirDraft(projectId: number, file: File, sha256: string
     headers: local ? authHeaders({ "Content-Type": "application/octet-stream" }) : { "Content-Type": "application/octet-stream" },
     ...(local ? { credentials: "include" as const } : { credentials: "omit" as const }),
   });
-  sameSession();
   if (!put.ok) await failure(put, "Uploading original bytes");
-  const saved = await json<AirUploadRecord>(
+  return json<AirUploadRecord>(
     await fetch(`${root(projectId)}/${encodeURIComponent(reserve.id)}/complete`, { method: "POST", credentials: "include", headers: apiHeaders(), body: JSON.stringify({ draftJson }) }),
     "Completing saved draft",
   );
-  sameSession();
-  return saved;
 }
 
 /** Reads back retained bytes and refuses them unless they re-hash to the recorded SHA-256. */
@@ -73,7 +65,7 @@ export async function readVerifiedOriginal(projectId: number, rec: AirUploadReco
   const r = await fetch(`${root(projectId)}/${encodeURIComponent(rec.id)}/bytes`, { headers: authHeaders(), credentials: "include" });
   if (!r.ok) await failure(r, "Reading original workbook");
   const bytes = await r.arrayBuffer();
-  if (bytes.byteLength > AIR_XLSX_MAX) throw new Error(`Retained file exceeds the 12 MB limit (${bytes.byteLength.toLocaleString()} bytes). Not opened.`);
+  if (bytes.byteLength > AIR_XLSX_MAX) throw new Error(`Retained file exceeds the 50 MB limit (${bytes.byteLength.toLocaleString()} bytes). Not opened.`);
   if (bytes.byteLength !== rec.bytes) throw new Error(`Byte length mismatch: read ${bytes.byteLength.toLocaleString()}, record says ${rec.bytes.toLocaleString()}. Not opened.`);
   const hash = await sha256Hex(bytes);
   if (hash !== rec.sha256) throw new Error(`Integrity check failed: retained bytes hash to ${hash.slice(0, 12)}…, record says ${rec.sha256.slice(0, 12)}…. Not opened.`);

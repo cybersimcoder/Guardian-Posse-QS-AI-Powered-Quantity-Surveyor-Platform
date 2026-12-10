@@ -30,6 +30,9 @@ const path = require("path");
 const fs = require("fs");
 const { spawn, execFile } = require("child_process");
 const { createOwnerWindowLoader } = require("./owner-window.cjs");
+const { sameOrigin, trustedFileEvent } = require("./desktop-origin.cjs");
+const { openNativeAgent } = require("./native-agent.cjs");
+const { prepareRuntimeHome } = require("./runtime-home.cjs");
 
 // ---------------------------------------------------------------------------
 // Platform helpers
@@ -52,18 +55,19 @@ const IS_PACKAGED = app.isPackaged;
  * extraResources/app directory.  In development (electron . from this dir)
  * the repo root is three directories up.
  */
-const REPO_ROOT = IS_PACKAGED
+const BUNDLED_ROOT = IS_PACKAGED
   ? path.join(process.resourcesPath, "app")
   : path.resolve(__dirname, "../../..");
+let REPO_ROOT = BUNDLED_ROOT;
 
-const ENV_FILE = path.join(REPO_ROOT, ".env.offline");
+let ENV_FILE = path.join(REPO_ROOT, ".env.offline");
 
 // Platform-specific installer and start scripts
-const INSTALL_SCRIPT = IS_WIN
+let INSTALL_SCRIPT = IS_WIN
   ? path.join(REPO_ROOT, "scripts", "offline", "install-windows.ps1")
   : path.join(REPO_ROOT, "scripts", "offline", "install.sh");
 
-const START_SCRIPT = IS_WIN
+let START_SCRIPT = IS_WIN
   ? path.join(REPO_ROOT, "scripts", "offline", "start-windows.ps1")
   : path.join(REPO_ROOT, "scripts", "offline", "start.sh");
 
@@ -71,10 +75,8 @@ const ASSETS_DIR = path.join(__dirname, "assets");
 
 // On Windows prefer the .ico for the tray; fall back to .png.
 const ICON_PATH = IS_WIN
-  ? (fs.existsSync(path.join(ASSETS_DIR, "icon.ico"))
-      ? path.join(ASSETS_DIR, "icon.ico")
-      : path.join(ASSETS_DIR, "icon.png"))
-  : path.join(ASSETS_DIR, "icon.png");
+  ? path.join(ASSETS_DIR, "jacob.ico")
+  : path.join(ASSETS_DIR, "jacob-1024.png");
 
 // Ports used by the two services (must match .env.offline / start scripts)
 const API_PORT = 8080;
@@ -91,7 +93,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     dialog.showErrorBox(
       "Already Running",
-      "Guardian Posse is already running. Check the system-tray icon."
+      "Jacob is already running. Check the system-tray icon."
     );
     app.exit(0);
   });
@@ -112,6 +114,18 @@ let pullProc = null;            // running `ollama pull` child process (non-null
 let pullCancelled = false;      // true when the user requested a cancel on pullProc
 let serverProc = null;          // the start script child process
 let appReady = false;
+let nativeAgentOpening = false;
+
+async function openBundledSkills() {
+  if (nativeAgentOpening) return;
+  nativeAgentOpening = true;
+  updateTray();
+  try { await openNativeAgent({ root: BUNDLED_ROOT, packaged: IS_PACKAGED, resourcesPath: process.resourcesPath }); }
+  catch {
+    dialog.showErrorBox("Native skills unavailable",
+      "The bundled native agent could not be verified or opened. Keep your Hub configuration, keys and evidence. Use the Jacob v1.1 checks in the operator manual; do not reset or adopt another installation.");
+  } finally { nativeAgentOpening = false; updateTray(); }
+}
 
 // Reconnect state — reset each time a new mainWindow is created.
 const RECONNECT_DELAY_MS = 2000;
@@ -189,7 +203,7 @@ function buildTrayMenu() {
 
   const items = [
     {
-      label: "Open Guardian Posse",
+      label: "Open Jacob",
       click: () => focusOrOpenAppWindow(),
       enabled: appReady,
     },
@@ -206,6 +220,11 @@ function buildTrayMenu() {
     { type: "separator" },
   ];
 
+  items.push({
+    label: "Open native agent skills…",
+    enabled: !nativeAgentOpening,
+    click: () => { void openBundledSkills(); },
+  });
   items.push({
     label: "Check for signed update…",
     click: () => openApprovedReleasePage(),
@@ -268,10 +287,9 @@ function openAppWindow() {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    title: "Guardian Posse",
+    title: "Jacob · Guardian Posse",
     icon: ICON_PATH,
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       // The app is a trusted local server — allow mixed content from localhost.
@@ -279,7 +297,7 @@ function openAppWindow() {
     },
   });
 
-  const loadOwnerWindow = createOwnerWindowLoader({ repoRoot: REPO_ROOT, appURL: APP_URL });
+  const loadOwnerWindow = createOwnerWindowLoader({ repoRoot: REPO_ROOT, appURL: APP_URL, entryPath: "jacob" });
   loadOwnerWindow(mainWindow);
 
   // ------------------------------------------------------------------
@@ -327,7 +345,7 @@ function openAppWindow() {
     (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
       // Only act on main-frame failures for the local APP_URL.
       if (!isMainFrame) return;
-      if (!validatedURL.startsWith(APP_URL)) return;
+      if (!sameOrigin(validatedURL, APP_URL)) return;
 
       if (INTENTIONAL_IGNORE_CODES.has(errorCode)) {
         // Expected in-app navigation event — no server health implication.
@@ -408,7 +426,7 @@ function openAppWindow() {
 
   // Reset the counter when the app loads successfully.
   mainWindow.webContents.on("did-navigate", (_event, url) => {
-    if (url.startsWith(APP_URL)) {
+    if (sameOrigin(url, APP_URL)) {
       reconnectAttempts = 0;
       transientReloadPending = false;
       if (reconnectTimer) {
@@ -425,20 +443,20 @@ function openAppWindow() {
   // Intercept any navigation away from the local origin and open it in the
   // system browser instead of navigating the embedded window.
   mainWindow.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith(APP_URL)) {
+    if (!sameOrigin(url, APP_URL)) {
       event.preventDefault();
-      shell.openExternal(url);
+      if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url);
     }
   });
 
   // Intercept target="_blank" links (new-window requests) and open them in
   // the system browser rather than spawning a second Electron window.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(APP_URL)) {
+    if (sameOrigin(url, APP_URL)) {
       // Internal link that wants a new tab — load it in the same window.
       mainWindow.loadURL(url);
     } else {
-      shell.openExternal(url);
+      if (/^(https?:|mailto:)/i.test(url)) shell.openExternal(url);
     }
     return { action: "deny" };
   });
@@ -498,7 +516,7 @@ function openSetupWindow() {
     width: 620,
     height: 460,
     resizable: false,
-    title: "Guardian Posse — First-Run Setup",
+    title: "Jacob — First-Run Setup",
     icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -567,7 +585,7 @@ function openModelSwitcherWindow() {
     minWidth: 480,
     minHeight: 480,
     resizable: true,
-    title: "Guardian Posse — Change Local Model",
+    title: "Jacob — Change Local Model",
     icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -801,7 +819,7 @@ function startServers() {
       const captured = stderrChunks.join("").trim();
       const detail = captured
         ? captured
-        : `Guardian Posse did not respond on ${APP_URL} within 90 seconds.\n\nCheck that Ollama and PostgreSQL are running.`;
+        : `Jacob did not respond on ${APP_URL} within 90 seconds.\n\nCheck that Ollama and PostgreSQL are running.`;
       dialog.showErrorBox("App did not start", detail);
     }
   });
@@ -878,7 +896,8 @@ function openApprovedReleasePage() {
 // ---------------------------------------------------------------------------
 // IPC: renderer → main
 // ---------------------------------------------------------------------------
-ipcMain.on("installer-cancel", () => {
+ipcMain.on("installer-cancel", (event) => {
+  if (!trustedFileEvent(event, setupWindow, path.join(__dirname, "setup.html"))) return;
   stopInstaller();
   stopServers();
   app.quit();
@@ -886,11 +905,13 @@ ipcMain.on("installer-cancel", () => {
 
 // ── Model-switcher IPC ──────────────────────────────────────────────────────
 
-ipcMain.handle("model-switcher-get-current", () => {
+ipcMain.handle("model-switcher-get-current", (event) => {
+  if (!trustedFileEvent(event, modelSwitcherWindow, path.join(__dirname, "model-switcher.html"))) throw Error("Settings window required");
   return { model: getCurrentModelFromEnv() };
 });
 
 ipcMain.on("model-switcher-pull", (_event, model) => {
+  if (!trustedFileEvent(_event, modelSwitcherWindow, path.join(__dirname, "model-switcher.html"))) return;
   if (managedExternally) {
     dialog.showErrorBox("Supervised Hub settings", "Change models through the local Hub's approved operator workflow, not the Electron-owned installer.");
     return;
@@ -959,7 +980,8 @@ ipcMain.on("model-switcher-pull", (_event, model) => {
   });
 });
 
-ipcMain.on("model-switcher-cancel", () => {
+ipcMain.on("model-switcher-cancel", (event) => {
+  if (!trustedFileEvent(event, modelSwitcherWindow, path.join(__dirname, "model-switcher.html"))) return;
   if (pullProc) {
     pullCancelled = true;
     killProc(pullProc, "SIGTERM");
@@ -994,7 +1016,7 @@ function setApplicationMenu() {
         { role: "unhide" },
         { type: "separator" },
         {
-          label: "Quit Guardian Posse",
+          label: "Quit Jacob",
           accelerator: "CmdOrCtrl+Q",
           click() {
             stopServers();
@@ -1024,6 +1046,10 @@ function setApplicationMenu() {
     {
       label: "Settings",
       submenu: [
+        {
+          label: "Open native agent skills…",
+          click() { void openBundledSkills(); },
+        },
         {
           label: "Change Local Model…",
           enabled: !managedExternally,
@@ -1089,7 +1115,7 @@ function setApplicationMenu() {
         { type: "separator" },
         { role: "front" },
         {
-          label: "Open Guardian Posse",
+          label: "Open Jacob",
           accelerator: "CmdOrCtrl+1",
           click() {
             if (appReady) focusOrOpenAppWindow();
@@ -1105,7 +1131,7 @@ function setApplicationMenu() {
 // ---------------------------------------------------------------------------
 // App lifecycle
 // ---------------------------------------------------------------------------
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   const supervised = IS_MAC ? inspectManagedHub() : { mode: "unmanaged" };
   managedExternally = supervised.mode !== "unmanaged";
   if (supervised.mode === "managed") APP_URL = supervised.url;
@@ -1116,7 +1142,7 @@ app.whenReady().then(() => {
   // System tray
   const icon = nativeImage.createFromPath(ICON_PATH);
   tray = new Tray(IS_WIN ? icon : icon.resize({ width: 16, height: 16 }));
-  tray.setToolTip("Guardian Posse");
+  tray.setToolTip("Jacob · Guardian Posse");
   tray.setContextMenu(buildTrayMenu());
   tray.on("click", () => {
     if (appReady) focusOrOpenAppWindow();
@@ -1131,10 +1157,32 @@ app.whenReady().then(() => {
     managedExternally = true;
     APP_URL = supervised.url;
     startServers();
-  } else if (firstRunNeeded()) {
-    runInstaller();
   } else {
-    startServers();
+    if (IS_PACKAGED) {
+      try {
+        REPO_ROOT = await prepareRuntimeHome({
+          bundledRoot: BUNDLED_ROOT, userData: app.getPath("userData"),
+          identity: require("./package.json").jacobRuntimeInputPin,
+          confirm: async () => {
+            const choice = await dialog.showMessageBox({
+              type: "question", title: "Prepare this computer for Jacob",
+              message: "Prepare a separate local runtime for this desktop profile?",
+              detail: "This copies packaged code into your private application-data folder, then runs the existing setup. Setup can provision PostgreSQL, local model tools and network dependencies. It does not migrate existing Hub data or credentials. Windows supervisor discovery is not yet qualified. If you already have a Hub that was not detected, cancel and review the operator manual first.",
+              buttons: ["Cancel", "Prepare local runtime"], defaultId: 0, cancelId: 0,
+            });
+            return choice.response === 1;
+          },
+        });
+        ENV_FILE = path.join(REPO_ROOT, ".env.offline");
+        INSTALL_SCRIPT = path.join(REPO_ROOT, "scripts/offline", IS_WIN ? "install-windows.ps1" : "install.sh");
+        START_SCRIPT = path.join(REPO_ROOT, "scripts/offline", IS_WIN ? "start-windows.ps1" : "start.sh");
+      } catch {
+        dialog.showErrorBox("Local setup not started", "The private runtime was not prepared or belongs to another candidate. Existing code, configuration and evidence were not replaced. Review the v1.1 operator checks before retrying.");
+        return;
+      }
+    }
+    if (firstRunNeeded()) runInstaller();
+    else startServers();
   }
 });
 
@@ -1156,8 +1204,8 @@ app.on("second-instance", () => {
   } else {
     dialog.showMessageBox({
       type: "info",
-      title: "Guardian Posse",
-      message: "Guardian Posse is already running.",
+      title: "Jacob",
+      message: "Jacob is already running.",
       detail: "Check the system-tray icon to open the app or quit.",
       buttons: ["OK"],
     });

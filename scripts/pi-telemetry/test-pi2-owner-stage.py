@@ -223,7 +223,7 @@ class StageTests(unittest.TestCase):
             os.close(slave)
 
     def test_enrollment_uses_exact_https_endpoint_no_proxy_or_redirect(self):
-        record = {"nodeId": "pi2-pentesting-owner-" + "1" * 12}
+        record = {"nodeId": "pi2-pentesting-owner-" + "1" * 12, "apiBaseUrl": stage.API}
         record["keyId"] = record["nodeId"] + "-ed25519"
         payload = {"key": {**record, "algorithm": "Ed25519", "status": "active"}}
         class Response(io.BytesIO):
@@ -239,7 +239,7 @@ class StageTests(unittest.TestCase):
         self.assertIsInstance(handlers[1], stage.NoRedirect)
         self.assertIsNone(handlers[1].redirect_request(None))
         request = factory.return_value.open.call_args.args[0]
-        self.assertEqual(request.full_url, "https://kojie.works/api/telemetry/pi2/enroll")
+        self.assertEqual(request.full_url, "https://guardianposse.com/api/telemetry/pi2/enroll")
         self.assertEqual(request.get_method(), "POST")
         self.assertNotIn(TICKET, request.full_url)
         self.assertNotIn(TICKET, request.data.decode())
@@ -257,6 +257,40 @@ class StageTests(unittest.TestCase):
             factory.return_value.open.return_value = response
             with self.assertRaises(ValueError):
                 stage.enroll(record, IDENTITY, TICKET)
+
+    def test_new_stage_pins_primary_cloud_destination(self):
+        self.environment()
+        report = stage.execute(stage_requested=True)
+        directory = Path(report["stageDirectory"])
+        self.assertEqual(json.loads((directory / "stage.json").read_text())["apiBaseUrl"], stage.API)
+        self.assertEqual(json.loads((directory / "agent.json").read_text())["apiBaseUrl"], stage.API)
+
+    def test_old_stage_timeout_resume_preserves_legacy_origin_and_identity(self):
+        self.environment()
+        self.enroll.side_effect = TimeoutError()
+        report = stage.execute(stage_requested=True)
+        directory = Path(report["stageDirectory"])
+        record = json.loads((directory / "stage.json").read_text())
+        record.pop("apiBaseUrl")
+        (directory / "stage.json").write_text(json.dumps(record))
+        config = json.loads((directory / "agent.json").read_text())
+        config["apiBaseUrl"] = stage.LEGACY_API
+        (directory / "agent.json").write_text(json.dumps(config))
+        self.enroll.side_effect = None
+        result = stage.execute(resume=True)
+        self.assertEqual(result["status"], "ENROLLED_AWAITING_READBACK")
+        self.assertEqual(json.loads((directory / "agent.json").read_text())["apiBaseUrl"], stage.LEGACY_API)
+        self.assertEqual(self.enroll.call_args.args[0]["apiBaseUrl"], stage.LEGACY_API)
+        self.assertFalse(self.identity.call_args.args[1])
+
+    def test_staged_origin_cannot_be_silently_changed_or_used_as_an_arbitrary_upstream(self):
+        for record, config in [
+            ({"apiBaseUrl": stage.API}, {"apiBaseUrl": stage.LEGACY_API}),
+            ({}, {"apiBaseUrl": "https://untrusted.example"}),
+            ({"apiBaseUrl": stage.API + "/api-server"}, None),
+        ]:
+            with self.assertRaises(ValueError):
+                stage.stage_api(record, config)
 
     def test_real_node_generates_ed25519_fixture_without_outputting_private_key(self):
         node = shutil.which("node")

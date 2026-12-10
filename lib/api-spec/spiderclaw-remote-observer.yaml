@@ -1,0 +1,123 @@
+paths:
+  challenge:
+    post:
+      operationId: createSpiderclawRemoteChallenge
+      summary: Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemoteObserverIntent' }
+      responses:
+        '201':
+          description: Single-use challenge valid for two minutes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemoteObserverChallenge' }
+        '400': { description: Invalid intent }
+        '403': { description: Signed-in Hub owner and exact HTTPS origin required }
+        '503': { description: Remote observation not enabled or persistence unavailable }
+  redeem:
+    post:
+      operationId: redeemSpiderclawRemoteChallenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RemoteObserverProof' }
+      responses:
+        '201':
+          description: Independent reader credential; never a session or command credential
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemoteObserverCredential' }
+        '400': { description: Invalid proof }
+        '403': { description: "Wrong owner, expired or consumed challenge, or wrong proof" }
+        '503': { description: Remote observation unavailable }
+  reader:
+    get:
+      operationId: getSpiderclawRemoteObservation
+      security: [{ HubObservationReader: [] }]
+      responses:
+        '200':
+          description: Unsigned sanitized Hub snapshot, without collection or customer content
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RemoteObserverSnapshot' }
+        '401': { description: "Missing, revoked, expired or wrong-destination reader" }
+        '403': { description: "Cookie, origin or destination rejected" }
+        '503': { description: Remote observation unavailable }
+    delete:
+      operationId: revokeSpiderclawRemoteReader
+      security: [{ HubObservationReader: [] }]
+      responses:
+        '204': { description: Reader revoked; retained history unchanged }
+        '401': { description: Reader rejected }
+        '403': { description: "Cookie, origin or destination rejected" }
+        '503': { description: Remote observation unavailable }
+  ownerReaders:
+    delete:
+      operationId: revokeSpiderclawRemoteOwnerReaders
+      responses:
+        '204': { description: Signed-in owner revoked all remote readers and pending challenges at this destination }
+        '403': { description: Signed-in Hub owner and exact HTTPS origin required }
+        '503': { description: Remote observation unavailable }
+components:
+  schemas:
+    RemoteObserverIntent:
+      type: object
+      additionalProperties: false
+      required: [proofSha256, consent]
+      properties:
+        proofSha256: { type: string, pattern: '^[a-f0-9]{64}$' }
+        consent: { type: string, enum: [remote-sanitized-observation-only-v1] }
+    RemoteObserverChallenge:
+      type: object
+      required: [challenge, expiresAt, api, hubId]
+      properties:
+        challenge: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        expiresAt: { type: string, format: date-time }
+        api: { type: string }
+        hubId: { type: string }
+    RemoteObserverProof:
+      type: object
+      additionalProperties: false
+      required: [challenge, proof]
+      properties:
+        challenge: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        proof: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+    RemoteObserverCredential:
+      type: object
+      required: [credential, credentialType, expiresAt, api, hubId]
+      properties:
+        credential: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        credentialType: { type: string, enum: [remote-observation-reader-v1] }
+        expiresAt: { type: string, format: date-time }
+        api: { type: string }
+        hubId: { type: string }
+    RemoteObserverSnapshot:
+      type: object
+      required: [source, signedReceipt, deviceScope, api, hubId, maxAgeMs, observation]
+      properties:
+        source: { type: string, enum: [spiderclaw] }
+        signedReceipt: { type: boolean, enum: [false] }
+        deviceScope: { type: string, enum: [approved-remote-hub-only] }
+        api: { type: string }
+        hubId: { type: string }
+        maxAgeMs: { type: integer, enum: [60000] }
+        observation:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [checkedAt, status, signals]
+          properties:
+            checkedAt: { type: string, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$' }
+            status: { type: string, enum: [observed, failed, unknown, blocked] }
+            signals:
+              type: object
+              additionalProperties: false
+              required: [dns, connection, tls, health]
+              properties:
+                dns: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                connection: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                tls: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                health: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }

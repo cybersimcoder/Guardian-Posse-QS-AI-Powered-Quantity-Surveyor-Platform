@@ -46,7 +46,10 @@ export function inspectCmAttempts(bundle) {
     requireThat(["started", "terminal"].includes(a.stage)
       && row.eventType === `cm.attempt.${a.stage}`);
     if (a.stage === "started") {
-      requireThat(a.httpStatus === null && row.statusCode === 200 && a.outcome === "started"
+      // The reconciled writer preserves an unknown start status as null.
+      // Older canonical chains defaulted this database field to 200. Neither
+      // representation is a completed HTTP response or a business success.
+      requireThat(a.httpStatus === null && (row.statusCode === null || row.statusCode === 200) && a.outcome === "started"
         && a.projectScopeVerified === false && a.primaryActionId === null);
     } else {
       requireThat(Number.isInteger(a.httpStatus) && a.httpStatus >= 100 && a.httpStatus <= 599
@@ -54,7 +57,9 @@ export function inspectCmAttempts(bundle) {
       if (a.outcome === "denied") requireThat(a.httpStatus >= 400 && a.httpStatus < 500 && a.primaryActionId === null);
       if (a.outcome === "not_dispatched") requireThat(!(a.httpStatus >= 400 && a.httpStatus < 500) && a.primaryActionId === null);
       if (a.outcome === "committed") requireThat(a.httpStatus >= 200 && a.httpStatus < 300);
+      if (a.outcome === "rolled_back") requireThat(a.httpStatus >= 400);
       if (a.outcome === "prior_commit_observed") requireThat(a.httpStatus === 409);
+      if (a.primaryActionId !== null) requireThat(a.projectScopeVerified);
       if (["committed", "prior_commit_observed", "rolled_back"].includes(a.outcome))
         requireThat(a.projectScopeVerified && a.primaryActionId !== null);
     }

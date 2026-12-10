@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { sha256File } from "./lib/file-digest.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const manifestPath = path.join(root, "artifacts/api-server/src/data/sovereign-package-manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-// Cloud packages explicitly exclude native archives. This mode must never be
-// counted as the full native delivery check performed by the default command.
-const cloudOnly = process.argv.includes("--cloud-only");
 const integrityPath = path.resolve(root, manifest.sharedRuntimeDeliveryIntegrityPath);
 
 function sha256(file) {
@@ -37,13 +35,16 @@ function filesBelow(relativeDirectory) {
 
 // These delivery snapshots contain this inventory's own digest. Including them
 // would create a self-hash cycle; the outer publisher-signed archive binds them.
-const snapshots = new Set([
-  "artifacts/api-server/dist/data/sovereign-package-manifest.json",
-  "artifacts/api-server/dist/data/sovereign-package-shared-runtime-integrity.json",
-]);
-const apiFiles = filesBelow("artifacts/api-server/dist").filter(file => !snapshots.has(file));
+const distManifest = "artifacts/api-server/dist/data/sovereign-package-manifest.json";
+const distIntegrity = "artifacts/api-server/dist/data/sovereign-package-shared-runtime-integrity.json";
+const apiFiles = filesBelow("artifacts/api-server/dist").filter(file => file !== distManifest && file !== distIntegrity);
 const webFiles = filesBelow("artifacts/ai-governance-evidence/dist/public");
 const sdkFiles = filesBelow("lib/nucleus-sdk/dist").filter((file) => file.endsWith(".js"));
+for (const delivery of ["artifacts/api-server/dist", "artifacts/ai-governance-evidence/dist/public",
+  "lib/nucleus-sdk/dist"]) {
+  execFileSync("python3", [path.join(root, "scripts/release-content-gate.py"), path.join(root, delivery)],
+    { stdio: "inherit" });
+}
 
 if (!apiFiles.includes("artifacts/api-server/dist/index.mjs")) {
   throw new Error("The API bootstrap is missing; build @workspace/api-server first.");
@@ -80,7 +81,7 @@ const artifacts = [
   })),
 ].sort((a, b) => a.path.localeCompare(b.path));
 
-for (const component of cloudOnly ? [] : manifest.components) {
+for (const component of manifest.components) {
   for (const artifact of component.deliveryIntegrity.artifacts) {
     const absolute = path.resolve(root, artifact.path);
     if (!absolute.startsWith(`${root}${path.sep}`) || !fs.existsSync(absolute)) {
@@ -95,7 +96,6 @@ for (const component of cloudOnly ? [] : manifest.components) {
 
 const integrity = {
   integrityScope: "delivered-artifact",
-  ...(cloudOnly ? { deliveryScope: "cloud-shared-runtime-only", nativeArtifactsChecked: false } : {}),
   componentIds: [
     "verigate",
     "nucleus-codebooks",
@@ -110,6 +110,8 @@ const integrity = {
 
 const integrityBytes = `${JSON.stringify(integrity, null, 2)}\n`;
 const integrityHash = crypto.createHash("sha256").update(integrityBytes).digest("hex");
+const manifestBytes = `${JSON.stringify({ ...manifest, sharedRuntimeDeliveryIntegritySha256: integrityHash }, null, 2)}\n`;
+const snapshots = [[distManifest, manifestBytes], [distIntegrity, integrityBytes]];
 if (process.argv.includes("--check")) {
   if (!fs.existsSync(integrityPath) || fs.readFileSync(integrityPath, "utf8") !== integrityBytes) {
     throw new Error("Sovereign shared-runtime integrity inventory is stale; run pnpm sovereign:integrity.");
@@ -117,10 +119,22 @@ if (process.argv.includes("--check")) {
   if (manifest.sharedRuntimeDeliveryIntegritySha256 !== integrityHash) {
     throw new Error("Sovereign manifest trust root is stale; run pnpm sovereign:integrity.");
   }
+  for (const [file, bytes] of snapshots) {
+    const absolute = path.join(root, file);
+    if (!fs.existsSync(absolute) || fs.readFileSync(absolute, "utf8") !== bytes) {
+      throw new Error(`Compiled Sovereign delivery snapshot is stale: ${file}; run pnpm sovereign:integrity.`);
+    }
+  }
   console.log(`Verified ${artifacts.length} delivered files and the manifest trust root.`);
 } else {
   fs.writeFileSync(integrityPath, integrityBytes);
-  manifest.sharedRuntimeDeliveryIntegritySha256 = integrityHash;
-  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  fs.writeFileSync(manifestPath, manifestBytes);
+  // The API build copies these before the final inventory can be calculated.
+  // Refresh both copies so the compiled API can run without the source tree.
+  for (const [file, bytes] of snapshots) {
+    const absolute = path.join(root, file);
+    fs.mkdirSync(path.dirname(absolute), { recursive: true });
+    fs.writeFileSync(absolute, bytes);
+  }
   console.log(`Recorded ${artifacts.length} delivered files and updated the manifest trust root.`);
 }

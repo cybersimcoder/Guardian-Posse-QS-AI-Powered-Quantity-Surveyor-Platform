@@ -51,3 +51,23 @@ expects the source-admission guard to reject one.
 **How to apply:** Assert both spellings exist in the committed Git tree before
 asserting rejection. Retain collision rejection on every host; do not skip the
 test or weaken the source guard on macOS.
+
+Keep compiler-socket test fixtures under a short disposable temporary parent,
+independently of where qualification reports and the private test HOME live.
+
+**Why:** A long workspace-local TMPDIR can make positive Mac build fixtures
+correctly hit the socket-path refusal before reaching the behavior being tested.
+This is a fixture prerequisite, not justification to relax the runtime guard.
+
+**How to apply:** Scope a short TMPDIR to those synthetic tests only. Retain
+their reports separately and preserve tests that deliberately reject long paths.
+
+Set private fixture directory and file modes explicitly after recursive copies.
+
+**Why:** On the workspace test filesystem, copying a private directory with
+`fs.cpSync` produced a destination with mode 0755. The read-only recovery guard
+correctly refused that positive fixture before reaching checksum assertions.
+
+**How to apply:** Establish the fixture's intended private modes after copying,
+and keep separate negative permission tests. Do not weaken the native guard or
+change real retained-backup permissions to accommodate copied test fixtures.

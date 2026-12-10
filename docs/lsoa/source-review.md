@@ -3,7 +3,8 @@
 ## What this review does
 
 The [manifest](source-review-manifest.json) inventories **12 specific candidates**:
-eight repository snapshots with proposed literal excerpts and SHA-256 pins, and
+seven available repository snapshots, one retired historical snapshot with its
+original proposed excerpt and SHA-256 pin retained as metadata, and
 four publisher locators without retained bytes. No new source is selected for
 runtime use. Pending, blocked and locator-only entries are **not approved**.
 The manifest lives outside the bundled `regulations/` directory and is not
@@ -20,8 +21,11 @@ extraction. It does not change this inventory's candidates or active-pack pins.
 
 ## Exact active-pack gaps
 
-The baseline is `2026.2.1`: 12 unchanged excerpts, nine publisher-linked summaries and three
-GP document-bound excerpts. All 12 have source hashes; only the three GP entries
+The baseline is `2026.2.1`: 12 excerpts, nine publisher-linked summaries and three
+GP document-bound excerpts. This patch refreshes the Sovereign Package runbook's
+document fingerprint after reviewing its collector-installation guidance changes;
+the retained literal excerpt and selected sources are unchanged. No new candidate
+is admitted and no owner approval is inferred. All 12 have source hashes; only the three GP entries
 have retained document paths/hashes. A summary's integrity hash does not verify
 the publisher's full text or current authority.
 
@@ -40,6 +44,7 @@ candidates, not a complete replacement corpus. Other gaps remain unfilled.
 ## Reading the manifest
 
 - `documentSha256` hashes exact repository bytes, not normalized text.
+  For the retired source it is the historical pin, not a fresh byte verification.
 - `proposedExcerpt` is a literal excerpt after removing Markdown emphasis/code/
   quote markers and collapsing whitespace; it is not automatically admitted.
 - `versionOrStatus` distinguishes dated publications, undated repository snapshots,
@@ -52,6 +57,32 @@ candidates, not a complete replacement corpus. Other gaps remain unfilled.
   inventory, patent filing, telemetry or customer project data is selected.
   Application source code and generated research summaries are not normative
   regulatory references.
+
+## Historical source retirement
+
+The authorized owner explicitly selected **“Approve historical tombstone”** in
+the disposition review for `gp-codec-historical-conflict`. That decision authorizes
+inventory retirement only, not the document's claims, distribution rights,
+runtime admission or installer-reference reapproval. This repository record
+summarizes that conversation; it is not a signed or independently authenticated
+owner attestation.
+
+The document at `docs/nucleus-codec-position.md` is absent from workspace HEAD.
+It was not removed by the Jacob QA reconciliation. Do not restore its conflicting
+historical contents to fix inventory verification. Its original path, hash,
+citation, proposed excerpt, provenance, limitations and `BLOCKED_CONFLICT` status
+remain recorded. The excerpt is historical metadata, not currently verified text
+or current capability evidence. `ownerReview` remains null because no
+**source-admission** approval was granted.
+
+`sourceDisposition: RETIRED_SOURCE_TOMBSTONE` and the separate `retirementReview`
+make the unavailable bytes explicit. The tests permit this exception only for
+this exact candidate and its pinned historical metadata. All other local paths
+remain mandatory, byte-hashed snapshots, including non-admitted candidates.
+Missing or changed active sources, arbitrary retirement labels, changed
+historical pins, and reintroduced retired contents fail verification. A new
+retirement requires a separate owner decision and deliberate inventory review;
+file-read failures must never automatically become tombstones.
 
 ## Explicit owner-selection record
 
@@ -102,6 +133,16 @@ node --test desktop/lsoa-agent/test/source-review-manifest.test.mjs \
 The inventory tests detect source drift, absent/fabricated excerpts, unexpected
 paths, false admissions and baseline-pack changes. They do not establish rights,
 publisher identity, current law, answer accuracy or hardware acceptance.
+
+After the owner-approved historical retirement, the complete desktop command
+`pnpm --filter @workspace/lsoa-agent test` passed its main-process build and
+reported **207 passed, 0 failed, 1 skipped** (208 tests). The remaining skip is
+the pre-existing opt-in test “Chromium drives the actual Jacob renderer through
+receive, expiry, disconnect and a late reply”, which requires
+`JACOB_CHROMIUM_TEST=1`. It was not enabled in this run; no Chromium or installed
+Electron/macOS acceptance is claimed. The regression checks cover missing
+active files, unauthorized retirement, altered historical pins and reappearing
+retired content. No source or pack hash was refreshed.
 
 After a separately approved integration, test selected-source retrieval,
 unmatched questions, CMMC Rev. 2/Rev. 3 distinctions, missing nuclear inputs,

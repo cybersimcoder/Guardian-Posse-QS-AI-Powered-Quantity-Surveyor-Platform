@@ -72,8 +72,11 @@ Kojie nuclear tools, Forward Plan Engine, Verified Legal AI, white-label
 Composer, the LSOA product page, BFS reference deck and AutoSpec source.
 Native Electron LSOA is checked separately from its website.
 
-The current `build:sovereign-release` covers the Nucleus SDK, governance evidence,
-Guardian QS and API plus integrity inventory. It does not build every product
+The current `build:sovereign-release` prepares shared declarations and the source
+SBOM, then builds the Nucleus SDK, governance evidence, Guardian QS, Grid and API
+before refreshing and checking the unsigned integrity inventory. It uses the
+Pi frontend base paths and fails if a required package selector matches nothing.
+It does not build every product
 frontend or the native Electron release. A successful core build is not full-suite
 acceptance. Each extra frontend needs its own base path, build, serving rule,
 dependency/auth configuration and actual workflow test. Keep existing

@@ -1,4 +1,4 @@
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
@@ -6,6 +6,7 @@ import jwt from "jsonwebtoken";
 
 const mocks = vi.hoisted(() => ({
   getClerkUser: vi.fn(),
+  authenticateBearer: vi.fn(),
 }));
 
 const previousSessionSecret = process.env.SESSION_SECRET;
@@ -14,7 +15,7 @@ process.env.SESSION_SECRET = testSessionSecret;
 
 vi.mock("@clerk/express", () => ({
   getAuth: (req: any) => req.clerkAuth ?? {},
-  clerkClient: { users: { getUser: mocks.getClerkUser } },
+  clerkClient: { users: { getUser: mocks.getClerkUser }, authenticateRequest: mocks.authenticateBearer },
 }));
 vi.mock("@workspace/db", () => ({
   db: {},
@@ -31,6 +32,11 @@ vi.mock("@workspace/admin-emails", () => ({ isAdminEmail: () => false }));
 
 const { default: authRouter } = await import("./auth.js");
 
+beforeEach(() => {
+  mocks.authenticateBearer.mockResolvedValue({
+    toAuth: () => ({ userId: "user_canonical", sessionId: "sess_fixture" }),
+  });
+});
 afterEach(() => {
   vi.clearAllMocks();
 });
@@ -75,8 +81,10 @@ describe("POST /auth/clerk-exchange", () => {
     [404, 401, "clerk_verification_failed"],
   ])("does not turn provider status %s into a successful or falsely rejected session", async (providerStatus, expectedStatus, code) => {
     mocks.getClerkUser.mockRejectedValueOnce(Object.assign(new Error("provider error"), { status: providerStatus }));
-    await withAuthServer({ userId: "verified_subject" }, async baseUrl => {
-      const response = await fetch(`${baseUrl}/auth/clerk-exchange`, { method: "POST" });
+    await withAuthServer({ userId: "user_canonical" }, async baseUrl => {
+      const response = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+        method: "POST", headers: { Authorization: "Bearer fixture-provider-token" },
+      });
       const body = await response.json() as Record<string, unknown>;
       expect(response.status).toBe(expectedStatus);
       expect(body.error).toBe(code);
@@ -100,13 +108,17 @@ describe("POST /auth/clerk-exchange", () => {
     }, async baseUrl => {
       const response = await fetch(`${baseUrl}/auth/clerk-exchange`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer fixture-provider-token" },
         body: JSON.stringify({ userId: "user_client_supplied" }),
       });
       return { status: response.status, body: await response.json() as Record<string, unknown> };
     });
 
     expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ clerkUserId: "user_canonical", clerkSessionId: "sess_fixture" });
+    const bearerRequest = mocks.authenticateBearer.mock.calls[0][0] as Request;
+    expect(bearerRequest.headers.get("cookie")).toBeNull();
+    expect(bearerRequest.headers.get("authorization")).toBe("Bearer fixture-provider-token");
     expect(mocks.getClerkUser).toHaveBeenCalledWith("user_canonical");
     const claims = jwt.verify(result.body.token as string, testSessionSecret) as Record<string, unknown>;
     expect(claims).toMatchObject({
@@ -134,7 +146,7 @@ describe("POST /auth/clerk-exchange", () => {
     }, async baseUrl => {
       const response = await fetch(`${baseUrl}/auth/clerk-exchange`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer fixture-provider-token" },
         body: JSON.stringify({ userId: "user_client_supplied", email: "attacker@example.test" }),
       });
       return { status: response.status, body: await response.json() as Record<string, unknown> };
@@ -160,6 +172,32 @@ describe("POST /auth/clerk-exchange", () => {
 
     expect(result.status).toBe(401);
     expect(result.body).toEqual({ error: "clerk_session_required" });
+    expect(mocks.getClerkUser).not.toHaveBeenCalled();
+  });
+  it("denies cookie-only exchange even with a decorated valid subject", async () => {
+    await withAuthServer({ userId: "user_canonical" }, async baseUrl => {
+      const response = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+        method: "POST", headers: { Cookie: "__session=fixture-cookie" },
+      });
+      expect(response.status).toBe(401);
+    });
+    expect(mocks.authenticateBearer).not.toHaveBeenCalled();
+    expect(mocks.getClerkUser).not.toHaveBeenCalled();
+  });
+  it.each([
+    { userId: "another_subject", sessionId: "sess_fixture" },
+    { userId: "user_canonical", sessionId: "another_session" },
+    { userId: null, sessionId: null },
+    null,
+  ])("denies an invalid bearer or an ambient identity mismatch: %j", async bearer => {
+    mocks.authenticateBearer.mockResolvedValue({ toAuth: () => bearer });
+    await withAuthServer({ userId: "user_canonical", sessionId: "sess_fixture" }, async baseUrl => {
+      const response = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+        method: "POST", headers: { Authorization: "Bearer fixture-provider-token", Cookie: "__session=fixture-cookie" },
+      });
+      expect(response.status).toBe(bearer?.userId ? 403 : 401);
+      expect((await response.json() as any).token).toBeUndefined();
+    });
     expect(mocks.getClerkUser).not.toHaveBeenCalled();
   });
 });

@@ -277,12 +277,13 @@ function broadcastTick() {
   state.deltaOut = 0;
 }
 
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
 function startTimers() {
   if (!simTimer) {
-    simTimer = setInterval(simTick, 200);
+    simTimer = backgroundInterval(simTick, 200);
   }
   if (!broadcastTimer) {
-    broadcastTimer = setInterval(broadcastTick, 1000);
+    broadcastTimer = backgroundInterval(broadcastTick, 1000);
   }
 }
 

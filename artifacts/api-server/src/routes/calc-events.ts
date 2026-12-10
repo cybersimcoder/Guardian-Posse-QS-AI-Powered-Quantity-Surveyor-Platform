@@ -9,7 +9,8 @@ const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 60;
 
 // Purge stale rate-limit buckets every window to prevent unbounded memory growth
-setInterval(() => {
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
+backgroundInterval(() => {
   const now = Date.now();
   for (const [ip, entry] of rateLimitMap.entries()) {
     if (now > entry.resetAt) rateLimitMap.delete(ip);

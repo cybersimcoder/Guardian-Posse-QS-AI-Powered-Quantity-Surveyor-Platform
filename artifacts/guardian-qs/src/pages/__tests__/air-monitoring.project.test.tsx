@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { webcrypto } from "node:crypto";
+import { Buffer } from "node:buffer";
 import AirMonitoringPage from "../air-monitoring";
 import { parseIcamRows } from "@/lib/icam-workbook";
 import { AuthContext } from "@/lib/authContext";
@@ -34,9 +35,9 @@ let calls: Call[] = [];
 let saved: ReturnType<typeof rec>[] = [];
 let failComplete = false;
 
-function mount() {
+function mount(projectId = 42) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}><AirMonitoringPage projectId={42} /></QueryClientProvider>);
+  return render(<QueryClientProvider client={qc}><AirMonitoringPage projectId={projectId} /></QueryClientProvider>);
 }
 
 beforeEach(() => {
@@ -54,13 +55,18 @@ beforeEach(() => {
     calls.push({ url, init });
     const m = init?.method ?? "GET";
     if (m === "GET" && /uploads\?offset=/.test(url)) return res(200, { uploads: [...saved].reverse(), hasMore: false, storageMode: "hub-local" });
-    if (m === "POST" && /uploads$/.test(url)) return res(201, { id: "u1", uploadUrl: "/api/projects/42/air-monitoring/uploads/u1/bytes", storageMode: "hub-local" });
+    if (m === "POST" && /uploads$/.test(url)) {
+      const id = `u${saved.length + 1}`;
+      return res(201, { id, uploadUrl: `/api/projects/42/air-monitoring/uploads/${id}/bytes`, storageMode: "hub-local" });
+    }
     if (m === "PUT") return res(204, {});
     if (m === "POST" && /complete$/.test(url)) {
       if (failComplete) return res(500, { error: "storage offline" });
       const body = JSON.parse(String(init?.body));
       const draft = JSON.parse(body.draftJson);
-      const r = rec("u1", draft.sourceSha256); saved.push(r); return res(200, r);
+      const r = { ...rec(`u${saved.length + 1}`, draft.sourceSha256),
+        ...draft.rawContext?.assignment, instrumentSerial: draft.rawContext?.serial };
+      saved.push(r); return res(200, r);
     }
     return res(404, {});
   }));
@@ -69,8 +75,8 @@ afterEach(() => {
   cleanup(); localStorage.removeItem("gp_token"); localStorage.removeItem("platform_token"); vi.unstubAllGlobals();
 });
 
-async function admitWorkbook() {
-  const file = { name: "raw-trial.xlsx", size: 10, arrayBuffer: async () => new TextEncoder().encode("trial-data").buffer };
+async function admitWorkbook(bytes = 10) {
+  const file = { name: "raw-trial.xlsx", size: bytes, arrayBuffer: async () => Buffer.alloc(bytes).buffer };
   fireEvent.change(screen.getByTestId("icam-xlsx-file"), { target: { files: [file] } });
   await waitFor(() => expect(screen.getByTestId("icam-workbook-preview")).toBeTruthy());
   fireEvent.change(screen.getByTestId("icam-alpha-field"), { target: { value: "ctAlpha" } });
@@ -87,10 +93,120 @@ describe("air monitoring project mode", () => {
     expect(screen.queryByTestId("panel-source")).toBeNull();
     expect(screen.queryByTestId("button-synthetic")).toBeNull();
     expect(screen.queryByTestId("button-upload")).toBeNull();
+    expect(screen.queryByTestId("input-file")).toBeNull();
+    expect(screen.getByTestId("icam-xlsx-file").getAttribute("accept")).toContain(".xlsx");
     expect(screen.getByTestId("status-project").textContent).toContain("PROJECT DRAFT");
     expect(screen.getByTestId("text-project-disclosure").textContent).toContain("unvalidated equal-per-sample trial method");
     expect(screen.getByTestId("button-save-draft")).toBeDisabled();
     expect(calls.every(c => (c.init?.method ?? "GET") === "GET")).toBe(true);
+  });
+
+  it("accepts a 6.85 MB XLSX and saves its actual original bytes with the project draft", async () => {
+    mount();
+    await admitWorkbook(6_850_000);
+    await waitFor(() => expect(screen.getByTestId("button-save-draft")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("button-save-draft"));
+    await waitFor(() => expect(screen.getByTestId("text-save-success")).toBeTruthy());
+    const put = calls.find(c => c.init?.method === "PUT")!;
+    expect((put.init!.body as File).size).toBe(6_850_000);
+    expect((await (put.init!.body as File).arrayBuffer()).byteLength).toBe(6_850_000);
+    cleanup();
+    mount();
+    await waitFor(() => expect(screen.getByTestId("row-air-upload-u1")).toBeTruthy());
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+  });
+
+  it("rejects workbooks over 50 MB without parsing, saving or loading fallback readings", async () => {
+    mount();
+    const arrayBuffer = vi.fn();
+    fireEvent.change(screen.getByTestId("icam-xlsx-file"), {
+      target: { files: [{ name: "too-large.xlsx", size: 50_000_001, arrayBuffer }] },
+    });
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("50 MB"));
+    expect(arrayBuffer).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("panel-source")).toBeNull();
+    expect(screen.getByTestId("button-save-draft")).toBeDisabled();
+    expect(calls.every(c => (c.init?.method ?? "GET") === "GET")).toBe(true);
+  });
+
+  it("saves thirteen separate monitor downloads in one project and keeps them after remount", async () => {
+    mount();
+    for (let i = 1; i <= 13; i++) {
+      await admitWorkbook();
+      const id = `ICAM-${String(i).padStart(2, "0")}`;
+      fireEvent.change(screen.getByTestId("icam-monitor"), { target: { value: id } });
+      fireEvent.change(screen.getByTestId("icam-building"), { target: { value: i <= 6 ? "Building A" : "Building B" } });
+      fireEvent.click(screen.getByTestId("icam-attestation"));
+      fireEvent.click(screen.getByTestId("icam-apply"));
+      fireEvent.click(screen.getByTestId("button-save-draft"));
+      await waitFor(() => expect(screen.getByTestId(`row-air-upload-u${i}`)).toBeTruthy());
+    }
+    expect(saved).toHaveLength(13);
+    expect(calls.filter(c => c.init?.method === "POST" && /uploads$/.test(c.url))).toHaveLength(13);
+    expect(calls.filter(c => c.init?.method === "POST" && /uploads$/.test(c.url)).every(c => c.url.includes("/projects/42/"))).toBe(true);
+    cleanup(); mount();
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("13 monitor aliases represented by 13 saved downloads"));
+    expect(screen.getByTestId("monitor-card-ICAM-01")).toHaveTextContent("Building A");
+    expect(screen.getByTestId("monitor-card-ICAM-13")).toHaveTextContent("Building B");
+    fireEvent.click(screen.getByTestId("monitor-card-ICAM-13"));
+    expect(screen.getByTestId("row-air-upload-u13")).toBeTruthy();
+    expect(screen.queryByTestId("row-air-upload-u1")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-all-monitors"));
+    expect(screen.getByTestId("row-air-upload-u1")).toBeTruthy();
+  });
+
+  it.each([3, 4])("builds a %i-monitor project without treating unused fleet monitors as missing", async count => {
+    saved = Array.from({ length: count }, (_, i) => ({ ...rec(`u${i + 1}`, "a".repeat(64)),
+      monitorId: `ICAM-${String(i + 1).padStart(2, "0")}`, building: i < 2 ? "North" : "South" }));
+    mount();
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent(`${count} monitor aliases represented by ${count} saved downloads`));
+    expect(screen.getByTestId("monitor-roster").querySelectorAll("[data-testid^='monitor-card-']").length).toBe(count);
+    expect(screen.queryByTestId("monitor-card-ICAM-13")).toBeNull();
+    expect(screen.queryByText("ABSENT")).toBeNull();
+    fireEvent.change(screen.getByTestId("select-history-building"), { target: { value: "building:North" } });
+    expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("2 monitor aliases represented by 2 saved downloads");
+    expect(screen.queryByTestId("row-air-upload-u3")).toBeNull();
+    fireEvent.click(screen.getByTestId("button-all-monitors"));
+    expect(screen.getByTestId("row-air-upload-u3")).toBeTruthy();
+    cleanup(); mount();
+    await waitFor(() => expect(screen.getByTestId("row-air-upload-u3")).toBeTruthy());
+    expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent(`${count} monitor aliases`);
+  });
+
+  it("keeps a six-building project separate from a seven-building project", async () => {
+    const group = (start: number, count: number) => Array.from({ length: count }, (_, i) => ({
+      ...rec(`u${start + i}`, "a".repeat(64)), monitorId: `ICAM-${String(start + i).padStart(2, "0")}`,
+      building: `Building ${start + i}`,
+    }));
+    const groups: Record<number, ReturnType<typeof group>> = { 42: group(1, 6), 43: group(7, 7) };
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      const project = Number(String(url).match(/projects\/(\d+)/)?.[1]);
+      return res(200, { uploads: groups[project] ?? [], hasMore: false, storageMode: "hub-local" }) as Response;
+    });
+    mount(42);
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("6 monitor aliases"));
+    expect(screen.queryByTestId("row-air-upload-u7")).toBeNull();
+    cleanup(); mount(43);
+    await waitFor(() => expect(screen.getByTestId("text-monitor-coverage")).toHaveTextContent("7 monitor aliases"));
+    expect(screen.queryByTestId("row-air-upload-u1")).toBeNull();
+    expect(screen.getByTestId("row-air-upload-u13")).toBeTruthy();
+  });
+
+  it("shows only the current assigned monitor in the source roster, without full-fleet absence warnings", async () => {
+    mount();
+    await admitWorkbook();
+    expect(screen.getByTestId("button-monitor-ICAM-01")).toBeTruthy();
+    expect(screen.queryByTestId("button-monitor-ICAM-02")).toBeNull();
+    expect(screen.queryByText(/monitors absent from source/)).toBeNull();
+  });
+
+  it("accepts an individual workbook over 20 MB", async () => {
+    mount();
+    await admitWorkbook(25_000_000);
+    expect(screen.getByTestId("button-save-draft")).toBeEnabled();
+    fireEvent.click(screen.getByTestId("button-save-draft"));
+    await waitFor(() => expect(screen.getByTestId("text-save-success")).toBeTruthy());
+    expect((calls.find(c => c.init?.method === "PUT")!.init!.body as File).size).toBe(25_000_000);
   });
 
   it("reports save failure without claiming saved, then succeeds and reloads history", async () => {

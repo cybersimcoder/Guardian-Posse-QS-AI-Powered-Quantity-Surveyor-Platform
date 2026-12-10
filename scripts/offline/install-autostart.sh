@@ -237,7 +237,7 @@ Type=simple
 Environment=DISPLAY=:0
 Environment=HOME=${HOME}
 ExecStartPre=/bin/bash -c 'for i in \$(seq 1 30); do curl -sf http://localhost:${API_PORT}/health && break; sleep 1; done'
-ExecStart=${CHROMIUM_BIN} --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --disable-translate --disable-features=TranslateUI --autoplay-policy=no-user-gesture-required --disable-pinch --overscroll-history-navigation=0 --user-data-dir=/tmp/gp-pi-dashboard-profile --start-fullscreen http://localhost:${API_PORT}/pi-dashboard
+ExecStart=${CHROMIUM_BIN} --kiosk --noerrdialogs --disable-infobars --no-first-run --disable-session-crashed-bubble --disable-translate --disable-features=TranslateUI --autoplay-policy=no-user-gesture-required --disable-pinch --overscroll-history-navigation=0 --user-data-dir=/tmp/gp-pi-dashboard-profile --start-fullscreen http://localhost:${API_PORT}/api/pi-dashboard
 Restart=on-failure
 RestartSec=5
 
@@ -270,7 +270,7 @@ KIOSK
   if [ "$KIOSK" = 1 ]; then
     echo ""
     echo "  Kiosk:   systemctl --user status guardianposse-kiosk"
-    echo "  URL:     http://localhost:${PORT:-8080}/pi-dashboard"
+    echo "  URL:     http://localhost:${PORT:-8080}/api/pi-dashboard"
   fi
   if [ "$WATCHDOG" = 1 ]; then
     echo ""

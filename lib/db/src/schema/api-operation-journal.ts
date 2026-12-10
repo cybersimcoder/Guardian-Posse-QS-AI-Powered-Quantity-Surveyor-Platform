@@ -1,5 +1,12 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, integer, timestamp, index, check } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, index, check, jsonb } from "drizzle-orm/pg-core";
+
+export interface ApiAuditActor {
+  kind: "authenticated-account" | "installation-operator" | "anonymous" | "unverified-claim";
+  subject: string | null;
+  source: "platform-session" | "verified-account" | "none";
+  humanIdentityEstablished: false;
+}
 
 export const apiOperationJournalTable = pgTable("gp_api_operation_journal", {
   requestId: text("request_id").primaryKey(),
@@ -9,6 +16,7 @@ export const apiOperationJournalTable = pgTable("gp_api_operation_journal", {
   userAgent: text("user_agent"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
   userEmail: text("user_email"),
+  actor: jsonb("actor").$type<ApiAuditActor>(),
   terminalAt: timestamp("terminal_at", { withTimezone: true }),
   completion: text("completion"),
   statusCode: integer("status_code"),

@@ -215,6 +215,7 @@ cexrRouter.get("/print", requireAuth, async (_req, res) => {
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guardian Posse — Compliance Executive Report · ${today}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -247,6 +248,29 @@ cexrRouter.get("/print", requireAuth, async (_req, res) => {
   .footer { background: #0F172A; color: #64748B; padding: 24px 48px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
   .print-btn { position: fixed; bottom: 24px; right: 24px; padding: 12px 24px; background: #0F172A; color: #fff; font-size: 14px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.25); letter-spacing: 0.5px; }
   .print-btn:hover { background: #1E3A5F; }
+  /* Reports use a paper palette, not the workspace's bright screen accents. */
+  :root { color-scheme: light; }
+  body { line-height: 1.55; }
+  .section td { color: #1E293B !important; }
+  .stat-num, .stat-num span { color: #0F172A !important; }
+  .stat-lbl, .section-title { color: #475569; }
+  .stat-lbl { font-size: 11px; }
+  .badge { color: #F1F5F9; }
+  .footer { color: #CBD5E1; }
+  @media (max-width: 700px) {
+    .header, .section, .footer { padding: 24px 20px; }
+    .summary-bar { grid-template-columns: repeat(2, 1fr); }
+    .section { overflow-x: auto; }
+  }
+  @media print {
+    .header, .footer, th { background: #fff !important; color: #0F172A !important; }
+    .header *, .footer * { color: #0F172A !important; }
+    .header { border-bottom: 2px solid #334155; }
+    .badge { border-color: #64748B; }
+    thead { display: table-header-group; }
+    tr, .stat-box { break-inside: avoid; }
+    .section-title { break-after: avoid; }
+  }
 </style>
 </head>
 <body>

@@ -35,7 +35,7 @@ describe("Hub-owned tool navigation", () => {
   });
   it("registers both Pi roles and their operational companions behind the Hub gate", () => {
     const hub = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
-    const gated = hub.slice(hub.indexOf("function GatedRouter()"), hub.indexOf("function Router()"));
+    const gated = hub.slice(0, hub.indexOf("function Router()"));
     for (const [path, component] of Object.entries({
       "/sovereign-pi-demo": "SovereignPiDemo", "/pentest-pi": "PentestPi",
       "/pentest-hub": "PentestHub", "/pi-enclave": "HubPiEnclave",
@@ -46,9 +46,8 @@ describe("Hub-owned tool navigation", () => {
   it("uses opaque branded triggers and panels with explicit Tailwind shared-source coverage", () => {
     expect(NAV_PANEL).toContain("bg-card ");
     expect(NAV_PANEL).not.toMatch(/bg-card\/|backdrop-blur/);
-    expect(NAV_TRIGGER_IDLE).toContain("bg-[#06182b]");
-    expect(NAV_TRIGGER_ACTIVE).toContain("bg-[#0aa6f1]");
-    expect(NAV_TRIGGER_ACTIVE).toContain("[--gp-link-hover:#06182b]");
+    expect(NAV_TRIGGER_IDLE).toContain("bg-card");
+    expect(NAV_TRIGGER_ACTIVE).toContain("bg-primary");
     for (const relative of ["src/index.css", "../kojie-tools/src/index.css"]) {
       const css = readFileSync(resolve(process.cwd(), relative), "utf8");
       expect(css).toContain('@source "../../../lib/brand-tokens/src";');

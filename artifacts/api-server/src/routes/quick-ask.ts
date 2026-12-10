@@ -8,11 +8,12 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { governedAiFetch, inferenceProject, sendAdapterInferenceError } from "../services/governedAiTransport.js";
+import { requireAuth } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
 import { injectGpKnowledge } from "../lib/gpKnowledgeBase.js";
 import { sanitizeAiInput, sanitizeForPrompt } from "../lib/promptSanitizer.js";
-import { projectsTable, boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
+import { boqItemsTable, riskRegisterTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 
 const router = Router();
@@ -28,7 +29,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   cyber:             "a cybersecurity assessment module tracking IEC 62443 and NIST SP 800-82 compliance and findings",
 };
 
-router.post("/projects/:projectId/quick-ask", async (req, res) => {
+router.post("/projects/:projectId/quick-ask", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
     const rawPage = req.body?.page;
@@ -39,8 +40,7 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
     const question = sanitizeAiInput(String(rawQuestion), "question", 600);
     const page     = sanitizeForPrompt(String(rawPage ?? ""), 80);
 
-    const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
-    if (!project) return res.status(404).json({ error: "not_found" });
+    const project = await inferenceProject(req, projectId);
 
     const [boqItems, risks] = await Promise.all([
       db.select({ desc: boqItemsTable.description, pct: boqItemsTable.completionPct })
@@ -80,8 +80,10 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
       `Question: ${question.trim()}`,
     ].join("\n");
 
-    const aiRes = await fetchWithTimeout(`${endpoint.baseUrl}/chat/completions`, {
-      method: "POST",
+    const aiRes = await governedAiFetch({
+      req, projectId, operation: "project/quick-ask",
+      sourceRefs: ["project-summary", "boq-count", "risk-count", "question", "gp-knowledge"],
+      url: `${endpoint.baseUrl}/chat/completions`, provider: endpoint.isLocal ? "local" : "openai",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
       body: JSON.stringify(adaptChatBodyForEndpoint({
         model: endpoint.model,
@@ -91,10 +93,11 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
           { role: "user",   content: userMessage },
         ],
       }, endpoint)),
-    }, endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 20_000);
+      timeoutMs: endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 20_000,
+    });
 
     if (!aiRes.ok) {
-      console.error("[QuickAsk] OpenAI error:", await aiRes.text());
+      req.log?.warn({ status: aiRes.status }, "Quick ask provider failed");
       return res.json({ answer: "I'm having trouble connecting right now. Try refreshing the AI panel or check the full analysis above." });
     }
 
@@ -103,7 +106,8 @@ router.post("/projects/:projectId/quick-ask", async (req, res) => {
 
     res.json({ answer });
   } catch (err: any) {
-    console.error("[QuickAsk]", err?.message);
+    if (sendAdapterInferenceError(err, res)) return;
+    req.log?.error("Quick ask failed");
     res.status(500).json({ error: "internal_error" });
   }
 });

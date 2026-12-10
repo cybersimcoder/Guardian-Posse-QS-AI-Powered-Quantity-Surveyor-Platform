@@ -9,6 +9,7 @@
 // verifiable through the same dual-gate math that governs every data stream.
 
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
+import { SpiderClawV2 } from "@/components/SpiderClawV2";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -17,7 +18,7 @@ import {
   Fingerprint, Zap, AlertTriangle, Eye, Database,
 } from "lucide-react";
 import { Link } from "wouter";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 const VTG    = "#f59e0b"; // VeriGate Trade Governance
@@ -126,13 +127,14 @@ export default function VeriGateSovereignBridge() {
     handshakeHash: string;
   } | null>(null);
   const [gateTesting, setGateTesting] = useState(false);
+  const [gateError, setGateError] = useState<string | null>(null);
 
   const handleCompose = useCallback(async () => {
     setComposing(true); setComposeError(null);
     try {
-      const r = await fetch(`${getApiBase()}/vgs/compose`, {
+      const r = await fetch(`${getApiBase()}/api/vgs/compose`, {
         method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({
           chainId: form.chainId.trim(),
           omega1: form.omega1.trim() || undefined,
@@ -151,11 +153,12 @@ export default function VeriGateSovereignBridge() {
 
   const handleGateTest = useCallback(async () => {
     setGateTesting(true);
+    setGateError(null);
     try {
       const doc = JSON.parse(gateDoc);
-      const r = await fetch(`${getApiBase()}/vgs/verify-gate`, {
+      const r = await fetch(`${getApiBase()}/api/vgs/verify-gate`, {
         method: "POST", credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: apiHeaders(),
         body: JSON.stringify({ document: doc }),
       });
       const d = await r.json();
@@ -163,6 +166,7 @@ export default function VeriGateSovereignBridge() {
       setGateResult(d);
     } catch (e: unknown) {
       setGateResult(null);
+      setGateError(e instanceof Error ? e.message : "Gate demonstration failed.");
     } finally { setGateTesting(false); }
   }, [gateDoc]);
 
@@ -173,7 +177,15 @@ export default function VeriGateSovereignBridge() {
           <Link href="/verigate-admission" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">Admission preparation (read-only, NOT_READY)</Link>
           <Link href="/governance-chains" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">Governance chains directory</Link>
         </div>
-        <NativeBridgeResults /></div>
+        <NativeBridgeResults />
+        <SpiderClawV2 />
+        <aside role="note" data-testid="bridge-demonstration-boundary" className="my-6 rounded-xl border border-amber-800 bg-amber-950/30 p-4 text-sm text-amber-200">
+          The composition and Gate A/B examples below are demonstrations, not SpiderClaw execution authority.
+          Their public hashes and field checks do not verify source provenance, establish post-quantum protection,
+          or prove installed enforcement. VCG Supercharge uses its separate approved baseline, authorization
+          checks and independently provisioned custody key above.
+        </aside>
+      </div>
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b" style={{ borderColor: BORDER }}>
@@ -605,11 +617,11 @@ export default function VeriGateSovereignBridge() {
             VGSSD-CR = SHA-256(VGSGF-CR ∥ Ω₁ ∥ Ω₂ ∥ Ω₃ ∥ Ω₄)
           </code>
           <p className="text-xs text-slate-500 mt-3">
-            K_vgs = VGSVB-CR means the HMAC key itself embeds the four inner-chain codewords.
-            This creates an <em>interdependent key hierarchy</em>: you cannot compute VGSGF-CR
-            without the four inner-chain terminal hashes, because those hashes determine K_vgs.
-            This is the "blockchain on blockchain" property — the outer chain's key is derived
-            from the inner chains' state, not from an independent key store.
+            This composition formula uses public chain hashes as codewords. They are not
+            secret keys or proof of trusted provenance. These demonstration receipts and
+            structural/semantic checks do not authorize SpiderClaw execution. VCG Supercharge
+            uses a separate, independently provisioned server key and an owner-scoped
+            integrity policy at the actual read-only operation boundary.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {INVENTIONS.slice(0, 8).map(inv => (
@@ -726,7 +738,8 @@ export default function VeriGateSovereignBridge() {
               <button onClick={() => { setGateTestOpen(false); setGateResult(null); }}
                       className="absolute top-4 right-4 text-slate-500 hover:text-slate-300">✕</button>
               <h3 className="font-bold mb-1">Run Gate A + Gate B</h3>
-              <p className="text-xs text-slate-500 mb-4">Paste any JSON document to run VeriGate² dual-gate re-verification (standalone).</p>
+              <p className="text-xs text-slate-500 mb-4">Standalone structural/semantic demonstration only, not SpiderClaw execution authority. Paste a non-sensitive JSON document.</p>
+              {gateError && <p role="alert" className="mb-3 rounded-lg border border-red-900 p-3 text-sm text-red-300">{gateError}</p>}
               <textarea className="w-full rounded-lg border px-3 py-2.5 text-sm font-mono bg-transparent text-slate-200 focus:outline-none resize-none"
                         style={{ borderColor: BORDER, minHeight: "120px" }}
                         value={gateDoc} onChange={e => setGateDoc(e.target.value)} />

@@ -27,9 +27,11 @@ describe("authenticated Pi enrollment kit", () => {
     expect(kit).toContain("--role)");
     expect(kit).not.toContain("enrollmentToken");
     expect(kit).not.toContain("10.0.0.2");
-    // Browser link and URL-parser sentinel are not embedded enrollment targets.
+    // Browser link, parser sentinel and existing public legal-disclosure links
+    // are not enrollment targets. Keep the complete URL inventory explicit.
     expect(new Set([...kit.matchAll(/https?:\/\/[^ "'$]+/g)].map(match => match[0])))
-      .toEqual(new Set(["http://127.0.0.1:8765/", "http://loopback.invalid"]));
+      .toEqual(new Set(["http://127.0.0.1:8765/", "http://loopback.invalid",
+        "https://guardianposse.com", "https://gpjacob.com", "https://kojie.works", "https://kojieai.com"]));
     expect(kit).not.toContain("platform-signed");
     expect(crypto.createHash("sha256").update(Buffer.from(kit)).digest("hex")).toMatch(/^[a-f0-9]{64}$/);
   });

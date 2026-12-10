@@ -6,8 +6,8 @@
  * test-install-windows.ps1 is not significantly older than install-windows.ps1,
  * flagging when the installer was changed but the test was not updated.
  *
- * It also verifies both files exist and that the test file references the key
- * functions defined in the installer (Detect-DatabaseUrl, Get-DatabaseUrl).
+ * The PowerShell entry now delegates to the mocked Node flow suite; pure URL
+ * derivation cases live separately and load the actual shared helper.
  */
 import { describe, it, expect } from "vitest";
 import { execFileSync } from "node:child_process";
@@ -30,6 +30,8 @@ const WORKSPACE = resolve(__dirname, "../../../..");
 
 const INSTALLER = resolve(WORKSPACE, "scripts/offline/install-windows.ps1");
 const TEST_FILE = resolve(WORKSPACE, "scripts/offline/test-install-windows.ps1");
+const FLOW_TEST_FILE = resolve(WORKSPACE, "scripts/offline/test-windows-installer-flow.mjs");
+const PURE_TEST_FILE = resolve(WORKSPACE, "scripts/offline/test-install-windows-pure.ps1");
 
 describe("Windows installer derivation test sync (#275)", () => {
   it("install-windows.ps1 exists", () => {
@@ -40,14 +42,12 @@ describe("Windows installer derivation test sync (#275)", () => {
     expect(existsSync(TEST_FILE), `Missing: ${TEST_FILE}`).toBe(true);
   });
 
-  it("test file covers DATABASE_URL derivation (core installer concern)", () => {
-    // grep handles UTF-16 encoded .ps1 files transparently
-    const found = fileContains(TEST_FILE, "DATABASE_URL");
-    expect(
-      found,
-      "test-install-windows.ps1 must reference DATABASE_URL — " +
-      "if the URL-derivation logic was refactored in the installer, update the test"
-    ).toBe(true);
+  it("test entry delegates to the real DATABASE_URL flow suite", () => {
+    expect(fileContains(TEST_FILE, "test-windows-installer-flow.mjs"),
+      "The PowerShell entry must invoke the mocked installer flow suite").toBe(true);
+    expect(existsSync(FLOW_TEST_FILE)).toBe(true);
+    expect(fileContains(FLOW_TEST_FILE, "DATABASE_URL"),
+      "The invoked flow suite must exercise DATABASE_URL").toBe(true);
   });
 
   it("installer defines Detect-DatabaseUrl function that the test exercises", () => {
@@ -60,18 +60,22 @@ describe("Windows installer derivation test sync (#275)", () => {
     ).toBe(true);
   });
 
-  it("test file has T1–T4 derivation cases (TCP, named-pipe, fallback, custom-db)", () => {
-    // Use grep for each case — encoding-safe for UTF-16 .ps1 files
-    const t1 = fileContains(TEST_FILE, "T1") || fileContains(TEST_FILE, "TCP");
-    const t2 = fileContains(TEST_FILE, "T2") || fileContains(TEST_FILE, "pipe");
-    const t3 = fileContains(TEST_FILE, "T3") || fileContains(TEST_FILE, "fallback");
-    const t4 = fileContains(TEST_FILE, "T4") || fileContains(TEST_FILE, "DbName");
-    const covered = [t1, t2, t3, t4].filter(Boolean).length;
-    expect(
-      covered,
-      `Expected 4/4 derivation test cases (T1 TCP, T2 named-pipe, T3 fallback, T4 custom-db). ` +
-      `Only ${covered} found — update test-install-windows.ps1 to match install-windows.ps1.`
-    ).toBeGreaterThanOrEqual(4);
+  it("pure derivation tests use the shared helper and cover TCP, rejection, role and database bounds", () => {
+    expect(existsSync(PURE_TEST_FILE)).toBe(true);
+    const source = readFileSync(PURE_TEST_FILE, "utf8");
+    expect(source).toContain('. (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")');
+    // Named pipes and unavailable TCP now fail closed, rather than returning
+    // the obsolete pipe/fallback URLs expected by the old monolithic tests.
+    for (const assertion of [
+      '(Get-DatabaseUrl "guardian_posse_local" $true) -eq "postgresql://postgres@localhost:5432/guardian_posse_local"',
+      'Refuses { Get-DatabaseUrl "gp" $false $true }',
+      'Refuses { Get-DatabaseUrl "gp" $false $false }',
+      "-DbName \"gp\" -TcpReachable $true -DbUser 'user@name'",
+      "Refuses { Get-DatabaseUrl 'gp;DROP DATABASE x' $true }",
+      "Refuses { Get-DatabaseUrl 'gp/x' $true }",
+    ]) {
+      expect(source, `Missing actual derivation assertion: ${assertion}`).toContain(assertion);
+    }
   });
 
   it("test file is not older than the installer by more than 90 days", () => {

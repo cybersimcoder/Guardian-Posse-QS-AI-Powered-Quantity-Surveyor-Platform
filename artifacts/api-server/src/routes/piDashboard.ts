@@ -1,7 +1,7 @@
 import { Router } from "express";
 import os from "os";
 import fs from "fs";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 
 const router = Router();
 
@@ -50,10 +50,11 @@ function getMemInfo() {
 
 function getDiskInfo() {
   try {
-    const out = execSync("df -k / | tail -1", { encoding: "utf8", timeout: 2000 });
-    const parts = out.trim().split(/\s+/);
-    const total_kb = parseInt(parts[1]);
-    const used_kb = parseInt(parts[2]);
+    const out = execFileSync("df", ["-Pk", "/"], { encoding: "utf8", timeout: 2000 });
+    const parts = out.trim().split("\n").at(-1)?.trim().split(/\s+/) ?? [];
+    const total_kb = Number(parts[1]);
+    const used_kb = Number(parts[2]);
+    if (!Number.isFinite(total_kb) || total_kb <= 0 || !Number.isFinite(used_kb) || used_kb < 0) return null;
     const pct = Math.round((used_kb / total_kb) * 100);
     return {
       total_gb: +(total_kb / 1024 / 1024).toFixed(1),
@@ -95,6 +96,7 @@ function readEnvOffline(): Record<string, string> {
 // ── JSON status endpoint ─────────────────────────────────────────────────────
 
 router.get("/pi-status", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   const env = readEnvOffline();
   const mem = getMemInfo();
   const disk = getDiskInfo();
@@ -136,22 +138,22 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 <title>Guardian Posse™ Pi Dashboard</title>
 <style>
   :root {
-    --bg:        #060C18;
-    --surface:   #0D1526;
-    --border:    rgba(0,229,255,0.12);
-    --cyan:      #00E5FF;
-    --green:     #10B981;
-    --amber:     #F59E0B;
+    --bg:        #0c1812;
+    --surface:   #172b20;
+    --border:    #325843;
+    --cyan:      #ffd23f;
+    --green:     #81d9ae;
+    --amber:     #ffba6b;
     --red:       #EF4444;
     --muted:     rgba(255,255,255,0.4);
     --text:      rgba(255,255,255,0.92);
     --mono:      'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; overflow: hidden; }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 
   /* ── Layout ── */
-  .root { display: grid; height: 100vh; grid-template-rows: 64px 1fr 44px; padding: 12px; gap: 10px; }
+  .root { display: grid; min-height: 100vh; grid-template-rows: auto 1fr auto; padding: 12px; gap: 10px; }
   .main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 10px; min-height: 0; }
 
   /* ── Cards ── */
@@ -166,7 +168,13 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
   .gp-brand span { color: var(--cyan); }
   .tier-badge { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--cyan); color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; }
   .header-right { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+  .header { flex-wrap: wrap; gap: 10px; min-height: 64px; }
+  .header-right { flex-wrap: wrap; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .root[data-state=live] .live-dot { background: var(--green); }
+  .root[data-state=stale] .live-dot { background: var(--amber); }
+  .root[data-state=unavailable] .live-dot, .root[data-state=unauthorized] .live-dot { background: var(--red); }
+  .root[data-state=unauthorized] .main, .root[data-state=unauthorized] .sample-detail { visibility: hidden; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
   /* ── Stat tiles row ── */
@@ -245,25 +253,30 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     .main { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
     .stats-row { grid-column: 1; }
   }
+  @media (max-width: 560px) {
+    .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .svc-row { grid-template-columns: auto minmax(0,1fr) auto auto auto; gap: 5px; }
+    .footer { flex-wrap: wrap; gap: 8px; }
+  }
 </style>
 </head>
 <body>
-<div class="root">
+<div class="root" id="dashboard" data-state="checking">
 
   <!-- Header -->
   <div class="header">
     <div class="header-left">
       <div style="display:flex;align-items:center;gap:6px;">
-        <div class="live-dot"></div>
+        <div class="live-dot" aria-hidden="true"></div>
         <div class="gp-brand">Guardian <span>Posse</span>™</div>
       </div>
-      <div class="tier-badge" id="tierBadge">— —</div>
+      <div class="tier-badge sample-detail" id="tierBadge">— —</div>
     </div>
     <div class="header-right">
-      <span id="hostname">—</span>
-      <span id="ipAddr">—</span>
-      <span>up <span id="uptime">—</span></span>
-      <span id="lastUpdate" style="color:rgba(0,229,255,0.5);">updating…</span>
+      <span id="hostname" class="sample-detail">—</span>
+      <span id="ipAddr" class="sample-detail">—</span>
+      <span class="sample-detail">up <span id="uptime">—</span></span>
+      <span id="lastUpdate" role="status" aria-live="polite">Checking local metrics…</span>
     </div>
   </div>
 
@@ -373,7 +386,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 
     <!-- Activity feed -->
     <div class="card" style="grid-column: 1 / -1; min-height:0; display:flex; flex-direction:column;">
-      <div class="card-header">Activity Feed · Live</div>
+    <div class="card-header">Local Activity Feed</div>
       <div class="feed-list" id="feedList"></div>
     </div>
 
@@ -381,15 +394,15 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 
   <!-- Footer -->
   <div class="footer">
-    <span id="nodeVer">Node —</span>
+    <span id="nodeVer" class="sample-detail">Node —</span>
     <span class="footer-center">GUARDIAN POSSE™ · Pi Fleet Node Dashboard · All data local</span>
-    <span id="footerTs">—</span>
+    <span id="footerTs" class="sample-detail">—</span>
   </div>
 
 </div>
 
 <script>
-const API_BASE = window.location.origin;
+const API_BASE = window.location.pathname.replace(/\\/pi-dashboard\\/?$/, '');
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function $(id) { return document.getElementById(id); }
@@ -408,13 +421,17 @@ function addFeed(src, srcClass, msg) {
 }
 function renderFeed() {
   const list = $('feedList');
-  list.innerHTML = feed.map(e =>
-    \`<div class="feed-row">
-      <span class="feed-ts">\${e.ts}</span>
-      <span class="feed-src \${e.srcClass}">\${e.src}</span>
-      <span class="feed-msg">\${e.msg}</span>
-    </div>\`
-  ).join('');
+  list.replaceChildren(...feed.map(e => {
+    const row = document.createElement('div');
+    row.className = 'feed-row';
+    for (const [cls, value] of [['feed-ts', e.ts], ['feed-src ' + e.srcClass, e.src], ['feed-msg', e.msg]]) {
+      const span = document.createElement('span');
+      span.className = cls;
+      span.textContent = value;
+      row.append(span);
+    }
+    return row;
+  }));
 }
 addFeed('System', 'system', 'Dashboard initialised — polling every 3 s');
 
@@ -436,14 +453,14 @@ async function checkServices() {
     const ut  = $('ut-'  + svc.id);
     try {
       const t0 = Date.now();
-      const r = await fetch(svc.url, { signal: AbortSignal.timeout(2500) });
+      const r = await fetch(svc.url, { signal: AbortSignal.timeout(2500), cache: 'no-store', redirect: 'error' });
       const ms = Date.now() - t0;
-      const ok = r.ok || r.status < 500;
+      const ok = r.ok;
       if (!svcUp[svc.id]) addFeed(svc.name, 'api', ok ? 'Online · ' + ms + 'ms' : 'HTTP ' + r.status);
       svcUp[svc.id] = ok;
       setClass(dot, ok ? 'ok' : 'warn');
       setClass(st,  ok ? 'ok' : 'warn');
-      st.textContent = ok ? 'online' : 'degraded';
+      st.textContent = ok ? 'online' : r.status === 401 || r.status === 403 ? 'unauthorized' : 'unavailable';
       ut.textContent = ms + 'ms';
     } catch {
       if (svcUp[svc.id] !== false) addFeed(svc.name, 'system', 'Unreachable');
@@ -451,7 +468,7 @@ async function checkServices() {
       if (!dot || !st) continue;
       setClass(dot, 'err');
       setClass(st, 'err');
-      st.textContent = 'offline';
+      st.textContent = 'unavailable';
       ut.textContent = '—';
     }
     svcChecked[svc.id] = true;
@@ -460,23 +477,31 @@ async function checkServices() {
 
 // ── Relay check ───────────────────────────────────────────────────────────────
 let lastRelayOk = null;
+let relayRevision = 0;
 async function checkRelay(relayId) {
+  const revision = ++relayRevision;
   if (!relayId || relayId === 'null') {
     $('relayStatus').textContent = 'No relay configured';
     $('relayStatus').className = 'net-val warn';
     return;
   }
   try {
-    const r = await fetch(API_BASE + '/api/relay/status', { signal: AbortSignal.timeout(4000) });
+    const r = await fetch(API_BASE + '/relay/status', { signal: AbortSignal.timeout(4000), cache: 'no-store', redirect: 'error' });
+    if (revision !== relayRevision) return;
     if (r.ok) {
       const d = await r.json();
+      if (revision !== relayRevision) return;
       const ok = d.connected === true || d.status === 'connected';
       $('relayStatus').textContent = ok ? '✓ Connected' : '⚠ Disconnected';
       $('relayStatus').className   = 'net-val ' + (ok ? 'good' : 'warn');
       if (lastRelayOk !== ok) addFeed('Relay', 'relay', ok ? 'Connected · heartbeat OK' : 'Disconnected');
       lastRelayOk = ok;
+    } else {
+      $('relayStatus').textContent = r.status === 401 || r.status === 403 ? 'Unauthorized' : 'Unavailable';
+      $('relayStatus').className = 'net-val err';
     }
   } catch {
+    if (revision !== relayRevision) return;
     $('relayStatus').textContent = 'Relay unreachable';
     $('relayStatus').className = 'net-val err';
   }
@@ -484,19 +509,47 @@ async function checkRelay(relayId) {
 
 // ── Main system stats poll ─────────────────────────────────────────────────────
 let firstLoad = true;
+let lastSample = null;
+let polling = false;
+function metricsState(state, text) {
+  $('dashboard').dataset.state = state;
+  if ($('lastUpdate').textContent !== text) $('lastUpdate').textContent = text;
+}
+function failedMetrics() {
+  if ($('dashboard').dataset.state === 'unauthorized') return;
+  metricsState(lastSample ? 'stale' : 'unavailable',
+    lastSample ? 'Stale · last sample ' + lastSample : 'Local metrics unavailable · retrying');
+}
 async function pollStatus() {
+  if (polling) return;
+  polling = true;
   try {
-    const r = await fetch(API_BASE + '/api/pi-status', { signal: AbortSignal.timeout(4000) });
-    if (!r.ok) return;
+    const r = await fetch(API_BASE + '/pi-status', { signal: AbortSignal.timeout(4000), cache: 'no-store', redirect: 'error' });
+    if (r.status === 401 || r.status === 403) {
+      lastSample = null;
+      metricsState('unauthorized', 'Unauthorized · local metrics hidden (HTTP ' + r.status + ')');
+      return;
+    }
+    if (!r.ok) { failedMetrics(); return; }
     const d = await r.json();
+    const ts = Date.parse(d?.ts);
+    if (!Number.isFinite(ts) || !Number.isFinite(d?.cpu?.pct) || !Number.isFinite(d?.mem?.pct)) {
+      failedMetrics(); return;
+    }
+    const age = Date.now() - ts;
+    if (age > 15000 || age < -5000) {
+      if ($('dashboard').dataset.state !== 'unauthorized') {
+        metricsState('stale', 'Stale · source sample timestamp is outside the live window');
+      }
+      return;
+    }
 
     // Header
     $('hostname').textContent = d.hostname || '—';
     $('ipAddr').textContent   = (d.ips?.[0]) ?? '—';
     $('uptime').textContent   = d.uptime_label;
-    $('lastUpdate').textContent = fmtTs();
     $('nodeVer').textContent  = 'Node ' + (d.node ?? '—');
-    $('footerTs').textContent = new Date().toLocaleString();
+    $('footerTs').textContent = new Date(ts).toLocaleString();
 
     // Tier badge
     const tier = d.tier ?? 'unknown';
@@ -520,7 +573,7 @@ async function pollStatus() {
     const temp = d.temp_c;
     if (temp !== null && temp !== undefined) {
       $('tempVal').textContent = temp.toFixed(1) + '°C';
-      const tempStatus = temp > 80 ? 'HOT — throttling' : temp > 65 ? 'Warm' : 'Normal';
+      const tempStatus = temp > 80 ? 'Hot' : temp > 65 ? 'Warm' : 'Normal';
       $('tempSub').textContent = tempStatus;
       const tempPct = Math.min(100, (temp / 90) * 100);
       const tempBar = $('tempBar');
@@ -537,6 +590,10 @@ async function pollStatus() {
       $('diskPct').textContent = d.disk.pct + '%';
       $('diskSub').textContent = d.disk.used_gb + ' / ' + d.disk.total_gb + ' GB';
       $('diskBar').style.width = d.disk.pct + '%';
+    } else {
+      $('diskPct').textContent = 'N/A';
+      $('diskSub').textContent = 'Disk sample unavailable';
+      $('diskBar').style.width = '0%';
     }
 
     // Fleet & Network
@@ -552,12 +609,12 @@ async function pollStatus() {
       firstLoad = false;
     }
 
-    // Relay check (less frequent)
-    checkRelay(d.relay_id);
-  } catch (e) {
-    $('lastUpdate').textContent = 'error';
-    addFeed('System', 'system', 'Stats fetch failed: ' + String(e).slice(0, 40));
-  }
+    lastSample = $('footerTs').textContent;
+    metricsState('live', 'Live · device sample ' + lastSample);
+    void checkRelay(d.relay_id);
+  } catch {
+    failedMetrics();
+  } finally { polling = false; }
 }
 
 // ── Boot sequence ─────────────────────────────────────────────────────────────

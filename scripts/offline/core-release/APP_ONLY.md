@@ -1,10 +1,68 @@
 # Prepare the signed app prerequisite, without a DMG or installation
 
+## Unified Jacob source candidate
+
+The current release contract selects **one delivered frontend**, including all
+ten integrated modules. The eleven historical platform identifiers remain a
+capability inventory, not eleven independently built web applications. Sources
+without this new contract retain their historical checks; old receipts/pins
+are never rewritten to authorize the new layout.
+
+The maintained builder requires exact canonical source aliases, all module
+public resources, a local/loopback frontend build record, matching source and
+artifact inventories, the required SpiderClaw scripts, compiled SDK CLI and
+governance monitor. It checks declared API/SDK/Vite transitive dependencies
+without executing retained source. Optional/peer/native runtime behavior remains
+separately unverified. A source-only stage does not automatically contain runtime
+dependencies and cannot be promoted by removing those checks.
+
+Customer-facing display and icons are Jacob; `Guardian Posse.app`, its existing
+bundle ID, user state locations and independent supervisor ownership remain
+unchanged. The review/staging handoffs carry the same runtime validator. Exact
+native artifact execution, signing, notarization and target acceptance still
+require the separate approved Mac procedure. Linux checks are not Mac acceptance.
+
 Start with **WI-SIGN-04** in
 [`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`](../../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#wi-sign-04--prepare-an-isolated-signed-app-candidate).
 This is its release-engineering supplement, not a second installation SOP.
 
 ## Boundary
+
+### One Jacob entry, modular Hub runtime
+
+Newly prepared Jacob shells open the existing authenticated Hub at `/jacob`
+within its commissioned base path. The display name is **Jacob**; the bundle
+identifier, `Guardian Posse.app` filesystem name, signing authority, state
+locations and existing native Jacob installation are unchanged. This is a
+full-app candidate. The v1.1 contract additionally requires an inventoried,
+platform-matching native agent in `desktop/jacob-native-agent/app`, with its
+own original bundle identity and state. The native **Open native agent skills…**
+menu verifies and launches those bundled bytes in a separate Electron process.
+No installed companion is automatically adopted and no IPC/session authority
+is shared with ordinary Hub pages.
+
+The complete Hub includes eleven web modules, not eleven independently signed
+Apple apps. See the canonical release inventory at
+`lib/verigate-contract/src/jacob-release.json`; `pnpm check:jacob-release` checks
+its source coverage against the actual full-Hub packaging floor. The legacy
+release gate runs this same check. The app-only builder requires this metadata
+in the reviewed runtime for a new Jacob shell, checks shell-version and candidate
+pairing, and embeds its release ID in the app's Info.plist. Old retained builds
+without that input are **not** silently relabeled or changed to make them fit.
+
+The record describes a source candidate. It does not attest the running
+installation, exact deployed cloud build, native signing or compatibility
+qualification. `/api/jacob-release` exposes only this public metadata; absent
+desktop observations remain unknown. Candidate version matches never become
+qualified merely by comparing version strings.
+
+The app-only and final-package app checks additionally discover regular Mach-O
+files under the app, including helpers, libraries and native modules in Resources,
+and run individual strict signature verification. Parent deep/seal verification
+remains mandatory. Internal aliases are not followed by discovery; the existing
+whole-input link/integrity checks remain in force. This neither signs those files
+nor grants vendor publisher acceptance. If signing would alter approved runtime
+bytes, stop for separately reviewed pre-signing; never bypass byte inventories.
 
 The maintained entrypoint is `scripts/offline/build-macos-app.sh --app-only`.
 It dispatches to the app-only helper **before** any legacy DMG setup, temporary
@@ -17,11 +75,20 @@ shell. It does not compile the twelve frontends again or adopt the installed
 LSOA app. It never launches its output, runs an installer, enrolls an owner,
 starts services, modifies system trust, creates a signing key or exports one.
 
-The existing shell's normal first-run/managed-Hub behavior is **not changed**.
-Launching a resulting app later can enter its existing installation/startup
-workflow when no managed Hub is detected. App creation does not authorize that
-launch. Review installation and customer lifecycle separately. Existing
-supervisor attachment is not proof of functional owner access.
+Managed-Hub attachment and supervisor ownership remain unchanged. New standalone
+v1.1 launches require a runtime-input binding embedded by the controlled builder
+and explicit user confirmation before preparing a fresh private working copy in
+application data. Setup must not write `.env.offline` or build output inside the
+signed Resources tree. A differently bound or partial existing copy is not
+replaced or migrated. Windows supervisor discovery remains unqualified.
+App creation does not authorize launch, setup provisioning or migration.
+Existing supervisor attachment is not proof of functional owner access.
+
+The old whole-checkout DMG path and direct Windows build command are blocked for
+v1.1. Use **WI-SIGN-41** in the canonical operator manual for the full-candidate
+assembly, read-only preflight, separate signed-app review, notarization and
+Azure Windows path. Input inventories are proposals until separately approved;
+they are not production release signatures.
 
 **Source preparation only:** this helper has Linux-hosted synthetic regressions.
 It has not produced or qualified a native signed app. Apple signing, secure

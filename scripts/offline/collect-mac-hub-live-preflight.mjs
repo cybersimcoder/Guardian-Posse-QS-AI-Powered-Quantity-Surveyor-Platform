@@ -4,13 +4,14 @@
  * Never reads authentication secrets, installs software, or controls services.
  */
 import path from "node:path";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { collectInventory } from "./collect-native-appliance-inventory.mjs";
 
 const MAX_RESPONSE_BYTES = 32768;
 const SERVICE_NAMES = ["postgres", "ollama", "nucleus_encoder", "nucleus_decoder"];
 
-export function parsePort(value = "8080") {
+export function parsePort(value) {
   const text = String(value);
   if (!/^[0-9]{1,5}$/.test(text)) throw new Error("Hub port must be an integer from 1 to 65535.");
   const port = Number(text);
@@ -139,7 +140,8 @@ export async function collectHubPreflight(options = {}) {
   for (const name of SERVICE_NAMES) {
     const observed = body?.services?.[name]?.status;
     checks.services[name] = {
-      result: !isObservedApi ? "blocked" : observed === "ok" ? "pass" : "fail",
+      result: !isObservedApi ? "blocked" : observed === "ok" ? "pass" :
+        observed === "error" ? "fail" : "blocked",
       observedStatus: isObservedApi && ["ok", "error", "unconfigured", "not_observed"].includes(observed)
         ? observed : null,
       meaning: "API-reported service probe only; not a functional roundtrip.",
@@ -156,11 +158,11 @@ export async function collectHubPreflight(options = {}) {
   return report;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
-    if (args.length && (args.length !== 2 || args[0] !== "--port")) {
-      throw new Error("Usage: node collect-mac-hub-live-preflight.mjs [--port 8080]");
+    if (args.length !== 2 || args[0] !== "--port") {
+      throw new Error("Usage: node collect-mac-hub-live-preflight.mjs --port ACTUAL_LOCAL_HTTP_PORT");
     }
     const report = await collectHubPreflight({ port: args[1] });
     console.log(JSON.stringify(report, null, 2));

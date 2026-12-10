@@ -5,6 +5,17 @@ description: Honesty boundary for common installation readiness evidence across 
 
 An installation may report READY only after bounded live checks pass for every component the installation owns. Configuration creation, service enablement, launch-manager acceptance, package assembly, and simulated phase completion are not readiness evidence.
 
+Customer alpha requires production governance evidence, not merely promotion
+of the local configuration work into a source repository.
+
+**Why:** The operator explicitly required governance chains in production
+before starting customer alpha testing on 2026-11-12.
+
+**How to apply:** Keep source approval, configuration presence, installed-target
+signing/history, customer isolation, restart/restore and applicable receiver
+acceptance as separate gates. Preserve working hosts and keys; missing
+qualification is not authority to rotate keys or disable unrelated products.
+
 **Why:** Different installers previously used “ready,” “installed,” and “verified” for different states. In particular, a simulator can finish successfully without proving that any target runtime is operational.
 
 **How to apply:** Emit NOT_READY during setup and simulation. Upgrade to READY only from live target checks, preserve the receipt predecessor chain, and use deterministic exits for valid NOT_READY versus malformed receipt evidence. Optional components that are absent must remain `ready: false`; bypass their gate through `required: false`, never by inventing readiness. Treat a self-computed SHA-256 receipt hash as an unauthenticated checksum, never as a signature or issuer proof.

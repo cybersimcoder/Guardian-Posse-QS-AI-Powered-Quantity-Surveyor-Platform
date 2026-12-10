@@ -1,6 +1,19 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 const lsoaAgent = {
+  openSpiderClawDashboard: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-open"),
+  getPiRoster: () => ipcRenderer.invoke("agent:pis:roster"),
+  openPiSignIn: () => ipcRenderer.invoke("agent:pis:sign-in"),
+  signOutPis: () => ipcRenderer.invoke("agent:pis:sign-out"),
+  createPiSetupCode: () => ipcRenderer.invoke("agent:pis:setup-code"),
+  pairSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:pair-reader"),
+  pairRemoteSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:pair-remote-reader"),
+  revokeRemoteSpiderClawReaders: () => ipcRenderer.invoke("agent:spiderclaw:revoke-remote-readers"),
+  unpairSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:unpair-reader"),
+  prepareSpiderClawRecovery: (input: { api: string; hubId: string; initialIssuance?: string }) => ipcRenderer.invoke("agent:spiderclaw:recovery-prepare", input),
+  getSpiderClawRecovery: () => ipcRenderer.invoke("agent:spiderclaw:recovery-status"),
+  finishSpiderClawRecovery: () => ipcRenderer.invoke("agent:spiderclaw:recovery-finish"),
+  readLatestSpiderClawObservation: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-latest"),
   getConnectors: () => ipcRenderer.invoke("agent:connector:status"),
   configureConnector: (kind: "zapier" | "mcp", url: string, tool?: string, args?: string) =>
     ipcRenderer.invoke("agent:connector:configure", kind, url, tool, args),
@@ -9,7 +22,6 @@ const lsoaAgent = {
   sendTestZapier: (id: string) => ipcRenderer.invoke("agent:connector:send", id),
   discoverMcp: () => ipcRenderer.invoke("agent:connector:discover"),
   readMcp: (id: string) => ipcRenderer.invoke("agent:connector:read", id),
-  recordSlackDryRun: () => ipcRenderer.invoke("agent:automation:slack-dry-run"),
   selectSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:select"),
   getSpreadsheetStatus: () => ipcRenderer.invoke("agent:spreadsheet:status"),
   clearSpreadsheet: () => ipcRenderer.invoke("agent:spreadsheet:clear"),
@@ -40,16 +52,26 @@ const lsoaAgent = {
   selectLocalModel: (name: string, digest: string) => ipcRenderer.invoke("agent:model:select-local", name, digest),
   verifyModelSelection: (id: string) => ipcRenderer.invoke("agent:model:verify-selection", id),
   getConfig: () => ipcRenderer.invoke("agent:config"),
-  chat: (instruction: string) => ipcRenderer.invoke("agent:chat", instruction),
+  selectChatFile: () => ipcRenderer.invoke("agent:chat-files:select"),
+  removeChatFile: (id: string) => ipcRenderer.invoke("agent:chat-files:remove", id),
+  chat: (instruction: string, attachmentIds: string[] = []) => ipcRenderer.invoke("agent:chat", instruction, attachmentIds),
   getEvidence: () => ipcRenderer.invoke("agent:evidence"),
   verifyEvidence: () => ipcRenderer.invoke("agent:evidence:verify"),
   exportEvidence: () => ipcRenderer.invoke("agent:evidence:export"),
   saveHubConfig: (payload: { hubUrl: string; enabled: boolean }) =>
     ipcRenderer.invoke("agent:hub:config", payload),
   connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
+  takeHubSetup: () => ipcRenderer.invoke("agent:hub:pending-setup"),
+  onHubSetup: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on("agent:hub:setup-requested", listener);
+    return () => ipcRenderer.removeListener("agent:hub:setup-requested", listener);
+  },
   resealSkillKey: () => ipcRenderer.invoke("agent:skill-key:reseal"),
   setupLocalDependencies: () => ipcRenderer.invoke("agent:deps:setup"),
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
+  openHubDashboard: (url: string) => ipcRenderer.invoke("agent:hub:open-dashboard", url),
+  runHubPreflight: (hubUrl: string) => ipcRenderer.invoke("agent:hub:preflight", hubUrl),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
     ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
   getOverwatchCatalog: () => ipcRenderer.invoke("agent:overwatch:catalog"),
@@ -59,15 +81,6 @@ const lsoaAgent = {
   getOverwatchWatchStatus: () => ipcRenderer.invoke("agent:overwatch:watch:status"),
   setOverwatchWatch: (enabled: boolean) => ipcRenderer.invoke("agent:overwatch:watch:set", enabled),
   refreshOverwatchPeerCatalog: () => ipcRenderer.invoke("agent:overwatch:peer-refresh"),
-  checkConfiguredHub: () => ipcRenderer.invoke("agent:overwatch:hub-health"),
-  getPiRoster: () => ipcRenderer.invoke("agent:pis:roster"),
-  openPiSignIn: () => ipcRenderer.invoke("agent:pis:sign-in"),
-  signOutPis: () => ipcRenderer.invoke("agent:pis:sign-out"),
-  createPiSetupCode: () => ipcRenderer.invoke("agent:pis:setup-code"),
-  pairSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:pair-reader"),
-  unpairSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:unpair-reader"),
-  readSpiderClawObservation: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-latest"),
-  openSpiderClawDashboard: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-open"),
   selectTrainingInput: (kind: "plan" | "model" | "corpus" | "approval" | "evaluation" | "key") =>
     ipcRenderer.invoke("training:select", kind),
   getTrainingStatus: () => ipcRenderer.invoke("training:status"),
@@ -76,3 +89,9 @@ const lsoaAgent = {
 };
 
 contextBridge.exposeInMainWorld("lsoaAgent", lsoaAgent);
+contextBridge.exposeInMainWorld("jacobFindings", {
+  identity: () => ipcRenderer.invoke("agent:jacob:identity"),
+  receive: (input: { api: string; handoffId: string; approved: boolean; networkScope?: string }) => ipcRenderer.invoke("agent:jacob:receive", input),
+  disconnect: () => ipcRenderer.invoke("agent:jacob:disconnect"),
+  networkStatus: () => ipcRenderer.invoke("agent:jacob:network-status"),
+});

@@ -7,7 +7,7 @@ vi.mock("./apiOperationJournal.js", () => ({ readApiOperationJournalHealth: jour
 import { NATIVE_HUB_LOG_FILES, readNativeHubLogs } from "./nativeHubLogs";
 let directory: string;
 beforeEach(async () => {
-  vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "");
+  vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "0");
   journalRead.mockReset();
   directory = await fs.mkdtemp(path.join(os.tmpdir(), "native-hub-logs-"));
   await fs.chmod(directory, 0o700);
@@ -19,7 +19,7 @@ describe("read-only native Hub log tails", () => {
     const result = await readNativeHubLogs("api-server.log", directory);
     expect(result.auditCollection.journal).toMatchObject({ state: "disabled", terminalPending: null, unfinished: null });
     expect(journalRead).not.toHaveBeenCalled();
-    expect(process.env.GP_API_AUDIT_JOURNAL_ENABLED).toBe("");
+    expect(process.env.GP_API_AUDIT_JOURNAL_ENABLED).toBe("0");
   });
   it("exposes bounded journal backlog without equating it to service health", async () => {
     vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "1");

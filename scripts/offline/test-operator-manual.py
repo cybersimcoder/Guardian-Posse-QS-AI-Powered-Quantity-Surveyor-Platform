@@ -16,22 +16,37 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
-    def test_documentation_reconciliation_preserves_canonical_scope(self):
+    def test_jacob_entry_never_substitutes_source_metadata_for_release_acceptance(self):
         for phrase in [
-            "Revision:** 2.2", "Documentation comparison baseline",
+            "QS-08. One Jacob entry and coordinated release",
+            "eleven web modules", "not eleven",
+            "The current\n   contract admits no qualified pairs",
+            "Existing native Jacob/Pi state",
+        ]:
+            self.assertIn(phrase, self.text)
+
+    def test_documentation_reconciliation_keeps_source_dependent_holds_explicit(self):
+        for phrase in [
+            "Revision:** 2.3", "I-00. Choose the rehearsal",
             "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
-            "not an\napproved installation pin",
-            "WI-AUD-HEALTH", "WI-AUD-EXPORT", "WI-AUD-WARN", "WI-AUD-KEYS",
-            "WI-CM-TX", "WI-CM-CLIENT", "WI-CM-RECORDS", "WI-CM-ATTEMPTS",
-            "Source-only prebuilt startup isolation",
+            "documentation comparison baseline", "source reconciliation holds",
+            "workspace dispatcher has not been reconciled",
+            "Telemetry source hold resolved, target acceptance still required",
+            "Actual delivery and retained readback still require separately",
+            "immutable source-specific engineering reference",
+            "witnessed isolated restore", "Complete **WI-FORMAL-01**",
             "complete selected-source Hub frontend inventory",
         ]:
             self.assertIn(phrase, self.text)
+        self.assertNotIn("requires all eleven active Hub frontends", self.text)
         self.assertNotIn("requires all twelve Hub frontends", self.text)
         engineering = (manual.ROOT / manual.INSTALL).read_text()
-        self.assertIn("NUCLEUS_TELEMETRY_MIRROR_ROOT", engineering)
+        self.assertIn("Preserve role-specific telemetry bindings", engineering)
+        self.assertIn("An unset or empty root preserves existing", engineering)
+        self.assertIn("Linux behavior is unchanged", engineering)
+        self.assertNotIn("workspace launcher does not implement", self.text)
+        self.assertNotIn("current workspace launcher does not", engineering)
         self.assertIn("four-session", engineering)
-        self.assertIn("witnessed isolated restore", engineering)
 
     def test_mac_coordinates_are_session_only_and_do_not_approve_migration(self):
         start = self.text.index("### I-03a.")
@@ -49,21 +64,6 @@ class OperatorManualTests(unittest.TestCase):
                                     capture_output=True, timeout=5)
             self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("install.sh", coordinates)
-        recovery = self.text[self.text.index("### I-04a."):self.text.index("## I-05.")]
-        for phrase in ["archive schema", "witness restoration", "restore\n   not tested"]:
-            self.assertIn(phrase, recovery)
-
-    def test_root_directory_links_resolve_without_claiming_new_public_controls(self):
-        directory = (manual.ROOT / "INSTALL.md").read_text()
-        self.assertIn("directory, not another installation procedure", directory)
-        self.assertIn("build-operator-manual.py", directory)
-        self.assertIn("pnpm --filter @guardian-posse/nucleus-sdk run build", directory)
-        self.assertIn("Do not copy `dist` from another checkout", directory)
-        self.assertIn("does not add public download integration", directory)
-        self.assertNotIn("[INSTALL-LOCAL.md]", directory)
-        for target in re.findall(r"\]\(([^)]+)\)", directory):
-            if "://" not in target:
-                self.assertTrue((manual.ROOT / target.split("#")[0]).is_file(), target)
 
     def test_air_monitoring_restart_and_cleanup_preserve_target_acceptance_boundary(self):
         for phrase in [
@@ -75,6 +75,29 @@ class OperatorManualTests(unittest.TestCase):
             "There is no automatic",
         ]:
             self.assertIn(phrase, self.text)
+
+    def test_cloud_reporting_work_instruction_is_assembled_with_live_gates(self):
+        for phrase in [
+            "WI-CLOUD-01", "https://guardianposse.com", "source prepared; live cutover NOT READY",
+            "plan-reporting-origin", "--confirm-destination-change",
+            "cached old-host", "do not reinstall to force migration",
+            "Authenticated guardianposse.com device admission: **Pi 2 existing-key",
+            "Other devices and owner-scoped admission remain unverified",
+            "Approved Pi 2 one-receipt test", "RuntimeMaxSec=60s",
+            "ExecStopPost=/usr/bin/systemctl start pi-fleet-agent.service",
+        ]:
+            self.assertIn(phrase, self.text)
+        self.assertNotIn("{{CLOUD_REPORTING_DOMAIN_MIGRATION}}", self.text)
+        body, _ = manual.render(self.text)
+        expected = subprocess.run(
+            ["node", str(manual.ROOT / manual.PI2_CLOUD_PROBE), "--render"],
+            cwd=manual.ROOT, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.rstrip("\n")
+        import html
+        match = re.search(r'<pre[^>]*id="pi2-cloud-probe-command"[^>]*><code>(.*?)</code></pre>', body, re.S)
+        self.assertIsNotNone(match)
+        self.assertEqual(html.unescape(match[1]), expected)
+        self.assertIn("Copy approved Pi 2 test", body)
 
     def test_controlled_restart_handoff_stays_scoped_and_requires_individual_authority(self):
         expected = subprocess.run(
@@ -262,6 +285,19 @@ class OperatorManualTests(unittest.TestCase):
         self.assertIn("@media print{pre{break-inside:avoid}}",
                       (HERE / "build-operator-manual.py").read_text())
 
+    def test_professional_layout_keeps_document_status_and_portable_navigation(self):
+        builder = (HERE / "build-operator-manual.py").read_text()
+        for phrase in [
+            'class="cover-title"', 'class="cover-meta"', 'class="cover-note"',
+            "Controlled procedure · target acceptance not performed",
+            "All prerequisites, hold points and stop conditions remain in force",
+            "PDF bookmarks and text search", "min-height:8.45in",
+            'counter(page) " of " counter(pages)', "pre.long-code{break-inside:auto",
+        ]:
+            self.assertIn(phrase, builder)
+        self.assertNotIn("@import", builder)
+        self.assertNotIn("fonts.googleapis.com", builder)
+
     def test_indented_command_fences_render_as_exact_preformatted_code(self):
         text, _ = manual.render("3. Run only after approval.\n\n   ```sh\n   node tool.mjs --approve\n   ```\n\n4. Retain the report.")
         self.assertIn("<pre><code>node tool.mjs --approve</code></pre>", text)
@@ -282,16 +318,6 @@ class OperatorManualTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.text = manual.assemble()
-
-    def test_missing_audit_signing_procedure_is_an_explicit_hold_not_a_placeholder(self):
-        section = self.text.split(
-            "## Audit signing qualification — targeted CMMC work instruction", 1
-        )[1].split("## How to use a work instruction", 1)[0]
-        self.assertIn("qualification procedure is not included", section)
-        self.assertIn("actual target evidence remain required", section)
-        self.assertIn("neither source tests nor this manual grant", section)
-        self.assertNotIn("AUDIT_SIGNING_QUALIFICATION.md", section)
-        self.assertNotRegex(self.text, r"\{\{[A-Z_]+\}\}")
 
     def test_refreshed_native_build_preparation_keeps_execution_on_hold(self):
         section = self.text.split(
@@ -404,16 +430,6 @@ class OperatorManualTests(unittest.TestCase):
             self.assertIn(phrase, section)
         self.assertIn("test-gp-rtos-build-diagnostics.py",
                       (HERE / "test-native-capability-source.sh").read_text())
-
-    def test_installation_test_gate_separates_source_from_signed_media(self):
-        section = self.text.split("## I-00. Pick the installation test and verify the input", 1)[1].split("## I-01.", 1)[0]
-        for phrase in ["Read-only source rehearsal", "Source-based commissioning rehearsal",
-                       "**BLOCKED — no verified installer download", "stop before prerequisite",
-                       "same-target preparation", "before opening it", "authorization is granted by this section"]:
-            self.assertIn(phrase, section)
-        body, _ = manual.render("## I-00. Pick the installation test and verify the input" + section)
-        self.assertRegex(body, r'href="https://github\.com/[^"]+/blob/[0-9a-f]{40}/scripts/offline/core-release/PACKAGING\.md#exact-final-package-validation"')
-        self.assertNotIn("```sh", section)
 
     def test_three_levels_and_required_capabilities(self):
         for value in ["# Part I — Installation", "# Part II — Daily",

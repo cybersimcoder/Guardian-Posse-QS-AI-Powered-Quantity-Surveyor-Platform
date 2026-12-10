@@ -54,6 +54,48 @@ test("historical verify-only keys and the existing Nucleus fallback are retained
   env.PLATFORM_ENCRYPTION_KEY = env.NUCLEUS_FIELD_CHAIN_KEY; delete env.NUCLEUS_FIELD_CHAIN_KEY;
   assert.equal(checkGovernanceAlphaConfiguration(env).status, "CONFIGURATION_PRESENT_NOT_ALPHA_ACCEPTANCE");
 });
+test("retired keys cannot reuse another signing family or session authority", () => {
+  for (const ring of ["AUDIT_SIGNING_KEY_RING", "COMPLIANCE_RECEIPT_KEY_RING"]) {
+    const targets = ring === "AUDIT_SIGNING_KEY_RING"
+      ? ["COMPLIANCE_RECEIPT_KEY", "NUCLEUS_FIELD_CHAIN_KEY", "SESSION_SECRET"]
+      : ["AUDIT_SIGNING_KEY", "NUCLEUS_FIELD_CHAIN_KEY", "SESSION_SECRET"];
+    for (const target of targets) {
+      const env = good();
+      env[ring] = JSON.stringify([{ keyId: "retired", key: env[target] }]);
+      const before = JSON.stringify(env);
+      const result = checkGovernanceAlphaConfiguration(env);
+      assert.equal(result.status, "ALPHA_CONFIGURATION_BLOCKED");
+      assert.equal(result.checks.find(check => check.name === "independent_signing_families").status, "BLOCKED");
+      assert.equal(result.alphaReady, false);
+      assert.equal(JSON.stringify(env), before);
+      for (const key of [env.AUDIT_SIGNING_KEY, env.COMPLIANCE_RECEIPT_KEY, env.NUCLEUS_FIELD_CHAIN_KEY, env.SESSION_SECRET]) {
+        assert.ok(!JSON.stringify(result).includes(key));
+      }
+    }
+  }
+});
+test("different historical key IDs cannot conceal shared material between families", () => {
+  const env = good();
+  const historical = "historical-private-synthetic-marker".repeat(2);
+  env.AUDIT_SIGNING_KEY_RING = JSON.stringify([{ keyId: "old-event", key: historical }]);
+  env.COMPLIANCE_RECEIPT_KEY_RING = JSON.stringify([{ keyId: "old-aur", key: historical }]);
+  const result = checkGovernanceAlphaConfiguration(env);
+  assert.equal(result.status, "ALPHA_CONFIGURATION_BLOCKED");
+  assert.ok(!JSON.stringify(result).includes(historical));
+});
+test("same-family historical aliases remain verifiable configuration, not cross-family reuse", () => {
+  const env = good();
+  env.AUDIT_SIGNING_KEY_RING = JSON.stringify([{ keyId: "old-event", key: env.AUDIT_SIGNING_KEY }]);
+  env.COMPLIANCE_RECEIPT_KEY_RING = JSON.stringify([{ keyId: "old-aur", key: env.COMPLIANCE_RECEIPT_KEY }]);
+  assert.equal(checkGovernanceAlphaConfiguration(env).status, "CONFIGURATION_PRESENT_NOT_ALPHA_ACCEPTANCE");
+});
+test("oversized or malformed event history cannot pass family separation", () => {
+  for (const ring of [" ".repeat(131073), "{}", "[null]", '[{"keyId":"old","key":"short"}]']) {
+    const result = checkGovernanceAlphaConfiguration({ ...good(), AUDIT_SIGNING_KEY_RING: ring });
+    assert.equal(result.status, "ALPHA_CONFIGURATION_BLOCKED");
+    assert.equal(result.checks.find(check => check.name === "independent_signing_families").status, "BLOCKED");
+  }
+});
 test("a symlinked checker still runs and reports missing configuration", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-alpha-cli-link-"));
   try {

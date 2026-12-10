@@ -12,6 +12,7 @@ import { CmOperationError, runCmMutation } from "../lib/cm-governance.js";
 import type { AuditTransaction } from "../lib/audit-chain.js";
 import { GOVERNANCE_STREAM } from "../lib/governance-action.js";
 import { beginCmAttempt, authorizeCmAttempt, replyCmAttempt } from "../lib/cm-attempt.js";
+import { hasCmProjectAccess } from "../lib/cm-access.js";
 
 const router = Router();
 
@@ -34,8 +35,8 @@ async function authorizeCmMutation(req: any, res: any, projectId: number): Promi
     await replyCmAttempt(req, res, 404, { error: "project_not_found" });
     return null;
   }
-  const actor = req.verifiedEmail as string;
-  if (req.verifiedIsAdmin !== true && project.ownerEmail !== actor) {
+  const actor = (req.verifiedEmail as string).trim().toLowerCase();
+  if (!(await hasCmProjectAccess(req, project.ownerEmail, db))) {
     await replyCmAttempt(req, res, 403, { error: "project_access_denied" });
     return null;
   }

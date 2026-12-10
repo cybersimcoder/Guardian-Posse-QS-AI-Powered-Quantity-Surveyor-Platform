@@ -2,6 +2,7 @@
 // Read-only source inspection and private staging. Never fetches or modifies Git.
 const fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
+const jacob = require("../jacob/packaging-inputs.cjs");
 const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const blobId = bytes => crypto.createHash("sha1")
   .update(Buffer.concat([Buffer.from(`blob ${bytes.length}\0`), bytes])).digest("hex");
@@ -24,8 +25,7 @@ function git(source, args) {
   return execFileSync("git", ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
     "-C", source, ...args], {
     env: { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1",
-      GIT_NO_REPLACE_OBJECTS: "1", GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0",
-      GIT_NO_LAZY_FETCH: "1", GIT_ALLOW_PROTOCOL: "" },
+      GIT_NO_REPLACE_OBJECTS: "1", GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
     maxBuffer: 16 * 1024 * 1024, timeout: 120000, stdio: ["ignore", "pipe", "pipe"],
   });
 }
@@ -38,9 +38,8 @@ function readInput(source, row) {
   const p = path.join(source, row.path), s = fs.lstatSync(p);
   let bytes;
   if (row.mode === "120000") {
-    if (row.path !== "artifacts/guardian-qs/public/kojie-tools" || !s.isSymbolicLink() ||
-        fs.readlinkSync(p) !== "../../kojie-tools/public")
-      throw Error("STOP: unapproved source link");
+    try { jacob.verifyAlias(source, row.path); }
+    catch { throw Error("STOP: unapproved source link"); }
     const target = fs.realpathSync(p);
     if (!target.startsWith(source + path.sep)) throw Error("STOP: source link escaped checkout");
     bytes = Buffer.from(fs.readlinkSync(p));
@@ -107,22 +106,35 @@ function inspectSource(source, pin, home) {
   if (indexRows.size !== rows.length) throw Error("STOP: source checkout is not clean");
   return { source, pin, rows };
 }
+function deliveryRows(snapshot) {
+  return snapshot.rows.filter(row =>
+    // Canonical application source is not historical research material.
+    (row.path.startsWith("lib/jacob-") && row.path.includes("/src/")) ||
+    (
+    !/(?:^|\/)(?:patent-filing|retained|source-copies|out|releases|release|research)(?:\/|$)|darpa|neurpac|VeriGate-Bridge-Integration-Whitepaper|VG-HOW-001-VeriGate-Howto|valuation-2026/i.test(row.path) &&
+    !row.path.startsWith(".agents/memory/") && !row.path.startsWith(".agents/outputs/") &&
+    !["source-manifest.json", "gpcybersecurity-relay-implementation-plan.md",
+      "docs/offline-edition/macbook-review-source-inventory.json"].includes(row.path)));
+}
 function stageSource(snapshot, home) {
   const stage = fs.mkdtempSync(path.join(directory(home), "GuardianPosseHub-isolated-build."));
   fs.chmodSync(stage, 0o700);
   try {
   const source = path.join(stage, "source"); fs.mkdirSync(source, { mode: 0o700 });
-  for (const row of snapshot.rows) {
+  const delivered = deliveryRows(snapshot);
+  for (const row of delivered) {
     const bytes = readInput(snapshot.source, row), target = path.join(source, row.path);
     fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
     if (row.mode === "120000") continue; // Only create the verified internal alias after regular files.
     fs.writeFileSync(target, bytes, { flag: "wx", mode: row.mode === "100755" ? 0o700 : 0o600 });
   }
-  for (const row of snapshot.rows.filter(x => x.mode === "120000"))
+  for (const row of delivered.filter(x => x.mode === "120000"))
     fs.symlinkSync(readInput(snapshot.source, row).toString(), path.join(source, row.path));
-  const inventory = Buffer.from(JSON.stringify(snapshot.rows) + "\n");
+  execFileSync("python3", [path.resolve(__dirname, "../release-content-gate.py"), source],
+    { stdio: ["ignore", "pipe", "pipe"] });
+  const inventory = Buffer.from(JSON.stringify(delivered) + "\n");
   fs.writeFileSync(path.join(stage, "source-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
-  return { stage, source, inventorySha256: digest(inventory) };
+  return { stage, source, deliveredRows: delivered, inventorySha256: digest(inventory) };
   } catch (e) {
     fs.writeFileSync(path.join(stage, "staging-failed.json"), JSON.stringify({
       status: "SOURCE_STAGING_FAILED", sourceCommit: snapshot.pin, productionReady: false,
@@ -131,6 +143,13 @@ function stageSource(snapshot, home) {
   }
 }
 function products(source) {
+  if (jacob.delivery(source)) {
+    jacob.checkSource(source);
+    const p = JSON.parse(jacob.regular(source, "artifacts/guardian-qs/package.json"));
+    if (p.name !== "@workspace/guardian-qs" || !p.scripts?.build)
+      throw Error("STOP: unified Jacob frontend build missing");
+    return [{ dir: "guardian-qs", name: p.name, basePath: "/", output: "artifacts/guardian-qs/dist/public" }];
+  }
   const result = [], seen = new Set();
   for (const dir of fs.readdirSync(path.join(source, "artifacts")).sort()) {
     const root = path.join(source, "artifacts", dir), pkg = path.join(root, "package.json");
@@ -147,4 +166,4 @@ function products(source) {
   if (!result.length) throw Error("STOP: no product frontends");
   return result;
 }
-module.exports = { digest, directory, readInput, inspectSource, stageSource, products };
+module.exports = { digest, directory, readInput, inspectSource, deliveryRows, stageSource, products };

@@ -12,6 +12,7 @@ import { verifyPayload } from "./verifier.js";
 import { makeTrack, SCENARIOS, type ScenarioKind } from "./synthetic.js";
 import fs from "node:fs";
 import { verifyPathC } from "./pathC.js";
+import { verifyCodebookPath } from "./codebookPath.js";
 
 async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
@@ -42,7 +43,7 @@ function printReceipt(label: string, env: ReturnType<typeof makeTrack>, json = f
 }
 
 async function main() {
-  if (process.argv[2] === "path-c") {
+  if (process.argv[2] === "path-c" || process.argv[2] === "codebook-path") {
     try {
       if (process.argv.length !== 5) throw Error("USAGE");
       const read=(file: string) => {
@@ -52,7 +53,9 @@ async function main() {
         return JSON.parse(fs.readFileSync(file,"utf8"));
       };
       // Trust is supplied independently, never read from the evidence bundle.
-      const result=verifyPathC(read(process.argv[3]),read(process.argv[4]));
+      const result=process.argv[2] === "codebook-path"
+        ? verifyCodebookPath(read(process.argv[3]),read(process.argv[4]))
+        : verifyPathC(read(process.argv[3]),read(process.argv[4]));
       console.log(JSON.stringify(result));
       process.exitCode=result.verified ? 0 : 2;
     } catch {

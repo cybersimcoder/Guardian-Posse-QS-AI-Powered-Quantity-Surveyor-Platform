@@ -282,14 +282,14 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
       Regards,<br /><br />
       <span class="sig-name">Robert A. Collins</span><br />
       <span class="sig-title">Principal Consultant &mdash; Radiological Engineering<br />
-      Guardian Posse, LLC &nbsp;&middot;&nbsp; kojie@kojie.works</span>
+      Guardian Posse, LLC &nbsp;&middot;&nbsp; kojie@guardianposse.com</span>
     </p>
   </div>
 
   <div class="footer">
     <p class="footer-text">
       Verified AI Systems &middot; Guardian Posse, LLC &middot; Russellville, AR 72802<br />
-      <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#f97316;">kojie@kojie.works</a>
+      <a href="mailto:kojie@guardianposse.com" class="footer-link" style="color:#f97316;">kojie@guardianposse.com</a>
       &nbsp;&middot;&nbsp;
       <a href="${toolsBase}" class="footer-link">Free Tools</a>
       &nbsp;&middot;&nbsp;
@@ -362,7 +362,7 @@ Regards,
 Robert A. Collins
 Principal Consultant — Radiological Engineering
 Guardian Posse, LLC
-kojie@kojie.works
+kojie@guardianposse.com
 
 ────────────────────────────────────────
 Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802
@@ -526,13 +526,13 @@ export async function sendLeadMagnetEmail(to: string, name: string, magnetValue:
       Regards,<br /><br />
       <span class="sig-name">Robert A. Collins</span><br />
       <span style="color:#64748b;font-size:13px;">Principal Consultant — Radiological Engineering<br />
-      Guardian Posse, LLC &nbsp;&middot;&nbsp; kojie@kojie.works</span>
+      Guardian Posse, LLC &nbsp;&middot;&nbsp; kojie@guardianposse.com</span>
     </p>
   </div>
   <div class="footer">
     <p class="footer-text">
       Verified AI Systems &middot; Guardian Posse, LLC &middot; Russellville, AR 72802<br />
-      <a href="mailto:kojie@kojie.works" class="footer-link" style="color:#f97316;">kojie@kojie.works</a>
+      <a href="mailto:kojie@guardianposse.com" class="footer-link" style="color:#f97316;">kojie@guardianposse.com</a>
       &nbsp;&middot;&nbsp;
       <a href="${toolsBase}" class="footer-link">166 Free Tools</a>
       &nbsp;&middot;&nbsp;
@@ -581,7 +581,7 @@ Reply to this email with any questions.
 
 Robert A. Collins
 Principal Consultant — Radiological Engineering
-Guardian Posse, LLC · kojie@kojie.works
+Guardian Posse, LLC · kojie@guardianposse.com
 
 Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802
 You received this because you requested a resource from Kojie.works.`.trim();

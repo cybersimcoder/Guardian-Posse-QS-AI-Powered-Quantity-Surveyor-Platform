@@ -2,10 +2,11 @@
 // Compilation only. No application, installer, database, supervisor or device execution.
 const fs = require("node:fs"), path = require("node:path");
 const { spawnSync } = require("node:child_process");
-const { digest, directory, readInput, inspectSource, stageSource, products } =
+const { digest, directory, readInput, inspectSource, deliveryRows, stageSource, products } =
   require("./mac-isolated-build-source.cjs");
 const { isGeneratedTimestampPath, isTimestampOnlyGeneratedChange } = require("./mac-generated-timestamp-guard.cjs");
 const { ensureStagedNucleusLauncher } = require("./ensure-staged-nucleus-launcher.cjs");
+const jacob = require("../jacob/packaging-inputs.cjs");
 const REQUIRED_PNPM = "10.26.1";
 // Darwin sockaddr_un.sun_path has 104 bytes, including its terminating NUL.
 // tsx adds a UID directory and PID socket name to TMPDIR.
@@ -38,6 +39,8 @@ function childEnvironment(stage, parent = process.env) {
     COREPACK_ENABLE_NETWORK: "0", COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
     COREPACK_ENABLE_PROJECT_SPEC: "0", CI: "true", NODE_ENV: "production",
     TZ: "UTC", LC_ALL: "C", LANG: "C", PORT: "5173", BASE_PATH: "/",
+    VITE_GP_AUTH_MODE: "local", VITE_GP_LOCAL_OPERATOR_ACCESS: "loopback",
+    VITE_CLERK_PUBLISHABLE_KEY: "",
   };
   // An explicitly selected existing cache may locate pnpm; it grants no application secrets.
   if (parent.COREPACK_HOME) env.COREPACK_HOME = parent.COREPACK_HOME;
@@ -92,6 +95,7 @@ function outputInventory(source, root, out = []) {
 function build({ snapshot, home, pnpm, run = runner, retained }) {
   const selected = tool(pnpm), staged = retained || stageSource(snapshot, home);
   const { stage, source } = staged;
+  const deliveredRows = staged.deliveredRows || deliveryRows(snapshot);
   const records = retained?.records || stage;
   if (!retained) {
     for (const name of ["build-home", "build-tools", "build-config", "build-cache", "build-tmp", "logs"])
@@ -158,6 +162,12 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
     write();
   }
   try {
+    const expectedInventory = Buffer.from(JSON.stringify(deliveryRows(snapshot)) + "\n");
+    const recordedInventory = fs.readFileSync(path.join(stage, "source-inventory.json"));
+    if (!recordedInventory.equals(expectedInventory) ||
+        digest(recordedInventory) !== staged.inventorySha256 ||
+        !Buffer.from(JSON.stringify(deliveredRows) + "\n").equals(expectedInventory))
+      throw Error("STOP: staged source inventory differs from the approved delivery scope");
     // Keep the long source/output stage unchanged. Allocate a short, private
     // sibling inside the approved parent, never a shared /tmp or inherited TMPDIR.
     write();
@@ -208,7 +218,7 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
     if (digest(fs.readFileSync(path.join(source, "pnpm-lock.yaml"))) !== lockBefore)
       throw Error("STOP: lockfile changed during compilation");
     const generatedChanges = [], finalSource = [];
-    for (const row of snapshot.rows) {
+    for (const row of deliveredRows) {
       const p = path.join(source, row.path), st = fs.lstatSync(p);
       if (row.mode === "120000") {
         readInput(source, row);
@@ -237,6 +247,13 @@ function build({ snapshot, home, pnpm, run = runner, retained }) {
     fs.writeFileSync(path.join(records, "build-artifact-inventory.json"), inventory, { flag: "wx", mode: 0o600 });
     report.artifactInventorySha256 = digest(inventory); report.artifactCount = artifacts.length;
     report.frontendCount = frontends.length;
+    if (jacob.delivery(source) && !targets.some(x => x.status === "FAILED")) {
+      const d = jacob.delivery(source), record = JSON.parse(jacob.regular(source, `${d.output}/jacob-desktop-build.json`));
+      report.jacobDelivery = { frontendCount: 1, moduleCount: d.moduleIds.length,
+        releaseId: d.releaseId, desktopRelease: d.desktopRelease,
+        frontendInputSha256: record.inputSha256, runtimeDependencyClosure: "NOT_VERIFIED",
+        nativeAcceptance: "NOT_VERIFIED" };
+    }
     report.status = targets.some(x => x.status === "FAILED") ? "NATIVE_BUILD_FAILED" : "NATIVE_BUILDS_COMPLETED_NOT_ACCEPTED";
     write(); return report;
   } catch (e) {

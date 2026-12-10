@@ -4,28 +4,36 @@ import { constants } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { LOCAL_MODEL_ACTION, SkillGovernance, type ApprovalRequest } from "./skill-governance";
-import type { ModelScope } from "./local-model";
 
 const CHANNELS: Record<string, string> = {
+  "agent:jacob:identity": "agent.configuration", "agent:jacob:receive": "agent.connection",
   "agent:nucleus:configure": "agent.configuration", "agent:nucleus:connect": "agent.connection",
   "agent:nucleus:point-text": "nucleus.stage", "agent:nucleus:point-file": "nucleus.stage",
   "agent:nucleus:run": "nucleus.execute", "agent:nucleus:view": "navigation.open",
+  "agent:hub:open-dashboard": "navigation.open",
   "training:select": "training.select", "agent:evidence:export": "evidence.export",
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
   "agent:spiderclaw:pair-reader": "agent.enrollment", "agent:spiderclaw:unpair-reader": "agent.enrollment",
-  "agent:pis:setup-code": "agent.enrollment", "agent:pis:sign-in": "agent.connection", "agent:pis:sign-out": "agent.connection", "agent:pis:roster": "agent.connection",
+  "agent:spiderclaw:pair-remote-reader": "agent.enrollment", "agent:spiderclaw:revoke-remote-readers": "agent.enrollment",
+  "agent:spiderclaw:recovery-prepare": "agent.enrollment", "agent:spiderclaw:recovery-finish": "agent.enrollment",
+  "agent:pis:setup-code": "agent.enrollment", "agent:pis:sign-in": "agent.connection",
+  "agent:pis:sign-out": "agent.connection", "agent:pis:roster": "agent.connection",
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
-  "agent:overwatch:hub-health": "agent.connection", "agent:overwatch:spiderclaw-latest": "agent.connection",
+  "agent:overwatch:spiderclaw-latest": "agent.connection",
 };
-const READS = new Set(["app:info", "agent:status", "agent:config", "agent:evidence", "agent:evidence:verify",
+const READS = new Set(["app:info", "agent:status", "agent:config", "agent:hub:pending-setup", "agent:hub:preflight", "agent:evidence", "agent:evidence:verify",
   "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
-  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat"]);
+  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat", "agent:spiderclaw:recovery-status"]);
 // Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.
 const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
+  "agent:chat-files:select", "agent:chat-files:remove",
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
   "agent:spreadsheet:status", "agent:spreadsheet:clear", "agent:skill-key:reseal", "agent:deps:setup"]);
-const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster", "agent:spiderclaw:enroll", "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:hub:config", "training:select",
+const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster",
+  "agent:spiderclaw:pair-remote-reader", "agent:spiderclaw:revoke-remote-readers",
+  "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:spiderclaw:enroll", "agent:hub:config", "training:select",
+  "agent:spiderclaw:recovery-prepare", "agent:spiderclaw:recovery-finish",
   "agent:overwatch:hub-health", "agent:overwatch:spiderclaw-latest"]);
 
 async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {
@@ -43,14 +51,6 @@ async function consent(id: string, request?: ApprovalRequest): Promise<"retain" 
       type: "question", title: "Jacob · Local Machine Governor", message: `Use ${model.name} for local inference?`,
       detail: `Ollama: ${endpoint}\nManifest SHA-256: ${model.digest}\nAction: ${request.actionId}\n\nOnly Jacob’s model selection changes. No inference runs, no other action is approved, and no model is downloaded. Consent applies once, for up to two minutes. The exact selection and outcome are logged locally.`,
       buttons: ["Deny", "Approve this selection"], defaultId: 0, cancelId: 0,
-    });
-    return result.response === 1 ? "hash-only" : "deny";
-  }
-  if (id === "automation.dry-run") {
-    const result = await dialog.showMessageBox({
-      type: "question", title: "Jacob · Governance", message: "Record a Slack notification dry run?",
-      detail: `Jacob will record a hash-only receipt for the fixed Zapier plan “Slack · Send channel message.” This does not contact Slack or Zapier.\n\nRequest ${request?.actionId ?? "unknown"}`,
-      buttons: ["Cancel", "Record dry run"], defaultId: 0, cancelId: 0,
     });
     return result.response === 1 ? "hash-only" : "deny";
   }

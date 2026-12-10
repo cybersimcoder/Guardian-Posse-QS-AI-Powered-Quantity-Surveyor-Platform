@@ -744,7 +744,7 @@ const TOTAL = 18;
   s.addText("Guardian Posse LLC — Hardware-rooted AI governance from silicon to court record.", { x: 1.5, y: 2.9, w: 10.3, h: 0.4, fontSize: 13, color: MUTED, fontFace: FONT, align: "center" });
 
   const contacts = [
-    { label:"Direct", value:"kojie@kojie.works",     color: GOLD },
+    { label:"Direct", value:"kojie@guardianposse.com",     color: GOLD },
     { label:"Platform", value:"kojie.works",          color: BLUE },
     { label:"Compliance", value:"gpcybersecurity.com",color: PURPLE },
   ];

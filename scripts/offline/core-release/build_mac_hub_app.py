@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import time
 
-from mac_app_inputs import SHELL_FILES, file_below, file_digest, validate_inputs
+from mac_app_inputs import SHELL_FILES, file_below, file_digest, validate_inputs, verify_nested_macos_code, jacob_release_input
 from packaging_inputs import (directory, inventory, output_parent, publish,
                               regular_bytes, verify, write_json, public_files_under)
 
@@ -72,20 +72,33 @@ def identity_name(text, identity, team):
 def configuration(project, runtime, tools, out, identity, electron_version):
     # Never merge arbitrary hooks, publishers, scripts or rebuild settings from
     # the legacy configuration. Reuse its maintained shell, not its DMG workflow.
+    jacob = jacob_release_input(project, runtime)
+    # Stage hub-runtime into Contents/Resources/app after electron-builder signs
+    # the Electron shell, then re-seal the outer .app with /usr/bin/codesign.
+    # electron-builder's filter drops top-level node_modules and @electron/osx-sign's
+    # walkAsync follows symlinks with unbounded concurrency (EMFILE on pnpm trees).
     return {
         "appId": "works.kojie.guardian-posse-offline", "productName": "Guardian Posse",
         "directories": {"app": str(project), "output": str(out)},
         "asar": True, "files": [*SHELL_FILES, "assets/**", "!assets/icon.iconset/**"],
-        "extraResources": [{"from": str(runtime), "to": "app", "filter": ["**/*"]}],
+        "extraResources": [{"from": str(project / "verify-windows-signatures.ps1"),
+                            "to": "jacob-desktop/verify-windows-signatures.ps1"}],
         "electronDist": str(tools / "electron"), "electronVersion": electron_version,
         "npmRebuild": False, "nodeGypRebuild": False, "buildDependenciesFromSource": False,
         "forceCodeSigning": True, "publish": [],
         "mac": {
+            # Runtime bytes, including the isolated agent, were separately
+            # approved and signed. The outer builder must not re-sign them.
+            # Post-build inventory equality and every nested Mach-O signature
+            # remain mandatory; this is not permission to include unsigned code.
+            "signIgnore": [r"(?:^|/)Contents/Resources/app(?:/|$)"],
+            "extendInfo": ({"CFBundleDisplayName": "Jacob", "GPJacobRelease": jacob["releaseId"]}
+                           if jacob else {}),
             "target": [{"target": "dir", "arch": ["arm64"]}],
             # electron-builder accepts the certificate hash as a qualifier.
             # A full "Developer ID Application:" name is explicitly rejected.
             "identity": identity.upper(), "hardenedRuntime": True, "notarize": False,
-            "icon": str(project / "assets/icon.png"),
+            "icon": str(project / ("assets/jacob.icns" if jacob and jacob.get("frontendDelivery") else "assets/icon.png")),
             "timestamp": "http://timestamp.apple.com/ts01",
             "entitlements": str(project / "assets/entitlements.mac.plist"),
             "entitlementsInherit": str(project / "assets/entitlements.mac.plist"),
@@ -111,7 +124,7 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
     runtime_public = public_files_under(observed, "hub-runtime")
     assets_public = public_files_under(observed, "shell/assets")
     tool_public = tool_observed.get("reviewedPublicSourceFiles", {})
-    shell, runtime, retained = validate_inputs(inputs, commit)
+    shell, runtime, retained = validate_inputs(inputs, commit, dependencies=True)
     node = file_below(tools, "node")
     cli = file_below(tools, "builder/node_modules/electron-builder/cli.js")
     metadata = json.loads(regular_bytes(
@@ -140,10 +153,12 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
               "signing": "not-performed",
               "approval": "operator CLI consent, not independently authenticated authority"}
     try:
-        for name in ("home", "tmp", "cache", "project"):
+        for name in ("tmp", "cache", "project"):
             (work / name).mkdir(mode=0o700)
+        # Preserve the non-root operator HOME so macOS security/codesign can read
+        # ~/Library/Keychains/login.keychain-db (matching finalize_jacob_mac.py).
         env = {"PATH": f"{tools}:/usr/bin:/bin:/usr/sbin:/sbin", "LC_ALL": "C",
-               "HOME": str(work / "home"), "TMPDIR": str(work / "tmp"),
+               "HOME": os.path.expanduser("~"), "TMPDIR": str(work / "tmp"),
                "XDG_CACHE_HOME": str(work / "cache"), "CI": "true",
                "ELECTRON_BUILDER_CACHE": str(work / "cache"),
                "CSC_IDENTITY_AUTO_DISCOVERY": "false",
@@ -173,8 +188,8 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
         version_tuple(package["version"])
         write_json(project / "package.json", {
             "name": "guardian-posse-hub", "version": package["version"],
-            "description": "Guardian Posse Hub desktop shell candidate",
-            "main": "main.js", "private": True,
+            "description": "Jacob · Guardian Posse full local Hub desktop candidate",
+            "main": "main.js", "private": True, "jacobRuntimeInputPin": pin,
         })
         # Copy tools too: signing/build tools never receive retained source or
         # toolchain directories as writable build destinations.
@@ -194,12 +209,24 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
                  str(copied_tools / cli.relative_to(tools)),
                  "--mac", "--arm64", "--dir", "--publish", "never",
                  "--projectDir", str(project), "--config", str(work / "app-only.json")])
-        phase = "verify_signed_app"
         app = work / "built/mac-arm64" / APP_NAME
         directory(app)
-        requirement = ('anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+        embedded_runtime = app / "Contents/Resources/app"
+        if embedded_runtime.exists() or embedded_runtime.is_symlink():
+            raise ValueError("unexpected pre-existing embedded runtime")
+        shutil.copytree(copied_runtime, embedded_runtime, symlinks=True)
+        # Re-seal only the outer bundle (never --deep) so CodeResources binds
+        # every embedded runtime file/symlink while preserving all nested
+        # Electron framework/helper and approved runtime Mach-O signatures.
+        command(["/usr/bin/codesign", "--force", "--sign", identity.upper(),
+                 "--timestamp", "--options", "runtime",
+                 "--entitlements", str(project / "assets/entitlements.mac.plist"),
+                 str(app)])
+        phase = "verify_signed_app"
+        requirement = ('=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
                        f' and certificate leaf = H"{identity}" and certificate leaf[subject.OU] = "{team}"')
         command(["/usr/bin/codesign", "--verify", "--deep", "--strict", "-R", requirement, str(app)])
+        report["nestedCodeVerification"] = verify_nested_macos_code(app, command)
         displayed = command(["/usr/bin/codesign", "--display", "--verbose=4", str(app)])
         if (not re.search(r"^Timestamp=(?!none\s*$|unavailable\s*$).+", displayed, re.M | re.I) or
                 not re.search(r"flags=0x[a-f0-9]+\([^)]*\bruntime\b", displayed, re.I) or
@@ -235,6 +262,8 @@ def build(*, inputs, manifest, pin, tools, tools_manifest, tools_pin,
                       artifact=APP_NAME, node=node_version,
                       appInventorySha256=file_digest(result / "app-inventory.json")[1],
                       retainedArtifactCount=retained["artifactCount"])
+        if retained.get("jacobDelivery"):
+            report["jacobDelivery"] = retained["jacobDelivery"]
         write_json(result / "app-build-receipt.json", report)
         phase = "publish_local_candidate_directory"
         publish(result, output)

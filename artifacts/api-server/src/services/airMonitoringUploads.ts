@@ -5,7 +5,7 @@ import path from "node:path";
 import { pool } from "@workspace/db";
 import { ObjectStorageService, objectStorageClient } from "../lib/objectStorage.js";
 
-export const AIR_UPLOAD_LIMIT = 12_000_000;
+export const AIR_UPLOAD_LIMIT = 50_000_000;
 export type AirStorageMode = "hub-local" | "hosted-private";
 export class AirUploadError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -102,8 +102,23 @@ async function readLocal(row: UploadRow): Promise<Buffer> {
   } finally { await handle.close(); }
 }
 function publicRecord(row: UploadRow) {
+  // Display-only, operator-assigned metadata from the retained snapshot. Never
+  // infer monitor or building identity from a filename or instrument serial.
+  const meta = airDraftLabels(row.draft);
   return { id: row.id, filename: row.filename, bytes: row.bytes, sha256: row.sha256,
-    storageMode: row.storage_mode, createdAt: new Date(row.created_at).toISOString(), status: "retained-draft" as const };
+    storageMode: row.storage_mode, createdAt: new Date(row.created_at).toISOString(), status: "retained-draft" as const, ...meta };
+}
+export function airDraftLabels(value: unknown): Record<string, string> {
+  const object = (v: unknown): Record<string, unknown> =>
+    v !== null && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
+  const raw = object(object(value).rawContext), assignment = object(raw.assignment);
+  const labels: Record<string, string> = {};
+  for (const key of ["monitorId", "building", "location", "startDate", "endDate"]) {
+    const v = assignment[key];
+    if (typeof v === "string" && v.trim().length && v.length <= 120) labels[key] = v;
+  }
+  if (typeof raw.serial === "string" && raw.serial.length <= 120) labels.instrumentSerial = raw.serial;
+  return labels;
 }
 async function find(projectId: number, id: string): Promise<UploadRow> {
   await ensureAirUploadTable();
@@ -124,7 +139,7 @@ function assertMode(row: UploadRow): void {
 export async function listAirUploadRecords(projectId: number, offset: number) {
   await ensureAirUploadTable();
   const result = await pool.query<UploadRow>(
-    "SELECT id,filename,bytes,sha256,storage_mode,created_at FROM qs_air_monitoring_uploads WHERE project_id=$1 AND state='retained' ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET $2",
+    "SELECT id,filename,bytes,sha256,storage_mode,created_at,jsonb_build_object('rawContext',jsonb_build_object('serial',draft#>'{rawContext,serial}','assignment',draft#>'{rawContext,assignment}')) AS draft FROM qs_air_monitoring_uploads WHERE project_id=$1 AND state='retained' ORDER BY created_at DESC,id DESC LIMIT 51 OFFSET $2",
     [projectId, offset]);
   return { uploads: result.rows.slice(0, 50).map(publicRecord), hasMore: result.rows.length > 50, storageMode: airStorageMode() };
 }

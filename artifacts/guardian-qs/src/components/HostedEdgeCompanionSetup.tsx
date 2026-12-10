@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Download } from "lucide-react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
+import { PRIMARY_REPORTING_ORIGIN } from "@workspace/brand-tokens/cloud-reporting";
 
-// Published origin verified through deployment metadata; not a development URL.
-const HOSTED_HUB = "https://kojieai.com/api-server";
+// Verified attached production domain. /api is the direct published API mount;
+// the helper appends it itself. This changes new setups, not retained configs.
+const HOSTED_HUB = PRIMARY_REPORTING_ORIGIN;
 
 export function HostedEdgeCompanionSetup({ ready }: { ready: boolean }) {
   const [pending, setPending] = useState(false);
@@ -30,7 +32,7 @@ export function HostedEdgeCompanionSetup({ ready }: { ready: boolean }) {
     className="mt-4 rounded-lg border border-sky-700/40 bg-sky-950/20 p-4">
     <h3 className="text-sm font-semibold text-sky-100">Keep the local relay; add hosted presence separately</h3>
     <p className="mt-2 text-xs text-sky-200">Use a signed-in account on the{" "}
-      <a href="https://kojieai.com/fleet-live" className="underline">published hosted dashboard</a>
+      <a href={`${HOSTED_HUB}/fleet-live`} className="underline">published hosted dashboard</a>
       {" "}for these steps, not your local Hub’s pairing form. The two Hubs have separate owners and credentials.</p>
     <p className="mt-2 text-xs text-slate-400">This companion has its own key, state directory and LaunchAgent.
       It does not change nginx, the existing local Edge heartbeat, or Pi roles. It sends only signed node ID,

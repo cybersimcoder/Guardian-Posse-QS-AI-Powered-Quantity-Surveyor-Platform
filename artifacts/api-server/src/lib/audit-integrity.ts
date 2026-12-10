@@ -33,7 +33,6 @@
 
 import { randomUUID } from "node:crypto";
 import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthority.js";
-import { readVerificationRegistry, verificationKeyTrust, type VerificationRegistry, type KeyTrustVerdict } from "./auditVerificationRegistry.js";
 import {
   AUDIT_PQC_ALG,
   auditPqcRequired,
@@ -54,11 +53,7 @@ export const AUDIT_INTEGRITY_ALGS = ["HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512"
 type AuditHmacAlg = (typeof AUDIT_INTEGRITY_ALGS)[number];
 // Bare 64 hex = legacy SHA-256 tag (unchanged format). `1:`/`2:` prefix marks
 // a hash-agile SHA-384 (96 hex)/SHA-512 (128 hex) tag — see auditKeyAuthority.ts.
-const MAC_SHAPES: Record<AuditHmacAlg, RegExp> = {
-  "HMAC-SHA256": /^[0-9a-f]{64}$/,
-  "HMAC-SHA384": /^1:[0-9a-f]{96}$/,
-  "HMAC-SHA512": /^2:[0-9a-f]{128}$/,
-};
+const MAC_RE = /^(?:[0-9a-f]{64}|1:[0-9a-f]{96}|2:[0-9a-f]{128})$/;
 
 /** The integrity envelope stored inside an audit row's `metadata.integrity`. */
 export interface AuditIntegrity {
@@ -113,19 +108,13 @@ export interface SignableAuditRecord {
 
 export interface AuditVerifyResult {
   keyed: boolean;
-  /** Authentication plus required PQC and explicitly configured key trust. */
   valid: boolean;
   reason: string;
-  policy?: { pqcRequired: true; classicalValid: boolean; satisfied: boolean };
-  /** Configured key trust is separate from signature validity and optional PQC. */
-  trust?: {
-    configured: true; registrySha256?: string; classicalValid: boolean; satisfied: boolean;
-    classical: KeyTrustVerdict; pqc?: KeyTrustVerdict;
-  };
   /**
    * Independent result of the additive ML-DSA-65 overlay, if the record
-   * carries one. Undefined when the record has no `pqc` field. Advisory when
-   * optional; required policy must pass both this and classical authentication.
+   * carries one. Undefined when the record has no `pqc` field (overlay was
+   * not configured at sign time) — never fabricated. This never gates the
+   * primary `valid` result above; it is reported alongside it.
    */
   pqc?: { present: boolean; valid: boolean; reason: string };
 }
@@ -234,7 +223,7 @@ export async function signAuditRecord(
   const signedAt = opts.signedAt ?? new Date().toISOString();
   const bound: BoundEnvelope = { keyId, nonce, signedAt };
   if (opts.prevMac !== undefined) bound.prevMac = opts.prevMac;
-  const outcome = await signPayload(serializedPayload(rec, bound), explicitKey);
+  const outcome = await signPayload(serializedPayload(rec, bound), explicitKey, keyId);
   if (!outcome.ok || !outcome.mac) {
     if (pqcRequired) {
       throw new Error(`AUDIT_REQUIRE_PQC=1 requires hybrid audit signing but classical signing failed: ${outcome.reason ?? "unknown error"}`);
@@ -274,19 +263,19 @@ export async function signAuditRecord(
 
 /**
  * Independently check the additive `pqc` overlay field, if present. Never
- * throws. The caller applies required policy separately from the HMAC result.
+ * throws, never gates the caller's primary HMAC result — purely reported
+ * alongside it.
  */
 function verifyPqcField(
   rec: SignableAuditRecord,
   bound: BoundEnvelope,
   integrity: AuditIntegrity,
-  registry: VerificationRegistry,
 ): { present: boolean; valid: boolean; reason: string } | undefined {
   if (!integrity.pqc) return undefined;
   if (integrity.pqc.alg !== AUDIT_PQC_ALG) {
     return { present: true, valid: false, reason: `unexpected pqc algorithm "${integrity.pqc.alg}"` };
   }
-  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig, integrity.pqc.keyId, registry);
+  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig, integrity.pqc.keyId);
   return { present: true, valid: outcome.ok, reason: outcome.ok ? "authenticated (ML-DSA-65)" : outcome.reason ?? "invalid" };
 }
 
@@ -301,49 +290,18 @@ export async function verifyAuditRecord(
   integrity: AuditIntegrity | null | undefined,
   explicitKey?: string,
 ): Promise<AuditVerifyResult> {
-  const required = auditPqcRequired();
-  const registry = readVerificationRegistry();
-  const finish = (result: AuditVerifyResult): AuditVerifyResult => {
-    const classicalValid = result.valid;
-    if (required) {
-      const satisfied = classicalValid && result.pqc?.valid === true;
-      result = { ...result, valid: satisfied, policy: { pqcRequired: true, classicalValid, satisfied },
-        reason: classicalValid && !satisfied ? "required PQC authentication missing or invalid" : result.reason };
-    }
-    if (registry.configured) {
-      const classical = verificationKeyTrust(registry, integrity?.keyId, integrity?.alg, "local", integrity?.signedAt);
-      const pqc = integrity?.pqc ? verificationKeyTrust(registry, integrity.pqc.keyId, integrity.pqc.alg, "pqc", integrity.signedAt) : undefined;
-      const satisfied = classical.trusted && (!required || pqc?.trusted === true);
-      result = { ...result, valid: result.valid && satisfied,
-        trust: { configured: true, registrySha256: registry.valid ? registry.digest : undefined, classicalValid, satisfied, classical, pqc },
-        reason: result.valid && !satisfied ? "verification key trust policy not satisfied" : result.reason };
-    }
-    return result;
-  };
   if (!integrity || integrity.keyed === false || !integrity.mac) {
-    return finish({
+    return {
       keyed: false,
       valid: false,
       reason: integrity?.reason ?? "record carries no keyed integrity tag",
-    });
+    };
   }
   if (!(AUDIT_INTEGRITY_ALGS as readonly string[]).includes(integrity.alg)) {
-    return finish({ keyed: true, valid: false, reason: `unexpected algorithm "${integrity.alg}"` });
+    return { keyed: true, valid: false, reason: `unexpected algorithm "${integrity.alg}"` };
   }
-  // KMS has always stored raw SHA384 bytes; preserve that contract without
-  // accepting a local tag under a different algorithm label.
-  if (typeof integrity.keyId !== "string" || !integrity.keyId || typeof integrity.mac !== "string") {
-    return finish({ keyed: true, valid: false, reason: "malformed integrity envelope" });
-  }
-  const legacyKms = integrity.keyId.startsWith("aws-kms:") && integrity.alg === "HMAC-SHA384"
-    && /^[0-9a-f]{96}$/.test(integrity.mac);
-  if ((!MAC_SHAPES[integrity.alg].test(integrity.mac) && !legacyKms)
-      || typeof integrity.nonce !== "string" || !integrity.nonce
-      || typeof integrity.signedAt !== "string" || !integrity.signedAt) {
-    return finish({ keyed: true, valid: false, reason: "malformed integrity envelope or algorithm/tag mismatch" });
-  }
-  if (registry.configured && integrity.keyId.startsWith("aws-kms:")) {
-    return finish({ keyed: true, valid: false, reason: "historical KMS routing is not supported by this verification registry" });
+  if (!MAC_RE.test(integrity.mac) || !integrity.nonce || !integrity.signedAt) {
+    return { keyed: true, valid: false, reason: "malformed integrity envelope" };
   }
   const bound: BoundEnvelope = {
     keyId: integrity.keyId,
@@ -352,16 +310,18 @@ export async function verifyAuditRecord(
   };
   if (integrity.prevMac !== undefined) bound.prevMac = integrity.prevMac;
   const outcome = await verifyPayload(serializedPayload(rec, bound), integrity.keyId, integrity.mac, explicitKey);
-  const pqc = verifyPqcField(rec, bound, integrity, registry);
+  const pqc = verifyPqcField(rec, bound, integrity);
+  if (outcome.ok && outcome.algName && outcome.algName !== integrity.alg)
+    return { keyed: true, valid: false, reason: "Integrity envelope algorithm does not match the authenticated MAC", pqc };
   if (!outcome.ok && outcome.reason) {
-    return finish({ keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}`, pqc });
+    return { keyed: true, valid: false, reason: `cannot verify — ${outcome.reason}`, pqc };
   }
-  return finish({
+  return {
     keyed: true,
     valid: outcome.ok,
     reason: outcome.ok ? "authenticated" : "MAC mismatch — record altered or signed with a different key",
     pqc,
-  });
+  };
 }
 
 /** One link in a chained audit stream: the signable record + its stored envelope. */
@@ -404,8 +364,6 @@ export async function verifyAuditChain(
   explicitKey?: string,
 ): Promise<ChainVerification> {
   if (entries.length === 0) {
-    if (auditPqcRequired()) return { valid: false, count: 0, brokenAt: -1, reason: "required PQC evidence absent — empty chain" };
-    if (readVerificationRegistry().configured) return { valid: false, count: 0, brokenAt: -1, reason: "configured key-trust evidence absent — empty chain" };
     return { valid: true, count: 0, brokenAt: -1, reason: "empty chain" };
   }
   let expectedPrev = GENESIS_PREV_MAC;

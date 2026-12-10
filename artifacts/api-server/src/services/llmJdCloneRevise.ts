@@ -171,7 +171,8 @@ export async function cloneAndRevisePosting(
   // Temp 0.3 — the rules are strict; we want repeatable rewrites.
   const result = await chatWithFallback<CloneReviseProposal>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 2200, temperature: 0.3, timeoutMs: 45_000 },
+    { jsonMode: true, maxTokens: 2200, temperature: 0.3, timeoutMs: 45_000,
+      operation: "recruiting/clone-revise-description", sourceRefs: ["source-description", "revision-instructions"] },
   );
 
   if (!result.json) {

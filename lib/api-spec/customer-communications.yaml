@@ -1,0 +1,148 @@
+paths:
+  directory:
+    parameters:
+      - {name: slug, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getCustomerCommunicationsProjects
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized project bindings and owned projects eligible for explicit binding
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [projects, ownedProjects]
+                properties:
+                  projects: {type: array, items: {$ref: "#/components/schemas/CommsProject"}}
+                  ownedProjects: {type: array, items: {$ref: "#/components/schemas/CommsProject"}}
+        "403": {description: Active customer membership required}
+    post:
+      operationId: bindCustomerCommunicationsProject
+      tags: [white-label]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CommsProjectBinding"}
+      responses:
+        "200": {description: Project bound to this workspace}
+        "403": {description: Verified project owner and workspace superuser required}
+        "409": {description: Project already bound elsewhere}
+  workspace:
+    parameters:
+      - {name: slug, in: path, required: true, schema: {type: string}}
+      - {name: projectId, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      operationId: getCustomerCommunications
+      tags: [white-label]
+      responses:
+        "200":
+          description: Participant-filtered state; no shared platform mailbox authority
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CommsView"}
+        "403": {description: Membership revoked}
+        "404": {description: No project binding in this tenant}
+    post:
+      operationId: actCustomerCommunications
+      tags: [white-label]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CommsAction"}
+      responses:
+        "200":
+          description: Actual persisted result; external acceptance is not delivery
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CommsView"}
+        "400": {description: Invalid input or prohibited classification}
+        "403": {description: Scope or recipient authority denied}
+        "409": {description: Review stale or operation cannot be replayed}
+        "503": {description: Custody or provider unavailable}
+components:
+  schemas:
+    CommsProject:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+    CommsProjectBinding:
+      type: object
+      additionalProperties: false
+      required: [projectId, nonCuiConfirmed]
+      properties:
+        projectId: {type: integer, minimum: 1}
+        nonCuiConfirmed: {type: boolean}
+    CommsAction:
+      type: object
+      additionalProperties: false
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [recipient, policy, draft, review, send, read, delete, connect, disconnect, readback, signal, end]
+        id: {type: string, maxLength: 80}
+        email: {type: string, maxLength: 254}
+        approved: {type: boolean}
+        days: {type: integer, minimum: 1, maximum: 90}
+        domains: {type: array, maxItems: 20, items: {type: string, maxLength: 253}}
+        channel: {type: string, enum: [messenger, email, video]}
+        classification: {type: string, enum: [NON_CUI]}
+        nonCuiConfirmed: {type: boolean}
+        subject: {type: string, maxLength: 200}
+        body: {type: string, maxLength: 16000}
+        recipient: {type: string, maxLength: 254}
+        digest: {type: string, maxLength: 64}
+        authorized: {type: boolean}
+        signalType: {type: string, enum: [offer, answer]}
+        sdp: {type: string, maxLength: 32000}
+    CommsView:
+      type: object
+      required: [classification, role, email, days, domains, recipients, messages, connected, audit, limits]
+      properties:
+        classification: {type: string, enum: [NON_CUI]}
+        role: {type: string}
+        email: {type: string}
+        days: {type: integer}
+        domains: {type: array, items: {type: string}}
+        recipients: {type: array, items: {$ref: "#/components/schemas/CommsRecipient"}}
+        messages: {type: array, items: {$ref: "#/components/schemas/CommsMessage"}}
+        connected: {type: boolean}
+        audit: {type: array, items: {$ref: "#/components/schemas/CommsAudit"}}
+        limits: {type: array, items: {type: string}}
+    CommsRecipient:
+      type: object
+      required: [email, approved]
+      properties:
+        email: {type: string}
+        approved: {type: boolean}
+    CommsMessage:
+      type: object
+      required: [id, author, recipient, channel, subject, body, status, digest, expiresAt, read]
+      properties:
+        id: {type: string}
+        author: {type: string}
+        recipient: {type: string}
+        channel: {type: string, enum: [messenger, email, video]}
+        subject: {type: string}
+        body: {type: string}
+        status: {type: string}
+        digest: {type: string}
+        expiresAt: {type: string}
+        read: {type: boolean}
+        reviewedDigest: {type: string}
+        offer: {type: string}
+        answer: {type: string}
+        providerResult: {type: string}
+    CommsAudit:
+      type: object
+      required: [id, action, at]
+      properties:
+        id: {type: string}
+        action: {type: string}
+        at: {type: string}
+        actorRef: {type: string}

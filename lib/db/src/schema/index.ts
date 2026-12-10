@@ -55,3 +55,4 @@ export * from "./cybersecurity-responses";
 export * from "./air-monitoring-uploads";
 export * from "./audit-evidence-archives";
 export * from "./audit-clock-observations";
+export * from "./jacob-cmmc-boundaries";

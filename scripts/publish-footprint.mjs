@@ -32,6 +32,23 @@ const GENERATED_PATHS = [
   "desktop/*/dist",
 ];
 export const PUBLISH_IGNORE_RULES = [
+  "**/[dD][aA][rR][pP][aA]/**",
+  "**/*[dD][aA][rR][pP][aA]*",
+  "**/*[nN][eE][uU][rR][pP][aA][cC]*",
+  "/.agents/memory/",
+  "/testbed/nucleus-harness/out/",
+  "/patent-filing/",
+  "/native/atombeam-codec-harness/freertos/sow/",
+  "**/retained/**",
+  "**/source-copies/**",
+  "/source-manifest.json",
+  "/gpcybersecurity-relay-implementation-plan.md",
+  "/research/",
+  "/scripts/spiderclaw-pi/dist/",
+  "/releases/gp-control-center-component-packages-1.0.0.zip*",
+  "/releases/standalone-products/verified-legal-ai-1.0.0-*",
+  "/releases/component-packages/gpos-stack-1.0.0-*",
+  "/artifacts/guardianposse-grid/public/field-toolkit/Guardian-Posse-Operator-Manual.html",
   ".git",
   ".cache",
   ".local",
@@ -39,6 +56,8 @@ export const PUBLISH_IGNORE_RULES = [
   "node_modules",
   ".pythonlibs",
   ".venv",
+  "/generated-artifacts/",
+  "/.agents/outputs/",
   "desktop/lsoa-agent/release/mac-arm64",
   "desktop/lsoa-agent/release/linux-unpacked",
   "desktop/lsoa-agent/release/linux-arm64-unpacked",
@@ -54,6 +73,7 @@ export const PUBLISH_IGNORE_RULES = [
   "**/*.log",
   ".pi-bundle-cache.tar.gz",
   ".pi-bundle-cache.tar.gz.tmp",
+  ".pi-bundle-cache.tar.gz.web-sha256",
 ];
 const LOCAL_ONLY_DIRS = new Set([
   ".git",
@@ -240,6 +260,11 @@ function publishIgnoreReason(relative) {
   const segments = normalized.split("/");
   if (normalized.endsWith(".log")) return "**/*.log";
   for (const rule of PUBLISH_IGNORE_RULES) {
+    if (rule.startsWith("/")) {
+      const anchored = rule.replace(/^\/|\/$/g, "");
+      if (normalized === anchored || normalized.startsWith(`${anchored}/`)) return rule;
+      continue;
+    }
     if (rule.includes("*")) {
       if (globToRegExp(rule).test(normalized)) return rule;
     } else if (segments.includes(rule) || normalized === rule) {

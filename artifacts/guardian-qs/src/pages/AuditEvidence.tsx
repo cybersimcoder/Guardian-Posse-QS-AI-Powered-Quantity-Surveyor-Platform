@@ -12,6 +12,8 @@ import { ReceiptLog } from "@/components/audit-evidence/ReceiptLog";
 import { OwnedChains } from "@/components/audit-evidence/OwnedChains";
 import { ClockEvidence } from "@/components/audit-evidence/ClockEvidence";
 import { RadiologicalDemo } from "@/components/audit-evidence/RadiologicalDemo";
+import { NativeHubLogs } from "@/components/audit-evidence/NativeHubLogs";
+import { EvidenceIntakeActions } from "@workspace/jacob-shell";
 
 const STORAGE_LABEL: Record<string, string> = { "hub-local": "Native Hub disk", "hosted-private": "Hosted private App Storage" };
 const STATUS_STYLE: Record<string, string> = {
@@ -26,20 +28,23 @@ const LOCATIONS = [
   ["AUR receipts", "PostgreSQL table audit_trail_receipts"],
   ["Radiological demo runs", "PostgreSQL table gp_radiological_evidence_runs; synthetic inputs, calculated outputs and linked step references"],
   ["Canonical evidence snapshots", "PostgreSQL table gp_evidence_package_snapshots"],
-  ["Native operational logs", "<Hub source>/.nucleus/logs, or GP_LOG_DIR when set"],
+  ["Native operational logs", "Approved fixed Hub sources in GP_LOG_DIR; redacted batches and coverage in gp_native_log_batches / gp_native_log_collections"],
   ["Air monitoring originals", "Separate private air archive (original XLSX bytes stay there)"],
 ] as const;
 
 export function useAuditIdentity() {
-  const { userId, userEmail } = useAuth();
-  const identity = `${userId || "anonymous"}:${userEmail?.trim().toLowerCase() || "no-email"}`;
+  const { userId, userEmail, authSource, apiSessionEpoch, apiSessionStatus } = useAuth();
+  const identity = `${userId || "anonymous"}:${userEmail?.trim().toLowerCase() || "no-email"}:${authSource ?? "unknown"}:${apiSessionEpoch ?? 0}:${apiSessionStatus}`;
   const qc = useQueryClient();
   const last = useRef(identity);
   useEffect(() => {
     if (last.current !== identity) {
-      void qc.cancelQueries({ queryKey: auditKeys.all });
-      qc.removeQueries({ queryKey: auditKeys.all });
+      // Clear only the departed session; cancelling the whole audit prefix
+      // also cancels the new session's just-mounted reads.
+      const previous = ["audit-evidence", last.current];
       last.current = identity;
+      void qc.cancelQueries({ queryKey: previous });
+      qc.removeQueries({ queryKey: previous });
     }
   }, [identity, qc]);
   return identity;
@@ -51,7 +56,21 @@ const btn = "inline-flex items-center gap-1.5 rounded border border-[#1f4a6a] bg
 const panel = "min-w-0 rounded-lg border border-[#16324a] bg-[#071827]/80 p-4";
 
 export default function AuditEvidence() {
+  const auth = useAuth();
   const identity = useAuditIdentity();
+  if (!auth.isLoaded || (auth.isSignedIn && auth.apiSessionStatus === "loading")) {
+    return <section role="status" data-testid="status-audit-session-loading">Preparing your verified API session…</section>;
+  }
+  if (!auth.isSignedIn || auth.apiSessionStatus !== "ready" || !auth.userId) {
+    return <section role="alert" data-testid="status-audit-session-unavailable">
+      Audit evidence is hidden until your verified API session is ready.
+      {auth.isSignedIn && auth.reconnectApiSession && <button className={btn} onClick={() => void auth.reconnectApiSession?.()}>Reconnect session</button>}
+    </section>;
+  }
+  return <AuditEvidenceReady key={identity} identity={identity} />;
+}
+
+function AuditEvidenceReady({ identity }: { identity: string }) {
   const qc = useQueryClient();
   const scope = useRef(0);
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
@@ -67,6 +86,7 @@ export default function AuditEvidence() {
   const list = useQuery({ queryKey: auditKeys.archives(identity), queryFn: ({ signal }) => listAuditArchives(signal), refetchOnMount: "always", staleTime: 30_000, refetchInterval: 60_000 });
 
   const create = async () => {
+    if (archiveStorageUnavailable) return;
     const mine = ++scope.current;
     setConfirming(false); setSave({ kind: "saving" });
     try {
@@ -89,6 +109,7 @@ export default function AuditEvidence() {
   };
 
   const o = overview.data;
+  const archiveStorageUnavailable = !overview.isSuccess || o?.sources.some(s => s.id === "archive-storage" && s.status !== "available");
   const gaps = o?.sources.filter(s => s.status !== "available") ?? [];
   const archives = list.data?.archives ?? [];
 
@@ -102,8 +123,10 @@ export default function AuditEvidence() {
         </div>
         <a href="/ai-governance-evidence/packages" className={btn} data-testid="link-evidence-packages"><Package className="h-3.5 w-3.5" /> Canonical Evidence Packages <ExternalLink className="h-3 w-3" /></a>
       </header>
+      <EvidenceIntakeActions />
 
       <RadiologicalDemo key={`rad-${identity}`} identity={identity} />
+      <NativeHubLogs key={`native-${identity}`} identity={identity} />
 
       <section className={panel} data-testid="panel-locations">
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300"><Database className="h-4 w-4 text-[#22D3EE]" /> Where records reside</h2>
@@ -158,19 +181,20 @@ export default function AuditEvidence() {
         <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-300"><Archive className="h-4 w-4 text-[#22D3EE]" /> Create immutable snapshot</h2>
         <div className="mt-2 grid gap-2 text-xs text-slate-400 md:grid-cols-2">
           <ul className="list-disc space-y-1 pl-5">
-            <li>Bounded, owner-attributed audit log projections (metadata and raw runtime logs excluded)</li>
+            <li>Bounded, owner-attributed audit projections and approved redacted native Hub log metadata (raw runtime messages excluded)</li>
             <li>Full owner AUR receipt rows</li>
             <li>Exact retained canonical evidence package JSON snapshots</li>
             <li>Owner project air-file metadata only, not the original XLSX bytes</li>
           </ul>
           <p>Stored as one JSON file on {o ? STORAGE_LABEL[o.storageMode] ?? o.storageMode : "the configured private store"}. Native Hub and hosted archives are stored separately and are never copied between each other automatically. Snapshots cannot be deleted here.</p>
         </div>
-        {!confirming && save.kind !== "saving" && <button className={`${btn} mt-3`} onClick={() => setConfirming(true)} disabled={!o} data-testid="button-create-archive"><Archive className="h-3.5 w-3.5" /> Create snapshot...</button>}
+        {archiveStorageUnavailable && <p className="mt-2 text-xs text-amber-300" data-testid="text-archive-storage-unavailable">Snapshot creation is disabled until the archive destination configuration is available. Existing account evidence remains separate.</p>}
+        {!confirming && save.kind !== "saving" && <button className={`${btn} mt-3`} onClick={() => setConfirming(true)} disabled={archiveStorageUnavailable} data-testid="button-create-archive"><Archive className="h-3.5 w-3.5" /> Create snapshot...</button>}
         {confirming && (
           <div className="mt-3 rounded border border-[#22D3EE]/40 bg-[#04101b] p-3 text-xs" data-testid="panel-confirm-create">
             <p>This writes a new stored file for your account only.{gaps.length > 0 && <span className="text-[#F2A900]"> {gaps.length} current source gap{gaps.length > 1 ? "s" : ""} will be recorded in it.</span>}</p>
             <div className="mt-2 flex gap-2">
-              <button className={btn} onClick={() => void create()} data-testid="button-confirm-create">Create and store</button>
+              <button className={btn} disabled={archiveStorageUnavailable} onClick={() => void create()} data-testid="button-confirm-create">Create and store</button>
               <button className={btn} onClick={() => setConfirming(false)} data-testid="button-cancel-create">Cancel</button>
             </div>
           </div>

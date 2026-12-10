@@ -44,6 +44,17 @@ does not identify nginx's upstream API source or its compiled runtime.
 Preserve nginx unless a separately scoped, verified gateway repair is needed.
 Do not dump its full configuration into chat; configured headers can hold secrets.
 
+Keep private VM tunnel listeners separate from the Mac Hub gateway port.
+
+**Why:** Reusing local port 8080 for an SSH tunnel can collide with the existing
+nginx listener, leaving the browser pointed at the Mac Hub instead of the VM.
+The user explicitly called out this conflict after direct-tunnel guidance.
+
+**How to apply:** Choose a distinct local tunnel port, require SSH to exit on
+forwarding failure, and verify the VM health identity through that forwarded
+port before requesting browser sign-in. Local and remote port numbers need not
+match. Never stop or retarget the working Mac gateway to make a tunnel fit.
+
 Legacy native Hub health may report healthy services without newer API-host
 metadata. Keep those observations separate from native upstream binding.
 

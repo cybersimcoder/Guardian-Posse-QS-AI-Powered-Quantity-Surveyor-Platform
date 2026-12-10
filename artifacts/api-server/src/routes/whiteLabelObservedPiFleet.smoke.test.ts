@@ -10,7 +10,9 @@ const hccSource = readFileSync(resolve(process.cwd(), "src/routes/hcc.ts"), "utf
 
 describe("White Label Pi evidence and workspace boundary", () => {
   it("uses owner-bound signed fleet receipts separately from legacy workspace operational presence", () => {
-    expect(source).toContain("apiJson<SignedFleet>('/telemetry/signed-fleet/mine')");
+    expect(source).toContain("apiJson<SignedFleet>(source === 'hub-local'");
+    expect(source).toContain("'/telemetry/signed-fleet/mine'");
+    expect(source).toContain("'/telemetry/hub-local/signed-fleet/mine'");
     expect(source).toContain("legacy shared-bearer operational telemetry");
     expect(source).toContain("not a node-signed receipt");
     expect(source).toContain("authorized installation receipt feed");

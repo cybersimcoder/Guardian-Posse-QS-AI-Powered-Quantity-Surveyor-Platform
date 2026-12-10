@@ -33,7 +33,7 @@ _extract_set_env_var_win() {
     | grep -v 'SYNC-MARKER' \
     | sed 's/^[[:space:]]*//' \
     | grep -v '^#' \
-    | grep -E '(-match|-replace|Set-Content|Add-Content)' \
+    | grep -E '(-match|-replace|Set-Content|Add-Content|Set-InstallEnv)' \
     | sed 's/ -ErrorAction Stop//' \
     | sed 's/\$EnvFile/\$_ef_/g' \
     | sed 's/\$File/\$_ef_/g'

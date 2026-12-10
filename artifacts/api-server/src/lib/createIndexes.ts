@@ -912,6 +912,10 @@ const TABLES: { name: string; ddl: string }[] = [
     )`,
   },
   {
+    name: "cmmc_inventory_owner",
+    ddl: `ALTER TABLE cmmc_inventory_scans ADD COLUMN IF NOT EXISTS owner_email TEXT`,
+  },
+  {
     name: "cmmc_inv_pi_idx",
     ddl: `CREATE INDEX IF NOT EXISTS cmmc_inv_pi_idx ON cmmc_inventory_scans (pi_id, scanned_at DESC)`,
   },

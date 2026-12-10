@@ -1,81 +1,67 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import test from "node:test";
 import vm from "node:vm";
-
-const read = (name) => readFileSync(new URL(`../src-renderer/${name}`, import.meta.url), "utf8");
-
-const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
-
+import test from "node:test";
+const read = name => readFileSync(new URL(`../src-renderer/${name}`, import.meta.url), "utf8");
+const flush = () => new Promise(resolve => setTimeout(resolve, 10));
 function dom() {
-  const els = new Map();
-  const make = (id) => {
-    const listeners = {};
+  const elements = new Map();
+  function make(id) {
     return {
-      id, hidden: false, disabled: false, textContent: "", className: "", children: [], listeners,
-      addEventListener(type, fn) { listeners[type] = fn; },
-      setAttribute() {}, removeAttribute() {}, focus() {}, scrollIntoView() {},
-      replaceChildren() { this.children = []; },
-      append(...nodes) { this.children.push(...nodes); },
+      id, hidden: false, disabled: false, textContent: "", className: "", children: [], listeners: {},
+      addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute() {}, removeAttribute() {},
+      focus() {}, scrollIntoView() {}, replaceChildren() { this.children = []; },
+      append(...children) { this.children.push(...children); },
     };
-  };
+  }
   return {
-    els,
-    getElementById: (id) => { if (!els.has(id)) els.set(id, make(id)); return els.get(id); },
-    createElement: () => make("x"),
+    elements, createElement: () => make("child"),
+    getElementById(id) { if (!elements.has(id)) elements.set(id, make(id)); return elements.get(id); },
   };
 }
-
-test("Pis tab sits next to Governance, has no input fields, and uses Jacob's header", () => {
+test("the Pis tab preserves the existing tools and describes Pi 2 setup prerequisites honestly", () => {
   const html = read("index.html");
-  const view = html.slice(html.indexOf('id="pis-view"'), html.indexOf('id="tools-view"'));
-  assert.match(html, /<a id="governance-link"[\s\S]*<a id="pis-link" href="#pis">Pis<\/a>/);
-  assert.match(view, /Add a Pi/);
-  assert.doesNotMatch(view, /<input|<textarea|<select/);
+  assert.match(html, /id="governance-link"[\s\S]*id="pis-link"/);
   assert.match(html, /id="pis-view" hidden/);
   assert.match(html, /pis\.js[\s\S]*workspace\.js/);
+  assert.match(html, /does not install software, enroll Sovereign Pi 1 or C2 Edge/);
+  for (const preserved of ["local-model-panel", "chat-files.js", "jacob.js", "spreadsheet.js", "connectors.js"]) {
+    assert.ok(html.includes(preserved), preserved);
+  }
+  const view = html.slice(html.indexOf('id="pis-view"'), html.indexOf('<footer'));
+  assert.doesNotMatch(view, /<input|<textarea|<select/);
 });
-
-test("roster shows plain-language states and never exposes the setup code in the page text", async () => {
-  const document = dom();
-  const now = Date.now();
-  const calls = [];
-  const window = {
-    lsoaAgent: {
-      getPiRoster: async () => ({ kind: "ok", host: "guardianposse.com", local: false, pis: [
-        { nodeId: "pi2-pentesting", label: "Pentesting Pi", status: "reporting", lastSeenAt: now - 12_000 },
-        { nodeId: "pi-abc", label: "New Pi", status: "waiting", lastSeenAt: null },
-      ] }),
-      createPiSetupCode: async () => { calls.push("code"); return { kind: "ready", code: "A".repeat(60), nodeId: "pi-abc", expiresAt: now + 1_800_000, host: "guardianposse.com", local: false }; },
-    },
-  };
-  const written = [];
-  vm.runInNewContext(read("pis.js"), { window, document, navigator: { clipboard: { writeText: async (t) => written.push(t) } },
-    setInterval: () => 1, clearInterval() {}, Date });
+test("roster status uses safe text, copies secrets only to the clipboard and keeps them out of the enrollment line", async () => {
+  const document = dom(), copied = [];
+  const code = "A".repeat(60);
+  const window = { lsoaAgent: {
+    getPiRoster: async () => ({ kind: "ok", host: "hub.example", local: false, pis: [
+      { nodeId: "pi-one", label: "<b>Pi One</b>", status: "reporting", lastSeenAt: Date.now() },
+    ] }),
+    createPiSetupCode: async () => ({ kind: "ready", nodeId: "pi-new", code, expiresAt: Date.now() + 60000 }),
+  } };
+  vm.runInNewContext(read("pis.js"), {
+    window, document, Date, setInterval: () => 1, clearInterval() {},
+    navigator: { clipboard: { writeText: async value => copied.push(value) } },
+  });
   await window.refreshPis();
-  assert.equal(document.getElementById("pis-count").textContent, "1 of 2 reporting");
-  assert.match(document.getElementById("pis-note").textContent, /Cloud needed for Pi telemetry/);
-  assert.equal(document.getElementById("pis-list").children.length, 2);
-  document.getElementById("pis-get-code").listeners.click();
-  await flush();
-  assert.deepEqual(calls, ["code"]);
-  assert.equal(written.length, 1);
-  assert.equal(written[0], "A".repeat(60));
-  assert.doesNotMatch(document.getElementById("pis-command").textContent, /AAAA/);
-  assert.equal(document.getElementById("pis-step-paste").hidden, false);
+  assert.equal(document.getElementById("pis-count").textContent, "1 of 1 reporting");
+  document.getElementById("pis-get-code").listeners.click(); await flush();
+  assert.deepEqual(copied, [code]);
+  assert.match(document.getElementById("pis-command").textContent, /enroll --ticket-stdin/);
+  assert.equal(document.getElementById("pis-node-id").textContent, "pi-new");
+  for (const element of document.elements.values()) assert.equal(element.textContent.includes(code), false);
 });
-
-test("problems read as plain sentences, not status codes", async () => {
+test("an authorization failure removes stale roster rows and disables a retained setup code", async () => {
   const document = dom();
-  const window = { lsoaAgent: { getPiRoster: async () => ({ kind: "sign-in-needed", host: "guardianposse.com", local: false }), createPiSetupCode: async () => ({ kind: "unavailable", host: "127.0.0.1:8080", local: true }) } };
-  vm.runInNewContext(read("pis.js"), { window, document, navigator: {}, setInterval: () => 1, clearInterval() {}, Date });
+  const window = { lsoaAgent: { getPiRoster: async () => ({ kind: "sign-in-needed", local: false, host: "hub.example" }) } };
+  document.getElementById("pis-list").children = [{}];
+  vm.runInNewContext(read("pis.js"), {
+    window, document, Date, setInterval: () => 1, clearInterval() {},
+    navigator: { clipboard: {} },
+  });
   await window.refreshPis();
+  assert.equal(document.getElementById("pis-list").children.length, 0);
   assert.equal(document.getElementById("pis-signin").hidden, false);
-  assert.match(document.getElementById("pis-note").textContent, /Sign in to the cloud \(guardianposse\.com\)/);
-  document.getElementById("pis-get-code").listeners.click();
-  await flush();
-  const message = document.getElementById("pis-error").textContent;
-  assert.match(message, /couldn’t reach your Hub on this computer/);
-  assert.doesNotMatch(message, /\b(401|403|HTTP)\b/);
-  assert.equal(document.getElementById("pis-signin").hidden, false);
+  assert.equal(document.getElementById("pis-copy-code").disabled, true);
 });

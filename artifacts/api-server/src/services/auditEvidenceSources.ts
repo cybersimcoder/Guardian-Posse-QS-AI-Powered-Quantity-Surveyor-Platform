@@ -1,5 +1,5 @@
 import { pool } from "@workspace/db";
-import { evidenceSha256, verifyOwnedEvidenceSnapshot } from "./evidencePackageIntegrity.js";
+import { canonicalEvidenceJson, evidenceSha256, verifyOwnedEvidenceSnapshot } from "./evidencePackageIntegrity.js";
 
 export interface AuditSource {
   id: string; label: string; destination: string;
@@ -10,14 +10,22 @@ export interface AuditSourceCapture extends AuditSource { records: unknown[]; }
 const LIMIT = 1000;
 export const AUDIT_ARCHIVE_LIMITATIONS = [
   "Authenticated account only. No cross-tenant, local/cloud identity join, automatic copying, or installation-wide completeness is inferred.",
-  "Bounded historical capture: at most 1,000 audit observations, 1,000 API operation logs, 1,000 AUR receipts, 20 radiological demo runs, 5 canonical snapshots, 1,000 air-file references and 50 clock observations. Oversized snapshots are referenced, not partially copied.",
+  "Bounded historical capture: at most 1,000 audit observations, 1,000 API operation logs, 1,000 AUR receipts, 20 radiological demo runs, 20 native Hub batches and 20 native coverage manifests, 5 canonical snapshots, 1,000 air-file references and 50 clock observations. Oversized snapshots are referenced, not partially copied.",
   "Audit-log rows are projections: arbitrary metadata, IP addresses, user agents, raw request content and runtime log files are not included. Original audit records remain in PostgreSQL.",
   "AUR records are preserved as stored, including keyed/unkeyed labels. Owner-filtering is a partial chain selection, not a verified complete receipt chain.",
   "Full-file SHA-256 verifies retained archive bytes against the saved index. It is not a signature, trusted timestamp, WORM storage, external anchor or audit opinion.",
-  "Other product receipt families, raw native/hosted runtime logs, source XLSX bytes, retention expiration, backups and restore acceptance are not captured by these adapters.",
+  "Native Hub logs contain only explicitly approved installation-bound operational projections, never raw lines. Received metadata and matching stored checksums are not signatures or native restart qualification. Remote Pi/hosted stdout, other receipt families, source XLSX bytes and restore acceptance remain gaps.",
 ];
 
 const specs = [
+  { id: "native-hub-coverage", label: "Native Hub collection attempts and gaps", destination: "PostgreSQL · gp_native_log_collections",
+    limitation: "Latest 20 owner-bound attempts: approved-source failures, unapproved sources and quota stops. Remote Pi/hosted log files and physical restart qualification are not collected. Checksums bind retained metadata only.",
+    sql: `SELECT id,digest,evidence,created_at FROM gp_native_log_collections
+      WHERE owner_email=lower($1) AND created_at <= $2 ORDER BY created_at DESC,id DESC LIMIT 21` },
+  { id: "native-hub-logs", label: "Approved native Hub log coverage", destination: "PostgreSQL · gp_native_log_batches",
+    limitation: "Latest 20 owner-bound batches, at most 100 redacted records/64 KiB source bytes each. Exact source identity, offsets, remaining bytes and rotation gaps are retained. Status is received, not signed/verified native history. Remote Pi files, unapproved/missing sources, unread rotations and physical restart/readback remain unqualified.",
+    sql: `SELECT id,installation_id,source,digest,evidence,created_at FROM gp_native_log_batches
+      WHERE owner_email=lower($1) AND created_at <= $2 ORDER BY created_at DESC,id DESC LIMIT 21` },
   { id: "radiological-demo", label: "Radiological-engineering demonstration evidence", destination: "PostgreSQL · gp_radiological_evidence_runs",
     limitation: "Latest 20 account-owned synthetic calculation records including inputs, outputs and step references. Stored record checksums are not signatures; use Recheck stored run for live source matching.",
     sql: `SELECT id,digest,run,created_at FROM gp_radiological_evidence_runs
@@ -63,9 +71,15 @@ export async function captureAuditSources(owner: string, asOf = new Date().toISO
   const captures = await Promise.all(specs.map(async spec => {
     try {
       const result = await pool.query<Record<string, unknown>>(spec.sql, [owner, asOf]);
-      const cap = spec.id === "canonical-snapshots" ? 5 : spec.id === "clock-observations" ? 50 : spec.id === "radiological-demo" ? 20 : LIMIT;
+      const cap = spec.id === "canonical-snapshots" ? 5 : spec.id === "clock-observations" ? 50 : spec.id === "radiological-demo" || spec.id.startsWith("native-hub-") ? 20 : LIMIT;
       let truncated = result.rows.length > cap;
       const records = result.rows.slice(0, cap).map(row => {
+        if (spec.id.startsWith("native-hub-")) {
+          // A native capture is always partial: the allowlist cannot establish all-process or remote-Pi coverage.
+          truncated = true;
+          return { ...row, status: "received", signatureVerified: false,
+          checksumVerified: evidenceSha256(canonicalEvidenceJson(row.evidence)) === row.digest };
+        }
         if (spec.id !== "canonical-snapshots") return row;
         if (!row.package_json) { truncated = true; return { ...row, contentOmitted: true, digestVerified: false }; }
         let checked: unknown;
@@ -78,7 +92,8 @@ export async function captureAuditSources(owner: string, asOf = new Date().toISO
         // Preserve an invalid historical snapshot unchanged, with an explicit failed check.
         return { ...row, contentOmitted: false, digestVerification: checked };
       });
-      return { id: spec.id, label: spec.label, destination: spec.destination, status: "available" as const,
+      return { id: spec.id, label: spec.label, destination: spec.destination,
+        status: spec.id.startsWith("native-hub-") && !records.length ? "not-collected" as const : "available" as const,
         count: records.length, truncated, limitation: spec.limitation, records };
     } catch {
       return { id: spec.id, label: spec.label, destination: spec.destination, status: "unavailable" as const,

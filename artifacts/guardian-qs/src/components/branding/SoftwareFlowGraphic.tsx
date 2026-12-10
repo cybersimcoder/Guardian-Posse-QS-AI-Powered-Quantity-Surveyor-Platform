@@ -72,10 +72,20 @@ export function SoftwareFlowGraphic() {
       data-testid="software-flow-graphic"
       aria-labelledby="software-flow-title"
     >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 py-14">
-        <h2 id="software-flow-title" className="text-3xl sm:text-4xl font-display font-bold text-foreground">
-          From coordination to review, and back
-        </h2>
+      <div className="qs-landing-inner py-12">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 id="software-flow-title" className="text-3xl sm:text-4xl font-display font-bold text-foreground">
+            From coordination to review, and back
+          </h2>
+          <a
+            href="/sovereign-hub"
+            data-testid="link-flow-edge-control-center"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-cyan-300 px-5 py-3 text-sm font-bold text-[#07182b] hover:bg-cyan-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+          >
+            <Radio className="h-5 w-5" aria-hidden="true" />
+            Edge Control Center <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
 
         <div className="mt-6 rounded-3xl border border-cyan-400/25 bg-[#0a1f36] p-4 sm:p-6">
           <p className="text-center text-[11px] font-mono uppercase tracking-[0.25em] text-cyan-300/80">

@@ -296,9 +296,11 @@ NODE
 mkdir -p "$RELEASE_OUT"
 KIT="$RELEASE_OUT/$KIT_NAME.tar.gz"
 # Suppress gzip's current-time header as well as normalizing tar metadata.
+python3 "$ROOT/scripts/release-content-gate.py" "$KIT_ROOT"
 tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
   --use-compress-program='gzip -n' \
   -C "$STAGE" -cf "$KIT" "$KIT_NAME"
+python3 "$ROOT/scripts/release-content-gate.py" "$KIT"
 (cd "$RELEASE_OUT" && sha256sum "$(basename "$KIT")" >"$(basename "$KIT").sha256")
 cp "$ROOT/scripts/offline/install-verigate-edge-evaluation-runtime.sh" "$RELEASE_OUT/$KIT_NAME-install.sh"
 cp "$KIT_ROOT/INSTALL.md" "$RELEASE_OUT/$KIT_NAME-INSTALL.md"

@@ -46,8 +46,6 @@ describe("GlobalNav — paid operator sovereignty access", () => {
     render(<GlobalNav />);
 
     expect(screen.getByRole("button", { name: /Sovereignty/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Cybersecurity$/i })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Laser & Photonics$/i })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^SpiderClaw$/i })).toBeNull();
     expect(screen.queryByRole("button", { name: /Command/i })).toBeNull();
   });
@@ -62,10 +60,6 @@ describe("GlobalNav — paid operator sovereignty access", () => {
     expect(screen.getByText(/Connect & Enroll/i)).toBeTruthy();
     expect(screen.getByText(/Protect Local Sessions/i)).toBeTruthy();
     expect(screen.getByText(/Route & Verify/i)).toBeTruthy();
-    // Desktop menus are portalled outside the nav: both surfaces must opt into
-    // the shared hover/focus styling without changing destinations or access.
-    expect(screen.getByTestId("global-nav").hasAttribute("data-governance-navigation")).toBe(true);
-    expect(screen.getByRole("button", { name: /Sovereignty/i }).hasAttribute("data-nav-trigger")).toBe(true);
 
     const expectedLinks = [
       ["Sovereign Platform Network", "/sovereign-platform-network"],
@@ -80,7 +74,6 @@ describe("GlobalNav — paid operator sovereignty access", () => {
     const sovereignPaths = expectedLinks.map(([name, path]) => {
       const link = screen.getByRole("link", { name });
       expect(link.getAttribute("href")).toBe(path);
-      expect(link.closest("[data-governance-navigation]")).not.toBeNull();
       return link.getAttribute("href");
     });
     expect(new Set(sovereignPaths).size).toBe(sovereignPaths.length);

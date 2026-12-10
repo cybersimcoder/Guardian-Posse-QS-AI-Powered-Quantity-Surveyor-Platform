@@ -1,0 +1,13 @@
+--- a/lib/api-client-react/src/cloud-local-account-gate.ts
++++ b/lib/api-client-react/src/cloud-local-account-gate.ts
+@@ -38,7 +38,9 @@
+     const reply = await fetch(url, {
+       method: body === undefined ? "GET" : "POST",
+       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+-      credentials: "omit", cache: "no-store", redirect: "error", signal: abort.signal,
++      // Cloud Shell authenticates the same-origin transport with its cookie.
++      // VM account authority still comes only from the verified platform JWT.
++      credentials: "same-origin", cache: "no-store", redirect: "error", signal: abort.signal,
+       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+     });
+     if (!reply.ok) throw new Error(reply.status === 401 || reply.status === 403

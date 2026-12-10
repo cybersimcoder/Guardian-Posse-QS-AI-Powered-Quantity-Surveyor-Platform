@@ -5,6 +5,18 @@ import Products, { PRODUCTS } from "../Products";
 afterEach(cleanup);
 
 describe("catalogue runtime qualification boundaries", () => {
+  it("discovers operational NC2 file jobs without reclassifying every execution target as production accepted", () => {
+    for (const id of ["nucleus-encoder", "nucleus-decoder"]) {
+      const p = PRODUCTS.find(p => p.id === id)!;
+      expect(p.group).toBe("enterprise");
+      expect(p.ctaHref).toBe("/nucleus");
+      expect(p.badge).toBe("OPERATIONAL · TARGET GATED");
+      expect(p.readiness?.productionGate).toMatch(/release signature/);
+      expect(p.readiness?.productionGate).toMatch(/installed.target/);
+      expect(p.tagline).not.toMatch(/Post-Quantum Compression/);
+    }
+    expect(PRODUCTS.find(p => p.id === "nucleus-codebook")!.ctaHref).toBe("/sovereign-wl-composer/nucleus-verigate");
+  });
   it("lists the implemented Codebook builder without claiming automatic sealing or production acceptance", () => {
     const codebook = PRODUCTS.find(p => p.id === "nucleus-codebook")!;
     expect(codebook.group).toBe("enterprise");
@@ -28,6 +40,7 @@ describe("catalogue runtime qualification boundaries", () => {
 
   it("renders the selected runtime's production gates and updates them on selection", async () => {
     render(<Products />);
+    expect(screen.getByTestId("catalogue-nucleus-offer").getAttribute("href")).toBe("/nucleus");
     fireEvent.click(screen.getByTestId("button-view-all"));
     fireEvent.click(screen.getByText("Nucleus Codebook SDK"));
     let readiness = await screen.findByRole("region", { name: "Deployment readiness" });

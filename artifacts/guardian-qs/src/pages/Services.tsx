@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AdvisoryServices } from "@workspace/brand-tokens/services-overview";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ArrowRight, CheckCircle2, ExternalLink,
@@ -460,7 +461,7 @@ const SERVICES: Service[] = [
         "MARSSIM survey progress integration: survey unit completion overlaid on cost S-curve",
         "Export to Primavera P6 / MS Project compatible format on request",
       ],
-      note: "Project controls reporting is included with the Guardian QS Platform subscription. Standalone reporting engagements and custom dashboard builds are available as professional services. Contact BFS for pricing.",
+      note: "Project controls reporting tools are included with the Guardian QS Platform subscription. Guardian Posse builds custom applications, calculators, and dashboards; it does not provide professional project-controls consulting. Contact BFS separately about its delivery scope and pricing.",
     },
   },
 
@@ -917,7 +918,7 @@ export default function Services() {
             letterSpacing: "0.2em", color: teal, textTransform: "uppercase", fontWeight: 700,
           }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#ef4444", boxShadow: "0 0 8px #ef444480", display: "inline-block", flexShrink: 0 }} />
-            Services &amp; Pricing · Live Today
+            Services &amp; Pricing · Scope before engagement
           </div>
 
           {/* DOE PSA callout */}
@@ -930,9 +931,9 @@ export default function Services() {
               <ShieldCheck size={18} style={{ color: teal }} />
             </div>
             <p style={{ color: muted, fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
-              <span style={{ color: teal, fontWeight: 700 }}>DOE × Brown Federal Services × Guardian Posse — 15 services live.</span>{" "}
-              MARSSIM/MARSAME Site Services, Project Controls Reporting, Nuclear Operations Management, and AI Onsite Business Ops now added.
-              PCM<sup>RTOS</sup> nuclear governance entering DOE program offices — and now on-site.
+              <span style={{ color: teal, fontWeight: 700 }}>Software, partner delivery, and proposed human advisory scopes.</span>{" "}
+              Product capabilities do not establish professional assessment authority or available delivery capacity.
+              BFS and customer-specific engagements retain their separately agreed scope.
             </p>
           </div>
 
@@ -942,19 +943,19 @@ export default function Services() {
             margin: "0 0 18px", lineHeight: 1.05, maxWidth: 820,
           }}>
             What We Deliver.{" "}
-            <span style={{ background: `linear-gradient(90deg, ${gold}, ${amber})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Right now.</span>
+            <span style={{ background: `linear-gradient(90deg, ${gold}, ${amber})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>By agreed scope.</span>
           </h1>
 
           <p style={{ color: muted, fontSize: 16, lineHeight: 1.7, maxWidth: 620, margin: "0 0 36px" }}>
-            No vaporware. No slide-deck features. 15 services — live and ready to
-            engage. Built clause-by-clause from the standards that govern nuclear, federal, DOE, and
-            industrial work. Every claim independently re-derived.
+            Explore software and partner offerings below. Human risk and governance advisory is
+            separately scoped and remains proposed until the named lead accepts and capacity is confirmed.
+            Formal assessments, security testing, and regulated work require their own qualifications and authorization.
           </p>
 
           {/* stats strip — each with its own signature color */}
           <div style={{ display: "flex", gap: 40, flexWrap: "wrap" }}>
             {[
-              { n: "15",      label: "Services · live today",  c: teal   },
+              { n: "15",      label: "Software & partner catalogue entries", c: teal },
               { n: "1,347+", label: "GP inventions filed",     c: gold   },
               { n: "4×",     label: "AI agent consensus",      c: violet },
               { n: "110",    label: "CMMC practices mapped",   c: emerald},
@@ -967,6 +968,10 @@ export default function Services() {
           </div>
         </motion.div>
       </section>
+
+      <div className="gps">
+        <AdvisoryServices contactHref="/guardianposse-grid/contact" />
+      </div>
 
       {/* ── SERVICE CARDS GRID ──────────────────────────── */}
       <section style={{ padding: "0 28px 80px", maxWidth: 1100, margin: "0 auto" }}>

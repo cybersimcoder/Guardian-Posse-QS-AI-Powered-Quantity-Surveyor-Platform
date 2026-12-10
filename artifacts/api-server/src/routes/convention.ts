@@ -21,6 +21,7 @@ import { db } from "@workspace/db";
 import {
   conventionTrips,
   conventionInteractions,
+  conventionContactLinks,
   type NewConventionTrip,
   type NewConventionInteraction,
 } from "@workspace/db/schema";
@@ -436,6 +437,58 @@ router.post("/trips/:id/interactions", requireAuth, async (req, res) => {
   } catch (err: any) {
     if (err instanceof z.ZodError) return res.status(400).json({ error: "The combined contact tags exceed the 50-tag limit. No interaction or contact changes were saved." });
     return res.status(500).json({ error: "The interaction and Contacts update could not be saved. Neither change was committed. Please retry." });
+  }
+});
+
+router.get("/unlinked-summary", requireAuth, async (_req, res) => {
+  try {
+    await ensureTables();
+    const rows = await db.select({
+      id: conventionInteractions.id,
+      attendeeName: conventionInteractions.attendeeName,
+    }).from(conventionInteractions);
+    const links = await db.select({
+      interactionId: conventionContactLinks.interactionId,
+    }).from(conventionContactLinks);
+    const linkedSet = new Set(links.map(l => l.interactionId));
+    const named = rows.filter(r => typeof r.attendeeName === "string" && r.attendeeName.trim().length > 0);
+    const linkedCount = named.filter(r => linkedSet.has(r.id)).length;
+    return res.json({
+      totalNamed: named.length,
+      linkedCount,
+      unlinkedCount: named.length - linkedCount,
+    });
+  } catch {
+    return res.status(500).json({ error: "Unable to read convention contact sync status." });
+  }
+});
+
+router.post("/sync-all-contacts", requireAuth, async (req, res) => {
+  const actor = getUserEmail(req);
+  if (!actor) return res.status(401).json({ error: "Sign in before syncing contacts." });
+  try {
+    await ensureTables();
+    const result = await db.transaction(async tx => {
+      const trips = await tx.select().from(conventionTrips);
+      const summary: Record<string, number> = { created: 0, updated: 0, unchanged: 0, skipped: 0, needs_review: 0 };
+      let totalRows = 0;
+      for (const trip of trips) {
+        const rows = await tx.select().from(conventionInteractions)
+          .where(eq(conventionInteractions.tripId, trip.id))
+          .orderBy(conventionInteractions.chainPosition)
+          .limit(1001);
+        if (rows.length > 1000) throw new Error("Batch limit exceeded");
+        totalRows += rows.length;
+        for (const row of rows) {
+          const contact = await syncConventionContact(tx, row, trip.name, actor);
+          summary[contact.status]++;
+        }
+      }
+      return { ok: true, tripsProcessed: trips.length, interactionsProcessed: totalRows, summary };
+    });
+    return res.json(result);
+  } catch {
+    return res.status(500).json({ error: "Saved convention contacts could not be synced. No partial sync was committed." });
   }
 });
 

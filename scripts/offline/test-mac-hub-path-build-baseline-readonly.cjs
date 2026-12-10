@@ -87,6 +87,40 @@ test("failed commands remain unknown and their stdout/stderr never become baseli
   assert.doesNotMatch(JSON.stringify(out), /DO_NOT_EMIT/);
 });
 
+test("many historical checkouts cannot exhaust the budget before live listener and cwd observations", t => {
+  const f = fixture(t);
+  for (let i = 0; i < 45; i++)
+    fs.mkdirSync(path.join(f.deps.home, "GuardianPosseHub-historical-" + String(i).padStart(2, "0")), { mode: 0o700 });
+  const out = collectNativeBaseline(f.deps);
+  assert.equal(out.commandLimitReached, true);
+  assert.equal(f.calls.length, 40);
+  assert.equal(out.commandsAttempted, 40);
+  assert.equal(out.listeners[0].status, "OBSERVED");
+  assert.deepEqual(out.listeners[0].pids, [99]);
+  assert.equal(out.processWorkingDirectories[0].pid, 99);
+  assert.equal(out.processWorkingDirectories[0].status, "OBSERVED");
+  assert.equal(out.services[0].loadedDefinitionStatus, "QUERIED_FIELDS_MAY_BE_ABSENT");
+  assert.ok(out.folders.some(row => row.sourceInspection === "SKIPPED_COMMAND_BUDGET"));
+  const firstGit = f.calls.findIndex(([tool]) => tool === "/usr/bin/git");
+  const lastLsof = f.calls.findLastIndex(([tool]) => tool === "/usr/sbin/lsof");
+  assert.ok(firstGit > lastLsof);
+});
+
+test("focused mode never lists or fingerprints historical checkouts or invokes Git", t => {
+  const f = fixture(t);
+  f.deps.fs.readdirSync = () => { throw Error("Folder scans forbidden"); };
+  f.deps.fs.openSync = () => { throw Error("File contents forbidden"); };
+  const out = collectNativeBaseline({ ...f.deps, scanFolders: false });
+  assert.equal(out.scanScope, "SERVICE_AND_KNOWN_LISTENER_METADATA_ONLY");
+  assert.deepEqual(out.folders, []);
+  assert.deepEqual(out.directoryScans, []);
+  assert.equal(out.listeners[0].status, "OBSERVED");
+  assert.equal(out.processWorkingDirectories[0].pid, 99);
+  assert.ok(f.calls.every(([tool]) => tool !== "/usr/bin/git"));
+  assert.ok(out.commandsAttempted < 40);
+  assert.equal(out.commandLimitReached, undefined);
+});
+
 test("unsupported host and root stop before filesystem access or commands", () => {
   for (const host of [{ platform: "linux", uid: 1001 }, { platform: "darwin", uid: 0 }]) {
     const out = collectNativeBaseline({ ...host, home: "/synthetic",

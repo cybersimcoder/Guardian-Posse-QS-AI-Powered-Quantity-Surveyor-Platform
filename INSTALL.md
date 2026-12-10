@@ -4,25 +4,25 @@
 [Installation, Operations & Work Instructions](docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md)
 (GP-OPS-001).** This file is a directory, not another installation procedure.
 
-The Markdown is the controlled assembly source. With the reviewed toolchain and
-matching approved dependencies already available, run from the repository root:
+In the Hub, open `/full-hub-install` and choose **Open the complete operator
+manual** or **Download the canonical operator manual**. The complete HTML file
+contains installation, daily SOPs and work instructions for offline reading.
+The Markdown source contains assembly markers and is not the complete export.
 
-```sh
-pnpm --filter @guardian-posse/nucleus-sdk run build
-python3 scripts/offline/build-operator-manual.py
-```
+## Install at a glance
 
-The SDK compilation is required because the manual embeds hashes of its compiled
-helpers. Do not copy `dist` from another checkout or reuse stale output. These
-commands compile/assemble documentation inputs, not start a runtime or execute
-the operator instructions; missing dependencies are a stop, not permission for
-unreviewed package installation.
+**Jacob Desktop (LSOA Desktop Agent) is the primary offering.** The Hub is the
+separate server side. Each row links to the maintained procedure; this table
+does not replace it.
 
-The output is
-`generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html`.
-Retain that complete file with the approved source/release for offline reading.
-Do not distribute the unresolved Markdown alone as the complete offline manual.
-This documentation change does not add public download integration or UI controls.
+| Product | macOS | Windows | Linux |
+|---|---|---|---|
+| **Jacob Desktop (LSOA agent)** | Apple Silicon: [Mac package handoff](docs/offline-edition/LSOA_SPREADSHEET_MAC_RELEASE.md). The current workspace ZIP is unsigned QA only. The signed, notarized release is in qualification. | x64: [Windows/Linux desktop work instruction](docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md). Native installer acceptance and Authenticode signing are not yet complete. | x86_64 and aarch64: [same work instruction](docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md) |
+| **Hub** | [Full Hub installation](docs/offline-edition/FULL_HUB_INSTALL.md), covering a fresh Mac and approved migration | Not supported. The Hub runs on a Mac. | Not supported. The Hub runs on a Mac. Pi roles: [Sovereign Pi 1](docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md) |
+
+Before any install: verify the archive checksum against the release manifest,
+install as the intended user, and never disable OS security (Gatekeeper,
+SmartScreen) to get past a failure. Checksums are not publisher signatures.
 
 ## Supporting references — not extra operator manuals
 
@@ -34,19 +34,19 @@ This documentation change does not add public download integration or UI control
 | Sovereign Pi 1 | [Role-specific installation and acceptance](docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md) |
 | Lifecycle and data-preserving uninstall | [Stop/uninstall engineering contract](scripts/offline/HUB-STOP-UNINSTALL.md) |
 
-Use the canonical QS repository's protected `master`, review its exact commit
-and checks, and stage a new unoccupied source root. Follow the manual's fresh
-or separately approved existing-Hub procedure. Preserve the working Hub,
-database recovery, nginx, keys and existing Pi roles. A new folder is not a
-fresh machine; source compilation and a healthy endpoint are not acceptance.
+Review and pin the canonical QS repository's protected `master`, stage a new
+unoccupied source root, and follow the manual's fresh-install or approved
+migration procedure. Preserve the working Hub, tested database recovery,
+nginx, keys and existing Pi roles. Windows/Linux instructions and their current
+restrictions are in the manual's own platform sections; Mac parity is not implied.
 
-**I-03a** explains the temporary Mac Terminal variables; no `etc` directory or
-configuration-file edit is needed. A comparison commit, backup checksum or
-readable archive is not permission to attest tested recovery or run migration.
+Historical handoffs and source inventories are not current installation
+instructions. A source build or healthy endpoint is not physical acceptance.
+The manual's **I-00** identifies source-dependent instructions and **I-03a**
+explains Mac Terminal variables. Do not treat a documentation comparison commit
+or a retained database backup as approval to run the migration command.
 
-Older guides retained in the repository are historical/supporting material,
-not additional operator sequences. This PR does not delete them, change source
-export policy or rewrite historical inventories.
+---
 
 ## Need help?
 

@@ -1,228 +1,46 @@
 # Mac release preparation — retained repairs and gaps for the final PR
 
-## Source-only isolated native consumer integration
-
-The AppKit resource builder and core package preparer recognize distinct,
-externally pinned isolated review schemas. Only that explicit lane admits exact
-in-Hub virtual-store package targets with matching package identity/version and
-inventoried manifests. Default and previous workspace-link reviews still refuse
-store links; fixed workspace entry, source prototypes and Python paths are
-unchanged. Full inventories and root-lock bindings are checked, regular-file
-hardlinks refused, and original/output bytes and links reverified.
-
-Tests cover scoped and peer-qualified packages, internal dependency edges,
-source/delivered lock drift, schema separation, missing runtime inputs, private
-paths, link identity/kind, escapes/cycles/linked targets, hardlinks, compile-time
-drift, signature refusal and app-to-package composition. Apple compiler/signature/
-package commands and binaries are synthetic; portable staging/tar checks use
-actual private filesystem bytes. No runtime package code is executed.
-
-This closes the narrow source consumer geometry gap, not dependency graph/peer/
-ABI closure or current Mac qualification. Review hashes do not authenticate an
-approver, attest a frozen build, or grant a Mac command. Content exceptions are
-not inherited; empty/private inputs may still refuse. Existing signature gates,
-no activation and false readiness flags remain. Fresh first-install setup,
-actual clean-Mac lifecycle, independent custody and signed release acceptance
-remain open; do not weaken those gates to produce media.
-
-## Current source admission scope — 18 November 2026
-
-The operator authorized prerequisite-ordered protected source qualification and
-normal merge of the prebuilt-startup and isolated-packaging changes after the
-parent integration landed. Earlier draft/no-merge statements below describe
-historical authorization, not this source-only decision. Required exact-head
-checks remain mandatory. The prebuilt-startup prerequisite was admitted by normal
-protected merge; isolated packaging must qualify against that resulting master
-before its own source merge.
-
-GitHub withdrew GHSA-fc5q-39xc-vjpf on 18 November 2026 at 15:38:56Z.
-The earlier HIGH picomatch audit failure remains historical evidence; withdrawal
-is not a patched package, a blanket safety claim or an exception. Keep the
-existing audit threshold and unactivated experiment unchanged.
-
-Source admission does not authorize customer delivery, installed Hub/Pi
-execution, native virtual-store link admission, content exceptions, signing,
-notarization, deployment or prototype activation. Exact dependency content,
-runtime/asset/ABI closure and physical target acceptance remain separate gates.
-
-The retained isolated-candidate observation remains blocked by 13 private-key
-header findings across six packages. Exact public archive/lock matches establish
-provenance, not content safety or a live credential; no exception is granted.
-The observed 1,064 virtual-store and 14 workspace links are not native admission:
-existing native consumers still reject virtual-store targets, including when
-review rows are supplied. Static resolution of 1,007 literal imports did not
-qualify the computed request, dependency-internal conditional imports, data assets
-or native ABI. These historical observations are not fresh build attestations.
-The separate source-only isolated planner/reviewer/copier remains unintegrated
-with the default producer and fixed native entry; all non-ready fields and strict
-refusals are preserved. Protected source checks cannot close those runtime gaps.
-
-## Prebuilt startup isolation and current policy binding
-
-The source-only, opt-in prebuilt startup profile uses compiled API/SDK entry
-points and a builtin Node web server instead of development commands. It
-rejects known tooling in module trees and missing outputs without building,
-pruning, authorizing resources or changing the default installed-Hub path.
-Frontend freshness/authentication-marker checks and runtime readiness remain.
-Native planning and retained-build compatibility now require the exact current
-`>=22.23.4 <23` / pnpm 10.26.1 declaration; older broad Node declarations are
-negative controls, not silently grandfathered policies.
-
-The QS lint-config reference moved to development metadata without changing
-package versions. Real offline production-only metadata installs still include
-picomatch in both full-workspace and eleven-workspace hoisted fixtures.
-Dependency-layout/content closure therefore remains unresolved and the new
-startup profile refuses those candidates. No native producer, exact-file mapper
-coverage requirement, approved executable pin, historical procedure or signing
-gate was weakened. See the source-only subsection of WI-SIGN-40 in the canonical
-operations manual for the profile's limits and remaining target acceptance.
-
-## Reviewed linked-resource consumer integration
-
-The approved source-only follow-up connects mapped candidates to the existing
-native app builder using a distinct externally pinned linked-resource review.
-Candidate bytes/source/files/links must match exactly; the proposal's own
-non-approval state is preserved. The existing app and core package builders now
-copy reviewed files and recreate only canonical internal Hub workspace-package
-links, rechecking actual package identity, target manifest, complete file/link
-inventories, source and review bytes. Core packaging requires its own distinct
-input review and keeps native app-signature verification before pkgbuild.
-Default/file-only consumers, the fixed native workspace entry, historical
-procedures and Python alternatives retain their refusals.
-
-Source fixtures cover the full public-alias projection → mapper → source-only
-staging → separately reviewed app construction → independently reviewed core
-package chain. Apple compiler/signature/pkgbuild calls and native binaries are
-synthetic; only ordinary file operations and the fixture Pi tar are real.
-This is not a real Mac build, signed media or evidence of runtime closure.
-Negative tests cover independent review/candidate requirements, byte/source
-drift, wrong identity, unsafe links/ancestors, package-manifest hardlinks,
-reviewed-set mismatch and stopped-stage preservation.
-
-No retained Mac input, identity, service, operational database or historical
-signed artifact changed. Existing installation/supervision, native producer
-authority, fresh content/import/data/ABI review, Mac/Pi acceptance, signing,
-notarization and publication remain separate gates. All readiness flags stay
-false. WI-SIGN-40 remains the single operator starting point; no new Mac
-command or execution approval is issued here.
-
-## Source-only mapped-bundle staging follow-up
-
-The separately approved staging entry in `stage-mapped-bundle.mjs` now consumes
-an externally pinned map only after exact recomputation against the unchanged
-mapper and its independently pinned input reviews. Fresh private candidates
-preserve selected bytes, normalized modes and reviewed package-link geometry;
-source/input pins and every delivered entry are checked before a verified
-source-only receipt is returned. The candidate inventory is a distinct proposal,
-not the existing native resource-approval schema.
-
-Synthetic tests cover exact projection → mapping → staging composition,
-deterministic fresh-candidate receipts, forged maps, omissions, unsafe/occupied
-outputs, input/source drift, extra or changed delivered entries, package identity,
-receipt hardlinks, partial-copy errors, short writes, flush failures and corrupted
-records. Native file-only assembly, resource-link refusals and entrypoint gates
-are unchanged. No actual Mac input was staged, compiled, executed or signed.
-Dependency closure, content/native resource admission, runtime provenance and
-physical-host/customer acceptance remain unqualified. See the engineering
-reference and WI-SIGN-40; no new operator command or production authority exists.
-
-> **Draft PR scope:** This register retains workspace and earlier operator
-> observations, not qualification of this reconciled branch. Canonical native
-> AppKit/assembly files and the stricter twelve-frontend/proof requirements are
-> preserved. Unrelated applications, uploads, generated media, source locks and
-> CI workflows are not overlaid. The eight-package public review is historical
-> evidence bound to its recorded workspace lock; it does not verify this
-> branch's different canonical lock or a selected Mac dependency graph.
-> Regenerate a source SBOM and verify actual Mac inputs for the eventual admitted
-> source. No built-image SBOM or customer payload is supplied by this PR.
-
-## Independent protected-merge qualification
-
-The user approved qualification and a normal protected merge after all gates
-pass. This section supersedes the historical draft-only delivery status below;
-it does not authorize Mac execution, signing, installation or release publication.
-
-- Reproduced the failed hosted checks. Manual assembly stopped on an unresolved
-  audit-signing placeholder referring to an absent work instruction. Replaced
-  that placeholder with an explicit missing-procedure/target-evidence hold and
-  added a regression; no execution procedure or authority was invented.
-- The unchanged private-key source guard found literal PEM headers in synthetic
-  negative-test fixtures. Construct those markers at runtime instead, preserving
-  the exact fixture bytes and rejection assertions without exempting any files
-  or weakening the guard.
-- Fresh offline, frozen, hook-disabled installation of all 37 workspaces,
-  shared declarations/SDK build, full API typecheck and API production build
-  passed.
-- Independent source checks passed: 267 core-release Node tests; 402 Python
-  tests as a non-root user with the exact hash-verified declared parser;
-  22 focused API/security tests; and 38 operations-manual tests.
-- The first Python discovery attempt used root and preceded parser availability;
-  its guard/prerequisite failures are not passing evidence. The corrected
-  non-root run passed all 402 cases with no skips and no relaxed native guards.
-- The maintained Mac/Nucleus source gate passed 212 Node tests with one
-  unavailable UTF-8-locale case skipped, plus all 32 UI contract tests.
-  The Grid Header navigation contract passed all five tests.
-- These are Linux source/synthetic-fixture checks, not actual Mac signing,
-  application execution, selected dependency/native ABI closure or customer
-  acceptance. Historical consumed attempts, renderer pins, approved policies,
-  production readiness flags, package locks and CI workflows remain unchanged.
-- Fresh hosted checks on the repaired commit remain required before merge.
-  Source inventory acceptance remains unsigned and not production-ready.
-
-## Isolated draft qualification
-
-### Test-blocker repair
-
-The following supersedes the initial failing-test observations below.
-
-- All **267 Node cases passed**, with no failures or skips, in the isolated
-  credential-free source checkout.
-- Python discovery ran **402 cases: 398 passed and four skipped**. Skips are
-  retained explicitly, never counted as evidence of native acceptance.
-- Handoff runner/UI tests now use synthetic private metadata and simulated
-  execution instead of asking the real renderer to regenerate consumed
-  historical procedures. Separate real-renderer tests prove that changed
-  procedure bytes still refuse both locked and requested-enabled handoffs.
-  No historical package, policy, renderer hash or execution grant was changed.
-- Parser fixtures support the declared Acorn distribution in isolated and
-  hoisted pnpm layouts, or an explicit test-only third-party location. Exact
-  parser version, source SHA-256 and license SHA-256 validation remain intact.
-  No package manifest, lock, installed customer runtime or native tool changed.
-- GitHub exposed a regular `setup-pnpm` shell wrapper where local fixtures had
-  a symlink. Test prerequisite discovery now resolves the actual pnpm Node
-  entry in both supported layouts, still requires pnpm 10.26.1 and refuses
-  missing/wrong tools rather than skipping the regression. Four new tests
-  exercise those paths without executing their synthetic wrappers.
-- All protected checks must run against the new head. These local source
-  results do not constitute signing, notarization or installed acceptance.
-
-Reconciled against the verified protected canonical master without deleting its
-native builders, resource assembler, packaging procedures or their tests.
-Preserved canonical proof requirements and all twelve required frontends.
-No workflow, package manifest, lockfile, uploaded asset, generated media or
-working-installation state is replaced by this draft.
-
-- The source inventory verified 9,336 eligible files after regeneration.
-  Its acceptance remains unsigned, source-only and not production-ready.
-- The isolated credential-free Node run executed 263 cases: 259 passed and
-  four old dirty-source message assertions failed. Those assertions now check
-  the actual stricter byte-level rejection; all four passed a focused rerun.
-  This does not claim a final all-green protected CI run.
-- Broad Python discovery ran 392 cases with **22 errors and four skips**.
-  Twenty-one errors came from fixtures attempting to regenerate the immutable
-  historical procedure package with changed current source; the real historical
-  hash gate remains unchanged and refuses. The other error was API-parser test
-  collection without the required installed parser in this isolated checkout.
-  Neither missing dependency nor blocked historical fixture is counted as pass.
-- The repaired source/workspace producer suites passed in the isolated Node
-  run. Actual Mac graph/content/resource qualification, real app/PKG signing,
-  notarization, installed startup/reboot and signed-in customer acceptance
-  remain blocked. No new Mac command or execution grant is supplied.
-
-The draft is for source review and follow-on repair, not merge or release.
-The six required protected checks must qualify the actual reconciled head.
-
 ## Standing delivery requirement
+
+### Private draft review published
+
+**Test repair update:** PR #89 was advanced normally (no force push) to
+`47be617b5b7ab79c2fcb621c68d88caf410acc5b`; its remote tree
+`cbe4ebe42a94399f8b8a1f10fa5af00360c2768c` was independently verified.
+The isolated source now passes all 267 Node cases with no skips, and Python
+discovery passes 398 of 402 cases with four explicit skips. The prior 22 Python
+errors are resolved. Real historical renderers and approval pins are unchanged:
+positive runner tests use synthetic metadata, and separate regressions prove
+that changed source still refuses a reissued historical grant. Exact parser
+source/license pins remain enforced. Test-only pnpm lookup handles both Nix
+symlinks and GitHub's regular setup-pnpm wrapper without skipping the required
+version-drift regression. The refreshed source inventory verifies 9,339 files.
+Fresh CI started on this exact head but was not yet qualified at readback.
+No package/lock/workflow changes, master merge or Mac operation were performed.
+
+Draft PR: https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/pull/89
+
+The isolated `review/mac-frozen-release-20261114` branch was reconciled against
+protected canonical master, not copied as a workspace overlay. Published head
+`1b3029275b7c85a9461ae407c826c3690d4a4f75` and tree
+`cd887368739bf3d073f7859fdbf19f0b3a6a3965` were independently read back.
+The PR is open/draft and master remains
+`e0009a5da551e07db837da941ac29f9b38d95e5e`.
+
+The draft preserves canonical native builders and stricter proof/twelve-app
+requirements, excludes unrelated apps, uploads, generated media and lock/workflow
+overlays, and carries its own source inventory. Node discovery initially had
+259/263 passes; the four stale rejection-message assertions were corrected and
+passed a focused rerun in the isolated source. Python discovery had 22 errors
+and four skips: 21 historical-package fixture mismatches and one missing local
+parser dependency. These are explicitly recorded blockers, not passes.
+Protected CI started but was not qualified at publication. No master merge,
+Mac operation, signing, notarization or app publish was initiated.
+
+The eight-package public report is bound to the recorded workspace lock, not
+the different canonical branch lock. Its scope must not be silently transferred.
+The branch's register records its isolated qualification and pending native
+content/resource, exact handoff, signing and installed-acceptance gates.
 
 The user requires repairs, discovered gaps, evidence and verification results
 to be retained for a **final PR**, not lost between field attempts or chats.
@@ -607,200 +425,6 @@ The workflow's earlier failed status is not a new full-workflow pass.
 No historical procedure, public evidence pin, consumed attempt, working Mac,
 signing identity or cloud publication was changed. These remaining gaps prevent
 calling the current source a signed or customer-ready release.
-
-## Source-only frozen runtime mapping follow-up
-
-The approved follow-up implements `map-frozen-runtime.mjs`, a read-only exact-file
-mapper, not a materializer or native wrapper. Three external hash-bound review/
-selection documents and a clean source commit bind the proposed destinations,
-input byte hashes, modes and relative package links. It requires the API worker,
-SDK and every discovered frontend, owner/protocol metadata, complete inventoried
-compiled/dependency trees, selected link target manifests and runtime Node/license.
-Missing or unreviewed resources, unsafe links, private paths, changed inputs,
-wrong pins and structural Node-header failures refuse.
-
-**15 focused synthetic tests passed, zero skipped.** No application, package,
-native tool or service ran. The proposal schema is intentionally incompatible
-with existing native consumers; their link guards and always-refusing fixed
-entry are unchanged. The Node header fixture is deliberately not a real runtime.
-Full import/export/peer/data/ABI closure, correct-version content review, frozen
-install/build attestation, resource approval and target startup remain unqualified.
-The full raw workspace's non-package frontend source alias still fails the
-existing strict scanner; no preprocessing or exception is authorized here.
-
-Historical procedures, consumed attempts, retained builds, installed Hub,
-signing identities, source authorization pins and production settings are
-unchanged. This follow-up does not sign, notarize, install, publish or mark
-anything release-ready. See `FROZEN_WORKSPACE_ASSEMBLY_SOURCE_REPAIR.md` for the
-data contract; WI-SIGN-40 remains the single operator reference.
-
-## Source-only public-alias projection follow-up
-
-The approved follow-up adds a separate exact public-alias input-review schema and
-`project-source-alias.mjs`. Normal frozen review still rejects the raw alias and
-accepts no exclusion option; the generic/fixed native entries do not gain a
-bypass. The projector binds the exact alias, clean pinned source, full public
-asset set, externally pinned raw review and retained build/artifact records.
-It requires all recorded artifacts in the input and exact source/input/built
-asset equality before any output. Receipt declarations are not independently
-attested native builds.
-
-With explicit separate source-projection consent, the helper creates a new
-private view, preserving files/package-link geometry while omitting only the
-known source alias and existing installer-cache exclusions. It rechecks original
-inputs and runs normal strict review on output, then emits hash-bound review,
-transformation and guarded terminal receipt files. Original source, input alias,
-records and working Hub are not edited. Direct CLI execution refuses.
-
-**15 focused synthetic tests passed, zero skipped**, including mapper composition,
-ordinary-entry refusal, missing/changed/extra assets, altered aliases, unsafe
-links, pin/count/record mismatches, output containment, drift, occupied records
-and receipt hardlink protection. A separate disposable installed-Vite copy
-fixture matched all 89 baseline public assets; it was not a customer build.
-No actual Mac build was projected. The helper did not execute product payloads,
-run a dependency install or access keys. Native producer/tool/authority composition, fresh content
-review, full graph/ABI acceptance, signatures and target acceptance remain
-unqualified. Historical procedures and consumed attempts remain immutable.
-
-## Isolated customer dependency layout (source-only)
-
-The original hoisted plan remains unchanged: pnpm 10.26.1 selects every
-lockfile importer for a hoisted headless install, so `--filter` and `--prod`
-do not prove tool exclusion. The new isolated plan, review and copy use
-different schemas and explicit consent; real disposable pnpm fixtures
-contrast hoisted and isolated selection and retain root-lock, workspace
-asset and symlink checks. Inspection may report private-key-marker and
-build-tool findings, but strict review/copy refuse them; the default native
-reader, startup preflight, package-link consumer and historical content
-policy are not relaxed. No native authority or deployment is inferred from
-the Linux fixture. See the source-only section of the canonical operations
-manual for the remaining content, ABI, security-gate and Mac acceptance
-requirements.
-
-## Exact isolated content and native-layout source prototype
-
-The follow-up binds a new thirteen-file content scope to the exact retained
-lock, six package versions/manifests and public-provenance report. Twelve exact
-delimiter files remain unchanged; the single unexported Clerk fixture declaration
-is omitted only in a fresh source-only prototype, with a repeated bounded
-literal-reference refusal. This is not credential validation or runtime closure.
-No historical policy, global scanner or installed dependency was modified.
-
-The separate library produces a private `hub/` layout with exact file/mode and
-package-link inventories, external policy/review pins, exclusive creation and
-original/output reverification. Changed policy, content, manifests, lock, extra
-markers/tooling, references, output/link drift and receipt replacement refuse.
-Existing native app/package consumers and the fixed native entry remain refusing;
-the new schema cannot grant their approval. No native runtime is supplied or
-executed by the prototype. The retained Linux experiment copied 37,477 files,
-preserved 1,078 links, retained twelve delimiter files and omitted one fixture
-plus two installer metadata files, with all authority/readiness flags false.
-
-The earlier picomatch audit blocker changed because GitHub withdrew
-GHSA-fc5q-39xc-vjpf, not because this packaging prototype patched picomatch.
-No waiver, baseline relaxation or arbitrary-pattern safety claim was added.
-Complete dependency/ABI closure, native producer integration, source/build
-attestation, independent approval and signed physical-target acceptance remain
-unqualified. The canonical manual remains the only operator starting point.
-
-## Mac ARM64 dependency preparation plan interface
-
-The new library emits non-executing, strictly recomputable plan data for an
-explicit Darwin ARM64 target, network mode and closed external evidence hashes.
-It binds matching source/build pins and the existing lock/Node policy; frozen
-isolated selection, private configuration and the two already-locked Mac Sharp
-packages remain explicit. Declared references do not prove evidence contents,
-fresh outputs, actual host/tool selection or execution authority. No executor,
-CLI, source-policy rewrite, default-producer switch or native admission was added.
-
-Fifteen focused regressions cover declared bindings, network/target ambiguity,
-plan drift, mutable aliases, unchanged legacy defaults and side-effect refusals.
-An occupied temporary directory remains untouched and is not claimed fresh.
-Module loading may read reviewed module source; subsequent plan computation is
-tested with filesystem, process and network access refused. Synthetic plan
-evidence is not an actual pnpm installation, Mach-O check or Mac acceptance.
-
-## Read-only Mac ARM64 evidence preflight
-
-The separate preflight library binds externally hashed plan bytes to actual
-recorded source/build/tool/policy inputs. It reuses the existing read-only input
-inspector through an export, without changing the materializer's call path,
-defaults, CLI, runtime gate or native resource guards. It emits a distinct
-readback result, not a mutated plan, installation receipt or execution approval.
-Modern source uses an unapproved input-binding document; the old retained-build
-policy remains scoped to source missing manager metadata.
-
-Twenty-four focused regressions cover both source-policy families, external
-hashes, resealed forged inventories, missing dependency-free manifests, compiled
-artifact/manager drift, mismatched receipt/tool identity, generated metadata
-changes, unsafe paths, sanitized failures and a fresh process allowing only
-maintained read-only Git probes while denying writes/network/payload launches.
-A missing-object partial-clone fixture reproduced unintended fetch-helper
-launch before the repair; the maintained inspector now disables lazy fetching
-and all Git transports. No remote network was used by that disposable fixture.
-Synthetic build/Node/tool receipts do not prove actual Mac acceptance or
-independent source/build provenance. Full source and native gates remain
-separate; neither readback nor a matching policy grants execution.
-
-## Controlled Mac ARM64 dependency executor — source only
-
-A separate library composes the unchanged plan/preflight with an externally
-pinned, exactly recomputed readback, distinct single-workspace operator instruction
-and explicit consent. This instruction separately scopes the Node/pnpm invocation;
-the historical parser policy and input-binding documents remain unchanged and
-are not interpreted as grants. Default execution requires the existing exact
-private Node/runtime gate; there is no operator CLI or default-producer wiring.
-
-Exclusive private staging copies only reviewed build/tool rows. Fixed isolated,
-frozen, hook-disabled arguments and a private environment reuse the maintained
-bounded process runner. Version/install dispatch, staged files/tool inventory,
-original bindings and final isolated metadata are checked separately. The
-inode-guarded private receipt records phase and sanitized failure; stopped
-outputs/logs are preserved without retry, cleanup, stale-lock stealing or fallback.
-
-Nineteen new executor cases extend the existing preflight fixture, covering
-separate approval/consent, forged readback, default runtime refusal, both source
-policy families, acquisition mismatch, drift, occupied/link outputs, wrong version,
-timeout/overflow/cancellation/uncertain termination, receipt replacement/hardlinks,
-short writes/flush and staging I/O errors. Actual Linux child-process fixtures
-exercise a synthetic manager, environment stripping, timeout and output bounds.
-They do not execute pnpm installation, payload canaries, Mac binaries or targets.
-The existing 24 preflight cases remain in the same hosted wildcard gate.
-
-The fresh offline store is unseeded, not a promised working offline replay.
-External instruction hashes are not signatures or independent approval;
-process/environment bounds are not OS confinement, a disk quota, whole-operation
-deadline, crash durability or proof of escaped-descendant termination. Output
-metadata is not a complete content/graph/ABI inventory. All native/customer
-admission and release flags remain false; target execution, procedure qualification,
-native resource integration, signatures and physical Mac/Pi acceptance remain
-separate. No operational host, key, service, DB, configuration or retained archive
-was changed by this source preparation.
-
-## Optional pinned offline-store snapshot copy — source only
-
-The executor now accepts one optional closed import object, separately consented
-and externally bound to the exact preparation approval/plan/readback/source/lock.
-Without it the earlier empty-store behavior is unchanged. The helper copies only
-the complete pinned, bounded, quiescent v10 files/index snapshot into the freshly
-created private store, with exact directories/files/bytes/modes, exclusive writes,
-single-link inputs, output reinspection and original-input checks across dispatch.
-No archive parsing, pnpm execution, network acquisition, automatic exporter,
-operator CLI, native-consumer change or target activation was added by the copier.
-
-Sixteen new tests extend the retained executor fixture. They cover exact bindings,
-separate consent, forged manifests/approvals, namespace and complete-set drift,
-links/hardlinks/case/permissions/special/oversize inputs, path overlap, source and
-output drift, short writes/flush failures, cache-miss preservation and an actual
-synthetic Linux child reading imported bytes without running pnpm or application
-code. Existing default/registry executor cases remain unchanged.
-
-Input file/entry limits and per-file flushes are not whole-operation deadlines,
-disk quotas, power-loss durability or malicious-same-user confinement. Copied
-metadata does not authenticate a publisher, verify internal pnpm/SRI associations
-or establish cache completeness, native closure, runtime or release acceptance.
-All readiness flags stay false. Snapshot production/custody, exact real Mac
-execution and signed customer-media qualification remain separate gates.
 
 ## Final-PR checklist
 

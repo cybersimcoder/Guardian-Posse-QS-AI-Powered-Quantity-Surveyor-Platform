@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d2019"/>
+  <rect x="32" y="32" width="1136" height="566" rx="24" fill="#142c23" stroke="#8d7e46" stroke-width="2"/>
+  <text x="80" y="112" fill="#eed575" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="3">GUARDIAN POSSE</text>
+  <text x="80" y="230" fill="#ffffff" font-family="Georgia, serif" font-size="62" font-weight="700">Nuclear Waste Management.</text>
+  <text x="80" y="315" fill="#eed575" font-family="Georgia, serif" font-size="52" font-weight="700">Governed from Project to Evidence.</text>
+  <text x="80" y="405" fill="#e1e7df" font-family="Arial, sans-serif" font-size="28">Project inputs · Technical analysis · Human review</text>
+  <text x="80" y="455" fill="#e1e7df" font-family="Arial, sans-serif" font-size="28">Software for nuclear operators and engineering teams.</text>
+  <line x1="80" y1="510" x2="1120" y2="510" stroke="#8d7e46"/>
+  <text x="80" y="558" fill="#eed575" font-family="Arial, sans-serif" font-size="25">guardianposse.com</text>
+</svg>

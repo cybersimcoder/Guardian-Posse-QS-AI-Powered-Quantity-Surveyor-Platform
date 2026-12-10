@@ -28,6 +28,41 @@ describe("local-only operational log interpretation", () => {
     expect(result).toMatchObject({ eventId: 42, severity: "warn", advisoryOnly: true, localOnly: true, inputTruncated: false });
     expect(result.sourceSha256).toMatch(/^[a-f0-9]{64}$/);
   });
+  it("preserves competing Hub and Pi clock readings without inferring event order", async () => {
+    const generatedAt = "2026-11-11T13:00:00.000Z";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(generatedAt));
+    try {
+      const request = vi.fn<typeof fetch>(async () => response());
+      // The Hub looks later by wall time, earlier by offset, and has the higher ID.
+      const hub = Object.freeze({ ...source, id: 43, node_id: "hub-1", source: "hub-api",
+        ts: "2026-11-11T12:05:00.123456+01:00" });
+      const pi = Object.freeze({ ...source, ts: "2026-11-11T12:01:00Z" });
+      for (const [index, log] of [pi, hub].entries()) {
+        const result = await explainOperationalLog(log, request);
+        const body = JSON.parse(String(request.mock.calls[index][1]?.body));
+        const context = JSON.parse(body.messages[1].content);
+        expect(context).toMatchObject({ timestamp: log.ts, eventId: log.id, sourceTimeZone: "offset-reported",
+          crossDeviceEventOrder: "unconfirmed", receiptVerificationTime: null });
+        expect(context).not.toHaveProperty("observedAt");
+        expect(body.messages[0].content).toContain("Do not infer cross-device ordering from timestamps, event IDs or arrival order.");
+        expect(result).toMatchObject({ sourceTimestamp: log.ts, generatedAt });
+        expect(result.limitation).toContain("cross-device event order is unconfirmed");
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it.each(["2026-11-11T12:00:00", "2026-11-11T12:00:00-00:00", ""])(
+    "retains %j without assigning a time zone", async ts => {
+      const request = vi.fn<typeof fetch>(async () => response());
+      const result = await explainOperationalLog({ ...source, ts }, request);
+      const body = JSON.parse(String(request.mock.calls[0][1]?.body));
+      expect(JSON.parse(body.messages[1].content)).toMatchObject({ timestamp: ts, sourceTimeZone: "unknown",
+        crossDeviceEventOrder: "unconfirmed", receiptVerificationTime: null });
+      expect(result.sourceTimestamp).toBe(ts);
+      expect(result.limitation).toContain("The source time zone is unknown.");
+    });
   it.each(["https://example.com/v1", "http://192.168.1.2:11434/v1", "http://127.0.0.1.evil.test/v1",
     "http://user:pass@127.0.0.1/v1", "http://127.0.0.1/v1?q=x", "http://127.0.0.1/redirect", "file:///v1"])(
     "rejects non-loopback or ambiguous endpoints without any fetch: %s", async baseUrl => {

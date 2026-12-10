@@ -127,14 +127,15 @@ export async function acknowledgeAurMonitorAlertInTransaction(tx: Transaction, i
   if (!row) throw new AuditArchiveError(404, "Monitor alert not found.");
   return alertView(row);
 }
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 let timer: ReturnType<typeof setInterval> | undefined;
 export function startAurMonitorScheduler() {
   // Opt-in only; no implicit native activation, new key, external notification or host repair.
   if (process.env.GP_AUR_MONITOR_ENABLED !== "1" || timer) return;
-  const run = () => { void runAurMonitor().catch(() => {
+  const run = () => runAurMonitor().catch(() => {
     if (!persistenceFailureWarned) process.emitWarning("AUR monitor could not start or retain its observation.",
       { code: "GP_AUR_MONITOR_UNAVAILABLE" });
     persistenceFailureWarned = true;
-  }); };
-  run(); timer = setInterval(run, AUR_MONITOR_INTERVAL_MS); timer.unref();
+  });
+  backgroundNow(run); timer = backgroundInterval(run, AUR_MONITOR_INTERVAL_MS); timer.unref();
 }

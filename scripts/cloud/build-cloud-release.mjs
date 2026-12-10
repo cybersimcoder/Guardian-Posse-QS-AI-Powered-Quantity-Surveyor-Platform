@@ -2,9 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { assembleCandidate, frontendBase, frontendSourceBase } from "./cloud-release.mjs";
+import { assembleCandidate, frontendBase } from "./cloud-release.mjs";
 import { validateProfile } from "./fresh-cloud-preflight.mjs";
-import { cloudBrowserBuildEnvironment, writeCloudBrowserPolicy } from "./cloud-browser-auth.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const output = process.argv[2];
@@ -14,35 +13,26 @@ const errors = validateProfile(profile);
 if (errors.length) throw new Error(errors.join("\n"));
 const destination = path.resolve(root, output);
 if (path.dirname(destination) !== path.join(root, "generated-artifacts") || fs.existsSync(destination)) throw new Error("Choose a new direct child of generated-artifacts.");
-const run = (command, args, env = {}, completeEnvironment = false) => execFileSync(command, args, {
-  cwd: root, stdio: "inherit", env: completeEnvironment ? env : { ...process.env, ...env },
+const run = (command, args, env = {}) => execFileSync(command, args, {
+  cwd: root, stdio: "inherit", env: { ...process.env, ...env },
 });
 const observation = {
   commit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   dirtyWorktree: Boolean(execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }).trim()),
   startedAt: new Date().toISOString(),
 };
-// Read routing from the reviewed source, never a previous checkout's build.
+// Establish routes before builds clean their output. Refuse to guess a new base.
 const web = profile.components.filter(c => c.kind === "web").map(c => ({
-  ...c, base: frontendSourceBase(fs.readFileSync(path.join(root, c.directory, ".replit-artifact/artifact.toml"), "utf8")),
+  ...c, base: frontendBase(fs.readFileSync(path.join(root, c.directory, "dist/public/index.html"), "utf8")),
 }));
 const build = component => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, component.directory, "package.json"), "utf8"));
   run("pnpm", ["--fail-if-no-match", "--filter", pkg.name, "run", "build"],
-    cloudBrowserBuildEnvironment(process.env, { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/" }), true);
-  writeCloudBrowserPolicy(path.join(root, component.directory, "dist/public"));
+    { NODE_ENV: "production", PORT: "5173", BASE_PATH: component.base || "/" });
 };
-// Canonical dependency staging deliberately tests OCR without the Nix PATH.
-// Prepare its maintained portable build-host tools rather than bypassing that
-// test. Target PDF/OCR prerequisites still require independent acceptance.
-run("node", ["scripts/prepare-deploy-pdf-tools.mjs"]);
 run("pnpm", ["--fail-if-no-match", "--filter", "@guardian-posse/nucleus-sdk", "run", "build"]);
 web.sort((a, b) => Number(b.directory.endsWith("/ai-governance-evidence")) - Number(a.directory.endsWith("/ai-governance-evidence")));
 for (const component of web) build(component);
-for (const component of web) {
-  if (frontendBase(fs.readFileSync(path.join(root, component.directory, "dist/public/index.html"), "utf8")) !== component.base)
-    throw new Error(`Built routing differs from reviewed artifact metadata: ${component.directory}`);
-}
 const api = profile.components.find(c => c.kind === "api");
 const apiPackage = JSON.parse(fs.readFileSync(path.join(root, api.directory, "package.json"), "utf8"));
 run("pnpm", ["--fail-if-no-match", "--filter", apiPackage.name, "run", "build", "--cloud-pilot"],
@@ -63,8 +53,8 @@ if (bootPolicy.schema !== "gp.cloud-boot-policy.v1" || bootPolicy.cloudPilotBuil
   throw new Error("Cloud candidate must suppress automatic migration/seed, worker and relay startup.");
 }
 // Only regenerate the authoritative delivered inventory after all selected builds.
-run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--cloud-only"]);
-run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--cloud-only", "--check"]);
+run("node", ["scripts/generate-sovereign-package-integrity.mjs"]);
+run("node", ["scripts/generate-sovereign-package-integrity.mjs", "--check"]);
 // These snapshots must follow the final delivered-file regeneration, not the
 // earlier API compilation. They describe delivery, not canonical source custody.
 for (const name of ["sovereign-package-manifest.json", "sovereign-package-shared-runtime-integrity.json"]) {

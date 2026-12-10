@@ -258,6 +258,34 @@ beforeEach(() => {
 });
 
 describe("HCC workspace security boundary", () => {
+  it("denies anonymous and foreign-workspace fleet, alerts, audit, acknowledgements and cancellation", async () => {
+    for (const [path, method] of [
+      ["/hcc/fleet?wlId=workspace-b", "GET"],
+      ["/hcc/alerts?wlId=workspace-b", "GET"],
+      ["/hcc/audit?wlId=workspace-b", "GET"],
+      ["/hcc/alerts/foreign/ack", "POST"],
+      ["/hcc/command/foreign?wlId=workspace-b", "DELETE"],
+    ]) {
+      const options = { method, headers: { "Content-Type": "application/json" },
+        ...(method === "POST" ? { body: JSON.stringify({ wlId: "workspace-b" }) } : {}) };
+      expect((await fetch(`${baseUrl}${path}`, options)).status).toBe(401);
+      const denied = await fetch(`${baseUrl}${path}`, { ...options,
+        headers: { ...options.headers, "x-test-user": "owner-a", "x-test-workspace": "workspace-a", "x-test-role": "superuser" },
+      });
+      expect(denied.status).toBe(403);
+    }
+  });
+
+  it("does not grant command authority from presence or a caller-selected foreign node", async () => {
+    const response = await fetch(`${baseUrl}/hcc/command`, {
+      method: "POST", headers: { "Content-Type": "application/json",
+        "x-test-user": "owner-a", "x-test-workspace": "workspace-a", "x-test-role": "superuser" },
+      body: JSON.stringify({ wlId: "workspace-a", nodeId: "node-b", commandType: "status" }),
+    });
+    expect(response.status).toBe(404);
+    expect(harness.insertedCommand).toBeNull();
+  });
+
   it("rejects a caller-selected foreign workspace and returns only the active member workspace fleet", async () => {
     const denied = await fetch(`${baseUrl}/hcc/fleet?wlId=workspace-b`, {
       headers: { "x-test-user": "owner-a", "x-test-workspace": "workspace-a" },

@@ -3,15 +3,14 @@
     Shared module: derive the correct DATABASE_URL from transport-detection results.
 
 .DESCRIPTION
-    Given the boolean results of pg_isready probes, returns the canonical
-    postgresql:// URL for the detected transport.  This function is the single
+    Given the result of the localhost TCP readiness probe, returns an explicit
+    PostgreSQL role and TCP URL. This function is the single
     source of truth for DATABASE_URL construction; it is dot-sourced by both
     install-windows.ps1 and the pure unit tests so the two cannot drift.
 
-    Detection priority (mirrors install-windows.ps1):
-      1. TCP reachable on localhost:5432  → postgresql://localhost:5432/<db>
-      2. Named pipe reachable (host=.)    → postgresql://./<db>
-      3. Neither confirmed               → TCP URL (fallback, with a caller warning)
+    PostgreSQL on Windows does not support the former host=. named-pipe
+    assumption. A failed TCP probe stops derivation instead of inventing a URL.
+    Authentication is checked separately against the exact application target.
 
     The pg_isready probes are the caller's responsibility; this function only
     builds the URL string given the probe results.  That separation is what
@@ -22,17 +21,13 @@ function Get-DatabaseUrl {
     param(
         [Parameter(Mandatory)][string]$DbName,
         [Parameter(Mandatory)][bool]$TcpReachable,
-        [Parameter(Mandatory)][bool]$PipeReachable
+        [bool]$PipeReachable = $false,
+        [string]$DbUser = "postgres"
     )
 
-    if ($TcpReachable) {
-        return "postgresql://localhost:5432/$DbName"
-    } elseif ($PipeReachable) {
-        # "." is the libpq host value that selects the Windows Named Pipe
-        # transport.  One leading slash in the path gives dbname="$DbName"
-        # (not "/dbname" which double-slash would produce).
-        return "postgresql://./$DbName"
-    } else {
-        return "postgresql://localhost:5432/$DbName"
+    if (-not $TcpReachable) { throw "Local PostgreSQL TCP readiness failed; use a verified explicit database URL." }
+    if ($DbName -notmatch '^[a-zA-Z_][a-zA-Z0-9_]{0,62}$' -or [string]::IsNullOrWhiteSpace($DbUser)) {
+        throw "Invalid database name or role."
     }
+    return "postgresql://$([uri]::EscapeDataString($DbUser))@localhost:5432/$DbName"
 }

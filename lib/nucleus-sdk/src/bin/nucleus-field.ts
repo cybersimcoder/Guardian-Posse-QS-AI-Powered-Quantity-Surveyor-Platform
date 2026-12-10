@@ -28,6 +28,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createHash, createPrivateKey, createPublicKey, randomBytes } from "node:crypto";
 import { resolve } from "node:path";
+import { ApplicationLifecycle, exposeApplicationShutdown } from "../applicationLifecycle.js";
 import { createFieldServer } from "../server.js";
 import { loadPathCConfig } from "../pathCRuntime.js";
 import {
@@ -273,25 +274,35 @@ let field: ReturnType<typeof createFieldServer>;
 try { field = setup(); } catch (error) { mirrorHandle?.release(); throw error; }
 const { app, client } = field;
 
-app.listen(port, bindHost, () => {
+const lifecycle = new ApplicationLifecycle();
+exposeApplicationShutdown(lifecycle);
+lifecycle.quiesce(() => client.stop());
+const listener = app.listen(port, bindHost, () => {
   console.log(`[nucleus-field] ${nodeLabel} (${mode}) listening on ${bindHost}:${port}`);
   console.log(`[nucleus-field] node-id=${nodeId}`);
   console.log(`[nucleus-field] nucleus=${nucleusApiUrl || "(none)"}`);
   if (mode === "encoder" && process.env.DECODER_ENDPOINT_URL) {
     console.log(`[nucleus-field] decoder-forward=${process.env.DECODER_ENDPOINT_URL}`);
   }
-  if (nucleusApiUrl) client.start();
+  if (nucleusApiUrl && !lifecycle.draining) client.start();
 }).on("error", () => {
   console.error("[nucleus-field] listener failed; existing service was not replaced");
   void shutdown(1);
 });
 
-let stopping = false;
+// HTTP completion includes receipt delivery and decoder forwarding. Do not
+// close the client/mirror or release its lock before those requests finish.
+lifecycle.drain(() => new Promise<void>((resolve, reject) => {
+  listener.close(error => error && (!("code" in error) || error.code !== "ERR_SERVER_NOT_RUNNING") ? reject(error) : resolve());
+  listener.closeIdleConnections();
+}));
+lifecycle.finalize(async () => { await client.close(); mirrorHandle?.release(); });
 async function shutdown(exitCode = 0) {
-  if (stopping) return;
-  stopping = true;
-  try { await client.close(); mirrorHandle?.release(); process.exit(exitCode); }
-  catch { console.error("[nucleus-field] shutdown incomplete; mirror lock retained for operator review"); process.exit(1); }
+  try { await lifecycle.shutdown(); process.exitCode = exitCode; }
+  catch {
+    console.error("[nucleus-field] shutdown incomplete; mirror lock retained for operator review");
+    process.exitCode = 1;
+  }
 }
 process.on("SIGTERM", () => { void shutdown(); });
 process.on("SIGINT", () => { void shutdown(); });

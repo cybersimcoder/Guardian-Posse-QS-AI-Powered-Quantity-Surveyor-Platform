@@ -82,4 +82,23 @@ describe("API-wide offline Clerk regression guard", () => {
       if (i > 0) expect(localGates[i]!.index!).toBeGreaterThan(decorations[i - 1]!.index!);
     }
   });
+
+  it("keeps the separate pilot fail-closed without bypassing offline identity separation", () => {
+    const pilot = fs.readFileSync(path.join(root, "white-label-pilot/start.ts"), "utf8");
+    expect(pilot).toContain("const auth = getCloudSession(req)");
+    expect(pilot).toContain('res.status(403).json({ error: "pilot_installation_closed" })');
+    expect(pilot).toContain("authorizedParties: [`https://${initial.host}`]");
+    expect(pilot).toContain("auth.sessionClaims?.azp !== `https://${initial.host}`");
+    expect(pilot).toContain('email?.verification?.status !== "verified"');
+  });
+  it("keeps the document-only deployment hosted-only without local identity adoption", () => {
+    const document = fs.readFileSync(path.join(root, "white-label-pilot/documents/start.ts"), "utf8");
+    expect(document).toContain("const auth = getCloudSession(req)");
+    expect(document).toContain('process.env.GP_AUTH_MODE?.trim() === "local"');
+    expect(document).toContain("Document deployment requires hosted Clerk identity");
+    expect(document).toContain("authorizedParties: [`https://${initial.host}`]");
+    expect(document).toContain("auth.sessionClaims?.azp !== `https://${initial.host}`");
+    expect(document).toContain('email?.verification?.status === "verified"');
+    expect(document).not.toContain("platformUserId");
+  });
 });

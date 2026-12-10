@@ -3,6 +3,17 @@ name: SpiderClaw Agent Hub execution
 description: Trust boundary and offline fallback rules for Hub status, commands, briefings, and audit records.
 ---
 
+Use readable model names and a deterministic plain-English memory sentence for
+observed model fingerprints in Jacob and the SpiderClaw Hub.
+
+**Why:** The user wants operators to recognize a model without reading long
+hexadecimal strings. Different tags can point to the same bytes.
+
+**How to apply:** Derive the sentence only from an available full model
+digest; show unavailable otherwise. Keep exact tags and digests accessible.
+Sentences are not unique, never replace receipt or approval identifiers, and
+do not imply verified installation or model suitability.
+
 Operational Agent Hub actions must execute on the local Mac Hub, not on the cloud application host. Cloud views may direct the operator to the Hub but must not create local-system evidence remotely.
 
 **Why:** System status, shell output, model availability, and audit records describe the computer that actually ran the operation. Running those routes in cloud infrastructure would produce evidence about the wrong machine.

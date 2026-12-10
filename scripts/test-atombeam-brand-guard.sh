@@ -330,7 +330,7 @@ inject_bullet_template_violation "$TMP12"
 output12=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP12" 2>&1) && ec12=$? || ec12=$?
 
 [ "$ec12" -ne 1 ] && fail "Expected exit code 1 for bullet-in-template violation, got $ec12. Guard did not detect it."
-echo "$output12" | grep -q "BRAND GUARD FAILED" || fail "Expected 'BRAND GUARD FAILED' for bullet-template violation."
+grep -qF "BRAND GUARD FAILED" <<< "$output12" || fail "Expected 'BRAND GUARD FAILED' for bullet-template violation. Output: $output12"
 pass "Guard correctly caught 'AtomBeam' on a bullet-prefixed line inside a template literal."
 
 # ── Test 13: violation inside verified-legal-ai src/components is caught ───────
@@ -1136,10 +1136,15 @@ inject_neurpac_exemption "$TMP54"
 
 output54=$(run_guard_with_override _BRAND_GUARD_GQS_SRC "$TMP54" 2>&1) && ec54=$? || ec54=$?
 
-[ "$ec54" -ne 0 ] && fail "Guard failed even though neurpac-brand-ok annotation was present (exit $ec54)."
-pass "Guard correctly ignored 'NeurPac' with neurpac-brand-ok annotation."
+[ "$ec54" -ne 1 ] && fail "A legacy annotation must not restore a retired product (exit $ec54)."
+pass "Guard correctly rejected retired copy even with a legacy annotation."
 
 # ── Test 55: guard passes once NeurPac scratch is removed ─────────────────────
+TMP_RETIRED_GRID=$(mktemp -d)
+inject_neurpac_violation "$TMP_RETIRED_GRID"
+output_retired=$(run_guard_with_override _BRAND_GUARD_GRID_SRC "$TMP_RETIRED_GRID" 2>&1) && retired_ec=$? || retired_ec=$?
+[ "$retired_ec" -eq 1 ] || fail "Retired codec must also be blocked in Grid."
+rm -rf "$TMP_RETIRED_GRID"
 echo ""
 echo "── Test 55: after removing NeurPac violation, guard must pass ───────────────────────────"
 

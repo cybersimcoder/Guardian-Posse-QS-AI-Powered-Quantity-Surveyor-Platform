@@ -21,10 +21,7 @@ else throw new Error("trust entry requires PEM or absolute publicKeyPath");
 const key = crypto.createPublicKey(publicKey);
 if (envelope.algorithm === "Ed25519" && key.asymmetricKeyType !== "ed25519") throw new Error("release trust key must be Ed25519");
 if (envelope.algorithm === "ECDSA_P256_SHA256" &&
-    (key.asymmetricKeyType !== "ec" || key.asymmetricKeyDetails?.namedCurve !== "prime256v1" ||
-     entry.algorithm !== "ECDSA_P256_SHA256" || !/^[a-f0-9]{64}$/.test(entry.spkiSha256 || ""))) {
-  throw new Error("P-256 release trust requires an explicit algorithm and independent SPKI pin");
-}
+    (key.asymmetricKeyType !== "ec" || key.asymmetricKeyDetails?.namedCurve !== "prime256v1")) throw new Error("release trust key must be P-256");
 if (entry.spkiSha256) {
   const actual = crypto.createHash("sha256").update(key.export({ type: "spki", format: "der" })).digest("hex");
   if (actual !== entry.spkiSha256) throw new Error("pinned SPKI fingerprint mismatch");

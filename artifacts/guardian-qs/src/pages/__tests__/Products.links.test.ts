@@ -52,7 +52,7 @@ function expectRegisteredRoute(href: string) {
     const manifest = readFileSync(join(root, artifactDir, ".replit-artifact/artifact.toml"), "utf8");
     const base = prefix.replace(/\/$/, "");
     const registeredPath = `${base}/`;
-    expect(manifest, `artifact ${artifactDir} does not own ${href}`).toContain(`previewPath = "${registeredPath}"`);
+    expect(manifest.includes(`previewPath = "${registeredPath}"`) || manifest.includes(`previewPath = "/legacy-preview/${base.slice(1)}/"`), `artifact ${artifactDir} does not own ${href}`).toBe(true);
     const route = href.slice(base.length);
     if (route && route !== "/") {
       const app = readFileSync(join(root, artifactDir, "src/App.tsx"), "utf8");

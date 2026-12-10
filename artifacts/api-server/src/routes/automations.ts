@@ -159,7 +159,8 @@ ${rawMessages.map(m => `ID:${m.id}\nFrom:${m.from}\nSubject:${m.subject}\nBody:$
   const classifyMessages: ChatMessage[] = [{ role: "user", content: classifyPrompt }];
   let classifications: any[] = [];
   try {
-    const response = await chat(classifyMessages, { jsonMode: true, timeoutMs: 30000 });
+    const response = await chat(classifyMessages, { jsonMode: true, timeoutMs: 30000,
+      operation: "automation/classify-email", sourceRefs: ["email-classification-input"] });
     const parsed = JSON.parse(response.content ?? "[]");
     classifications = Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -178,7 +179,8 @@ ${rawMessages.map(m => `ID:${m.id}\nFrom:${m.from}\nSubject:${m.subject}\nBody:$
           role: "user",
           content: `Draft a professional, concise reply to this email.\nFrom: ${msg.from}\nSubject: ${msg.subject}\nBody: ${msg.body}\n\nReturn only the email body text, no subject line.`,
         }];
-        const draftResp = await chat(draftMessages, { timeoutMs: 20000 });
+        const draftResp = await chat(draftMessages, { timeoutMs: 20000,
+          operation: "automation/draft-email", sourceRefs: ["email-draft-input", "classification"] });
         draft = draftResp.content ?? null;
       } catch { draft = null; }
     }
@@ -220,7 +222,8 @@ Generate a structured prep brief with these sections:
 Be concise, practical, and action-oriented. Use markdown formatting.`,
     }];
 
-    const response = await chat(messages, { timeoutMs: 30000 });
+    const response = await chat(messages, { timeoutMs: 30000,
+      operation: "automation/daily-briefing", sourceRefs: ["briefing-input"] });
 
     res.json({
       ok: true,
@@ -270,7 +273,8 @@ Return ONLY a valid JSON array with all original fields preserved plus the new f
 
   try {
     const messages: ChatMessage[] = [{ role: "user", content: prompt }];
-    const response = await chat(messages, { jsonMode: true, timeoutMs: 45000 });
+    const response = await chat(messages, { jsonMode: true, timeoutMs: 45000,
+      operation: "automation/enrich-rows", sourceRefs: ["supplied-rows"] });
     const enriched = JSON.parse(response.content ?? "[]");
     res.json({
       ok: true,
@@ -329,7 +333,8 @@ ${messages.map((m: any) => `From:${m.from}\nSubject:${m.subject}\nDate:${m.date}
 
   try {
     const chatMessages: ChatMessage[] = [{ role: "user", content: prompt }];
-    const resp = await chat(chatMessages, { jsonMode: true, timeoutMs: 45000 });
+    const resp = await chat(chatMessages, { jsonMode: true, timeoutMs: 45000,
+      operation: "automation/extract-emails", sourceRefs: ["selected-emails"] });
     const rows = JSON.parse(resp.content ?? "[]");
     res.json({ ok: true, sourceLabel: targetLabel, emailsProcessed: messages.length, rows: Array.isArray(rows) ? rows : [], fields, extractedAt: new Date().toISOString() });
   } catch (err: any) {

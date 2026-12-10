@@ -1,4 +1,6 @@
 import http from "node:http";
+import { mayReconcileStripeWebhookOnBoot } from "./lib/stripeWebhookBootPolicy.js";
+import { applicationLifecycle, exposeApiShutdown, backgroundInterval, backgroundNow, backgroundTimeout } from "./lib/applicationLifecycle.js";
 import { transientDatabaseRejection } from "./lib/transientDatabaseRejection.js";
 import { CLOUD_PILOT_BUILD, runAutomaticBootWork } from "./lib/cloudPilotBootPolicy.js";
 
@@ -160,6 +162,31 @@ let handler: ReqHandler = (req, res) => {
 };
 
 const server = http.createServer((req, res) => handler(req, res));
+let loadingTask: Promise<unknown> | undefined;
+let httpDrain: Promise<void> | undefined;
+const upgradeClosers: Array<() => Promise<void>> = [];
+exposeApiShutdown();
+applicationLifecycle.quiesce(() => {
+  if (loadDeadline) clearTimeout(loadDeadline);
+  handler = (_req, res) => { res.writeHead(503, { Connection: "close" }); res.end('{"status":"draining"}'); };
+  httpDrain = new Promise<void>((resolve, reject) => {
+    server.close(error => error && (!("code" in error) || error.code !== "ERR_SERVER_NOT_RUNNING") ? reject(error) : resolve());
+    server.closeIdleConnections();
+  });
+});
+applicationLifecycle.drain(async () => {
+  // Imports already admitted at boot may attach resources. Join boot before
+  // closing them; a wedged import is incomplete, not permission to force exit.
+  await loadingTask;
+  await Promise.all([
+    httpDrain,
+    ...upgradeClosers.map(close => close()),
+  ]);
+});
+applicationLifecycle.finalize(async () => {
+  const { pool } = await import("@workspace/db");
+  await pool.end();
+});
 
 server.on("error", (err) => {
   console.error("[boot] HTTP server error:", err);
@@ -194,6 +221,7 @@ let loadDeadline: ReturnType<typeof setTimeout> | undefined;
 const BOOTSTRAP_PROBE_GRACE_MS = 1_000;
 
 server.listen(port, "0.0.0.0", () => {
+  if (applicationLifecycle.draining) return;
   console.log(`Server listening on 0.0.0.0:${port} (bootstrap; loading app…)`);
   // Build marker — lets deploy runtime logs confirm WHICH image is live. If this
   // line is absent from a promote window's logs, the deploy is running stale code
@@ -213,8 +241,9 @@ server.listen(port, "0.0.0.0", () => {
     }
   }, APP_LOAD_DEADLINE_MS);
   loadDeadline.unref?.();
-  setTimeout(() => {
-    void loadApp();
+  backgroundTimeout(() => {
+    loadingTask = applicationLifecycle.run(loadApp);
+    return loadingTask;
   }, BOOTSTRAP_PROBE_GRACE_MS);
 });
 
@@ -236,6 +265,7 @@ async function loadApp() {
 
     bootStage = "application-import";
     const { default: app } = await import("./app.js");
+    if (applicationLifecycle.draining) return;
 
     bootStage = "runtime-relay-setup";
     if (!CLOUD_PILOT_BUILD && process.env.SOVEREIGN_RUNTIME_LANE !== "1") {
@@ -269,11 +299,19 @@ async function loadApp() {
     // handler, so order relative to the swap below does not matter.
     bootStage = "media-stream-setup";
     const { attachMediaStreamServer } = await import("./voice/mediaStream.js");
-    attachMediaStreamServer(server);
+    const media = attachMediaStreamServer(server);
+    upgradeClosers.push(() => new Promise<void>((resolve, reject) => {
+      for (const socket of media.clients) socket.close(1001, "Application shutting down");
+      media.close(error => error ? reject(error) : resolve());
+    }));
 
     bootStage = "meeting-signal-setup";
     const { attachMeetingSignalServer } = await import("./meet/meetingSignal.js");
-    attachMeetingSignalServer(server);
+    const meetings = attachMeetingSignalServer(server);
+    upgradeClosers.push(() => new Promise<void>((resolve, reject) => {
+      for (const socket of meetings.clients) socket.close(1001, "Application shutting down");
+      meetings.close(error => error ? reject(error) : resolve());
+    }));
 
     // Register the default agent roster so /api/agents/health is populated before
     // any background worker emits its first heartbeat. Synchronous and DB-free.
@@ -284,20 +322,31 @@ async function loadApp() {
     // Hand off all request handling to the real Express app — LAST, only once
     // everything that must exist before serving is ready. If any step above threw,
     // we never swap and bootState flips to "failed" below.
+    if (applicationLifecycle.draining) return;
     handler = app as unknown as ReqHandler;
     bootState = "ready";
     bootStage = "ready";
     if (loadDeadline) clearTimeout(loadDeadline);
     console.log("App fully loaded; serving real routes.");
 
+    // Recover interrupted compression jobs and enforce retention even when
+    // no browser returns after a restart. Keep this outside the boot deadline.
+    backgroundNow(() => Promise.all([import("./lib/cloudPilotBootPolicy.js"), import("./lib/offlineIdentityMode.js")])
+      .then(async ([pilot, identity]) => {
+        if (!pilot.CLOUD_PILOT_BUILD && (identity.isOfflineIdentityMode() || process.env.PRIVATE_OBJECT_DIR)) {
+          const { startCompressionWorker } = await import("./services/compression/jobs.js");
+          startCompressionWorker();
+        }
+      }).catch(() => console.error("[nucleus-compression] worker unavailable")));
+
     // Heavy, DB-dependent initialization runs non-fatally in the background.
-    runAutomaticBootWork(() => { void runStartupTasks(); }, () => {
+    runAutomaticBootWork(() => { backgroundNow(runStartupTasks); }, () => {
     // Explicitly opt-in only. The worker itself refuses non-Apple-Silicon hosts
     // and an absent/invalid MLX capability probe, so this cannot simulate MLX on
     // the API deployment host.
-      void import("./services/governedTrainingWorker.js")
+      backgroundNow(() => import("./services/governedTrainingWorker.js")
         .then(({ startGovernedTrainingWorker }) => startGovernedTrainingWorker())
-        .catch(err => console.error("[governed-training] worker unavailable:", err));
+        .catch(err => console.error("[governed-training] worker unavailable:", err)));
     }, process.env.GOVERNED_TRAINING_WORKER === "1");
   } catch (err) {
     // Keep the port open (so the failure is observable over HTTP) but report the
@@ -349,13 +398,15 @@ async function initStripe() {
     const stripeSync = await getStripeSync();
 
     const domains = process.env.REPLIT_DOMAINS?.split(',')[0];
-    if (domains) {
+    if (domains && mayReconcileStripeWebhookOnBoot(process.env.NODE_ENV)) {
       const webhookUrl = `https://${domains}/api-server/api/stripe/webhook`;
       await stripeSync.findOrCreateManagedWebhook(webhookUrl);
       console.log('Webhook configured:', webhookUrl);
+    } else if (domains) {
+      console.warn('[Stripe] Preview startup preserves existing managed webhooks; automatic endpoint reconciliation was not authorized. Checkout and webhook handlers remain configured.');
     }
 
-    stripeSync.syncBackfill().then(() => console.log('Stripe data synced')).catch(err => console.error('Stripe sync error:', err));
+    backgroundNow(() => stripeSync.syncBackfill().then(() => console.log('Stripe data synced')).catch(err => console.error('Stripe sync error:', err)));
   } catch (error) {
     console.error('Stripe init error (non-fatal):', error);
   }
@@ -396,6 +447,7 @@ async function waitForStartupDatabase(): Promise<boolean> {
 // dynamic import of the step's own module) is logged and the server stays up.
 async function runStartupTasks() {
   const step = async (name: string, fn: () => Promise<unknown> | unknown) => {
+    if (applicationLifecycle.draining) return;
     try {
       await fn();
     } catch (err) {
@@ -711,7 +763,7 @@ async function runStartupTasks() {
   });
   await step("startRelay", async () => {
     const { startRelay } = await import("./lib/guardianPosseRelay.js");
-    startRelay().catch((err) => console.error("[Relay] Start failed (non-fatal):", err));
+    backgroundNow(() => startRelay().catch((err) => console.error("[Relay] Start failed (non-fatal):", err)));
   });
   await step("guardianGovernorRecovery", async () => {
     const { recoverStaleExecuting } = await import("./lib/guardian-governor.js");
@@ -726,8 +778,8 @@ async function runStartupTasks() {
       } catch { console.error("[Governor] recovery unavailable (non-fatal)"); }
       finally { recoveryRunning = false; }
     };
-    run();
-    setInterval(run, 60_000).unref();
+    backgroundNow(run);
+    backgroundInterval(run, 60_000).unref();
   });
   await step("recruitingScheduler", async () => {
     const { startRecruitingScheduler } = await import("./lib/recruitingScheduler.js");

@@ -125,4 +125,4 @@ Every MARSSIM reading, ALARA dose event, and contamination scan is cryptographic
 **Founder**: James "Kojie" Collins
 **Cybersecurity**: GPCybersecurity.com
 **Platform**: Kojie.works / kojie.works
-**Contact**: kojie@kojie.works
+**Contact**: kojie@guardianposse.com

@@ -8,3 +8,4 @@ description: Topic pointers for live MFA, browser telemetry, preview proxy isola
 - [Preview proxy isolation](clerk-preview-proxy-isolation.md) — distinguish development loading from production proxy routing.
 - [API-session identity](clerk-api-session-identity.md) — retain the verified subject during session exchange.
 - [React runtime coupling](clerk-react-runtime-coupling.md) — shared React patch requirements can tighten with Clerk SDK updates.
+- [Synthetic Clerk trial identities](clerk-synthetic-trial-identities.md) — reserved example.com addresses work for rehearsal; .invalid addresses may fail provider validation.

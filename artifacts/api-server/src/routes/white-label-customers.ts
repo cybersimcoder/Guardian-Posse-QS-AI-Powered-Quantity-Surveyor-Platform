@@ -10,7 +10,10 @@ import { pool } from "@workspace/db";
 import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage.js";
 import { whiteLabelRegistryReady } from "./white-label-registry.js";
 import { registerWhiteLabelLaunchRoutes } from "./white-label-launch.js";
+import { registerCompressionRoutes } from "./nucleus-compression.js";
 import { registerSecureCommsEnrollmentRoutes } from "./secure-comms-enrollment.js";
+import { registerCustomerCommunications } from "./customer-communications.js";
+import { registerPrivateMeetings } from "./private-meetings.js";
 import { registerWhiteLabelPackageRoutes } from "./white-label-package.js";
 import { BackendUnavailableError, recoverableReadiness } from "../lib/recoverableReadiness.js";
 
@@ -608,7 +611,10 @@ router.get("/white-label-customers/:slug/logo", async (req: Request, res: Respon
 });
 
 registerWhiteLabelLaunchRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
+if (!CLOUD_PILOT_BUILD) registerCompressionRoutes(router, authenticatedMember);
 registerSecureCommsEnrollmentRoutes(router, { identityFor, authenticatedMember, requireSuperuser, ready });
+registerCustomerCommunications(router, { authenticatedMember });
+registerPrivateMeetings(router, { identityFor });
 registerWhiteLabelPackageRoutes(router, { authenticatedMember, requireSuperuser, ready });
 
 export default router;

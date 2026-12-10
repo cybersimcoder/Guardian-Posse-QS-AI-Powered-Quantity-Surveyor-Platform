@@ -73,6 +73,7 @@ class BuilderIntegrationTests(unittest.TestCase):
         offline = self.root / "source/scripts/offline"
         offline.mkdir(parents=True)
         shutil.copyfile(HERE / "gp-rtos-build-self-test.py", offline / "gp-rtos-build-self-test.py")
+        shutil.copyfile(HERE.parent / "release-content-gate.py", self.root / "source/scripts/release-content-gate.py")
         tools = self.root / "tools"
         tools.mkdir()
         builder = (HERE / "build-gp-rtos-mac-candidate.sh").read_text()
@@ -115,7 +116,23 @@ class BuilderIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(set(p.name for p in self.output.iterdir()),
                          {"gp_rtos_service", "candidate-manifest.txt"})
+        self.assertEqual((self.output / "gp_rtos_service").stat().st_mode & 0o777, 0o700)
+        self.assertEqual((self.output / "candidate-manifest.txt").stat().st_mode & 0o777, 0o600)
         self.assertNotIn("update its\nmanifest hash", result.stdout)
+
+    def test_concurrent_candidate_destination_is_not_adopted_after_self_test(self):
+        # Simulate a second actor occupying OUT after the early preflight but
+        # before publication; the original evidence must still survive.
+        result = self.run_builder(
+            "from pathlib import Path\n"
+            "p=Path(" + repr(str(self.output)) + ")\np.mkdir(mode=0o700)\n"
+            "(p/'gp_rtos_service').write_bytes(b'concurrent candidate')\n"
+            "print(" + repr(json.dumps(VALID)) + ")")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.output / "gp_rtos_service").read_bytes(), b"concurrent candidate")
+        self.assertFalse((self.output / "candidate-manifest.txt").exists())
+        self.assertTrue(json.loads((self.evidence / "result.json").read_text())["passed"])
+        self.assertNotIn("Built unsigned", result.stdout)
 
     def test_failure_retains_original_output_without_publishing_candidate(self):
         result = self.run_builder("print('invalid self-test result')\nsys.exit(7)")

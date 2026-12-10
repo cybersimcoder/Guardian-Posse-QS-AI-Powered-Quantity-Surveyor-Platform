@@ -135,9 +135,12 @@ describe("KojieHub — static smoke", () => {
     fireEvent.change(target, { target: { value: target.options[1].value } });
     expect(screen.queryByText(/curl -fsSL 'https:\/\/installer.example/)).toBeNull();
     expect(screen.queryByRole("link", { name: "View Script" })).toBeNull();
-    request.mockImplementation(async url => String(url).includes("/script/signed-url")
+    // Background telemetry can also fetch after changing tabs/targets. Bind
+    // the denial to its endpoint rather than whichever request runs next.
+    request.mockImplementation(async (url) => String(url).includes("/script/signed-url")
       ? new Response(JSON.stringify({ error: "Installer denied" }), { status: 403 })
-      : new Response(JSON.stringify({ ok: true, systems: [], peers: [], nodes: [], packs: [] }), { status: 200 }));
+      : new Response(JSON.stringify({ ok: true, systems: [], peers: [], nodes: [], packs: [] }),
+        { status: 200, headers: { "Content-Type": "application/json" } }));
     fireEvent.click(screen.getByRole("button", { name: "Generate Signed Install Command" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Installer denied");
     expect(screen.queryByText(/curl -fsSL 'https:\/\/installer.example/)).toBeNull();

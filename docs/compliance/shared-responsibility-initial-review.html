@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Posse — Initial Shared Responsibility and POA&amp;M Review</title>
+<style>
+:root{color-scheme:light}body{font:16px/1.6 system-ui,sans-serif;color:#17263a;background:#f2f5f8;margin:0}main{max-width:980px;margin:auto;padding:28px 20px 60px;background:white}h1{font-size:30px;line-height:1.2}h2{font-size:22px;margin-top:32px}h3{font-size:18px}.tag{color:#526477;font-size:13px;text-transform:uppercase;letter-spacing:.08em}.notice{border-left:4px solid #b7791f;background:#fff9e9;padding:14px 18px}a{color:#155a95;overflow-wrap:anywhere}code{font-size:.9em;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d5dde6;padding:10px;text-align:left;vertical-align:top}th{background:#edf3f8}li{margin:6px 0}footer{border-top:1px solid #d5dde6;padding-top:18px;font-size:13px;color:#526477}@media print{body{background:white}main{max-width:none;padding:0}h2,h3{break-after:avoid}tr{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<p class="tag">Guardian Posse · Preliminary documentation review · 13 November 2026</p>
+<h1>Shared responsibility, evidence and POA&amp;M review</h1>
+<p>This is the starting review for an exact-requirement evidence examination, not a completed assessment or an adopted responsibility matrix.</p>
+<div class="notice"><strong>Scope not yet confirmed.</strong> The current cloud offering, governing contract clauses, current approved SSP, and authoritative POA&amp;M have not been identified. “DFARS” is a likely interpretation of “scars clauses,” awaiting confirmation. No requirement is rated MET or NOT MET by this review, and no authorization to transfer CUI is implied.</div>
+
+<h2>1. Existing materials located</h2>
+<ul>
+<li><strong>Shared-responsibility draft:</strong> <code>GuardianPosse_PE_SharedResponsibility_DRAFT.docx</code>, in the Grid product’s public draft packet. Its text explicitly says it is not adopted policy or an assessment.</li>
+<li><strong>Draft SSP and POA&amp;M:</strong> located alongside that packet; their contents have not been assessed in this review.</li>
+<li><strong>Previously supplied workbook:</strong> <code>POAM_v2_1786442215605.xlsx</code>. Structure was inspected read-only. Worksheets include open, closed, completed, false-positive and baseline-accepted items, plus column descriptions. Its finding rows, contacts and closure evidence were not assessed. It is not established as the current authoritative POA&amp;M.</li>
+<li><strong>Existing documentation workflow:</strong> the AI Governance Evidence workspace is the documented CMMC system of record. Its generated SSP/POA&amp;M drafts do not establish assessed compliance.</li>
+</ul>
+
+<h2>2. Initial findings about the responsibility draft</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Finding</th><th>Why it matters</th><th>Required correction or evidence</th></tr></thead>
+<tbody>
+<tr><td>Provider and authorization boundary are placeholders.</td><td>An unnamed provider or general company attestation cannot establish inheritance for a specific service, region and configuration.</td><td>Identify the exact cloud service offering, authorization basis, relevant services/regions, provider matrix revision, applicable limitations and customer obligations.</td></tr>
+<tr><td>Physical responsibility is assigned too broadly to the provider.</td><td>Provider facilities do not automatically cover contractor endpoints, alternate work sites, local equipment or personnel.</td><td>Allocate each requirement and assessment objective to the actual asset and location. Examine requirements such as 3.10.1, 3.10.2 and 3.10.6 against the actual boundary.</td></tr>
+<tr><td>Generic operator/provider/software categories lack service-specific implementation details.</td><td>Host patching, identity, encryption, logging and network duties differ across IaaS, managed platforms and SaaS. Software is an implementation mechanism, not the accountable organization.</td><td>Name the accountable party and owner role, provider portion, customer configuration, implementation evidence and verification method.</td></tr>
+<tr><td>Attestation types are presented generically.</td><td>SOC 2, ISO certification and FedRAMP authorization are not interchangeable satisfaction of a contract’s cloud requirements.</td><td>Verify the required authorization/equivalency route and exact offering. Preserve the user’s stated requirement for FedRAMP; do not substitute equivalency without confirming acceptability.</td></tr>
+<tr><td>Retired branding, historical source references and unfinished adoption fields remain.</td><td>These prevent treating the draft as a current controlled organizational document.</td><td>Create a reviewed revision with correct system identity, boundary, owner, approval, effective date and review cadence. Preserve the original and its history.</td></tr>
+</tbody></table></div>
+<p>These are documentation findings, not determinations that the deployed organization fails the cited controls.</p>
+
+<h2>3. Establish the correct requirements before scoring evidence</h2>
+<ol>
+<li><strong>Contract basis:</strong> obtain the applicable clause numbers and editions, flowdowns, contract-specific requirements and relevant handling restrictions. Evaluate DFARS 252.204-7012, -7019, -7020 and -7021 only as applicable. Operating a system on behalf of government can change the governing cloud requirements.</li>
+<li><strong>Assessment basis:</strong> where CMMC Level 2 applies, retain the 110 NIST SP 800-171 Revision 2 requirements and use the official Level 2 Scoping and Assessment Guides. Do not silently substitute Revision 3 or equate provider NIST SP 800-53 controls one-for-one with contractor assessment objectives.</li>
+<li><strong>Boundary:</strong> document CUI and security-protection data flows, cloud services, identities, endpoints, remote sites, administrators, external providers and applicable asset categories. “No CUI stored” alone does not necessarily exclude a security-protection service.</li>
+<li><strong>Cloud responsibility:</strong> obtain the exact provider/customer matrix and supporting authorization material through an approved access route. Inherited portions require applicable provider evidence; customer and shared portions require organizational implementation evidence.</li>
+<li><strong>Template selection:</strong> confirm the applicable program, offering, pathway and transition rules. The FedRAMP site labels its older template collection legacy during the transition to Consolidated Rules for 2026. Do not automatically invalidate an existing package or adopt a legacy template as current without checking applicability.</li>
+</ol>
+<p>DFARS 252.204-7012(b)(2)(ii)(D), when applicable, addresses external cloud services handling covered defense information and the provider’s obligations under paragraphs (c)–(g). A provider’s authorization does not automatically authorize the customer application, prove its configuration, or close a customer finding.</p>
+
+<h2>4. Do not mix three different POA&amp;M purposes</h2>
+<ul>
+<li><strong>Organizational remediation register:</strong> tracks real organizational deficiencies, accountable owners, corrective actions and evidence. Its existence does not establish a conditional CMMC status.</li>
+<li><strong>CMMC conditional-status POA&amp;M:</strong> governed by 32 CFR 170.21, including eligibility limits and closeout within 180 days of the Conditional CMMC Status Date. Not every unmet requirement is eligible; for example, the SSP requirement 3.12.4 is expressly excluded. Do not apply this deadline indiscriminately to every internal remediation item.</li>
+<li><strong>Provider FedRAMP POA&amp;M:</strong> belongs to the provider’s authorization and continuous-monitoring process. Evaluate authorized visibility and the effect of relevant provider weaknesses on inherited controls; do not assume every provider entry becomes a contractor entry.</li>
+</ul>
+
+<h2>5. Evidence review record — required fields</h2>
+<p>Use one record per applicable assessment objective, splitting shared implementations where necessary:</p>
+<ul>
+<li>Contract clause, edition and applicability rationale.</li>
+<li>Requirement identifier, exact assessment objective, authoritative source and revision.</li>
+<li>In-scope system, assets, service offering, region and data-flow reference.</li>
+<li>Provider/customer/shared allocation and accountable owner role.</li>
+<li>Provider responsibility-matrix reference, inherited portion and limitations.</li>
+<li>Customer implementation narrative and required configuration.</li>
+<li>Evidence artifact/version, source, collection date, integrity reference and approved storage location.</li>
+<li>Examine/interview/test procedure, observed result, reviewer and freshness limits.</li>
+<li>Status: NOT ASSESSED, insufficient evidence, MET, NOT MET, or justified not applicable, using the governing methodology. A missing artifact alone is not an established finding.</li>
+<li>Linked confirmed finding and POA&amp;M identifier where applicable; eligibility, corrective action, milestones, owner, target date, retest and closure authority.</li>
+</ul>
+
+<h2>6. Documentation package to complete after scope confirmation</h2>
+<p>Applicability register; asset inventory and boundary/data-flow diagrams; controlled SSP; exact-objective responsibility matrix; policies and operating procedures; indexed evidence register; assessment workpapers; reviewed POA&amp;M and closure evidence; provider assurance references; incident-response and preservation responsibilities; and approval/change history.</p>
+<p><strong>Handling:</strong> use redacted clause lists and metadata to establish scope. Do not upload CUI, credentials, provider-restricted packages or sensitive security evidence to an unapproved environment. Hashes and drafting assistance do not establish authenticity, operating effectiveness or assessor acceptance.</p>
+
+<h2>Official sources checked</h2>
+<ul>
+<li><a href="https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.204-7012">DFARS 252.204-7012 — safeguarding and cyber incident reporting</a></li>
+<li><a href="https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.21">32 CFR 170.21 — CMMC POA&amp;M eligibility and closeout</a></li>
+<li><a href="https://dodcio.defense.gov/Portals/0/Documents/CMMC/ScopingGuideL2v2.pdf">CMMC Level 2 Scoping Guide, version 2.13</a></li>
+<li><a href="https://dodcio.defense.gov/CMMC/About/">Current official CMMC program notice and baseline</a> — reports Phase II suspended while Phase I and safeguarding requirements remain; do not rely on historical rollout dates.</li>
+<li><a href="https://www.fedramp.gov/2026/">FedRAMP Consolidated Rules for 2026</a> and <a href="https://www.fedramp.gov/legacy/">legacy-documentation warning</a></li>
+</ul>
+<p>The official Level 2 Assessment Guide was located at <a href="https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf">the government publication URL</a>; its individual assessment objectives have not yet been reviewed against organizational evidence.</p>
+<footer>Prepared as a preliminary evidence-engineering review. No original evidence, POA&amp;M rows, provider configuration or cloud resources were changed. This is not a certification, authorization, legal opinion or completed control assessment.</footer>
+</main></body></html>

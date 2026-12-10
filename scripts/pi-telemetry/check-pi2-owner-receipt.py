@@ -118,13 +118,13 @@ def crypto_operation(directory, fingerprint, receipt, mode):
     return value
 
 
-def send_receipt(wire):
+def send_receipt(wire, api=stage.API):
     context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler({}), stage.NoRedirect(),
         urllib.request.HTTPSHandler(context=context))
     request = urllib.request.Request(
-        stage.API + "/api/telemetry/ingest", data=wire.encode(),
+        api + "/api/telemetry/ingest", data=wire.encode(),
         headers={"Content-Type": "application/json"}, method="POST")
     with opener.open(request, timeout=15) as response:
         if response.status != 200:
@@ -153,7 +153,7 @@ def confirm_response(response, receipt, digest):
     return {"receiptHash": digest, "verifiedAt": verification["verifiedAt"]}
 
 
-def perform(directory, node, fingerprint, retry):
+def perform(directory, node, fingerprint, retry, api=stage.API):
     journal_path = directory / "one-shot-receipt.json"
     if journal_path.is_symlink():
         raise ValueError("Symlinked receipt journal requires review")
@@ -210,7 +210,7 @@ def perform(directory, node, fingerprint, retry):
     stage.write_json(journal_path, journal)
     report["networkAttemptedThisRun"] = True
     try:
-        acknowledgement = confirm_response(send_receipt(wire), receipt, digest)
+        acknowledgement = confirm_response(send_receipt(wire, api), receipt, digest)
         journal.update(phase="ACKNOWLEDGED", ack=acknowledgement)
         stage.write_json(journal_path, journal)
         return {**report, "status": "ACKNOWLEDGED_AWAITING_READBACK", **acknowledgement}
@@ -297,7 +297,11 @@ def inspect_stage(node, fingerprint):
             checks["recordFingerprintMatchesPin"] = record.get("publicKeyFingerprintSha256") == fingerprint
             step = "staged_config"
             config = stage.read_json(directory / "agent.json")
-            checks["configApiMatches"] = config.get("apiBaseUrl") == stage.API
+            try:
+                stage.stage_api(record, config)
+                checks["configApiMatches"] = True
+            except ValueError:
+                checks["configApiMatches"] = False
             checks["configNodeMatchesPin"] = config.get("nodeId") == node
             checks["configKeyMatchesPin"] = config.get("keyId") == node + "-ed25519"
             checks["configEnrolledTrue"] = config.get("enrolled") is True
@@ -341,12 +345,12 @@ def execute(send=False, retry=False, node=None, fingerprint=None, inspect=False)
         if (record.get("phase") != "ENROLLED_AWAITING_READBACK" or
                 record.get("nodeId") != node or record.get("keyId") != node + "-ed25519" or
                 record.get("publicKeyFingerprintSha256") != fingerprint or
-                config.get("apiBaseUrl") != stage.API or config.get("nodeId") != node or
+                config.get("nodeId") != node or
                 config.get("keyId") != node + "-ed25519" or config.get("enrolled") is not True or
                 config.get("role") != "pentest"):
             raise ValueError("Existing stage does not match the explicitly pinned enrollment")
         try:
-            result = perform(directory, node, fingerprint, retry)
+            result = perform(directory, node, fingerprint, retry, stage.stage_api(record, config))
         except Exception as error:
             result = {"status": "BLOCKED_RETAIN_FILES", "reason": type(error).__name__,
                       "senderServiceStarted": False, "activePentestReady": False}

@@ -33,7 +33,8 @@
 param(
     [switch] $NoOpen,
     [switch] $StatusOnly,
-    [switch] $Quiet
+    [switch] $Quiet,
+    [switch] $Managed
 )
 
 Set-StrictMode -Version Latest
@@ -74,11 +75,19 @@ if ($nodeRole -ne "hub") {
     Abort ".env.offline has NODE_ROLE='$nodeRole' (expected 'hub').`nRun install-windows-hub.ps1 to promote this install to Hub role."
 }
 
+if ($Managed) {
+    # Opt-in managed foreground core; does not qualify the legacy mesh startup,
+    # add firewall rules, register autostart, or claim all eleven apps are served.
+    & node (Join-Path $ScriptDir "windows-hub-control.mjs") start --root $RepoRoot --no-open
+    exit $LASTEXITCODE
+}
+
 $hubPort  = Get-EnvVar "PORT"
 if ([string]::IsNullOrEmpty($hubPort)) { $hubPort = "8080" }
 $encPort  = Get-EnvVar "NUCLEUS_ENCODER_PORT"; if ([string]::IsNullOrEmpty($encPort)) { $encPort = "7340" }
 $decPort  = Get-EnvVar "NUCLEUS_DECODER_PORT"; if ([string]::IsNullOrEmpty($decPort)) { $decPort = "7341" }
-$gqsPort  = "5175"   # Guardian QS Vite dev server
+$gqsPort = Get-EnvVar "GUARDIAN_PORT"
+if ([string]::IsNullOrEmpty($gqsPort)) { $gqsPort = "5173" }
 
 # ── Detect LAN IP ─────────────────────────────────────────────────────────────
 # Must be the actual LAN IP so the status board shows URLs that Pi nodes and

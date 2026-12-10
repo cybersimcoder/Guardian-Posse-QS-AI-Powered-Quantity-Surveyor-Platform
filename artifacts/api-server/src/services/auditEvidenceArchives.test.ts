@@ -1,17 +1,16 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { Readable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   rows: [] as any[], query: vi.fn(), append: vi.fn(), cloud: new Map<string, { bytes: Buffer; generation: string }>(),
-  save: vi.fn(), auditUnavailable: false, insertFails: false, receiptOwners: ["owner@example.test", "other@example.test"],
+  save: vi.fn(), privateMissing: false, auditUnavailable: false, insertFails: false, receiptOwners: ["owner@example.test", "other@example.test"],
 }));
 vi.mock("@workspace/db", () => ({ pool: { query: (...args: unknown[]) => state.query(...args) } }));
 vi.mock("../lib/audit-chain.js", () => ({ appendChainedAudit: (...args: unknown[]) => state.append(...args) }));
 vi.mock("../lib/objectStorage.js", () => ({
-  ObjectStorageService: class { getPrivateObjectDir() { return "/test/private"; } },
+  ObjectStorageService: class { getPrivateObjectDir() { if (state.privateMissing) throw new Error("missing private storage"); return "/test/private"; } },
   objectStorageClient: { bucket: (bucket: string) => ({ file: (name: string, options?: { generation: number }) => ({
     async save(bytes: Buffer, options: unknown) {
       state.save(options);
@@ -24,9 +23,12 @@ vi.mock("../lib/objectStorage.js", () => ({
       return [{ size: String(entry.bytes.length), generation: entry.generation }];
     },
     createReadStream() {
-      const entry = state.cloud.get(`${bucket}/${name}`);
-      if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
-      return Readable.from([entry.bytes]);
+      const iterator = (async function* () {
+        const entry = state.cloud.get(`${bucket}/${name}`);
+        if (!entry || (options && String(options.generation) !== entry.generation)) throw new Error("missing generation");
+        yield entry.bytes;
+      })();
+      return Object.assign(iterator, { destroy() {} });
     },
   }) }) },
 }));
@@ -39,7 +41,7 @@ let directory: string;
 beforeEach(async () => {
   directory = await fs.mkdtemp(path.join(os.tmpdir(), "gp-audit-vault-"));
   vi.stubEnv("GP_AUTH_MODE", "local"); vi.stubEnv("GP_AUDIT_ARCHIVE_DIR", directory); vi.stubEnv("REPLIT_DEPLOYMENT", "0");
-  state.rows = []; state.cloud.clear(); state.save.mockClear();
+  state.rows = []; state.cloud.clear(); state.save.mockClear(); state.privateMissing = false;
   state.auditUnavailable = false; state.insertFails = false; state.append.mockReset().mockResolvedValue(42);
   state.query.mockReset().mockImplementation(async (sql: string, args: any[] = []) => {
     if (sql.includes("CREATE TABLE")) return { rows: [] };
@@ -68,6 +70,17 @@ beforeEach(async () => {
 afterEach(async () => { vi.unstubAllEnvs(); await fs.rm(directory, { recursive: true, force: true }); });
 
 describe("root audit evidence archive", () => {
+  it("shows readable evidence with a storage gap while archive writes stay blocked", async () => {
+    vi.stubEnv("GP_AUTH_MODE", "cloud");
+    state.privateMissing = true;
+    const overview = await auditEvidenceOverview(owner);
+    expect(overview.storageMode).toBe("hosted-private");
+    expect(overview.sources.find(s => s.id === "archive-storage")).toMatchObject({ status: "unavailable", count: null });
+    expect(overview.sources.find(s => s.id === "audit-log")).toMatchObject({ status: "available", count: 1 });
+    await expect(createAuditArchive(owner)).rejects.toThrow("missing private storage");
+    expect(state.save).not.toHaveBeenCalled();
+    expect(state.rows).toHaveLength(0);
+  });
   it("reports collected API operations separately from uncollected native runtime files", async () => {
     const overview = await auditEvidenceOverview(owner);
     expect(overview.scope).toBe("authenticated-account");

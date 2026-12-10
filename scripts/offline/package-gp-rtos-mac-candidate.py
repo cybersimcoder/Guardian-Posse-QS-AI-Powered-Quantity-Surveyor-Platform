@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Package an approved signed Mac candidate; never sign, install or activate it."""
+"""Package two approved signed-candidate members; exclude private self-test evidence.
+
+This does not validate the sibling build self-test or establish unsigned-to-signed
+binary equivalence. Independent review must retain that evidence and the original
+manifest. Never sign, install, activate, or upgrade NOT_READY here.
+"""
 import argparse
 import hashlib
 import io
@@ -110,6 +115,9 @@ def package(candidate, output, expected_commit, expected_signed_sha256, expected
         "sourceCommitClaim": expected_commit,
         "signedBinarySha256": digest,
         "originalBuildManifestSha256": hashlib.sha256(original_manifest).hexdigest(),
+        "originalUnsignedBinarySha256Claim": rows[1].split("=", 1)[1],
+        "buildSelfTestEvidence": "NOT_VERIFIED_NOT_PACKAGED",
+        "unsignedToSignedEquivalence": "NOT_VERIFIED",
         "archiveSha256": archive_digest,
         "appleTeamId": expected_team,
         "archivePublisherSignature": "NOT_CREATED",

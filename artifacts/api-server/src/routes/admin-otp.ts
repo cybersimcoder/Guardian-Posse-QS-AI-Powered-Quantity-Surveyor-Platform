@@ -24,7 +24,7 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
 const router = Router();
-router.use(requireAuth, requireAdmin);
+router.use("/admin/otp", requireAuth, requireAdmin);
 
 const ACTION_OTP_PREFIX = "_adm_:";
 const TTL_MS       = 5 * 60 * 1000;   // 5 minutes
@@ -181,7 +181,7 @@ body{margin:0;padding:0;background:#0a0f1c;font-family:-apple-system,BlinkMacSys
     <p class="warn"><strong>If you did not initiate this action</strong>, your admin session may be compromised. Do not enter this code — change your password immediately and contact your security team.</p>
   </div>
   <div class="footer">
-    <p class="ft">Guardian Posse, LLC · Russellville, AR 72802 · kojie@kojie.works</p>
+    <p class="ft">Guardian Posse, LLC · Russellville, AR 72802 · kojie@guardianposse.com</p>
   </div>
 </div>
 </body></html>`.trim();

@@ -24,7 +24,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 API_PORT="${PORT:-8080}"
-DASHBOARD_URL="http://localhost:${API_PORT}/pi-dashboard"
+DASHBOARD_URL="http://localhost:${API_PORT}/api/pi-dashboard"
 START_SH="$REPO_ROOT/scripts/offline/start.sh"
 
 # ── 1. Ensure GP services are running ────────────────────────────────────────

@@ -416,7 +416,6 @@ export default function ProjectControlsHub() {
               links={[
                 { label: "Project Data Hub", path: "/project-data-hub" },
                 { label: "Site Intelligence",path: "/site-intelligence" },
-                { label: "Knowledge Graph",  path: "/knowledge-graph" },
               ]}
             />
 

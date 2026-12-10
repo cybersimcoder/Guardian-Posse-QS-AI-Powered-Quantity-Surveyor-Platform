@@ -15,3 +15,14 @@ not establish improved answers on the installed Mac.
 disclosure. Evaluate answer quality separately from deterministic retrieval.
 Do not call prompt changes or retrieval “training,” or treat source changes as
 permission to restart, reinstall, or disrupt the user's running Mac Hub.
+
+Historical inventory retirement is separate from source-admission approval.
+The owner approved retaining an explicit provenance tombstone for a removed,
+conflicting, non-admitted reference rather than restoring the document.
+
+**Why:** Historical traceability must survive intentional source retirement
+without presenting unavailable bytes as verified or reopening conflicting claims.
+
+**How to apply:** New retirements need their own owner disposition; never infer
+permission to retire another source, refresh its hash, or reapprove an installer
+reference from this decision.

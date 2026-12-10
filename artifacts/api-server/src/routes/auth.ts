@@ -4,8 +4,10 @@ import { db, leadsTable, userSessionsTable, otpCodesTable } from '@workspace/db'
 import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
-import { generateToken } from '../middleware/security.js';
-import { clerkExchange } from './clerk-exchange.js';
+import { generateClerkExchangeToken, generateToken } from '../middleware/security.js';
+import { clerkClient } from '@clerk/express';
+import { getCloudSession as getAuth } from '../lib/cloudSession.js';
+import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
 import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
@@ -37,8 +39,9 @@ const MAX_ATTEMPTS = 5;
 // Purge expired codes every 5 minutes so the table can't grow unbounded.
 // Lazy expiry on read already prevents stale codes from being accepted; this
 // is just housekeeping.
-if (!CLOUD_PILOT_BUILD) setInterval(() => {
-  db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
+if (!CLOUD_PILOT_BUILD) backgroundInterval(() => {
+  return db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
     .catch(err => console.error('OTP purge failed (non-fatal):', err));
 }, 5 * 60 * 1000).unref();
 
@@ -434,6 +437,45 @@ router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => 
 // For non-browser clients that already present a Clerk-verifiable session,
 // issue a short-lived API JWT. The authenticated Clerk subject is read from
 // the verified request; client-supplied user IDs are never trusted.
-router.post('/auth/clerk-exchange', clerkExchange);
+router.post('/auth/clerk-exchange', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const decorated = getAuth(req);
+  const authorization = req.get('authorization');
+  if (!decorated.userId || !authorization || !/^Bearer [A-Za-z0-9._~-]{1,16384}$/.test(authorization))
+    return res.status(401).json({ error: 'clerk_session_required' });
+  try {
+    // Same-origin cookies may be needed by the preview gateway. They are never
+    // sufficient exchange authority: verify the supplied bearer independently
+    // in a cookie-free request through the configured Clerk SDK client.
+    const bearer = (await clerkClient.authenticateRequest(
+      new Request(`${req.protocol}://${req.get('host')}${req.originalUrl}`, {
+        method: 'POST', headers: { Authorization: authorization },
+      }), { acceptsToken: 'session_token' },
+    )).toAuth();
+    if (!bearer || !bearer.userId || !bearer.sessionId)
+      return res.status(401).json({ error: 'clerk_session_required' });
+    if (bearer.userId !== decorated.userId ||
+        ('sessionId' in decorated && decorated.sessionId && bearer.sessionId !== decorated.sessionId))
+      return res.status(403).json({ error: 'clerk_identity_mismatch' });
+    const clerkUserId = bearer.userId;
+    const user = await clerkClient.users.getUser(clerkUserId);
+    if (user.id !== clerkUserId) return res.status(403).json({ error: 'clerk_identity_mismatch' });
+    const { email, isAdmin } = resolveClerkEmailIdentity(user);
+    if (!email) return res.status(403).json({ error: 'verified_email_required' });
+    const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
+    return res.json({ token, email, isAdmin, clerkUserId, clerkSessionId: bearer.sessionId });
+  } catch (err: any) {
+    // The request subject was already verified by Clerk middleware. A failed
+    // user lookup is not proof that this browser credential is invalid.
+    const status = err?.status;
+    if (status === 404) return res.status(401).json({ error: 'clerk_verification_failed' });
+    if (status === 429) {
+      res.setHeader('Retry-After', '60');
+      return res.status(429).json({ error: 'clerk_identity_rate_limited', retryAfterMs: 60_000 });
+    }
+    req.log?.warn?.({ providerStatus: typeof status === 'number' ? status : null }, 'Clerk identity lookup unavailable');
+    return res.status(503).json({ error: 'clerk_identity_unavailable' });
+  }
+});
 
 export default router;

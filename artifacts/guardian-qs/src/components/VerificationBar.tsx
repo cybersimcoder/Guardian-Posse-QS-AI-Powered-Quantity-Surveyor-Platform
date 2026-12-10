@@ -1,11 +1,12 @@
-// Compact evidence navigation shared visually with Kojie Tools.
-// Keep each row single-line, horizontally scrollable, and reachable on phones.
+// Company navigation is shared with Kojie Tools. The operational records row
+// remains separate and scrollable on phones.
 // Sticky top clears MobileHeader at 56px; desktop has no header offset.
 
 import { useLocation } from "wouter";
+import { CompanyNav } from "@workspace/brand-tokens/company-nav";
 
 export function VerificationBar() {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   // Keep these values in lockstep with Kojie Tools' verification bar. The
   // shared cyan/gold treatment is the visual bridge between both products.
   const teal = "#00E5FF";
@@ -30,56 +31,11 @@ export function VerificationBar() {
         .gqs-vas{top:56px}
         @media (min-width:768px){ .gqs-vas{top:0} }
         .gqs-dot{color:rgba(255,255,255,0.42)}
+        .gqs-link{background:transparent;border:none;cursor:pointer;font:inherit;padding:0;white-space:nowrap}
+        .gqs-link:hover{text-decoration:underline}
         /* Facts strip — only show on lg+ where there's room */
-        .gqs-fact{display:none}
-        @media (min-width:1024px){ .gqs-fact{display:inline} }
-        .gqs-link{background:transparent;border:none;cursor:pointer;font-family:inherit;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:0;text-decoration:none;white-space:nowrap}
-        .gqs-link:hover{filter:brightness(1.18)}
       `}</style>
-      <div
-        className="mx-auto flex items-center justify-between gap-3 px-4 py-1.5 max-w-[1600px] overflow-x-auto scrollbar-hide"
-        style={{ scrollbarWidth: "none" }}
-      >
-        {/* Right: navigational links — single line, never wrap */}
-        <div className="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-          <a
-            href="/kojie-tools/audit-trail"
-            className="gqs-link"
-            style={{ color: gold }}
-            data-testid="link-audit-chain"
-          >
-            PCM Chain →
-          </a>
-          <span className="gqs-dot">·</span>
-          <a
-            href="/trust"
-            className="gqs-link"
-            style={{ color: teal }}
-            data-testid="link-trust"
-          >
-            Trust →
-          </a>
-          <span className="gqs-dot">·</span>
-          <button
-            onClick={() => navigate("/nucleus-codec-attestation")}
-            className="gqs-link"
-            style={{ color: "#a78bfa" }}
-            title="Nucleus codec attestation and receipt path"
-            data-testid="link-nucleus"
-          >
-            Nucleus →
-          </button>
-          <span className="gqs-dot gqs-nucleus-about-dot">·</span>
-          <button
-            onClick={() => navigate("/about")}
-            className="gqs-link"
-            style={{ color: "rgba(255,255,255,0.82)" }}
-            data-testid="link-about"
-          >
-            About →
-          </button>
-        </div>
-      </div>
+      <CompanyNav base={import.meta.env.BASE_URL} current={location} compact />
 
       {/* Row 2 — compact receipt path, matching Kojie Tools' PCM strip.
           This names the available receipt paths; the actual receipt value is
@@ -89,7 +45,7 @@ export function VerificationBar() {
         style={{ scrollbarWidth: "none" }}
       >
         <span style={{ color: teal, fontWeight: 700, letterSpacing: "0.12em", fontSize: 9, flexShrink: 0 }}>
-          ⬡ PCM CHAIN
+          VERIFICATION RECORDS
         </span>
         <span className="gqs-dot">·</span>
         <span style={{ color: "rgba(255,255,255,0.42)", fontSize: 9, flexShrink: 0 }}>

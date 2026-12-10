@@ -588,8 +588,9 @@ async function checkSchedule() {
   } catch { /* non-fatal */ }
 }
 
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) eiaTableReady.then(() => {
-  setInterval(() => { checkSchedule().catch(() => {}); }, 60_000);
+  backgroundInterval(() => checkSchedule().catch(() => {}), 60_000);
 }).catch(() => {});
 
 // ── Routes ────────────────────────────────────────────────────────────────────

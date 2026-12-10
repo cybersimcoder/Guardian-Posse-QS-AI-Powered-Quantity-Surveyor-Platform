@@ -28,13 +28,6 @@ copy_path lib/nucleus-pcm/tsconfig.json
 copy_path artifacts/ai-governance-evidence/dist/public
 copy_path formal/GPRTOS
 
-# Distribution comments use only GP product language. This transformation does
-# not alter executable identifiers or behavior; the forbidden names occur only
-# in source comments inherited from internal integration references.
-find "$STAGE/lib/nucleus-pcm/src" -type f -name '*.ts' -print0 |
-  xargs -0 sed -i -e 's/AtomBeam/third-party codec/g' -e 's/atombeam/third-party codec/g' \
-    -e 's/NeurPac/third-party codec/g' -e 's/neurpac/third-party codec/g'
-
 mkdir -p "$STAGE/package"
 cat >"$STAGE/package/manifest.json" <<EOF
 {
@@ -86,10 +79,7 @@ cat >"$STAGE/package/formal-status.json" <<'EOF'
 }
 EOF
 
-if grep -RniE 'atombeam|neurpac' "$STAGE" >/dev/null; then
-  echo "excluded partner terminology found in premium package input" >&2
-  exit 1
-fi
+python3 "$SCRIPT_DIR/release-content-gate.py" "$STAGE"
 
 # Generate a deterministic SPDX 2.3 inventory for the delivered source and
 # static assets. The SBOM intentionally excludes itself and the release manifest.
@@ -202,6 +192,7 @@ NODE
 mkdir -p "$OUT_DIR"
 tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
   -czf "$OUT" -C "$STAGE" .
+python3 "$SCRIPT_DIR/release-content-gate.py" "$OUT"
 HASH="$(sha256sum "$OUT" | awk '{print $1}')"
 printf '%s  %s\n' "$HASH" "$(basename "$OUT")" >"$OUT.sha256"
 printf '%s\n' "$OUT"

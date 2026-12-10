@@ -4,15 +4,13 @@
     One-time setup for the Guardian Posse Offline Local-Model Edition on Windows.
 
 .DESCRIPTION
-    Installs and configures PostgreSQL, Ollama, Node.js (if needed), and pnpm,
-    then creates the database and writes .env.offline.
-
-    Safe to re-run: every step checks for the thing it is about to create before
-    creating it.
-
-    Prerequisites: Windows 10 22H2 / Windows 11 / Windows Server 2019+.
-    winget (App Installer) is included by default on those versions; if it is
-    missing, Chocolatey is used as a fallback.
+    Prepares dependencies and .env.offline on Windows x64. Uses the toolchain
+    policy in package.json and an existing winget or Chocolatey installation.
+    No downloaded bootstrap scripts or unverified executables are executed.
+    Database creation/schema application requires -ApplySchema and an exact
+    -ConfirmDatabaseName. Existing populated databases additionally require a
+    nonempty -DatabaseBackup file and -BackupVerified (operator recovery check).
+    Setup writes NOT_READY; managed startup remains blocked pending qualification.
 
 .PARAMETER Model
     Ollama model name to pull (default: llama3.1).
@@ -24,13 +22,12 @@
     Skip the Ollama model pull step (pull it later with: ollama pull <model>).
 
 .PARAMETER UpdateUrl
-    Re-detect the PostgreSQL transport (TCP or named pipe) and update only
-    DATABASE_URL in .env.offline, then exit.  Nothing else is installed or
-    changed.  Useful after a PostgreSQL major-version upgrade or when switching
-    from TCP to named-pipe (or vice versa).  Alias: -Repair.
+    Verify an explicitly supplied replacement -DbUrl against PostgreSQL and
+    update only DATABASE_URL, then exit. No package or schema changes.
+    Existing credentials and custom targets are never guessed or discarded.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1
+    powershell -NoProfile -File scripts\offline\install-windows.ps1 -ApplySchema -ConfirmDatabaseName guardian_posse_local
 
 .PARAMETER DbUrl
     Override the auto-derived DATABASE_URL (e.g. remote host, non-standard port, second
@@ -44,16 +41,34 @@
     PORT value is preserved.
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -Model llama3.2:3b
+    powershell -NoProfile -File scripts\offline\install-windows.ps1 -Model llama3.2:3b -ApplySchema -ConfirmDatabaseName guardian_posse_local
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -DbUrl "postgresql://dbhost:5433/mydb"
+    powershell -NoProfile -File scripts\offline\install-windows.ps1 -DbUrl $ApprovedDatabaseUrl
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -DbUrl "postgresql://dbhost:5433/mydb" -Port 9090
+    powershell -NoProfile -File scripts\offline\install-windows.ps1 -DbUrl $ApprovedDatabaseUrl -Port 9090
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -UpdateUrl
+    powershell -NoProfile -File scripts\offline\install-windows.ps1 -UpdateUrl -DbUrl $ApprovedDatabaseUrl
+
+.PARAMETER DbUser
+    Existing PostgreSQL role for a new local configuration (default postgres).
+    Its password is requested without echo. No role or privileges are invented.
+
+.PARAMETER ApplySchema
+    Explicitly authorize database schema preparation/application. Omitted:
+    authenticate to an existing target only; do not create a database.
+
+.PARAMETER ConfirmDatabaseName
+    Exact target database name required with -ApplySchema.
+
+.PARAMETER DatabaseBackup
+    Nonempty local backup file required before changing a populated database.
+
+.PARAMETER BackupVerified
+    Attest that you separately verified database recovery from the backup.
+    The installer does not perform or certify that recovery test.
 #>
 [CmdletBinding()]
 param(
@@ -63,6 +78,11 @@ param(
     [string]$DbUrl  = "",
     [string]$Port   = "",
     [switch]$NoModelPull,
+    [string]$DbUser = "postgres",
+    [switch]$ApplySchema,
+    [string]$ConfirmDatabaseName = "",
+    [string]$DatabaseBackup = "",
+    [switch]$BackupVerified,
     [Alias("Repair")]
     [switch]$UpdateUrl
 )
@@ -79,6 +99,7 @@ $EnvFile   = Join-Path $RepoRoot ".env.offline"
 # Get-DatabaseUrl: single source of truth for DATABASE_URL construction.
 # Also dot-sourced by test-install-windows-pure.ps1 so the two never drift.
 . (Join-Path $ScriptDir "Get-DatabaseUrl.ps1")
+. (Join-Path $ScriptDir "windows-install-common.ps1")
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 function Write-Header([string]$msg) {
@@ -97,52 +118,13 @@ function Test-Command([string]$Name) {
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
-# Set-EnvVar KEY VALUE
-#   If KEY already exists in the file, update its value in place.
-#   If KEY is absent, append it.  All other lines are untouched.
-#
-#   Aborts with a clear error when the file exists but is not writable
-#   (read-only attribute set, ACL restriction, etc.) so that the caller
-#   never sees a silent no-op followed by a misleading "updated" message.
-#
-# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# SYNC NOTICE — The core env-write logic below (match regex, replace regex,
-# Set-Content -NoNewline, Add-Content) MUST stay identical to
-# Set-EnvVarInFile in test-install-windows-pure.ps1.
-# scripts/post-merge.sh enforces this automatically.
-# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-# SYNC-MARKER-BEGIN: set-env-var-win (core: keep in sync with Set-EnvVarInFile in test-install-windows-pure.ps1)
+# The tests call the same writer, not a copied implementation.
+# SYNC-MARKER-BEGIN: set-env-var-win
 function Set-EnvVar([string]$Key, [string]$Value) {
-    if (Test-Path $EnvFile) {
-        # Detect read-only / non-writable before attempting any write so the
-        # error message names the real cause rather than surfacing a raw
-        # IOException from Set-Content / Add-Content.
-        $fileInfo = Get-Item $EnvFile
-        if ($fileInfo.IsReadOnly) {
-            Abort ".env.offline is read-only and cannot be updated.`nClear the read-only attribute and re-run:`n  attrib -R `"$EnvFile`"`nOr right-click the file → Properties → uncheck 'Read-only'."
-        }
-        $content = Get-Content $EnvFile -Raw
-        if ($content -match "(?m)^$([regex]::Escape($Key))=") {
-            $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
-            try {
-                Set-Content -Path $EnvFile -Value $content -NoNewline -ErrorAction Stop
-            } catch {
-                Abort "Failed to write '$Key' to .env.offline: $_`nCheck file permissions and try again."
-            }
-        } else {
-            try {
-                Add-Content -Path $EnvFile -Value "$Key=$Value" -ErrorAction Stop
-            } catch {
-                Abort "Failed to append '$Key' to .env.offline: $_`nCheck file permissions and try again."
-            }
-        }
-    }
+    Set-InstallEnv $EnvFile $Key $Value
 }
 # SYNC-MARKER-END: set-env-var-win
 
-# Detect-DatabaseUrl
-#   Probes TCP and named-pipe transports and returns the appropriate
-#   connection string for $DbName.  Prints warnings on failure.
 function Detect-DatabaseUrl([string]$DbName) {
     $TcpReachable = $false
     try {
@@ -150,24 +132,7 @@ function Detect-DatabaseUrl([string]$DbName) {
         if ($LASTEXITCODE -eq 0) { $TcpReachable = $true }
     } catch {}
 
-    $PipeReachable = $false
-    if (-not $TcpReachable) {
-        try {
-            pg_isready -h . 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) { $PipeReachable = $true }
-        } catch {}
-    }
-
-    if (-not $TcpReachable -and $PipeReachable) {
-        Write-Info "PostgreSQL reachable via Windows named pipe — using pipe connection string."
-    } elseif (-not $TcpReachable -and -not $PipeReachable) {
-        Write-Warn "Could not confirm PostgreSQL transport (TCP or named pipe) — defaulting to TCP."
-        Write-Warn "If the app fails to connect, edit DATABASE_URL in $EnvFile manually."
-    }
-
-    # URL building delegated to the shared module so Detect-DatabaseUrl and
-    # test-install-windows-pure.ps1 both exercise exactly the same code path.
-    return Get-DatabaseUrl -DbName $DbName -TcpReachable $TcpReachable -PipeReachable $PipeReachable
+    return Get-DatabaseUrl -DbName $DbName -TcpReachable $TcpReachable -DbUser $DbUser
 }
 
 # ── Package manager selection ─────────────────────────────────────────────────
@@ -179,41 +144,61 @@ function Get-PkgManager {
 }
 
 function Install-ViaWinget([string]$Id, [string]$DisplayName) {
+    Assert-InstallAdministrator
     Write-Info "Installing $DisplayName via winget..."
-    winget install --id $Id --silent --accept-source-agreements --accept-package-agreements
+    $installMode = if ($Id.StartsWith("PostgreSQL.")) { "--interactive" } else { "--silent" }
+    Invoke-InstallNative "winget" @("install", "--id", $Id, "--exact", "--source", "winget", $installMode,
+        "--accept-source-agreements", "--accept-package-agreements") $DisplayName
 }
 
 function Install-ViaChoco([string]$Pkg, [string]$DisplayName) {
+    Assert-InstallAdministrator
     Write-Info "Installing $DisplayName via Chocolatey..."
-    choco install $Pkg -y --no-progress
+    Invoke-InstallNative "choco" @("install", $Pkg, "-y", "--no-progress") $DisplayName
 }
 
-function Ensure-Chocolatey {
-    if (-not (Test-Command "choco")) {
-        Write-Info "Installing Chocolatey (winget unavailable)..."
-        Set-ExecutionPolicy Bypass -Scope Process -Force
-        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
-        Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
-        # Reload PATH so choco is visible
-        $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
-                    [System.Environment]::GetEnvironmentVariable("PATH", "User")
-    }
+function Refresh-InstallPath {
+    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("PATH", "User")
 }
+
+Assert-InstallWindows
+if ($DbName -notmatch '^[a-zA-Z_][a-zA-Z0-9_]{0,62}$') { Abort "Use a simple PostgreSQL database name (maximum 63 characters)." }
+if ($Model -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$') { Abort "Invalid Ollama model name." }
+if ($Port) { $null = Get-InstallPort $Port }
+if ($DbUrl -match '[\r\n\0"]') { Abort "Invalid single-line database URL." }
+if ($ApplySchema -and -not $ConfirmDatabaseName) { Abort "-ApplySchema requires -ConfirmDatabaseName with the exact target name." }
+if (Test-Path -LiteralPath $EnvFile) {
+    if ((Get-Item -LiteralPath $EnvFile -Force).IsReadOnly) { Abort ".env.offline is read-only; no changes made." }
+}
+$StoredDatabaseUrl = Get-InstallEnv $EnvFile "DATABASE_URL"
+$DatabaseUrl = if ($DbUrl) { $DbUrl } else { $StoredDatabaseUrl }
+$UseLocalDatabase = [string]::IsNullOrEmpty($DatabaseUrl)
+$EffectivePort = if ($Port) { $Port } else { Get-InstallEnv $EnvFile "PORT" }
+if (-not $EffectivePort) { $EffectivePort = "8080" }
+$null = Get-InstallPort $EffectivePort
+$ExistingModel = Get-InstallEnv $EnvFile "AI_LOCAL_MODEL"
+$ModelWasSupplied = $PSBoundParameters.ContainsKey("Model")
+if (-not $ModelWasSupplied -and $ExistingModel) { $Model = $ExistingModel }
+if ($Model -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$') { Abort "Invalid configured Ollama model name." }
+$policy = Get-Content (Join-Path $RepoRoot "package.json") -Raw | ConvertFrom-Json
+$RequiredPnpm = [string]$policy.engines.pnpm
+if ($policy.engines.node -notmatch '^>=(\d+\.\d+\.\d+) <(\d+)$') { Abort "Unsupported workspace Node policy." }
+$RequiredNode = [version]$Matches[1]
+$NodeCeiling = [int]$Matches[2]
 
 # ── Banner ────────────────────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "Guardian Posse — Offline Edition installer (Windows)" -ForegroundColor Magenta
+Write-Host "Guardian Posse - Offline Edition installer (Windows)" -ForegroundColor Magenta
 Write-Host "Repo: $RepoRoot"
 Write-Host "DB:   $DbName"
 Write-Host "LLM:  $Model"
-if ($DbUrl) { Write-Host "DbUrl override: $DbUrl" }
+if ($DatabaseUrl) { Write-Host "Database target: configured (URL withheld)" }
 if ($Port)  { Write-Host "Port override:  $Port"  }
 Write-Host ""
 
 # ── -UpdateUrl / -Repair early exit ──────────────────────────────────────────
-# Re-detect the PostgreSQL transport and write DATABASE_URL unconditionally,
-# then exit.  Nothing else is installed or changed.  Mirrors --update-url in
-# install.sh — use after a PostgreSQL major-version upgrade or transport switch.
+# Repair is an explicit read-only connection test followed by one env update.
 if ($UpdateUrl) {
     Write-Header "Updating DATABASE_URL (-UpdateUrl)"
 
@@ -221,16 +206,14 @@ if ($UpdateUrl) {
         Abort ".env.offline not found at $EnvFile`nRun install-windows.ps1 without -UpdateUrl first to perform the initial setup."
     }
 
-    $NewDatabaseUrl = Detect-DatabaseUrl -DbName $DbName
-    Set-EnvVar "DATABASE_URL" "`"$NewDatabaseUrl`""
-
-    $redacted = $NewDatabaseUrl -replace '(?<=://)([^@]+)@', '***@'
-    Write-Ok "DATABASE_URL updated to '$redacted' (-UpdateUrl)"
-    Write-Host ""
-    Write-Host "DATABASE_URL updated. Restart the app to pick up the new value." -ForegroundColor Green
-    Write-Host ""
-    Write-Host "To start Guardian Posse:"
-    Write-Host "  powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1"
+    if (-not $DbUrl) { Abort "-UpdateUrl requires an explicit -DbUrl; the existing target and credentials are preserved." }
+    $previousDatabaseUrl = $env:DATABASE_URL
+    try {
+        $env:DATABASE_URL = $DbUrl
+        Invoke-InstallNative "node" @((Join-Path $ScriptDir "windows-install-database.mjs"), "verify") "Database connection verification"
+    } finally { $env:DATABASE_URL = $previousDatabaseUrl }
+    Set-EnvVar "DATABASE_URL" "`"$DbUrl`""
+    Write-Ok "DATABASE_URL verified and updated (URL withheld). Managed startup remains blocked."
     exit 0
 }
 
@@ -240,55 +223,52 @@ Write-Header "1. Node.js and pnpm"
 if (-not (Test-Command "node")) {
     $pm = Get-PkgManager
     if ($pm -eq "winget") {
-        Install-ViaWinget "OpenJS.NodeJS.LTS" "Node.js LTS"
+        Assert-InstallAdministrator
+        Invoke-InstallNative "winget" @("install", "--id", "OpenJS.NodeJS.LTS", "--exact", "--source", "winget",
+            "--version", "$RequiredNode", "--silent", "--accept-source-agreements", "--accept-package-agreements") "Pinned Node installation"
     } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
-        Install-ViaChoco "nodejs-lts" "Node.js LTS"
+        Assert-InstallAdministrator
+        Invoke-InstallNative "choco" @("install", "nodejs-lts", "--version=$RequiredNode", "-y", "--no-progress") "Pinned Node installation"
     } else {
-        Abort "Node.js not found and no package manager available.`nInstall Node.js 20+ from https://nodejs.org then re-run this script."
+        Abort "Install workspace-compatible Node $RequiredNode (major below $NodeCeiling) using approved vendor media, then re-run."
     }
     # Refresh PATH after install
     $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
                 [System.Environment]::GetEnvironmentVariable("PATH", "User")
 }
 
-$nodeVer = node -e "console.log(process.versions.node.split('.')[0])" 2>$null
-if ([int]$nodeVer -lt 20) {
-    Abort "Node.js 20+ required, found $(node -v). Upgrade Node.js and re-run."
+$nodeVer = [version](Invoke-InstallNative "node" @("-p", "process.versions.node") "Node version" -Capture)
+if ($nodeVer -lt $RequiredNode -or $nodeVer.Major -ge $NodeCeiling) {
+    Abort "Workspace requires Node $($policy.engines.node); found $nodeVer. Existing Node was not replaced."
 }
-Write-Ok "Node $(node -v)"
+Write-Ok "Node $nodeVer"
 
-$PnpmVersion = "10.26.1"
-$pnpmCurrent = if (Test-Command "pnpm") { ((pnpm -v 2>$null) | Out-String).Trim() } else { "" }
-if ($pnpmCurrent -ne $PnpmVersion) {
-    # Pinned, user-scoped pnpm: no global install, no Corepack activation, no @latest.
-    $PnpmToolRoot = Join-Path $env:LOCALAPPDATA "GuardianPosse\toolchains\pnpm-$PnpmVersion"
-    $PnpmBin = Join-Path $PnpmToolRoot "node_modules\.bin"
-    if (-not (Test-Path (Join-Path $PnpmBin "pnpm.cmd"))) {
-        Write-Info "Installing pinned pnpm $PnpmVersion in $PnpmToolRoot ..."
-        npm install --prefix $PnpmToolRoot --ignore-scripts --no-audit --no-fund --package-lock=false "pnpm@$PnpmVersion"
-        if ($LASTEXITCODE -ne 0) { Abort "Pinned pnpm $PnpmVersion could not be installed. Check the network connection and re-run." }
+if (-not (Test-Command "pnpm")) {
+    Assert-InstallAdministrator
+    if (Test-Command "corepack") {
+        Invoke-InstallNative "corepack" @("enable") "Corepack enable"
+        Invoke-InstallNative "corepack" @("prepare", "pnpm@$RequiredPnpm", "--activate") "Pinned pnpm activation"
+    } else {
+        Invoke-InstallNative "npm" @("install", "-g", "pnpm@$RequiredPnpm", "--ignore-scripts", "--no-audit", "--no-fund") "Pinned pnpm installation"
     }
-    $env:PATH = "$PnpmBin;$env:PATH"
+    $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
+                [System.Environment]::GetEnvironmentVariable("PATH", "User")
 }
-$pnpmSelected = ((pnpm -v 2>$null) | Out-String).Trim()
-if ($pnpmSelected -ne $PnpmVersion) {
-    Abort "pnpm $PnpmVersion required (found '$pnpmSelected')."
-}
-Write-Ok "pnpm $(pnpm -v)"
+$pnpmVersion = Invoke-InstallNative "pnpm" @("--version") "pnpm version" -Capture
+if ($pnpmVersion -ne $RequiredPnpm) { Abort "pnpm $RequiredPnpm is required; found $pnpmVersion. Existing pnpm was not replaced." }
+Write-Ok "pnpm $pnpmVersion"
 
 # ── 2. PostgreSQL ─────────────────────────────────────────────────────────────
 Write-Header "2. PostgreSQL"
 
+if ($UseLocalDatabase) {
 $pgInstalled = Test-Command "psql"
 if (-not $pgInstalled) {
     $pm = Get-PkgManager
     if ($pm -eq "winget") {
-        # Use the unversioned ID so winget installs whatever current release is
-        # available (15, 16, 17, …) rather than failing on a version-pinned ID.
-        Install-ViaWinget "PostgreSQL.PostgreSQL" "PostgreSQL"
+        # PostgreSQL winget package IDs are major-versioned.
+        Install-ViaWinget "PostgreSQL.PostgreSQL.17" "PostgreSQL 17"
     } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
         Install-ViaChoco "postgresql15" "PostgreSQL 15"
     } else {
         Abort "No package manager found. Install PostgreSQL 15 manually from https://www.postgresql.org/download/windows/"
@@ -297,7 +277,7 @@ if (-not $pgInstalled) {
     $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
                 [System.Environment]::GetEnvironmentVariable("PATH", "User")
     # Also probe common install paths across all supported versions (14–17+)
-    foreach ($pgVer in @("17","16","15","14")) {
+    foreach ($pgVer in @("18","17","16","15","14")) {
         $pgBin = "C:\Program Files\PostgreSQL\$pgVer\bin"
         if (Test-Path $pgBin) { $env:PATH = "$pgBin;$env:PATH"; break }
     }
@@ -306,14 +286,16 @@ if (-not $pgInstalled) {
 }
 
 # Start the Windows service (name varies by installer and version)
-$pgServiceNames = @("postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
+$pgServiceNames = @("postgresql-x64-18", "postgresql-x64-17", "postgresql-x64-16", "postgresql-x64-15", "postgresql-x64-14", "postgresql", "PostgreSQL")
 $pgStarted = $false
 foreach ($svc in $pgServiceNames) {
     $svcObj = Get-Service -Name $svc -ErrorAction SilentlyContinue
     if ($svcObj) {
         if ($svcObj.Status -ne "Running") {
             Write-Info "Starting service '$svc'..."
-            Start-Service -Name $svc -ErrorAction SilentlyContinue
+            Assert-InstallAdministrator
+            Start-Service -Name $svc -ErrorAction Stop
+            (Get-Service -Name $svc).WaitForStatus("Running", [timespan]::FromSeconds(20))
         }
         $pgStarted = $true
         break
@@ -326,53 +308,31 @@ if (-not $pgStarted) {
 Write-Info "Waiting for PostgreSQL to accept connections..."
 $pgReady = $false
 for ($i = 1; $i -le 20; $i++) {
-    $out = pg_isready 2>&1
-    if ($LASTEXITCODE -eq 0) { $pgReady = $true; break }
+    try {
+        pg_isready -h localhost -p 5432 -t 2 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $pgReady = $true; break }
+    } catch {}
     Start-Sleep -Seconds 1
 }
 if (-not $pgReady) {
-    Write-Warn "PostgreSQL did not report ready after 20 s — continuing, but the createdb step below may fail."
+    Abort "Local PostgreSQL TCP readiness failed. No database or schema was changed."
 }
 
-# Create the database (the Windows installer creates a 'postgres' superuser by
-# default; try the current Windows user first, then fall back to -U postgres).
-$dbExists = $false
-try {
-    $dbs = psql -U $env:USERNAME -lqt 2>$null
-    if ($dbs -match [regex]::Escape($DbName)) { $dbExists = $true }
-} catch {}
-if (-not $dbExists) {
-    try {
-        $dbs = psql -U postgres -lqt 2>$null
-        if ($dbs -match [regex]::Escape($DbName)) { $dbExists = $true }
-    } catch {}
-}
-
-if ($dbExists) {
-    Write-Ok "Database '$DbName' already exists"
-} else {
-    Write-Info "Creating database '$DbName'..."
-    $created = $false
-    try { createdb -U $env:USERNAME $DbName 2>$null; $created = $true } catch {}
-    if (-not $created) {
-        try { createdb -U postgres $DbName 2>$null; $created = $true } catch {}
-    }
-    if (-not $created) {
-        Abort "Failed to create database '$DbName'.`nCreate it manually:`n  createdb -U postgres $DbName"
-    }
-    Write-Ok "Database '$DbName' created"
-}
-
-# Derive the correct DATABASE_URL based on how PostgreSQL is reachable.
-# Detect-DatabaseUrl (defined in the helpers section above) probes TCP then
-# named pipe via Get-DatabaseUrl (shared module) and returns the connection string.
 $DatabaseUrl = Detect-DatabaseUrl -DbName $DbName
-
-# If -DbUrl was supplied, it takes precedence over whatever was auto-detected.
-if ($DbUrl) {
-    Write-Info "-DbUrl supplied — using '$DbUrl' (auto-detection overridden)"
-    $DatabaseUrl = $DbUrl
+Write-Info "Enter the configured PostgreSQL role password locally; it is not echoed or put in command arguments."
+$securePassword = Read-Host "Password for PostgreSQL role $DbUser (Enter only if approved passwordless authentication is configured)" -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $passwordText = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+    if ($passwordText) {
+        $DatabaseUrl = $DatabaseUrl.Replace("@localhost", ":$([uri]::EscapeDataString($passwordText))@localhost")
+    }
+} finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+    $passwordText = $null
+    $securePassword.Dispose()
 }
+} else { Write-Info "Using the existing/explicit database target. Local PostgreSQL provisioning skipped." }
 
 # ── 3. Ollama ─────────────────────────────────────────────────────────────────
 Write-Header "3. Local model runtime (Ollama)"
@@ -382,14 +342,9 @@ if (-not (Test-Command "ollama")) {
     if ($pm -eq "winget") {
         Install-ViaWinget "Ollama.Ollama" "Ollama"
     } elseif ($pm -eq "choco") {
-        Ensure-Chocolatey
         Install-ViaChoco "ollama" "Ollama"
     } else {
-        Write-Info "Downloading Ollama installer from ollama.com..."
-        $ollamaInstaller = Join-Path $env:TEMP "OllamaSetup.exe"
-        Invoke-WebRequest "https://ollama.com/download/OllamaSetup.exe" -OutFile $ollamaInstaller
-        Start-Process -FilePath $ollamaInstaller -ArgumentList "/S" -Wait
-        Remove-Item $ollamaInstaller -ErrorAction SilentlyContinue
+        Abort "Install Ollama from approved, publisher-verified vendor media or an existing winget/Chocolatey package manager, then re-run. Direct EXE fallback is disabled."
     }
     $env:PATH = [System.Environment]::GetEnvironmentVariable("PATH", "Machine") + ";" +
                 [System.Environment]::GetEnvironmentVariable("PATH", "User")
@@ -404,7 +359,7 @@ if (-not (Test-Command "ollama")) {
 Write-Info "Starting Ollama..."
 $ollamaRunning = $false
 try {
-    $resp = Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop
+    $resp = Invoke-WebRequest "http://127.0.0.1:11434/api/version" -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop
     $ollamaRunning = $true
 } catch {}
 
@@ -413,26 +368,25 @@ if (-not $ollamaRunning) {
     if ($ollamaExe) {
         Start-Process -FilePath $ollamaExe.Source -ArgumentList "serve" `
             -WindowStyle Hidden -RedirectStandardOutput "$env:TEMP\ollama-offline-edition.log" `
-            -ErrorAction SilentlyContinue
+            -ErrorAction Stop
     }
     Write-Info "Waiting for Ollama to come up..."
     for ($i = 1; $i -le 20; $i++) {
         Start-Sleep -Seconds 1
         try {
-            Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null
+            Invoke-WebRequest "http://127.0.0.1:11434/api/version" -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop | Out-Null
             $ollamaRunning = $true; break
         } catch {}
     }
     if (-not $ollamaRunning) {
-        Write-Warn "Ollama did not respond after 20 s. You may need to start it manually before launching the app."
+        Abort "Ollama did not respond. Start the local service and re-run; model success has not been recorded."
     }
 }
 
 if (-not $NoModelPull) {
     $modelPresent = $false
     try {
-        $list = ollama list 2>$null
-        if ($list -match [regex]::Escape($Model.Split(":")[0])) { $modelPresent = $true }
+        $modelPresent = Test-InstallModel $Model
     } catch {}
 
     if ($modelPresent) {
@@ -440,34 +394,24 @@ if (-not $NoModelPull) {
     } else {
         Write-Info "Pulling model '$Model' (may take several minutes on first run)..."
         Write-Info "See docs/offline-edition/MODEL_GUIDANCE.md for sizing options."
-        try {
-            ollama pull $Model
-            Write-Ok "Model '$Model' pulled"
-        } catch {
-            Write-Warn "Model pull failed or was interrupted. Pull it later with: ollama pull $Model"
-        }
+        Invoke-InstallNative "ollama" @("pull", $Model) "Ollama model pull"
+        if (-not (Test-InstallModel $Model)) { Abort "The exact requested model is absent after pull." }
+        Write-Ok "Exact model '$Model' is present"
     }
 }
 
 # ── 4. .env.offline ───────────────────────────────────────────────────────────
-Write-Header "4. Env file"
+# Configuration is committed only after the application connection/schema check.
+function Save-InstallConfiguration {
+Write-Header "4. Saving verified configuration"
 
 function Get-EnvVar([string]$Key) {
-    if (Test-Path $EnvFile) {
-        $content = Get-Content $EnvFile -Raw
-        if ($content -match "(?m)^$([regex]::Escape($Key))=`"?([^`"\r\n]*)`"?") {
-            return $Matches[1].Trim()
-        }
-    }
-    return $null
+    return Get-InstallEnv $EnvFile $Key
 }
-
-# Resolve the effective port: flag wins, then default 8080.
-$EffectivePort = if ($Port) { $Port } else { "8080" }
 
 if (-not (Test-Path $EnvFile)) {
     $timestamp = (Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ")
-    @"
+    $initialEnv = @"
 # Created by scripts\offline\install-windows.ps1 on $timestamp.
 # Loaded automatically by scripts\offline\start-windows.ps1.
 # Hand-edit to customise (e.g. point AI_LOCAL_BASE_URL at LM Studio).
@@ -479,32 +423,30 @@ AI_LOCAL_BASE_URL=http://localhost:11434/v1
 AI_LOCAL_API_KEY=ollama
 AI_LOCAL_MODEL=$Model
 PORT=$EffectivePort
-# Set a strong random secret before exposing this instance to a network.
-# Generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-"@ | Set-Content -Path $EnvFile -Encoding UTF8
+HOST=127.0.0.1
+"@
+    Write-InstallUtf8 $EnvFile ($initialEnv + "`r`n") -Private
     Write-Ok "Created $EnvFile"
 } else {
     # DATABASE_URL: always update when -DbUrl was supplied; otherwise only update
     # if the stored value still matches the auto-derived URL (preserve user edits).
     if ($DbUrl) {
         Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
-        Write-Ok "DATABASE_URL updated to '$DatabaseUrl' (-DbUrl flag)"
+        Write-Ok "DATABASE_URL updated (-DbUrl flag; URL withheld)"
     } else {
         $storedDbUrl = Get-EnvVar "DATABASE_URL"
         # $DatabaseUrl holds the auto-derived value (no -DbUrl flag was given).
-        if ($null -eq $storedDbUrl -or $storedDbUrl -eq $DatabaseUrl) {
+        if (-not $storedDbUrl -or $storedDbUrl -eq $DatabaseUrl) {
             Set-EnvVar "DATABASE_URL" "`"$DatabaseUrl`""
         } else {
             # Redact any user:password@ component before printing so credentials
             # are not echoed to the console or captured in terminal history.
-            $redactedStored  = $storedDbUrl  -replace '(?<=://)([^@]+)@', '***@'
-            $redactedDerived = $DatabaseUrl  -replace '(?<=://)([^@]+)@', '***@'
-            Write-Info "DATABASE_URL already customised ('$redactedStored') — keeping your value"
-            Write-Info "  (auto-derived default would be '$redactedDerived')"
+            Write-Info "DATABASE_URL already configured; keeping your target and credentials (URL withheld)"
             Write-Info "  To update to a specific value, re-run with: -DbUrl <url>"
         }
     }
-    Set-EnvVar "AI_PROVIDER_DEFAULT" "local"
+    if (-not (Get-EnvVar "AI_PROVIDER_DEFAULT")) { Set-EnvVar "AI_PROVIDER_DEFAULT" "local" }
+    if ($ModelWasSupplied) { Set-EnvVar "AI_LOCAL_MODEL" $Model }
     # PORT: always update when -Port was supplied; otherwise only update if still
     # at the default (8080) so user customisations are preserved.
     if ($Port) {
@@ -512,44 +454,60 @@ PORT=$EffectivePort
         Write-Info "PORT updated to '$EffectivePort' (-Port flag)"
     } else {
         $storedPort = Get-EnvVar "PORT"
-        if ($null -eq $storedPort -or $storedPort -eq "8080") {
+        if (-not $storedPort -or $storedPort -eq "8080") {
             Set-EnvVar "PORT" "8080"
         } else {
-            Write-Info "PORT already customised ('$storedPort') — keeping your value"
+            Write-Info "PORT already customised ('$storedPort') - keeping your value"
             Write-Info "  To override, re-run with: -Port <number>"
         }
     }
     Write-Ok "Updated managed keys in existing $EnvFile (user keys preserved)"
 }
 
+# Generate a persistent random session secret only when absent. Never log it.
+if (-not (Get-EnvVar "SESSION_SECRET")) {
+    $sessionSecret = Invoke-InstallNative "node" @("-e", "process.stdout.write(require('crypto').randomBytes(32).toString('hex'))") "Session secret generation" -Capture
+    Set-EnvVar "SESSION_SECRET" $sessionSecret
+    $sessionSecret = $null
+}
+}
+
 # ── 5. Install workspace dependencies ─────────────────────────────────────────
 Write-Header "5. Installing workspace dependencies"
 Push-Location $RepoRoot
-pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true
-if ($LASTEXITCODE -ne 0) {
-    Pop-Location
-    Abort "Dependency install failed against the frozen lockfile. Nothing was changed in the database; do not enable dependency hooks."
-}
-pnpm --config.ignore-pnpmfile=true --filter "@workspace/api-server" exec esbuild --version
-if ($LASTEXITCODE -ne 0) {
-    Pop-Location
-    Abort "The qualified native esbuild binary is unavailable. Stopping before the database step."
-}
-Pop-Location
+try {
+    Invoke-InstallNative "pnpm" @("install", "--frozen-lockfile") "Workspace dependency installation"
+    Invoke-InstallNative "pnpm" @("run", "check:runtime") "Workspace runtime policy"
+} finally { Pop-Location }
 
 # ── 6. Push database schema ───────────────────────────────────────────────────
-Write-Header "6. Applying database schema"
-# Load env vars from .env.offline so the db push sees DATABASE_URL
-Get-Content $EnvFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
-    $parts = $_ -split "=", 2
-    $k = $parts[0].Trim()
-    $v = $parts[1].Trim().Trim('"')
-    [System.Environment]::SetEnvironmentVariable($k, $v, "Process")
+Write-Header "6. Verifying the exact application database"
+$previousDatabaseUrl = $env:DATABASE_URL
+$previousBackupVerified = $env:GP_WINDOWS_BACKUP_VERIFIED
+$SchemaApplied = $false
+try {
+    $env:DATABASE_URL = $DatabaseUrl
+    $env:GP_WINDOWS_BACKUP_VERIFIED = if ($BackupVerified) { "1" } else { "" }
+    $dbArguments = @((Join-Path $ScriptDir "windows-install-database.mjs"))
+    if ($ApplySchema) {
+        $dbArguments += @("prepare", "--confirm-database", $ConfirmDatabaseName)
+        if ($UseLocalDatabase) { $dbArguments += "--create-local" }
+        if ($DatabaseBackup) { $dbArguments += @("--backup", $DatabaseBackup) }
+    } else { $dbArguments += "verify" }
+    Invoke-InstallNative "node" $dbArguments "Application database authentication/target check"
+    if ($ApplySchema) {
+        Push-Location $RepoRoot
+        try {
+            Invoke-InstallNative "pnpm" @("--filter", "@workspace/db", "run", "push") "Database schema application"
+            Invoke-InstallNative "node" @((Join-Path $ScriptDir "windows-install-database.mjs"), "verify") "Post-schema application connection"
+            $SchemaApplied = $true
+        } finally { Pop-Location }
+    } else { Write-Warn "Schema application skipped. Use -ApplySchema with the exact -ConfirmDatabaseName after reviewing the target." }
+} finally {
+    $env:DATABASE_URL = $previousDatabaseUrl
+    $env:GP_WINDOWS_BACKUP_VERIFIED = $previousBackupVerified
 }
-
-Push-Location $RepoRoot
-pnpm --filter "@workspace/db" run push
-Pop-Location
+Save-InstallConfiguration
 
 # ── 7. Installation readiness receipt ─────────────────────────────────────────
 # Installation configures dependencies but does not start the complete runtime.
@@ -575,38 +533,36 @@ try {
     }
     $TargetArchitecture = (node -p "process.platform + '/' + process.arch" 2>$null).Trim()
     if (-not $TargetArchitecture) { $TargetArchitecture = "win32/unknown" }
-    $PgReady = $false
-    try { pg_isready 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $PgReady = $true } } catch {}
+    $PgReady = $true # Exact node-postgres application connection verified above.
     $OllamaReady = $false
-    try { Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
+    try { Invoke-WebRequest "http://127.0.0.1:11434/api/version" -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
     $ModelReady = $false
-    try { if ((ollama list 2>$null) -match [regex]::Escape($Model.Split(":")[0])) { $ModelReady = $true } } catch {}
+    try { $ModelReady = Test-InstallModel $Model } catch {}
     $GovReady = Test-Path (Join-Path $RepoRoot ".nucleus\state\governed-compression-manifest.json")
     $receiptConfigObject = @{
         installer = "offline-install-windows"; releaseVersion = $ReleaseVersion; bundleDigest = $BundleDigest
         targetArchitecture = $TargetArchitecture
-        componentVersions = @{ node = (node -v 2>$null).Trim(); pnpm = (pnpm -v 2>$null).Trim(); postgresql = (psql --version 2>$null).Trim(); ollama = (ollama --version 2>$null).Trim(); model = $Model }
+        componentVersions = @{ node = "$nodeVer"; pnpm = $pnpmVersion; postgresql = "application-connection-verified"; ollama = "local-api-verified"; model = $Model }
         dependencies = @(
             @{ name = "node"; required = $true; present = (Test-Command "node"); version = (node -v 2>$null).Trim() },
             @{ name = "pnpm"; required = $true; present = (Test-Command "pnpm"); version = (pnpm -v 2>$null).Trim() },
-            @{ name = "postgresql"; required = $true; present = $PgReady; version = (psql --version 2>$null).Trim() },
+            @{ name = "postgresql"; required = $true; present = $PgReady; version = "application-connection-verified" },
             @{ name = "ollama"; required = $true; present = $OllamaReady; version = (ollama --version 2>$null).Trim() }
         )
         readiness = @{
             api = @{ required = $true; ready = $false; detail = "Configured but not launched; start-windows.ps1 performs the live API check." }
-            postgresql = @{ required = $true; ready = $PgReady; detail = "Local PostgreSQL readiness probe." }
+            postgresql = @{ required = $true; ready = $PgReady; detail = "Exact configured node-postgres application connection verified." }
             nucleusEncoder = @{ required = $true; ready = $false; detail = "Configured but not launched." }
             nucleusDecoder = @{ required = $true; ready = $false; detail = "Configured but not launched." }
             ollama = @{ required = $true; ready = $OllamaReady; detail = "Ollama local version endpoint." }
             model = @{ required = $true; ready = $ModelReady; detail = "Configured model is present locally." }
             govRnd = @{ required = $true; ready = [bool]$GovReady; detail = "Governed local runtime manifest exists." }
-            auditStorage = @{ required = $true; ready = $false; detail = "Database schema is applied, but runtime audit readiness has not been probed." }
+            auditStorage = @{ required = $true; ready = $false; detail = "Schema applied: $SchemaApplied. Runtime audit readiness has not been probed." }
             webSurfaces = @{ required = $true; ready = $false; detail = "Web surfaces are installed but not launched." }
         }
     }
-    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
-    node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
-    if ($LASTEXITCODE -ne 0) { Abort "Installation receipt could not be written: $ReceiptPath" }
+    Write-InstallUtf8 $ReceiptConfig ($receiptConfigObject | ConvertTo-Json -Depth 8)
+    Invoke-InstallNative "node" @((Join-Path $ScriptDir "installation-receipt.mjs"), "write", "--config", $ReceiptConfig, "--output", $ReceiptPath) "Installation receipt"
     node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null
     # Exit 2 is the expected NOT_READY status; any other nonzero result means
     # the receipt is malformed or tampered with.
@@ -618,9 +574,8 @@ try {
 
 # ── Done ──────────────────────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "Setup complete." -ForegroundColor Green
+Write-Host "Preparation complete. Runtime status: NOT_READY." -ForegroundColor Yellow
 Write-Host ""
-Write-Host "To start Guardian Posse:"
-Write-Host "  powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1"
-Write-Host ""
-Write-Host "Or just launch the Guardian Posse app if you installed the .exe."
+Write-Host "Managed Windows start/apply remains BLOCKED pending application shutdown qualification."
+Write-Host "Follow docs\offline-edition\GUARDIAN_POSSE_OPERATIONS_MANUAL.md for target acceptance."
+exit 0

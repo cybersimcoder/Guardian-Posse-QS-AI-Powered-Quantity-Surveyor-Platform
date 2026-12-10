@@ -88,7 +88,8 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-setInterval(() => {
+import { backgroundInterval } from "../lib/applicationLifecycle.js";
+backgroundInterval(() => {
   const now = Date.now();
   for (const [key, bucket] of rateLimitMap.entries()) {
     if (now > bucket.resetAt) rateLimitMap.delete(key);

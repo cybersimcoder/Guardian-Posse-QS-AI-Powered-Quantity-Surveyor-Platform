@@ -16,7 +16,7 @@ const delivery = {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 // The read-only CLI download is static guide content, not part of the delivery package.
-const packageLinks = () => screen.queryAllByRole("link").filter(a => !/^(#|\/guardianposse-grid\/field-toolkit\/)/.test(a.getAttribute("href") ?? ""));
+const packageLinks = () => screen.queryAllByRole("link").filter(a => !/\/guardianposse-grid\/field-toolkit\//.test(a.getAttribute("href") ?? ""));
 it("offers the read-only CLI as a download", () => {
   render(<FullHubInstallFlow apiBase="/api-server" />);
   const a = screen.getByRole("link", { name: /hub-agent-check\.mjs/ });
@@ -43,13 +43,6 @@ describe("full Hub install flow", () => {
     expect(app).toContain('if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;');
     expect(app).toContain("return <ClerkGate>{content}</ClerkGate>;");
   });
-  it("links to the read-only check without treating it as a package download", () => {
-    render(<FullHubInstallFlow apiBase="" />);
-    const link = screen.getByRole("link", { name: "Go to the read-only check" });
-    expect(link.getAttribute("href")).toBe("#hub-read-only-check");
-    expect(document.getElementById("hub-read-only-check")?.textContent).toContain("Installs nothing and changes nothing");
-    expect(packageLinks()).not.toContain(link);
-  });
   it("offers real artifact-prefixed tools, full startup and honest local-only boundaries", async () => {
     const request = vi.fn().mockResolvedValue({ ok: true, json: async () => delivery });
     vi.stubGlobal("fetch", request);
@@ -57,13 +50,19 @@ describe("full Hub install flow", () => {
     const link = await screen.findByRole("link", { name: "Native installer source" });
     expect(link.getAttribute("href")).toBe("/api-server/api/kojie/full-hub/install-mac-hub.sh?sha256=" + "a".repeat(64));
     expect(request.mock.calls[0][0]).toBe("/api-server/api/kojie/full-hub");
-    expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
+    expect(screen.queryByText(hubInstallCommands.freshOnline)).toBeNull();
     const processCopy = screen.getByTestId("full-hub-live-branch-process");
     expect(processCopy.textContent).toContain("protected master");
     expect(processCopy.textContent).toContain("stop if the branch advances");
     expect(screen.getByText(/not a signed, self-contained Mac release/)).toBeTruthy();
     expect(screen.queryByText(/Add your Clerk key/)).toBeNull();
     expect(packageLinks()).toHaveLength(4);
+  });
+  it("offers the fresh-install command only for an explicitly selected fresh Mac", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => delivery }));
+    render(<FullHubInstallFlow apiBase="" mode="fresh" />);
+    await screen.findByRole("link", { name: "Native installer source" });
+    expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
   });
   it("offers retry after failure without offering stale downloads", async () => {
     const request = vi.fn().mockRejectedValueOnce(Error("fixture")).mockResolvedValue({

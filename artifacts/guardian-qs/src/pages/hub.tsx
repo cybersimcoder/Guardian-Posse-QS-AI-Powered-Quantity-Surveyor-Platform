@@ -4,7 +4,6 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { SoftwareFlowGraphic } from "@/components/branding/SoftwareFlowGraphic";
-import { StartHere } from "@/components/home/StartHere";
 import DonateButton from "@/components/DonateButton";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -20,14 +19,20 @@ import { SecureLawInfraModal } from "@/components/SecureLawInfraModal";
 import GpStackModal from "@/components/GpStackModal";
 import AiGovernanceMap from "@/components/AiGovernanceMap";
 import { EcosystemDirectory } from "@/components/home/EcosystemDirectory";
-import { PublicBrandNav } from "@/components/home/PublicBrandNav";
+import { StartHere } from "@/components/home/StartHere";
+import { HubWorkflowNav } from "@/components/home/HubWorkflowNav";
+import "@/components/home/hub-workflow.css";
+import { CompanyMilestoneStrip } from "@/components/home/CompanyMilestones";
 import { CmmcEspPanel } from "@/components/home/CmmcEspPanel";
-import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
 import { getApiBase } from "@/lib/api";
 import { START_PROJECT_HREF, rememberStartProjectIntent } from "@/lib/startProjectIntent";
 import { resolveHubUrl } from "@/lib/hubUrl";
+import { Trefoil } from "@workspace/brand-tokens/Trefoil";
+import { ProjectPath } from "@workspace/brand-tokens/ProjectPath";
+import { LandingJacob } from "@/components/home/LandingJacob";
+import { CompanyNav } from "@workspace/brand-tokens/company-nav";
+import "@/components/home/landing.css";
 import {
-  Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Key, Layers, GitMerge, Cpu, Globe,
@@ -36,8 +41,12 @@ import {
   Building2, WifiOff, Satellite, Navigation, Heart, Signal, TrendingDown,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight, ArrowLeftRight, Webhook, FileText, FlaskConical, Crosshair,
-  Star, MonitorPlay, Map, Loader2, Mail, Music2, Wifi, MessageSquare, Link2,
+  Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
+  Star, MonitorPlay, Map, Loader2, Mail, Music2, Wifi, MessageSquare, Link2, Cloud,
 } from "lucide-react";
+
+// ─── Animation presets ────────────────────────────────────────────────────────
+import "@/components/home/landing.css";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
 const reveal = {
@@ -1066,7 +1075,7 @@ function RequestDemoModal({ onClose }: { onClose: () => void }) {
           message: message || undefined,
         }),
       });
-      if (!res.ok) throw new Error("Submission failed — please email kojie@kojie.works directly.");
+      if (!res.ok) throw new Error("Submission failed — please email kojie@guardianposse.com directly.");
       setDone(true);
     } catch (ex: any) {
       setErr(ex.message ?? "Something went wrong.");
@@ -1173,7 +1182,7 @@ function RequestDemoModal({ onClose }: { onClose: () => void }) {
             </button>
             <p className="text-[11px] text-muted-foreground text-center">
               Or email directly:{" "}
-              <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
+              <a href="mailto:kojie@guardianposse.com" className="text-primary hover:underline">kojie@guardianposse.com</a>
             </p>
           </form>
         )}
@@ -1184,7 +1193,7 @@ function RequestDemoModal({ onClose }: { onClose: () => void }) {
 
 export default function Hub() {
   useEffect(() => {
-    document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
+    document.title = "Guardian Posse™ — Nuclear Waste Management";
   }, []);
   const { userEmail } = useAuth();
   const isAdmin = isAdminEmail(userEmail ?? "");
@@ -1222,47 +1231,38 @@ export default function Hub() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
+    <div className="qs-landing gp-nuclear-brand gp-hub-focused relative min-h-screen gp-forest-stage text-white">
       {/* Full-page PCM grid — fixed so it covers every section as the user scrolls */}
-      <div className="fixed inset-0 pointer-events-none z-0" aria-hidden>
+      <div className="gp-hub-grid fixed inset-0 pointer-events-none z-0" aria-hidden>
         <PcmCellGrid fillContainer />
       </div>
       <SiteMeta
         title="Guardian Posse™ — Nuclear Waste Management"
-        description="Start a Guardian Posse project, add approved data, and use connected tools for analysis, human review and traceable evidence. Project scope and permissions remain explicit."
-        canonical="https://kojie.works/"
+        description="Software for nuclear operators, DOE contractors, and engineering teams: project inputs, technical analysis, human review, and traceable evidence."
+        canonical="https://guardianposse.com/"
       />
 
 
-      {/* ════════════════════════════════════════════════════════════════════
-          GUARDIAN POSSE™ × BROWN FEDERAL SERVICES AI — Hero Banner
-          "From FDE graduation to governed nuclear deployment — in one install."
-      ════════════════════════════════════════════════════════════════════ */}
-      <PublicBrandNav />
-      <section data-testid="landing-hero" className="evidence-brand relative overflow-hidden border-b border-yellow-300/35 bg-[#101e17] cursor-default">
+      <HubWorkflowNav onBrowse={() => setShowLibrary(true)} />
+      <section data-testid="landing-hero" className="qs-landing-hero evidence-brand gp-nuclear-brand gp-forest-stage relative overflow-hidden">
         {/* Grid backdrop — fills the full card */}
-        <div className="absolute inset-0 pointer-events-none opacity-35" data-testid="landing-pcm-layer">
+        <div className="absolute inset-0 pointer-events-none opacity-10" data-testid="landing-pcm-layer">
           <PcmCellGrid maxHeight={900} />
         </div>
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-[#0f172a] via-[#0f172a]/80 to-transparent" />
-        {/* Ambient glow */}
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[320px] rounded-full bg-cyan-500/8 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
-        </div>
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-8 sm:pt-10 pb-8">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)]">
-          <div className="lg:pt-2">
-          {/* ── Main stack: GP on top / BFS AI on bottom ── */}
+        <div className="qs-landing-inner relative pt-8 pb-7 sm:pt-12 sm:pb-9">
+          <div className="qs-hero-layout">
+          {/* Project entry leads on mobile; scope support stays alongside on desktop. */}
+          <CmmcEspPanel contactHref={CALENDLY_URL} />
+          <div className="qs-hero-copy">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="mb-6"
+            className="mb-5"
           >
             <div
-              className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-8"
+              className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mb-8"
               data-testid="landing-brand-alliance"
               aria-label="Guardian Posse with Brown Federal Services"
             >
@@ -1270,28 +1270,30 @@ export default function Hub() {
                 <img
                   src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
                   alt="Guardian Posse"
+                  width={80} height={80}
                   className="h-14 w-14 sm:h-20 sm:w-20 object-contain"
                 />
                 <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-primary">
-                  <Shield className="w-4 h-4" /> Guardian Posse™
+                  <Trefoil size={20} /> Guardian Posse™
                 </p>
               </div>
               <span aria-hidden="true" className="hidden sm:block h-8 w-px bg-border" />
               <div className="flex items-center gap-3" data-testid="landing-bfs-secondary">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">With</span>
                 <img
-                  src={`${import.meta.env.BASE_URL}brown-federal-services-logo-transparent.png`}
+                  src={`${import.meta.env.BASE_URL}brown-federal-services-logo-gold.png`}
                   alt="Brown Federal Services"
+                  width={80} height={80}
                   className="h-14 w-14 sm:h-20 sm:w-20 object-contain"
                 />
               </div>
             </div>
-            <p data-testid="hero-ecosystem-positioning" className="mb-5 font-serif text-lg font-semibold text-[#f5d16c] sm:text-xl">
+            <p data-testid="hero-ecosystem-positioning" className="mb-5 gp-forest-display text-lg font-semibold text-[#f5d16c] sm:text-xl">
               Nuclear operators · DOE contractors · Engineering teams
             </p>
-            <h1 className="max-w-4xl font-serif text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-[3.4rem]">
-              Nuclear Waste Management.{" "}
-              <span className="block text-[#f5d16c]">Governed from Project to Evidence.</span>
+            <h1 className="gp-forest-display max-w-4xl text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.08] text-white">
+              Nuclear work,{" "}
+              <span className="gp-forest-gold">governed from project to evidence.</span>
             </h1>
           </motion.div>
 
@@ -1299,71 +1301,79 @@ export default function Hub() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.22 }}
-            className="mb-7 max-w-4xl font-serif text-xl leading-relaxed text-[#e1e7df] sm:text-[1.4rem]"
+            className="gp-forest-display mb-7 max-w-4xl text-xl leading-relaxed text-[#e1e7df] sm:text-[1.4rem]"
           >
-            Connect project inputs, technical analysis, human review, and traceable evidence. CMMC readiness and evidence support complement your nuclear and engineering work.
+            Connect project inputs, technical analysis, human review, and traceable evidence.
+            CMMC readiness and evidence support complement your nuclear and engineering work.
           </motion.p>
-
-          <div className="mb-8 max-w-4xl font-serif text-xl leading-relaxed sm:text-[1.4rem]" data-testid="hero-deployment-note">
-            <p className="mb-2 font-semibold text-[#ffca91]">On-Premises. Air-Gapped Options Available.</p>
+          <div className="gp-forest-display mb-8 max-w-4xl text-xl leading-relaxed sm:text-[1.4rem]" data-testid="hero-deployment-note">
+            <p className="mb-2 font-semibold text-[color:var(--qs-landing-orange)]" data-testid="hero-deployment-options">On-Premises. Air-Gapped Options Available.</p>
             <p className="text-[#e1e7df]">Offline capabilities depend on the installed package. Cloud-connected tools require connectivity.</p>
           </div>
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.38 }}
-            className="flex flex-wrap items-center gap-3"
+            className="gp-hub-hero-actions grid gap-3 sm:flex sm:flex-wrap sm:items-stretch"
           >
             <a
               href={START_PROJECT_HREF}
               onClick={rememberStartProjectIntent}
               data-testid="hero-start-project"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="gp-hub-button gp-hub-button-primary"
             >
               Start a project <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href="/dashboard"
               data-testid="hero-open-project"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="gp-hub-button gp-hub-button-quiet"
             >
               Open an existing project
             </a>
-            <a
-              href={CALENDLY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="hero-contact-us"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-foreground/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="hero-white-label" className="gp-hub-button gp-hub-button-white">
+              <Cloud className="h-4 w-4" aria-hidden="true" /> Governance WhiteLabel <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
+          </motion.div>
+          </div>
+          </div>
+
+          <nav aria-label="Landing resources" data-testid="hero-support-links" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-border/80 pt-3">
             <a
               href="/office-governance-demo"
               data-testid="hero-governance-telemetry"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline"
             >
               Governance Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
               href="/rtos-telemetry"
               data-testid="hero-rtos-telemetry"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-primary/60 text-primary font-semibold text-sm hover:bg-primary/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline"
             >
               RTOS Telemetry <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
-          </motion.div>
-          </div>
-          <CmmcEspPanel contactHref={CALENDLY_URL} />
-          </div>
-
+            <a
+              href={CALENDLY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="hero-contact-us"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline sm:ml-auto"
+            >
+              Contact us <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </nav>
         </div>
       </section>
 
+      <StartHere onBrowse={() => setShowLibrary(true)} />
+
+      <CompanyMilestoneStrip />
+
       <section className="relative z-[1] overflow-hidden border-b border-teal-300/20 bg-[radial-gradient(ellipse_at_20%_60%,rgba(45,212,191,0.14),transparent_60%),#08151f]" aria-labelledby="meet-jacob-title" data-testid="home-meet-jacob">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-[minmax(0,220px)_1fr] md:gap-12">
+        <div className="qs-landing-inner grid items-center gap-8 py-12 md:grid-cols-[minmax(0,220px)_1fr] md:gap-12">
           <div className="mx-auto md:mx-0">
-            <JacobCharacter pose="wave" size={200} data-testid="img-home-jacob" />
+            <LandingJacob size={200} data-testid="img-home-jacob" />
           </div>
           <div>
             <p className="mb-2 text-xs font-mono uppercase tracking-widest text-teal-300">Desktop companion · Local-first</p>
@@ -1382,12 +1392,20 @@ export default function Hub() {
         </div>
       </section>
 
-      <StartHere onBrowse={() => setShowLibrary(true)} />
+      <section className="gp-forest-panel gp-nuclear-brand relative z-[1] border-b border-[color:var(--gp-nuclear-rule)]" data-testid="home-project-path">
+        <details className="qs-landing-inner py-6">
+          <summary>Project handoffs and deployment options</summary>
+          <ProjectPath hrefs={{ intake: START_PROJECT_HREF }} resolve={resolveHubUrl} onIntake={rememberStartProjectIntent} />
+          <p className="mt-4 text-base text-slate-300" data-testid="text-availability">
+            Availability: the Guardian Posse cloud workspace, or a Hub installed on your own hardware at home or on site. Local Hubs work offline for the tools installed on them; cloud-only tools need a connection.
+          </p>
+        </details>
+      </section>
 
       <section className="relative z-[1] border-b border-cyan-400/25 bg-[#0b192b]" aria-labelledby="nuclear-air-title" data-testid="home-nuclear-air-monitoring">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 py-9 flex flex-col md:flex-row md:items-center gap-6">
+        <div className="qs-landing-inner py-9 flex flex-col md:flex-row md:items-center gap-6">
           <div className="flex-1">
-            <p className="text-xs font-mono uppercase tracking-widest text-cyan-300 mb-2">Nuclear customer workflows · Sandbox</p>
+            <p className="mb-2 text-xs font-mono uppercase tracking-widest text-[color:var(--qs-landing-orange)]">Nuclear workflows · Sandbox</p>
             <h2 id="nuclear-air-title" className="text-2xl font-bold">From weekly iCAM downloads to location-based air-monitoring charts.</h2>
             <p className="mt-3 text-sm text-foreground/75 max-w-3xl">Explore 13 monitors, daily averages, location history and traceable draft reports.
               Try synthetic readings or a normalized CSV in your browser. Raw instrument mapping and site-approved reporting rules are pending; no compliance or release decision is made.</p>
@@ -1403,20 +1421,19 @@ export default function Hub() {
       <SoftwareFlowGraphic />
 
       <section className="relative z-[1] border-b border-border/40" data-testid="home-pillars">
-        <div className="mx-auto max-w-5xl px-5 sm:px-8 py-12 grid md:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
+        <div className="qs-landing-inner py-12 grid md:grid-cols-2 gap-6">
+          <div className="flex flex-col rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-5 sm:p-7">
             <h2 className="text-2xl font-display font-bold mb-2">AI Governance</h2>
             <p className="text-sm text-foreground/75 leading-relaxed mb-5">Policy checks, explicit human approval and retained receipts for AI-assisted actions. The evidence workspace is where you collect them and review where each one came from. The AI Governer button explains the sign-in step before anything opens.</p>
-            <div className="flex flex-wrap gap-3">
+            <div className="mt-auto flex flex-wrap gap-3">
               <a href={resolveHubUrl("/ai-governance-evidence/")} data-testid="link-ai-governance-evidence" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90">AI Governance Evidence <ArrowRight className="w-4 h-4" /></a>
               <button type="button" onClick={() => setGovModalOpen(true)} data-testid="button-open-ai-governer" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/10">Launch AI Governer</button>
-              <a href={resolveHubUrl("/log-agg?view=native")} data-testid="link-hub-logs" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-semibold hover:bg-primary/10">Hub Logs</a>
             </div>
           </div>
-          <div className="rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-7">
-            <h2 className="text-2xl font-display font-bold mb-2">AI Compliance and Cybersecurity</h2>
-            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Upload security documents for an AI-assisted review you then check yourself, or see the full portfolio with licensing and readiness stated per product. Governance Telemetry shows nuclear record-access decisions, execution logs and signed receipt chains.</p>
-            <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col rounded-xl border border-cyan-400/30 bg-[#111c33] shadow-lg shadow-black/30 p-5 sm:p-7">
+            <h2 className="text-2xl font-display font-bold mb-2">CMMC &amp; Cybersecurity</h2>
+            <p className="text-sm text-foreground/75 leading-relaxed mb-5">Support nuclear and DOE supply-chain work with CMMC readiness and evidence collection. Review AI-assisted document findings with a qualified person; software results are not certification or an assessment outcome. Licensing and readiness are stated per product.</p>
+            <div className="mt-auto flex flex-wrap gap-3">
               <a href="/cyber-doc-upload" data-testid="link-cyber-doc-upload" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-sm font-semibold hover:bg-emerald-500/20">Cybersecurity Document Audit</a>
               <a href="/products" data-testid="link-product-catalogue" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border/50 text-muted-foreground text-sm font-semibold hover:text-foreground">Product catalogue</a>
               <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/office-governance-demo`} data-testid="link-office-governance-demo" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/10">Governance Telemetry</a>
@@ -1424,8 +1441,8 @@ export default function Hub() {
             </div>
           </div>
         </div>
-        <div data-testid="home-action-row" className="mx-auto max-w-5xl px-5 sm:px-8 pb-8"><div className="flex flex-wrap gap-3 justify-center rounded-xl border border-border bg-[#0f172a] p-4">
-          <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-customer-workspaces" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Customer workspaces</a>
+        <div data-testid="home-action-row" className="qs-landing-inner pb-8"><div className="gp-forest-panel flex flex-wrap gap-3 rounded-xl border border-border p-4">
+          <a href={resolveHubUrl("/log-agg?view=native")} data-testid="link-hub-logs" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Hub Logs</a>
           <button type="button" onClick={() => setDemoOpen(true)} data-testid="button-request-demo" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">Request a demo</button>
           <button type="button" onClick={() => setStackOpen(true)} data-testid="button-view-platform-map" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">View Platform Map</button>
           <button type="button" onClick={() => setShowLibrary(v => !v)} aria-expanded={showLibrary} data-testid="button-toggle-library" className="text-xs font-mono px-3 py-2 rounded border border-border bg-[#162036] text-slate-100 hover:text-primary hover:border-primary/60">
@@ -1451,6 +1468,11 @@ export default function Hub() {
           ]}
         />
       )}
+
+      <footer className="gp-hub-company-resources" aria-label="Company and reference resources">
+        <p>Company, product information and reference resources</p>
+        <CompanyNav base={import.meta.env.BASE_URL} hubLoginHref={`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`} />
+      </footer>
 
       {/* ── AI Governer modal ── */}
       <ErrorBoundary label="AI Governer modal">

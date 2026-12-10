@@ -1,7 +1,8 @@
 import type { PublicationSql } from "./publicationSql.js";
 import type { LandingTelemetryEvent } from "@workspace/api-zod";
 import { setPublicEventSink } from "./landingTelemetry.js";
-import { attachPublicResponses } from "./cybersecurityResponses.js";
+import { CYBER_RESPONSE_DDL, attachPublicResponses } from "./cybersecurityResponses.js";
+import { applicationLifecycle, backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 
 // A publication-only table: never a query into tenant ledgers. Sandbox and
 // production stay separate even when their databases happen to be shared.
@@ -20,10 +21,7 @@ export class PublicTelemetryStore {
   private cachedUntil = 0;
   private reading: Promise<LandingTelemetryEvent[]> | null = null;
   constructor(private readonly pool: PublicationSql, private readonly environment: string) {}
-  // Schema changes belong to the reviewed schema workflow, not app startup.
-  async initialize() {
-    await this.pool.query({ text: "SELECT 1 FROM public_landing_observations LIMIT 0", query_timeout: 1000 });
-  }
+  async initialize() { await this.pool.query(PUBLIC_TELEMETRY_DDL); await this.pool.query(CYBER_RESPONSE_DDL); }
   async write(event: LandingTelemetryEvent) {
     await this.pool.query({ text: `INSERT INTO public_landing_observations(environment,id,occurred_at,event)
       VALUES($1,$2,$3,$4::jsonb) ON CONFLICT DO NOTHING`,
@@ -66,39 +64,45 @@ export async function initializePublicTelemetryStore(pool: PublicationSql) {
   await next.initialize();
   store = next;
   const queue: LandingTelemetryEvent[] = [];
-  let flushing = false;
+  let flight: Promise<void> | undefined;
   let writeFailed = false;
-  async function flush() {
-    if (flushing) return;
-    flushing = true;
-    try {
-      while (queue.length) {
-        await next.write(queue[0]);
-        queue.shift();
-      }
-      writeFailed = false;
-    } catch { writeFailed = true; }
-    finally { flushing = false; }
+  function flush(): Promise<void> {
+    if (flight) return flight;
+    flight = (async () => {
+      try {
+        while (queue.length) {
+          await next.write(queue[0]);
+          queue.shift();
+        }
+        writeFailed = false;
+      } catch { writeFailed = true; }
+    })().finally(() => { flight = undefined; });
+    return flight;
   }
   setPublicEventSink(event => {
+    if (applicationLifecycle.draining) return;
     // Keep the current in-flight head stable; shed the oldest pending metadata
     // under prolonged outage, consistent with this bounded recent-window view.
     if (queue.length >= 256) queue.splice(1, 1);
     queue.push(event);
-    void flush();
+    backgroundNow(flush);
   });
   if (maintenance) clearInterval(maintenance);
-  maintenance = setInterval(() => {
-    void flush();
-    void next.prune().catch(() => { writeFailed = true; });
+  maintenance = backgroundInterval(async () => {
+    await Promise.all([flush(), next.prune().catch(() => { writeFailed = true; })]);
   }, 5000);
   maintenance.unref();
+  applicationLifecycle.drain(async () => {
+    await flight;
+    await flush();
+    if (queue.length || writeFailed) throw Error("PUBLIC_TELEMETRY_FLUSH_INCOMPLETE");
+  });
   publicationHealthy = () => !writeFailed && queue.length === 0;
 }
 let publicationHealthy = () => true;
 
 export async function loadPublicTelemetryWindow(): Promise<LandingTelemetryEvent[] | undefined> {
-  if (!store) throw new Error("Public telemetry persistence is not initialized");
+  if (!store) return undefined;
   if (!publicationHealthy()) throw new Error("Publication persistence pending or unavailable");
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {

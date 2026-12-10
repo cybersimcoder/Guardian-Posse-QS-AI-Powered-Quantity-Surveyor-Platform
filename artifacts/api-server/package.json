@@ -14,7 +14,6 @@
     "gen:verifier-intake": "tsx ./scripts/gen-verifier-intake.ts",
     "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "gen:verifier-signature": "tsx ./scripts/gen-verifier-signature.ts",
-    "gen:telemetry-fixture": "tsx ./scripts/gen-telemetry-fixture.ts",
     "seed:nuclear-suite": "tsx ./scripts/seed-nuclear-suite.ts",
     "seed:gp-rtos": "tsx ./scripts/seed-gp-rtos.ts",
     "verify:meza-offline": "node ./scripts/verify-meza-offline.mjs ./fixtures/gp-meza-26-30-lossless-fixed-v1.json",
@@ -28,10 +27,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:ci": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test ./scripts/test-ephemeral-db-runner.mjs && bash ./scripts/test-with-ephemeral-db.sh"
+    "test:ci": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test --test-concurrency=1 ./scripts/test-ephemeral-db-runner.mjs ./scripts/test-release-diagnostics.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && bash ./scripts/test-with-ephemeral-db.sh",
+    "test:ci:1": "bash ../../scripts/qualification/scoped-catalog-preflight.sh && node --test --test-concurrency=1 ./scripts/test-ephemeral-db-runner.mjs ./scripts/test-release-diagnostics.mjs ../../scripts/offline/test-catalog-postgres-fixture-state.mjs && bash ./scripts/test-with-ephemeral-db.sh --shard=1/4",
+    "test:ci:2": "bash ./scripts/test-with-ephemeral-db.sh --shard=2/4",
+    "test:ci:3": "bash ./scripts/test-with-ephemeral-db.sh --shard=3/4",
+    "test:ci:4": "bash ./scripts/test-with-ephemeral-db.sh --shard=4/4"
   },
   "dependencies": {
     "@aws-sdk/client-kms": "^3.1080.0",
+    "@azure/identity": "^4.14.1",
+    "@azure/keyvault-keys": "^4.10.2",
     "@clerk/express": "^2.1.77",
     "@clerk/shared": "^4.37.1",
     "@e965/xlsx": "^0.20.3",
@@ -51,6 +56,7 @@
     "@workspace/cyber-overwatch": "workspace:*",
     "@workspace/db": "workspace:*",
     "@workspace/governance-documents": "workspace:*",
+    "@workspace/integrations-openai-ai-server": "workspace:*",
     "@workspace/nucleus-pcm": "workspace:*",
     "@workspace/verifier-signing": "workspace:*",
     "@workspace/verigate-contract": "workspace:*",
@@ -79,6 +85,8 @@
     "pdf-parse": "^1.1.1",
     "pdfkit": "^0.18.0",
     "pg": "^8.13.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "resend": "^6.9.4",
     "sharp": "^0.35.5",
     "twilio": "5.3.2",
@@ -98,6 +106,7 @@
     "@types/node": "catalog:",
     "@types/ws": "^8.18.1",
     "esbuild": "^0.28.1",
+    "playwright": "^1.61.1",
     "tsx": "catalog:",
     "vitest": "4.1.12"
   }

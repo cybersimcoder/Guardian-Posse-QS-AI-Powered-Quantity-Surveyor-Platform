@@ -1,0 +1,51 @@
+paths:
+  workspace:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    get:
+      operationId: getJacobCmmcWorkspace
+      tags: [projects]
+      summary: Read private non-CUI boundary proposals and collection history
+      responses:
+        "200":
+          description: Account-and-project-owned state; never CUI admission
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "403": { description: Project access denied }
+    post:
+      operationId: commandJacobCmmcWorkspace
+      tags: [projects]
+      summary: Execute a bounded non-CUI workspace command
+      description: Strict command validation. Configure, propose topology, collect fixed projections, review or export. No arbitrary content, files, URLs, scan commands or CUI are accepted. Optimistic revision and idempotency keys prevent duplicate effects.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JacobCmmcCommand'
+      responses:
+        "200":
+          description: Committed state or explicitly approved non-CUI projection
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "400": { description: Invalid command or unsupported content }
+        "403": { description: "Wrong project, identity, destination or classification" }
+        "409": { description: Stale revision or approval }
+        "503": { description: Storage unavailable; commit not confirmed }
+components:
+  schemas:
+    JacobCmmcCommand:
+      type: object
+      required: [operation, revision, requestId, classification, destination]
+      properties:
+        operation: { type: string, enum: [configure, asset, flow, remove-asset, remove-flow, collect, review, export] }
+        revision: { type: integer, minimum: 0 }
+        requestId: { type: string, format: uuid }
+        classification: { type: string, enum: [synthetic, approved-non-cui] }
+        destination: { type: string, enum: [project-store, approved-download] }
+      additionalProperties: true

@@ -3,7 +3,45 @@ name: Nuclear air-monitoring workflow
 description: User's 13-iCAM weekly reporting process and nuclear customer positioning.
 ---
 
-The user operates 13 remote air monitors collecting continuously, 24 hours a day. The stated workflow downloads data weekly from one iCAM, parses location-based daily averages, and produces a chart. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
+The user operates 13 remote air monitors collecting continuously, 24 hours a day. The reporting workflow downloads each iCAM separately, parses location-based daily averages, and produces charts. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
+
+The Air Monitoring Sandbox must be a main menu item: the user calls it
+"critical for everyday current use," not just a promotional landing link.
+
+**Why:** The user explicitly prioritized direct everyday access.
+
+**How to apply:** Preserve direct primary navigation while retaining the
+sandbox label, Nuclear context and separate project-owned production workflow.
+
+The supplied iCAM Analysis Instruction Worksheet governs the sandbox workflow order: seven-day daily row-boundary worksheet; per-monitor daily alpha/beta means; quarterly and individual/multiyear/project-duration charts; dated chart-update copies; a separate weekly report one day behind the other charts; and two email attachment sets.
+
+**Why:** The user supplied the work instruction specifically to organize the sandbox's workflow and logic.
+
+**How to apply:** Preserve the procedure's ordering and its instruction not to overwrite historical chart files. Its calculation workbook uses arithmetic AVERAGE over inclusive source-row ranges, alpha column E and beta column J. These are workbook references, not proof that the vendor raw export uses those same columns or that CT versus LT alpha has been approved. Keep raw channel mapping explicit, and prepare attachment sets without treating the procedure as permission to send email.
+
+Coverage claims must distinguish actual spreadsheet-to-download checks from
+facility-chart equivalence. Check supplied instrument XLSX bytes and independently
+read back the generated results; synthetic fixtures alone are insufficient.
+
+**Why:** The user reiterated that continuing the iCAM process must reference the
+work instruction and check spreadsheet inputs end to end. A chart example does
+not supply the missing intermediate calculation workbook or authorize its
+replacement as the approved facility reporting basis.
+
+**How to apply:** Retain row/channel lineage, verify the browser worker and actual
+downloads, and report any unverified Excel desktop behavior, historical chart
+formatting, saved-project session or installed-device path separately.
+
+Matching the supplied Chart Update layout does not approve its X-333/NF
+identities, Horizon attribution or 0.8 limit. The reference contains chart
+pictures, not editable charts or recoverable numeric history.
+
+**Why:** The user approved matching the Excel layout, not adopting the historical
+example's site reporting basis or identifying current sources from picture legends.
+
+**How to apply:** Recreate fresh chart pictures from reviewed results, retain
+current source assignments and explicitly mark missing history. Never reuse an
+old chart picture as a current measurement plot.
 
 Radiological-engineering demonstrations should show calculated engineering
 outputs together with the actual retained logs and receipts, not just a polished
@@ -62,3 +100,37 @@ the reporting evidence rather than treating all old uploads as disposable.
 Use the single operator manual for the approved before/after checks and keep
 actual Mac service restart/reboot witnessing separate from cloud/Linux
 fresh-process readback or checksum matching.
+
+Each of the 13 monitors is downloaded separately and supplies an individual
+spreadsheet. Projects may contain any subset, not necessarily all 13. The user clarified on 2026-11-16
+that “1–6 was per building not per spreadsheet”; prior grouped-workbook
+interpretations were incorrect. Individual exports can be 20 MB or larger.
+
+**Why:** The user explicitly corrected the grouped-workbook assumption and
+described the operator's actual individual-download workflow.
+
+**How to apply:** Keep monitor alias, source serial, building, location and dates
+distinct on each saved original. The user requires agile grouping: some projects
+have 3 or 4 monitors; a six-building scope and a seven-building scope can be
+separate projects. Do not confuse building counts with monitor counts, impose
+a 13-monitor completion requirement, or infer building membership from numbers.
+Preserve individual downloads and project ownership without replacing other
+monitors or moving records implicitly. Do not infer a combined reporting basis
+from storing several files.
+
+Project iCAM intake must use the operator-provided XLSX after project creation,
+not require CSV conversion or load fallback data. The operator reported a
+6.85 MB production workbook being blocked by a 5 MB limit.
+
+**Why:** The user explicitly required spreadsheet-first project intake and asked
+whether saved project work survives leaving the page.
+
+**How to apply:** Preserve empty, original-workbook-only project intake and
+distinguish a successful durable save from an unsaved browser preview. Verify
+the complete intake/save size path rather than raising only a displayed limit.
+
+ESH&Q describes the purpose and scope of the Kojie tools, not a replacement product brand.
+
+**Why:** The user described all Kojie tools as supporting ESH&Q while retaining Guardian Posse branding.
+
+**How to apply:** Explain environmental, safety, health and quality use cases without renaming Guardian Posse products or implying that tool output independently authorizes a site decision.

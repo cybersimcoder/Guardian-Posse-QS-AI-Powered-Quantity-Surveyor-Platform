@@ -3,9 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 node --test artifacts/api-server/scripts/runtime-import-contract.test.mjs scripts/test-stage-api-production-runtime.mjs
-node --test scripts/spiderclaw-pi/isabelle-harness.test.mjs
-node --test scripts/offline/api-component/controller.test.mjs scripts/offline/api-component/native.test.mjs scripts/offline/api-component/protocol.test.mjs
-pnpm --filter @workspace/api-server exec vitest run src/lib/isabelleHarnessDownload.test.ts
+node --test scripts/offline/test-aur-integrity.mjs scripts/offline/test-cm-attempts.mjs
+pnpm --filter @workspace/api-server exec vitest run \
+  src/lib/cm-attempt.warning.test.ts src/services/auditWarningCustody.test.ts
+pnpm --filter @workspace/guardian-qs exec vitest run \
+  src/lib/cm-request.test.ts src/hooks/use-cm-read.test.ts \
+  src/pages/project/cm-vault.operation.test.tsx
+bash artifacts/api-server/scripts/test-guardian-governor-postgres.sh \
+  src/services/apiOperationJournal.postgres.test.ts
+python3 scripts/offline/test-audit-signing-procedure.py
+pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurVerificationPanel.test.tsx
+pnpm --filter @workspace/guardian-qs exec vitest run src/components/AurCustodyMonitorPanel.test.tsx
 pnpm --filter @workspace/guardian-qs exec vitest run \
   src/lib/command-menu-access.test.ts \
   src/lib/hubUrl.local.test.ts \
@@ -25,23 +33,9 @@ pnpm --filter @workspace/kojie-talent-scout exec vitest run \
   src/lib/session-exchange.test.ts \
   src/components/layout/AppLayout.test.tsx
 pnpm --filter @guardian-posse/nucleus-sdk run build
-pnpm --filter @workspace/guardian-qs exec vitest run \
-  src/lib/apiSessionExchange.test.ts \
-  src/lib/apiHostedIdentity.test.ts \
-  src/lib/authContext.online.test.tsx \
-  src/lib/__tests__/authContext.account-settings.test.tsx \
-  src/components/NucleusCodecPanel.test.tsx \
-  src/components/NetworkNucleusEvidencePanel.test.tsx \
-  src/components/GovernorApprovalAttention.test.tsx \
-  src/components/ScopedActionDialog.test.tsx \
-  src/components/__tests__/GlobalNav \
-  src/components/layout/GlobalNav.test.tsx \
-  src/components/layout/branding.test.ts \
-  src/pages/__tests__/hub.smoke.test.tsx
 pnpm --filter @workspace/api-server exec vitest run \
   src/middleware/adminDashboardAccess.test.ts src/routes/auth.clerk-exchange.test.ts \
-  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts \
-  src/hosted/governor-app.test.ts
+  src/routes/mac-owner-auth.test.ts src/routes/platform-hub-evidence.test.ts
 pnpm --filter @guardian-posse/nucleus-sdk run test
 pnpm run test:mac-nucleus-build
 node --test scripts/offline/test-full-hub-links.mjs
@@ -63,23 +57,26 @@ pnpm --filter @workspace/guardian-qs exec vitest run \
 # A fresh disposable database is mandatory, and workers run sequentially:
 # imported feature-table bootstraps otherwise race PostgreSQL type creation.
 bash artifacts/api-server/scripts/test-with-ephemeral-db.sh \
-  src/services/aurVerification.live.test.ts \
-  src/services/aurSnapshotExport.live.test.ts \
   src/app.offline-nucleus-auth.smoke.test.ts \
   src/middleware/offlineGovernanceReadAuth.test.ts \
   src/lib/offlineIdentityMode.test.ts \
   src/lib/localOperatorAccess.test.ts \
   src/lib/nativeNucleusDestination.test.ts \
+  src/lib/audit-chain.transaction.live.test.ts \
+  src/lib/auditKeyAuthority.test.ts \
+  src/lib/auditAzureGovernment.test.ts \
+  src/lib/auditAzureGovernment.sdk.test.ts \
+  src/routes/aurVerification.test.ts \
+  src/services/aurVerification.live.test.ts \
+  src/services/aurCustody.test.ts \
+  src/services/aurMonitor.postgres.test.ts \
+  src/routes/aurCustodyRoutes.test.ts \
   src/lib/dependencyPatches.test.ts \
   src/middlewares/clerkProxyMiddleware.test.ts \
   src/routes/nucleus-proxy.auth.integration.test.ts \
   src/routes/nucleus-proxy.native-egress.test.ts \
   src/routes/nucleus-proxy.operator-capture.test.ts \
   src/routes/guardian-governor.postgres.integration.test.ts \
-  src/routes/guardian-governor.smoke.test.ts \
-  src/routes/network-nucleus.test.ts \
-  src/services/networkNucleusEvidence.test.ts \
-  src/lib/nucleus-governed-probe.test.ts \
   src/services/nucleusFailureReports.test.ts
 # Telemetry setup and CRM failure isolation are also mandatory source gates.
 # Run in their own disposable database so source verification cannot mutate

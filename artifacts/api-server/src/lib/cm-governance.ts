@@ -9,6 +9,7 @@ import {
 } from "./governance-action.js";
 import { canonical, domainHash, emitGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
 import { observeCmAttempt } from "./cm-attempt.js";
+import { hasCmProjectAccess } from "./cm-access.js";
 
 export class CmOperationError extends Error {
   constructor(readonly status: number, readonly body: Record<string, unknown>) {
@@ -30,7 +31,7 @@ export async function runCmMutation<T>(
   }
   const operationId = (supplied ?? randomUUID()).toLowerCase();
   res.setHeader("X-CM-Operation-Id", operationId);
-  const actor = (req as Request & { verifiedEmail: string }).verifiedEmail;
+  const actor = (req as Request & { verifiedEmail: string }).verifiedEmail.trim().toLowerCase();
   const actorHash = domainHash("cm/governance/actor/v1", actor);
   const actionId = `cm_${domainHash("cm/governance/operation/v2", canonical({ projectId, actorHash, operationId })).slice(0, 48)}`;
   const inputHash = domainHash("cm/governance/input/v2", canonical({
@@ -58,7 +59,7 @@ export async function runCmMutation<T>(
       const [project] = await tx.select({ ownerEmail: projectsTable.ownerEmail })
         .from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1).for("update");
       if (!project) throw new CmOperationError(404, { error: "project_not_found" });
-      if ((req as Request & { verifiedIsAdmin?: boolean }).verifiedIsAdmin !== true && project.ownerEmail !== actor) {
+      if (!(await hasCmProjectAccess(req, project.ownerEmail, tx))) {
         throw new CmOperationError(403, { error: "project_access_denied" });
       }
       const prior = await tx.select({ id: auditLogsTable.id, metadata: auditLogsTable.metadata }).from(auditLogsTable)

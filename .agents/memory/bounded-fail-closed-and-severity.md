@@ -37,3 +37,38 @@ testing. Counts without a defined population can misstate both risk and readines
 each count; keep dependency-advisory, catalogue and installed-system results
 separate. A generated receipt, approved patch or recorded dispatch cannot replace
 an actual terminal result and accepted post-action evidence.
+
+A confirmed business commit and a failed secondary audit-capture attempt are
+different outcomes. Make the capture gap visible without telling the operator
+the business action failed or asking them to repeat it.
+
+**Why:** Capture can fail after a committed action. Reporting the whole request
+as failed, or preserving a retry requirement solely to repair logging, can cause
+duplicate business effects and misrepresent the retained primary evidence.
+
+**How to apply:** Keep business reconciliation and local key-cleanup warnings
+separate from capture acknowledgement. Missing or inconsistent capture stays
+unknown; never rewrite historical receipts or retry business effects to fill it.
+
+Relevant unresolved errors and gaps from recently cancelled tasks remain in
+scope when encountered in approved work.
+
+**Why:** The operator clarified that they cancelled after believing the work
+had reached completion, not to prohibit fixing remaining related defects.
+
+**How to apply:** Resolve related source and validation gaps rather than using
+task cancellation as a scope exclusion. Do not automatically restart every
+cancelled deliverable or infer authorization for live testing, publication or
+native changes. Distinguish a completed build from completed validation and
+qualified delivery in progress reports.
+
+Authenticated owners retain cancellation and visibility after executor or
+administrator authority is revoked; starting new work still requires current
+authority.
+
+**Why:** A global mutation-level administrator gate can accidentally deny stop
+alongside start, leaving an owner unable to cancel already-authorized work.
+
+**How to apply:** Check ownership on stop independently from start privileges.
+Cancellation only withholds subsequent effects/results; it never grants fresh
+execution authority or allows one owner to stop another owner's job.

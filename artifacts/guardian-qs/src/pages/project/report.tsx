@@ -361,7 +361,7 @@ export default function ProjectReport() {
 
         <div className="report-footer">
           <span>Kojie.works powered by Guardian Posse · Guardian Posse Federal · Guardian Posse, LLC</span>
-          <span>Prepared by: Robert A. Collins, PE-in-Training · Russellville, AR 72801 · kojie@kojie.works</span>
+          <span>Prepared by: Robert A. Collins, PE-in-Training · Russellville, AR 72801 · kojie@guardianposse.com</span>
         </div>
       </div>
     </>

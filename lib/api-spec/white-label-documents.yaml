@@ -1,0 +1,158 @@
+openapi: 3.1.0
+info: {title: Api, version: 1.0.0}
+paths:
+  state:
+    get:
+      operationId: getWhiteLabelDocuments
+      responses:
+        '200':
+          description: Current authenticated organization and accessible documents.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentWorkspace'}
+  command:
+    post:
+      operationId: changeWhiteLabelDocuments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DocumentWorkspaceChange'}
+      responses:
+        '200':
+          description: Change committed. Refresh the workspace.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentChangeResult'}
+  uploads:
+    post:
+      operationId: requestWhiteLabelDocumentUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DocumentUploadInput'}
+      responses:
+        '201':
+          description: Single-object, create-only upload capability; not a download grant.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentUploadTicket'}
+  complete:
+    post:
+      operationId: completeWhiteLabelDocumentUpload
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Verification and required malware check finished.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DocumentChangeResult'}
+  download:
+    get:
+      operationId: downloadWhiteLabelDocument
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Authenticated, reauthorized attachment; never a signed public URL.
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+components:
+  schemas:
+    DocumentWorkspace:
+      type: object
+      required: [name, accent, me, documents, members, activity, maxBytes, allowedExtensions, nonCuiOnly]
+      properties:
+        name: {type: string}
+        accent: {type: string}
+        nonCuiOnly: {type: boolean}
+        maxBytes: {type: integer}
+        allowedExtensions: {type: array, items: {type: string}}
+        me: {$ref: '#/components/schemas/DocumentMember'}
+        documents: {type: array, items: {$ref: '#/components/schemas/WorkspaceDocument'}}
+        members: {type: array, items: {$ref: '#/components/schemas/DocumentMember'}}
+        activity: {type: array, items: {$ref: '#/components/schemas/DocumentActivity'}}
+        notificationsConfigured: {type: boolean}
+        notifications: {type: array, items: {$ref: '#/components/schemas/DocumentNotification'}}
+    DocumentNotification:
+      type: object
+      required: [id, memberId, status, attempts, createdAt, deliveryEvidence]
+      properties:
+        id: {type: string}
+        memberId: {type: string}
+        documentId: {type: string}
+        status: {type: string, enum: [queued, provider_accepted, failed]}
+        attempts: {type: integer}
+        createdAt: {type: string}
+        failure: {type: string}
+        deliveryEvidence: {type: string, enum: [not_collected]}
+    DocumentMember:
+      type: object
+      required: [id, email, role, status]
+      properties:
+        id: {type: string}
+        email: {type: string}
+        role: {type: string, enum: [owner, contributor, reader]}
+        status: {type: string, enum: [invited, active, revoked]}
+    WorkspaceDocument:
+      type: object
+      required: [id, name, size, sha256, status, createdAt, uploadedBy, canManage, grants]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        size: {type: integer}
+        sha256: {type: string}
+        status: {type: string, enum: [pending_upload, available, quarantined, deletion_pending, deleted]}
+        createdAt: {type: string}
+        uploadedBy: {type: string}
+        canManage: {type: boolean}
+        grants: {type: array, items: {type: string}}
+        grantExpirations: {type: object, additionalProperties: {type: string}}
+        returnFor: {type: string}
+    DocumentActivity:
+      type: object
+      required: [id, at, actor, action, target]
+      properties:
+        id: {type: string}
+        at: {type: string}
+        actor: {type: string}
+        action: {type: string}
+        target: {type: string}
+    DocumentWorkspaceChange:
+      type: object
+      required: [action, nonCuiAcknowledged]
+      properties:
+        action: {type: string, enum: [rename, delete, grant, revokeGrant, invite, revokeMember, branding, notify, retryNotification]}
+        notificationId: {type: string}
+        id: {type: string}
+        memberId: {type: string}
+        name: {type: string, maxLength: 160}
+        email: {type: string, maxLength: 254}
+        role: {type: string, enum: [reader, contributor]}
+        accent: {type: string}
+        nonCuiAcknowledged: {type: boolean}
+    DocumentUploadInput:
+      type: object
+      required: [name, size, sha256, nonCuiAcknowledged]
+      properties:
+        name: {type: string, maxLength: 160}
+        size: {type: integer, minimum: 1, maximum: 10485760}
+        sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        nonCuiAcknowledged: {type: boolean}
+        returnFor: {type: string}
+    DocumentUploadTicket:
+      type: object
+      required: [id, uploadUrl, expiresAt, headers]
+      properties:
+        id: {type: string}
+        uploadUrl: {type: string}
+        expiresAt: {type: string}
+        headers: {type: object, additionalProperties: {type: string}}
+    DocumentChangeResult:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [committed, available, quarantined, deletion_pending, deleted]}

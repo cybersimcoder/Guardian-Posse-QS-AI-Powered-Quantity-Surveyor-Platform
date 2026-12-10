@@ -1,0 +1,26 @@
+[Unit]
+Description=Guardian Posse closed white-label staging pilot
+Requires=gp-wl-staging-postgres.service
+After=gp-wl-staging-postgres.service
+
+[Service]
+User=gp-wl-staging
+Group=gp-wl-staging
+Environment=NODE_ENV=production
+Environment=PORT=18444
+Environment=WL_PILOT_CLOSED_INSTALL=1
+Environment=WL_PILOT_AUTHORITY_FILE=/etc/gp-wl-staging/authority.json
+Environment=WL_PILOT_PUBLIC_DIR=/opt/gp-wl-staging/pilot/public
+Environment=WL_PILOT_DATABASE_URL=postgresql://gp-wl-staging@localhost/wl_staging?host=/run/gp-wl-staging-pg
+ExecStart=/opt/gp-wl-staging/pilot/bin/node /opt/gp-wl-staging/pilot/bin/server.cjs
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

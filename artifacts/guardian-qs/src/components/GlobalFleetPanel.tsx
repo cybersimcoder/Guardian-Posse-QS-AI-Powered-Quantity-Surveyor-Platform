@@ -59,8 +59,17 @@ const ageText = (v: string | null, now: number) => {
 export function GlobalFleetPanel() {
   const auth = useAuth();
   const { isLoaded, isSignedIn, apiSessionStatus, getApiToken, userEmail, userId, authSource } = auth;
-  const enabled = isLoaded && isSignedIn && apiSessionStatus === "ready";
+  // The token request itself can set the session to loading. Do not cancel that
+  // request or restart the poll loop because of a same-account token renewal.
   const identity = `${authSource ?? ""}|${userId ?? ""}|${userEmail ?? ""}`;
+  const [readyIdentity, setReadyIdentity] = useState<string | null>(null);
+  const verified = isLoaded && isSignedIn && apiSessionStatus === "ready";
+  useEffect(() => {
+    if (verified) setReadyIdentity(identity);
+    else if (!isLoaded || !isSignedIn || apiSessionStatus === "error") setReadyIdentity(null);
+  }, [verified, identity, isLoaded, isSignedIn, apiSessionStatus]);
+  const enabled = !!getApiToken && isLoaded && isSignedIn &&
+    (verified || (apiSessionStatus === "loading" && readyIdentity === identity));
   const [view, setView] = useState<View>({ kind: "idle" });
   const [now, setNow] = useState(() => Date.now());
   const seq = useRef(0);
@@ -144,7 +153,7 @@ export function GlobalFleetPanel() {
       </header>
 
       {shown.kind === "idle" && <p data-testid="global-fleet-idle" className="text-xs text-slate-400">Waiting for a verified session.</p>}
-      {shown.kind === "loading" && <div data-testid="global-fleet-loading" aria-label="Loading global fleet" className="h-12 animate-pulse rounded-lg bg-slate-700/40" />}
+      {shown.kind === "loading" && <div data-testid="global-fleet-loading" aria-label="Loading global fleet" className="h-12 rounded-lg bg-slate-700/40" />}
       {shown.kind === "signin" && <p data-testid="global-fleet-signin" role="alert" className="text-xs text-slate-300">Sign-in needed to view the global fleet.</p>}
       {shown.kind === "forbidden" && <p data-testid="global-fleet-forbidden" role="alert" className="text-xs text-slate-300"><ShieldAlert className="mr-1 inline h-3 w-3" />Super-admin required for global fleet inventory.</p>}
       {shown.kind === "error" && (

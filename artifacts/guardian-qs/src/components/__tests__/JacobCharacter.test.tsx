@@ -10,16 +10,16 @@ const repoRoot = resolve(process.cwd(), "../..");
 describe("Jacob's approved character", () => {
   it("renders the complete introduction pose from a bundled asset", () => {
     render(<JacobCharacter loading="eager" />);
-    const image = screen.getByRole("img", { name: /Jacob.*introduces himself/ });
-    expect(image.getAttribute("src")).toContain("jacob-introduce.webp");
-    expect(image.getAttribute("width")).toBe("451");
-    expect(image.getAttribute("height")).toBe("766");
+    const image = screen.getByRole("img", { name: /Jacob.*workwear.*introducing himself/ });
+    expect(image.getAttribute("src")).toContain("jacob-workwear.webp");
+    expect(image.getAttribute("width")).toBe("478");
+    expect(image.getAttribute("height")).toBe("845");
     expect(image.getAttribute("loading")).toBe("eager");
     expect(image.getAttribute("src")).not.toMatch(/^https?:/);
   });
-  it("uses the same approved character's waving pose with descriptive alt text", () => {
+  it("uses the approved workwear character for legacy greeting callers", () => {
     render(<JacobCharacter pose="wave" size={180} />);
-    expect(screen.getByRole("img", { name: /Jacob.*waving hello/ }).getAttribute("src")).toContain("jacob-wave.webp");
+    expect(screen.getByRole("img", { name: /Jacob.*workwear.*greeting you/ }).getAttribute("src")).toContain("jacob-workwear.webp");
     expect(screen.getByTestId("img-jacob-wave").style.maxWidth).toBe("100%");
     expect(screen.getByTestId("img-jacob-wave").style.width).toBe("180px");
   });
@@ -37,9 +37,9 @@ describe("Jacob's approved character", () => {
     expect(container.querySelector("style")?.textContent).toContain("animation:none");
     expect(container.querySelector("style")?.textContent).not.toContain("infinite");
   });
-  it("keeps both bundled derivatives small enough for offline delivery", () => {
-    for (const pose of ["introduce", "wave"]) {
-      const image = resolve(repoRoot, `lib/brand-tokens/src/assets/jacob-${pose}.webp`);
+  it("keeps the shared derivative small enough for offline delivery", () => {
+    for (const name of ["jacob-workwear.webp", "jacob-icon-256.png"]) {
+      const image = resolve(repoRoot, `lib/brand-tokens/src/assets/${name}`);
       expect(statSync(image).size).toBeLessThan(100_000);
     }
   });
@@ -48,8 +48,9 @@ describe("Jacob's approved character", () => {
     const consolePage = readFileSync(resolve(repoRoot, "artifacts/lsoa-desktop-agent/src/pages/console.tsx"), "utf8");
     const dashboard = readFileSync(resolve(repoRoot, "artifacts/guardian-qs/src/pages/LsoaDashboard.tsx"), "utf8");
     expect(product).toContain('data-testid="img-jacob-hero"');
-    expect(product).toContain("This page does not inspect your device.");
-    expect(product).toContain('href="#install"');
+    expect(product).toContain("Advice never grants permission.");
+    expect(product).toContain("A registration does not attest the machine");
+    expect(product).toContain("<form onSubmit={requestInfo}");
     expect(consolePage).toContain("img-console-jacob-header");
     expect(consolePage).toContain("This web console is for planning only");
     expect(dashboard).toContain('data-testid="img-dashboard-jacob-header"');

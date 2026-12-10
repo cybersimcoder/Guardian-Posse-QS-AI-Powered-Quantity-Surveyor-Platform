@@ -1,11 +1,12 @@
-/* global lsoaAgent */
+/* global lsoaAgent, chatFiles */
 
 const $ = (id) => document.getElementById(id);
+// Strip Electron's transport wrapper, not the actionable denial/recovery message.
 const rawError = (error) => String((error && error.message) || "").replace(/^Error invoking remote method '[^']*': (?:Error: )?/, "");
 const cleanError = (error) => {
   const text = rawError(error);
-  if (/fetch failed|ECONNREFUSED|Failed to fetch|NetworkError/i.test(text)) return "Jacob could not reach that service. Check that it is running on this computer, then try again.";
-  if (/decrypting the ciphertext|safeStorage/i.test(text)) return "Jacob could not unlock its saved secure key on this account. Nothing was sent. Reconnect the service, or ask your administrator to reinstall Jacob for this account.";
+  if (/fetch failed|ECONNREFUSED|Failed to fetch|NetworkError/i.test(text)) return "Jacob could not reach that service. Check that it is running, then try again.";
+  if (/decrypting the ciphertext|safeStorage/i.test(text)) return "Jacob could not unlock its saved secure key for this account. Nothing was sent. Reconnect the service or ask the administrator to review this account's installation.";
   return text;
 };
 const escapeHtml = (value) => String(value)
@@ -19,6 +20,23 @@ let busy = false;
 let modelSelectionBusy = false;
 let modelCandidates = [];
 let refreshSequence = 0;
+let hubSetupDraft = false;
+
+async function applyHubSetupRequest() {
+  if (typeof lsoaAgent.takeHubSetup !== "function") return;
+  try {
+    const hubUrl = await lsoaAgent.takeHubSetup();
+    if (typeof hubUrl !== "string" || !hubUrl) return;
+    hubSetupDraft = true;
+    $("hub-url").value = hubUrl;
+    $("hub-message").textContent = "Requested Hub address only — not connected. Review this address and press Connect to approve. No settings or credentials have changed.";
+    $("hub-message").className = "form-message";
+    $("hub-url").scrollIntoView({ block: "center" });
+    $("hub-url").focus();
+  } catch {
+    $("hub-message").textContent = "The Hub setup request could not be read. Enter your confirmed Hub API address manually.";
+  }
+}
 
 function showCandidate() {
   const candidate = modelCandidates.find(item => item.name === $("local-model-picker").value);
@@ -34,6 +52,9 @@ function renderLocalModels(config, ollama) {
   picker.replaceChildren(new Option(config.approvedModel ? "Signed approval controls model selection" : "Choose an installed local model", ""),
     ...modelCandidates.map(item => new Option(item.name, item.name)));
   if (modelCandidates.some(item => item.name === previous)) picker.value = previous;
+  else if (ollama.modelAvailable && modelCandidates.some(item => item.name === (ollama.model || config.model))) {
+    picker.value = ollama.model || config.model;
+  }
   picker.disabled = !modelCandidates.length || modelSelectionBusy;
   showCandidate();
 }
@@ -81,6 +102,7 @@ function addMessage(role, text, label = role === "user" ? "You" : "LSOA · local
 
 function setLoading(loading) {
   busy = loading;
+  chatFiles.setBusy(loading);
   $("send-btn").disabled = loading;
   $("send-btn").innerHTML = loading ? "Working…" : "Send <span>↗</span>";
 }
@@ -91,22 +113,13 @@ function renderEvidence(records) {
     list.innerHTML = '<div class="empty-evidence">No local interactions yet. Your first chat response will create receipt #1.</div>';
     return;
   }
-  list.innerHTML = records.slice().reverse().map((record) => {
-    const relay = record.relayStatus;
-    const summary = relay === "delivered" ? "Hub acknowledged receipt metadata"
-      : relay === "queued" ? "Waiting for Hub acknowledgement"
-        : relay === "not-queued" ? "Not queued for Hub delivery" : "Hub acknowledgement not recorded in this receipt format";
-    return `
+  list.innerHTML = records.slice().reverse().map((record) => `
     <div class="evidence-row">
-      <span class="evidence-seq">Chat receipt #${escapeHtml(record.seq)} · Saved on this device</span>
-      <span class="evidence-meta">${summary}. This does not verify the answer.</span>
+      <span class="evidence-seq">#${escapeHtml(record.seq)} · local proof · relay ${escapeHtml(record.relayStatus || (record.syncStatus === "synced" ? "delivered" : record.syncStatus === "sync-failed" ? "queued" : "not-queued"))}</span>
       <span class="evidence-instruction" title="${escapeHtml(record.instruction)}">${escapeHtml(record.instruction)}</span>
-      <details class="evidence-meta"><summary>Technical details</summary>
-        <span title="${escapeHtml((record.retrievedSources || []).map((source) => `${source.sourceId}: ${source.citation}`).join("\n"))}">Reference pack: ${escapeHtml(record.regulationPackVersion || "legacy")} · ${escapeHtml((record.retrievedSources || []).length)} source${(record.retrievedSources || []).length === 1 ? "" : "s"} · Chain hash: ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
-      </details>
+      <span class="evidence-meta" title="${escapeHtml((record.retrievedSources || []).map((source) => `${source.sourceId}: ${source.citation}`).join("\n"))}">${escapeHtml(record.regulationPackVersion || "legacy")} · ${escapeHtml((record.retrievedSources || []).length)} source${(record.retrievedSources || []).length === 1 ? "" : "s"} · ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
     </div>
-  `;
-  }).join("");
+  `).join("");
 }
 
 let overwatchCatalog = null;
@@ -118,9 +131,6 @@ let peerCatalogRequestGeneration = 0;
 let overwatchWatchStatus = null;
 let hubOptedIn = false;
 let hubConfigSignature = null;
-let hubHealthGeneration = 0;
-let hubHealthTimer;
-let hubHealthBusy = false;
 let watchTransitionPending = false;
 const OVERWATCH_DISPLAY_STALE_AFTER_MS = 65_000;
 
@@ -174,98 +184,10 @@ function manualOverwatchSnapshotIsFresh() {
   return true;
 }
 
-let spiderClawGeneration = 0;
-let spiderClawTimer;
-let spiderClawBusy = false;
-
 function invalidateHubBoundOverwatchState(reason = "Hub settings changed; prior peer parity was invalidated.") {
   invalidateManualOverwatchSnapshot();
   peerCatalogRequestGeneration += 1;
   $("overwatch-peer-result").textContent = reason;
-  hubHealthGeneration += 1;
-  clearTimeout(hubHealthTimer);
-  $("overwatch-hub-health-result").textContent = "No current Hub health check. Check the saved Hub to get a new result.";
-  spiderClawGeneration += 1;
-  clearTimeout(spiderClawTimer);
-  $("spiderclaw-latest-result").textContent = "No current SpiderClaw observation. Read the saved Hub’s feed again.";
-}
-
-async function showLatestSpiderClawObservation() {
-  if (!hubOptedIn || spiderClawBusy) return;
-  const generation = ++spiderClawGeneration;
-  clearTimeout(spiderClawTimer);
-  spiderClawBusy = true;
-  const button = $("spiderclaw-latest");
-  const output = $("spiderclaw-latest-result");
-  button.disabled = true;
-  output.textContent = "Waiting for approval to read SpiderClaw’s latest observation…";
-  try {
-    const result = await lsoaAgent.readSpiderClawObservation();
-    if (generation !== spiderClawGeneration) return;
-    if (result.kind !== "observation") {
-      output.textContent = ({
-        "not-configured": "SpiderClaw is not connected yet. Select Connect SpiderClaw above. No key is needed.",
-        "access-denied": "The local Hub did not accept this connection. Select Disconnect, then Connect SpiderClaw again.",
-        "no-recent-check": "SpiderClaw has no recent Hub check. Ask its operator to run the approved check.",
-      })[result.kind] || "SpiderClaw’s observation feed could not be verified. Check the local Hub service.";
-      return;
-    }
-    const remaining = 60_000 - (Date.now() - Date.parse(result.checkedAt));
-    const expired = () => { output.textContent = "This SpiderClaw result is stale. Read the feed again before relying on it."; };
-    if (!(remaining > 0)) { expired(); return; }
-    const headline = {
-      observed: "SpiderClaw confirmed the expected Hub response.",
-      failed: "The Hub check failed.", blocked: "SpiderClaw could not start the check.",
-      unknown: "SpiderClaw could not verify Hub health.",
-    }[result.status];
-    const words = { passed: "passed", failed: "failed", unknown: "inconclusive", "not-checked": "not checked", "not-applicable": "not applicable" };
-    output.textContent = `${headline} DNS: ${words[result.signals.dns]} · Connection: ${words[result.signals.connection]} · TLS: ${words[result.signals.tls]} · Health response: ${words[result.signals.health]}. Checked ${new Date(result.checkedAt).toLocaleTimeString()}. This is an observation, not a signed receipt.`;
-    spiderClawTimer = setTimeout(expired, remaining);
-  } catch {
-    if (generation === spiderClawGeneration) output.textContent = "No SpiderClaw result was confirmed. No check was started by Jacob.";
-  } finally {
-    spiderClawBusy = false;
-    button.disabled = !hubOptedIn;
-  }
-}
-
-async function checkHubHealth() {
-  if (!hubOptedIn || hubHealthBusy) return;
-  hubHealthBusy = true;
-  const generation = ++hubHealthGeneration;
-  clearTimeout(hubHealthTimer);
-  const button = $("overwatch-hub-health");
-  const output = $("overwatch-hub-health-result");
-  button.disabled = true;
-  output.textContent = "Checking the saved Hub…";
-  try {
-    const result = await lsoaAgent.checkConfiguredHub();
-    if (generation !== hubHealthGeneration) return;
-    const stages = { dns: "DNS", connection: "Connection", tls: "TLS", health: "Health response" };
-    const states = { passed: "passed", failed: "failed", unknown: "inconclusive", "not-applicable": "not applicable", "not-checked": "not checked" };
-    const headline = result.status === "observed" ? "The configured Hub answered its health check."
-      : result.status === "blocked" ? "No valid Hub API address is configured. Review Hub settings."
-        : "Hub health wasn’t verified.";
-    const explanation = result.reason === "timeout" ? " The check timed out."
-      : result.reason === "unexpected-response" ? " The endpoint didn’t return the expected health response."
-        : result.reason === "response-too-large" ? " The health response exceeded the size limit." : "";
-    const next = result.status === "observed" || result.status === "blocked" ? ""
-      : result.signals.dns === "failed" || result.signals.dns === "unknown" ? " Check the saved hostname and DNS."
-        : result.signals.connection !== "passed" ? " Check the saved address and whether the Hub is running."
-          : result.signals.tls === "failed" || result.signals.tls === "unknown" ? " Check the Hub certificate and this device’s clock."
-            : " Check the Hub API health route before restarting anything.";
-    const detail = Object.entries(stages).map(([key, label]) => `${label}: ${states[result.signals[key]] || "not checked"}`).join(" · ");
-    const time = new Date(result.checkedAt).toLocaleTimeString();
-    output.textContent = `${headline}${explanation}${next} ${detail}. Checked at ${time}. No settings changed. This is an observation, not a signed receipt.`;
-    hubHealthTimer = setTimeout(() => {
-      if (generation === hubHealthGeneration) output.textContent = `Last checked at ${time}. That result is stale; check again before relying on it.`;
-    }, 60_000);
-  } catch {
-    if (generation === hubHealthGeneration) output.textContent = "Hub health wasn’t verified. Review Hub settings and try again. No settings changed.";
-  } finally {
-    hubHealthBusy = false;
-    button.disabled = !hubOptedIn;
-  }
 }
 
 function applyHubConfig(config) {
@@ -510,14 +432,11 @@ async function refreshOverwatchPeerCatalog() {
 async function refresh() {
   const sequence = ++refreshSequence;
   try {
-    const [config, status, records, info] = await Promise.all([
+    const [config, status] = await Promise.all([
       lsoaAgent.getConfig(),
       lsoaAgent.getStatus(),
-      lsoaAgent.getEvidence(),
-      lsoaAgent.getAppInfo(),
     ]);
     if (sequence !== refreshSequence) return;
-    $("app-version").textContent = info.version;
     const modelName = config.modelDisplayName || config.model;
     $("config-model").textContent = modelName;
     $("config-model-tag").textContent = status.ollama.model || config.model;
@@ -530,14 +449,12 @@ async function refresh() {
     $("config-session").textContent = config.sessionIdHint;
     $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
     $("model-chip").textContent = config.approvedModel ? `${modelName} · approval configured` : modelName;
-    if (document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
+    if (!hubSetupDraft && document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
+    globalThis.hubDashboard?.applyConfig(config);
+    globalThis.hubPreflight?.applyConfig(config);
     applyHubConfig(config);
     hubOptedIn = config.hubEnabled === true;
     $("overwatch-peer-refresh").disabled = !hubOptedIn;
-    $("overwatch-hub-health").disabled = !hubOptedIn || hubHealthBusy;
-    $("spiderclaw-latest").disabled = !hubOptedIn || spiderClawBusy || typeof lsoaAgent.readSpiderClawObservation !== "function";
-    if (!hubOptedIn) $("spiderclaw-latest-result").textContent = "Connect a same-device Guardian Hub to read its SpiderClaw feed.";
-    if (!hubOptedIn) $("overwatch-hub-health-result").textContent = "To run a check, connect your Hub in the settings below.";
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
     const modelStates = { "runtime-unavailable": "Ollama unavailable", "missing-model": "Model missing",
@@ -559,15 +476,12 @@ async function refresh() {
       ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
-    $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
     updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || ""));
     $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
       ? status.receiptRecovery.detail
       : status.evidenceValid
         ? (status.receiptRecovery?.detail || "Local chain verifies cleanly.")
         : "Chain needs review.";
-    renderEvidence(records);
-    await refreshOverwatch(info.platform);
   } catch (error) {
     if (sequence !== refreshSequence) return;
     setDot("ollama-dot", false);
@@ -577,20 +491,57 @@ async function refresh() {
     $("config-model-expected").textContent = "Unavailable";
     $("ollama-status").textContent = "Status unavailable";
     $("ollama-detail").textContent = cleanError(error) || "Could not read local status.";
+    $("evidence-detail").textContent = "Chain verification status unavailable.";
+    // A failed model-status read must not leave the other status cards stale.
+    void refreshDashboardDetails(sequence);
+    return;
   }
+  void refreshDashboardDetails(sequence);
+}
+
+async function refreshDashboardDetails(sequence) {
+  // Evidence and app metadata must never turn off a verified local-model light.
+  // Process independently so a slow or failed auxiliary read cannot block it.
+  await Promise.all([
+    (async () => {
+      try {
+        const records = await lsoaAgent.getEvidence();
+        if (sequence !== refreshSequence) return;
+        $("evidence-status").textContent = `${records.length} receipt${records.length === 1 ? "" : "s"}`;
+        renderEvidence(records);
+      } catch (error) {
+        if (sequence !== refreshSequence) return;
+        $("evidence-status").textContent = "Evidence unavailable";
+        $("evidence-detail").textContent = cleanError(error) || "Could not read local receipts.";
+      }
+    })(),
+    (async () => {
+      try {
+        const info = await lsoaAgent.getAppInfo();
+        if (sequence !== refreshSequence) return;
+        $("app-version").textContent = info.version;
+        await refreshOverwatch(info.platform);
+      } catch {
+        if (sequence !== refreshSequence) return;
+        $("app-version").textContent = "Unavailable";
+      }
+    })(),
+  ]);
 }
 
 async function send(event) {
   event.preventDefault();
-  if (busy) return;
+  if (busy || chatFiles.isPending()) return;
   const input = $("instruction");
   const instruction = input.value.trim();
   if (!instruction) return;
-  addMessage("user", instruction);
+  const attachmentIds = chatFiles.ids();
+  const attachmentNames = chatFiles.names();
+  addMessage("user", instruction, attachmentNames.length ? `Attached: ${attachmentNames.join(", ")}` : undefined);
   input.value = "";
   setLoading(true);
   try {
-    const result = await lsoaAgent.chat(instruction);
+    const result = await lsoaAgent.chat(instruction, attachmentIds);
     const model = result.modelScope?.model;
     addMessage("agent", result.response, model ? `Jacob · advisory · ${model.name} · Model SHA-256 ${model.digest}` : "Jacob · local advisory response", result.retrievedSources, result.regulationPack);
     $("composer-note").textContent = result.relayStatus === "delivered"
@@ -600,6 +551,7 @@ async function send(event) {
         : "Local receipt recorded · relay not queued";
     await refresh();
   } catch (error) {
+    if (!input.value) input.value = instruction;
     addMessage("error", cleanError(error) || "The local agent could not complete that request.", "LSOA · action blocked");
     void refresh();
   } finally {
@@ -680,6 +632,7 @@ async function connectHub() {
   message.className = "form-message";
   try {
     await lsoaAgent.saveHubConfig({ hubUrl: url, enabled: true });
+    hubSetupDraft = false;
     const result = await lsoaAgent.connectHub();
     message.textContent = `Connected · session ${result.sessionIdHint}`;
     message.className = "form-message success";
@@ -705,9 +658,14 @@ async function disconnectHub() {
 }
 
 let trainingActionBusy = false;
+let trainingActionError = "";
 async function refreshTraining() {
   try {
     const status = await lsoaAgent.getTrainingStatus();
+    const assessmentPack = status.requiredAssessmentPack;
+    $("training-assessment-pack").textContent = assessmentPack
+      ? `Required assessment pack ${assessmentPack.version}: ${assessmentPack.safeguards} Level 1 safeguards, ${assessmentPack.nistMappings} NIST mappings, ${assessmentPack.objectives} objective statements; ${assessmentPack.modules.length} lessons including deeper AI governance. Preparation only. Still required: ${assessmentPack.blockers.join("; ")}. No Level 1 assessment POA&Ms.`
+      : "Required assessment pack unavailable. Assessment specialization is not qualified; other tools are unchanged.";
     for (const kind of ["plan", "model", "corpus", "approval", "evaluation", "key"]) {
       $(`training-${kind}`).textContent = status.selected?.[kind] || "Not selected";
     }
@@ -722,8 +680,8 @@ async function refreshTraining() {
     const metrics = status.progress?.iteration !== undefined
       ? ` · iteration ${status.progress.iteration}${status.progress.loss !== undefined ? ` · loss ${status.progress.loss}` : ""}`
       : status.progress?.loss !== undefined ? ` · loss ${status.progress.loss}` : "";
-    $("training-message").textContent = `${status.message || ""}${metrics}`;
-    $("training-message").className = `form-message ${status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
+    $("training-message").textContent = trainingActionError || `${status.message || ""}${metrics}`;
+    $("training-message").className = `form-message ${trainingActionError || status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
     $("training-receipt").textContent = status.receiptPath
       ? `Candidate receipt saved locally: ${status.receiptPath}. Import it into the matching Hub preparation for independent verification.`
       : "";
@@ -743,6 +701,7 @@ async function refreshTraining() {
 async function trainingAction(action) {
   if (trainingActionBusy) return;
   trainingActionBusy = true;
+  trainingActionError = "";
   try {
     if (action === "start") {
       $("training-message").textContent = "Checking approved inputs before local training…";
@@ -753,7 +712,8 @@ async function trainingAction(action) {
       await lsoaAgent.selectTrainingInput(action);
     }
   } catch (error) {
-    $("training-message").textContent = cleanError(error) || "Training action was blocked.";
+    trainingActionError = cleanError(error) || "Training action was blocked.";
+    $("training-message").textContent = trainingActionError;
     $("training-message").className = "form-message error";
   } finally {
     trainingActionBusy = false;
@@ -764,6 +724,7 @@ async function trainingAction(action) {
 
 $("chat-form").addEventListener("submit", send);
 $("refresh-btn").addEventListener("click", refresh);
+$("local-model-refresh").addEventListener("click", refresh);
 $("verify-btn").addEventListener("click", verify);
 $("export-btn").addEventListener("click", exportEvidence);
 $("hub-connect").addEventListener("click", connectHub);
@@ -787,24 +748,6 @@ $("overwatch-scan").addEventListener("click", scanOverwatch);
 $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWatch(true));
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));
 $("overwatch-peer-refresh").addEventListener("click", refreshOverwatchPeerCatalog);
-$("overwatch-hub-health").addEventListener("click", checkHubHealth);
-$("spiderclaw-latest").addEventListener("click", showLatestSpiderClawObservation);
-const spiderClawOpenButtons = document.querySelectorAll("[data-spiderclaw-open]");
-spiderClawOpenButtons.forEach((button) => {
-  button.hidden = typeof lsoaAgent.openSpiderClawDashboard !== "function";
-  button.addEventListener("click", async () => {
-    const status = $("spiderclaw-open-status");
-    status.textContent = "";
-    spiderClawOpenButtons.forEach((other) => { other.disabled = true; });
-    try {
-      await lsoaAgent.openSpiderClawDashboard();
-    } catch {
-      status.textContent = "Could not open the SpiderClaw dashboard.";
-    } finally {
-      spiderClawOpenButtons.forEach((other) => { other.disabled = false; });
-    }
-  });
-});
 $("training-start").addEventListener("click", () => void trainingAction("start"));
 $("training-cancel").addEventListener("click", () => void trainingAction("cancel"));
 document.querySelectorAll("[data-training-select]").forEach((button) => {
@@ -817,8 +760,11 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
   });
 });
 
-refresh();
+void refresh().then(applyHubSetupRequest);
+lsoaAgent.onHubSetup?.(() => { void applyHubSetupRequest(); });
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
+setInterval(() => void refreshTraining(), 2_000);
+void refreshTraining();
 // ---- Native Nucleus ingress (local inside/outside handoff; separate from cloud relay) ----
 const nucleusApi = (name) => (typeof lsoaAgent !== "undefined" && typeof lsoaAgent[name] === "function" ? lsoaAgent[name].bind(lsoaAgent) : null);
 let nucleusStaged = null;
@@ -856,6 +802,12 @@ function renderNucleusStaged() {
 }
 
 let nucleusConnected = false;
+function renderNucleusViews() {
+  document.querySelectorAll("[data-nucleus-view]").forEach((button) => { button.disabled = !nucleusConnected; });
+  $("nucleus-view-note").textContent = nucleusConnected
+    ? "Opens fixed views from your connected local Hub in your browser."
+    : "These open only after you connect a local Hub above. Until then they stay off.";
+}
 function renderNucleusStatus(status) {
   nucleusConnected = status.connected === true;
   nucleusStaged = status.staged || null;
@@ -867,16 +819,21 @@ function renderNucleusStatus(status) {
   $("nucleus-journal").innerHTML = records.length
     ? records.slice().reverse().map((record) => `<div class="overwatch-row"><strong>${escapeHtml(record.phase || record.type || "phase")}</strong><span>${escapeHtml(Object.entries(record).filter(([key]) => key !== "phase").map(([key, value]) => `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`).join(" · "))}</span></div>`).join("")
     : '<div class="empty-evidence">No ingress records.</div>';
-  document.querySelectorAll("[data-nucleus-view]").forEach((button) => { button.disabled = !nucleusConnected; });
-  $("nucleus-view-note").textContent = nucleusConnected ? "Opens fixed views from your connected local Hub in your browser." : "These open only after you connect a local Hub above. Until then they stay off.";
+  renderNucleusViews();
   renderNucleusStaged();
 }
 
 async function refreshNucleus() {
   const get = nucleusApi("getNucleusIngressStatus");
-  if (!get) { $("nucleus-state").textContent = "Unavailable in this build"; return; }
+  if (!get) {
+    nucleusConnected = false;
+    renderNucleusViews();
+    $("nucleus-state").textContent = "Unavailable in this build";
+    return;
+  }
   try { renderNucleusStatus(await get()); } catch (error) {
     nucleusConnected = false;
+    renderNucleusViews();
     nucleusStaged = null;
     $("nucleus-state").textContent = "Local ingress status unavailable";
     $("nucleus-journal-note").textContent = "Metadata linkage not verified. Do not rely on previous displayed status.";
@@ -1197,30 +1154,3 @@ async function runRecruiting() {
 }
 $("recruiting-refresh").addEventListener("click", () => void listRecruiting());
 $("recruiting-run").addEventListener("click", () => void runRecruiting());
-
-{
-  const messages = {
-    connected: ["SpiderClaw is connected. You can read its latest Hub check.", "success"],
-    "already-paired": ["This Hub already has a SpiderClaw connection from another install. Ask the Hub operator to clear it, then connect again.", "error"],
-    "hub-not-connected": ["Connect your Hub first, then connect SpiderClaw.", "error"],
-    "hub-not-local": ["SpiderClaw connects only to a Hub on this computer.", "error"],
-    "hub-not-ready": ["The Hub needs the SpiderClaw update before it can connect. Nothing was changed.", "error"],
-    unavailable: ["Jacob could not connect SpiderClaw. Check that the Hub is running on this computer.", "error"],
-    disconnected: ["SpiderClaw is disconnected on this computer.", "success"],
-  };
-  const say = (result) => {
-    const [text, kind] = messages[result?.kind] || messages.unavailable;
-    const out = $("spiderclaw-open-status");
-    out.textContent = text;
-    out.className = `form-message ${kind}`;
-  };
-  const wire = (id, method) => $(id).addEventListener("click", async () => {
-    const api = lsoaAgent[method];
-    if (typeof api !== "function") return say({ kind: "unavailable" });
-    $("spiderclaw-connect").disabled = true; $("spiderclaw-disconnect").disabled = true;
-    try { say(await api()); } catch (error) { $("spiderclaw-open-status").textContent = cleanError(error); }
-    finally { $("spiderclaw-connect").disabled = false; $("spiderclaw-disconnect").disabled = false; }
-  });
-  wire("spiderclaw-connect", "pairSpiderClawReader");
-  wire("spiderclaw-disconnect", "unpairSpiderClawReader");
-}

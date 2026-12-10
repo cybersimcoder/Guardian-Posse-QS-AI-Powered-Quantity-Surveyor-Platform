@@ -1,0 +1,620 @@
+diff --git a/artifacts/api-server/qualification/cloudColdBoot.qualification.ts b/artifacts/api-server/qualification/cloudColdBoot.qualification.ts
+index d722d0545..dd21cc250 100644
+--- a/artifacts/api-server/qualification/cloudColdBoot.qualification.ts
++++ b/artifacts/api-server/qualification/cloudColdBoot.qualification.ts
+@@ -21,7 +21,13 @@ test("exact built API cold-boots and restarts with local fixture auth, restricte
+       current_setting('data_directory') AS data, current_setting('listen_addresses') AS listen`)).rows[0];
+     expect(identity).toEqual({ database: marker.database, data: marker.dataDirectory, listen: "" });
+     const candidateName = process.env.GP_CLOUD_FIXTURE_CANDIDATE;
+-    if (!candidateName || path.dirname(path.resolve(candidateName)) !== path.join(root, "generated-artifacts"))
++    const ownedParents = [path.join(root, "generated-artifacts")];
++    // This canonical source worktree and its immutable candidates may be
++    // siblings in the outer workspace's ignored generated-artifacts directory.
++    if (path.basename(root) === "workspace-governance-pr" &&
++        path.basename(path.dirname(root)) === "generated-artifacts") ownedParents.push(path.dirname(root));
++    if (!candidateName || !ownedParents.includes(path.dirname(path.resolve(candidateName))) ||
++        fs.realpathSync(candidateName) !== path.resolve(candidateName))
+       throw new Error("Explicit owned build candidate required.");
+     const candidate = path.resolve(candidateName);
+     const manifest = fs.readFileSync(path.join(candidate, "release-manifest.json"));
+@@ -36,11 +42,17 @@ test("exact built API cold-boots and restarts with local fixture auth, restricte
+     const derived = await scrypt("Fixture-pass-123!", salt, 64) as Buffer;
+     const passwordHash = salt + ":" + derived.toString("hex");
+     for (const role of ["viewer", "superAdmin", "inactive"]) {
+-      await admin.query(`INSERT INTO platform_users(email,name,password_hash,role,active)
+-        VALUES($1,$2,$3,$4,$5)`, [
++      const inserted = await admin.query(`INSERT INTO platform_users(email,name,password_hash,role,active)
++        VALUES($1,$2,$3,$4,$5) RETURNING id`, [
+         role.toLowerCase() + "@example.test", "Synthetic qualification fixture", passwordHash,
+         role === "inactive" ? "operator" : role, role !== "inactive",
+       ]);
++      if (role !== "inactive") {
++        await admin.query("INSERT INTO qs_projects(name,owner_email) VALUES($1,$2),($3,$4)", [
++          `Fixture ${role}`, `vm-local:${inserted.rows[0].id}`,
++          `Hosted email collision ${role}`, role.toLowerCase() + "@example.test",
++        ]);
++      }
+     }
+     const snapshot = async () => (await admin.query(`SELECT md5(string_agg(
+       c.oid::text || ':' || c.relname || ':' || a.attnum::text || ':' || a.attname || ':' ||
+@@ -75,6 +87,14 @@ test("exact built API cold-boots and restarts with local fixture auth, restricte
+     expect(await snapshot()).toBe(before);
+     expect(await seedCounts()).toEqual(initialSeeds);
+     expect((await admin.query("SELECT count(*)::int AS n FROM platform_users")).rows[0].n).toBe(3);
++    expect((await admin.query("SELECT count(*)::int AS n FROM qs_projects")).rows[0].n).toBe(4);
++    const audit = (await admin.query("SELECT count(*)::int AS n FROM qs_audit_logs WHERE event_type='api_request'")).rows[0].n;
++    const receipts = (await admin.query("SELECT count(*)::int AS n FROM audit_trail_receipts WHERE actor LIKE 'vm-local:%'")).rows[0].n;
++    expect(audit).toBeGreaterThan(0);
++    expect(receipts).toBeGreaterThan(0);
++    report.apiAuditRowsRetained = true;
++    report.localSubjectAuditReceiptsRetained = true;
++    report.auditSigningQualified = false;
+     report.publicSchemaRelationAndColumnSnapshotUnchanged = true;
+     report.knownSeedTableCountsUnchanged = true;
+     report.postgresVersion = (await admin.query("SHOW server_version")).rows[0].server_version;
+diff --git a/artifacts/api-server/src/middleware/security.ts b/artifacts/api-server/src/middleware/security.ts
+index 92a255323..a303312de 100644
+--- a/artifacts/api-server/src/middleware/security.ts
++++ b/artifacts/api-server/src/middleware/security.ts
+@@ -3,6 +3,9 @@ import { db } from "@workspace/db";
+ import { auditLogsTable } from "@workspace/db";
+ import { recordCompletedApiOperation } from "../services/apiOperationEvidence.js";
+ import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
++import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
++import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
++import { requireCloudProjectSession } from "./cloudProjectSession.js";
+ import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
+ import jwt from "jsonwebtoken";
+ import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
+@@ -108,7 +111,10 @@ export function getUserEmail(req: Request): string | null {
+ // Enforces a valid Bearer token. Attach req.verifiedEmail for downstream use.
+ // Use on routes that must not be reachable without an authenticated session.
+ 
+-export function requireAuth(req: Request, res: Response, next: NextFunction): void {
++export function requireAuth(req: Request, res: Response, next: NextFunction): void | Promise<void> {
++  if (CLOUD_PILOT_BUILD && isOfflineIdentityMode()) {
++    return requireCloudProjectSession(req, res, next, verifyPlatformToken);
++  }
+   const authHeader = req.headers["authorization"] as string | undefined;
+   if (!authHeader?.startsWith("Bearer ")) {
+     res.status(401).json({ error: "Authentication required. Please sign in." });
+@@ -335,7 +341,11 @@ export function verifyPlatformToken(
+     if (p.source !== "platform") return null;
+     if (p.macOwner !== undefined && !validMacOwnerClaims(p)) return null;
+     if (p.localOperator !== undefined && !validLocalOperatorClaims(p)) return null;
+-    if (!p.sub || !p.email || !p.role) return null;
++    if (typeof p.sub !== "string" || !p.sub.trim() ||
++        typeof p.email !== "string" || !p.email.trim() ||
++        typeof p.role !== "string" || !["viewer", "operator", "admin", "superAdmin"].includes(p.role) ||
++        (p.name !== undefined && typeof p.name !== "string") ||
++        p.purpose !== undefined || p.action !== undefined) return null;
+     return {
+       userId: p.sub as string,
+       email: p.email as string,
+diff --git a/artifacts/api-server/src/routes/index.ts b/artifacts/api-server/src/routes/index.ts
+index d3290b008..4723c7440 100644
+--- a/artifacts/api-server/src/routes/index.ts
++++ b/artifacts/api-server/src/routes/index.ts
+@@ -1,4 +1,5 @@
+ import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
++import { isOfflineIdentityMode } from "../lib/offlineIdentityMode.js";
+ import { Router, type IRouter } from "express";
+ import { auditMiddleware, requireAuth, optionalAuth, requireApiKey, requireParentOrigin } from "../middleware/security.js";
+ import agentsRouter from "./agents";
+@@ -626,6 +627,16 @@ const protectedRouter = Router();
+ // Owner-approved historical case downloads only; generic storage stays protected.
+ router.use(fpeSampleDownloadsRouter);
+ protectedRouter.use(requireAuth);
++// VM-local project admission is deliberately narrower than the legacy router
++// stack. Dispatch its audited operations before unrelated routers with
++// unscoped admin middleware; local accounts never gain those admin claims.
++// requireAuth above has already enforced current-account/role/subject custody.
++if (CLOUD_PILOT_BUILD) {
++  protectedRouter.use((req, res, next) => {
++    if (isOfflineIdentityMode()) return projectsRouter(req, res, next);
++    next();
++  });
++}
+ protectedRouter.use(agentActivityRouter);
+ // Immutable, owner-scoped governance report workspaces.
+ protectedRouter.use(governanceReportWorkspacesRouter);
+diff --git a/artifacts/api-server/src/services/apiOperationEvidence.ts b/artifacts/api-server/src/services/apiOperationEvidence.ts
+index 607c0fb10..1cb7272f8 100644
+--- a/artifacts/api-server/src/services/apiOperationEvidence.ts
++++ b/artifacts/api-server/src/services/apiOperationEvidence.ts
+@@ -3,11 +3,15 @@ import { db, auditLogsTable } from "@workspace/db";
+ import { ensureAuditEvidenceSchema } from "./auditEvidenceSchema.js";
+ import { recordAuditEventInTransaction } from "./auditTrailReceipt.js";
+ import { canonicalEvidenceJson, evidenceSha256 } from "./evidencePackageIntegrity.js";
++import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
+ export async function recordCompletedApiOperation(input: {
+   userEmail: string | null; ipAddress: string | null; userAgent: string | null;
+   method: string; path: string; statusCode: number; latencyMs: number;
+ }) {
+-  await ensureAuditEvidenceSchema();
++  // Cloud installation owns schema preparation. Runtime has deliberately no
++  // DDL privilege; actual inserts below still fail if its schema is missing.
++  // Never discard a completed request's audit because CREATE/ALTER is denied.
++  if (!CLOUD_PILOT_BUILD) await ensureAuditEvidenceSchema();
+   const requestId = randomUUID();
+   const path = input.path.split("?")[0]!.split("#")[0]!;
+   const metadata = { requestId, collection: "api-response-completed", bodyCollected: false, headersCollected: false };
+diff --git a/scripts/cloud/qualify-cold-api.py b/scripts/cloud/qualify-cold-api.py
+index cf6801bb4..5e1ed53cf 100644
+--- a/scripts/cloud/qualify-cold-api.py
++++ b/scripts/cloud/qualify-cold-api.py
+@@ -23,13 +23,13 @@ import urllib.error
+ import urllib.request
+ 
+ 
+-def request(port, path, body=None, token=None):
++def request(port, path, body=None, token=None, method=None):
+     headers = {"Content-Type": "application/json"}
+     if token:
+         headers["Authorization"] = "Bearer " + token
+     req = urllib.request.Request(f"http://127.0.0.1:{port}/api" + path,
+                                  data=None if body is None else json.dumps(body).encode(),
+-                                 headers=headers)
++                                 headers=headers, method=method)
+     try:
+         response = urllib.request.urlopen(req, timeout=4)
+     except urllib.error.HTTPError as error:
+@@ -37,6 +37,15 @@ def request(port, path, body=None, token=None):
+     return response.status, json.loads(response.read())
+ 
+ 
++def require_project_readback(status, data, role):
++    """Identity readback alone does not qualify protected application access."""
++    assert status == 200, (
++        f"Protected project readback failed for {role}: HTTP {status}. "
++        "A successful platform session check does not qualify application access."
++    )
++    assert isinstance(data, list), "Protected project readback returned an invalid list."
++
++
+ def configure_private_loopback(parent_namespace_fd):
+     # No interface or route of the workspace is modified. Refuse to bring up
+     # loopback unless we are in a different namespace with no other interfaces.
+@@ -92,6 +101,7 @@ def inner(runtime, parent_namespace_fd):
+     }
+     results = []
+     identities = {}
++    created_project = None
+     for cycle in range(2):
+         log = runtime.parent / f"api-cycle-{cycle}.log"
+         with log.open("w") as output:
+@@ -140,12 +150,50 @@ def inner(runtime, parent_namespace_fd):
+                         assert user["user"]["id"] == identities[role], "identity changed after restart"
+                     status, users = request(port, "/platform/users", token=token)
+                     assert status == (200 if role == "superAdmin" else 403), ("role boundary", role, status)
++                    status, projects = request(port, "/projects", token=token)
++                    require_project_readback(status, projects, role)
++                    expected_names = {f"Fixture {role}"}
++                    if role == "superAdmin" and cycle == 1:
++                        expected_names.add("Fixture persisted local project")
++                    assert {p["name"] for p in projects} == expected_names, "local project ownership leaked or lost"
++                    owned = next(p for p in projects if p["name"] == f"Fixture {role}")
++                    assert request(port, f'/projects/{owned["id"]}', token=token)[0] == 200
++                    assert request(port, f'/projects/{owned["id"]}/stats', token=token)[0] == 200
++                    if role == "viewer":
++                        assert request(port, "/projects", {"name": "must not create"}, token)[0] == 403
++                        assert request(port, f'/projects/{owned["id"]}', {"name": "must not edit"},
++                                       token, method="PUT")[0] == 403
++                        assert request(port, f'/projects/{owned["id"]}', token=token, method="DELETE")[0] == 403
++                        viewer_project = owned["id"]
++                    else:
++                        assert request(port, f"/projects/{viewer_project}", token=token)[0] == 404
++                        assert request(port, f"/projects/{viewer_project}/stats", token=token)[0] == 404
++                        assert request(port, f"/projects/{viewer_project}", {"name": "cross-owner"},
++                                       token, method="PUT")[0] == 404
++                        assert request(port, f"/projects/{viewer_project}", token=token, method="DELETE")[0] == 404
++                        if cycle == 0:
++                            status, project = request(port, "/projects", {"name": "Fixture new local project"}, token)
++                            assert status == 201, ("create", status)
++                            created_project = project["id"]
++                            assert request(port, f"/projects/{created_project}",
++                                           {"name": "Fixture persisted local project"}, token, method="PUT")[0] == 200
++                        else:
++                            assert request(port, f"/projects/{created_project}", token=token)[0] == 200
++                            assert request(port, f"/projects/{created_project}", token=token, method="DELETE")[0] == 200
++                            assert request(port, f"/projects/{created_project}", token=token)[0] == 404
++                    assert request(port, "/projects/1/boq", token=token)[0] == 403, "unaudited route admitted"
++                assert request(port, "/projects")[0] in (401, 403), "anonymous project access admitted"
+                 assert request(port, "/platform/login", {
+                     "email": "inactive@example.test", "password": "Fixture-pass-123!"})[0] == 401
+                 assert request(port, "/platform/login", {
+                     "email": "superadmin@example.test", "password": "wrong-fixture-password"})[0] == 401
+                 results.append({"cycle": cycle + 1, "realRoutesLoaded": True,
+-                                "publicSetupDenied": True, "loginAndRolesChecked": True})
++                                "publicSetupDenied": True, "loginAndRolesChecked": True,
++                                "protectedProjectReadbackChecked": True,
++                                "anonymousProjectAccessDenied": True,
++                                "subjectOwnershipIsolationChecked": True,
++                                "viewerWritesDenied": True,
++                                "localProjectLifecycleChecked": True})
+             finally:
+                 child.terminate()
+                 try:
+@@ -158,6 +206,7 @@ def inner(runtime, parent_namespace_fd):
+         assert "permission denied for schema" not in text, f"import-time DDL still attempted; see {log}"
+         assert "[FPE-demo] Guardian Posse Demo auto-seeded" not in text, "demo seed ran in cloud build"
+         assert "[EIA] seeded" not in text, "regulatory-alert seed ran in cloud build"
++        assert "GP_AUDIT_COLLECTION_FAILED" not in text, "API completion audit could not be retained"
+     return {"status": "ISOLATED_CLOUD_API_COLD_BOOT_AND_RESTART_PASSED",
+             "cycles": results, "externalRouteAbsent": True,
+             "targetIdentityModeSelected": False, "publisherSignatureVerified": False,
+diff --git a/artifacts/api-server/src/middleware/cloudProjectSession.ts b/artifacts/api-server/src/middleware/cloudProjectSession.ts
+new file mode 100644
+index 000000000..2ca8625a1
+--- /dev/null
++++ b/artifacts/api-server/src/middleware/cloudProjectSession.ts
+@@ -0,0 +1,86 @@
++import type { Request, Response, NextFunction } from "express";
++import { db, platformUsersTable, projectsTable } from "@workspace/db";
++import { eq, and } from "drizzle-orm";
++
++type LocalSession = {
++  userId: string; email: string; name: string; role: string;
++  localOperator?: boolean; macOwner?: boolean;
++};
++const roles = new Set(["viewer", "operator", "admin", "superAdmin"]);
++const subjectPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++
++/** A storage namespace, never an email-based join to hosted ownership. */
++export function cloudProjectOwner(userId: string): string {
++  if (!subjectPattern.test(userId)) throw new Error("Invalid local account subject");
++  return `vm-local:${userId.toLowerCase()}`;
++}
++
++/**
++ * Dedicated cloud-build adapter. Admit only audited project CRUD/read paths;
++ * do not turn a local role into legacy/Clerk administration or expose other
++ * routers which may lack local-subject ownership checks.
++ */
++export async function requireCloudProjectSession(
++  req: Request, res: Response, next: NextFunction,
++  verify: (token: string) => LocalSession | null,
++): Promise<void> {
++  res.setHeader("Cache-Control", "no-store");
++  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
++  const session = token ? verify(token) : null;
++  if (!session || session.localOperator || session.macOwner ||
++      typeof session.userId !== "string" || !subjectPattern.test(session.userId) ||
++      typeof session.email !== "string" || !session.email.trim() ||
++      typeof session.name !== "string" || !roles.has(session.role)) {
++    res.status(401).json({ error: "cloud_local_session_required" }); return;
++  }
++  let user;
++  try {
++    [user] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, session.userId));
++  } catch {
++    res.status(503).json({ error: "cloud_local_account_unavailable" }); return;
++  }
++  // Revocation, role changes and deleted/replaced accounts take effect now,
++  // not when the old seven-day JWT eventually expires.
++  if (!user?.active || user.role !== session.role || user.email !== session.email ||
++      user.name !== session.name) {
++    res.status(401).json({ error: "cloud_local_account_changed" }); return;
++  }
++  const collection = /^\/projects\/?$/.test(req.path);
++  const item = req.path.match(/^\/projects\/([1-9][0-9]*)(\/stats)?\/?$/);
++  const method = req.method;
++  const allowed = collection ? ["GET", "POST"].includes(method)
++    : !!item && (item[2] ? method === "GET" : ["GET", "PUT", "DELETE"].includes(method));
++  if (!allowed) {
++    res.status(403).json({ error: "cloud_local_operation_not_admitted" }); return;
++  }
++  if ((method !== "GET" && user.role === "viewer") ||
++      (method === "DELETE" && !["admin", "superAdmin"].includes(user.role))) {
++    res.status(403).json({ error: "cloud_local_project_role_required" }); return;
++  }
++  const owner = cloudProjectOwner(user.id);
++  if (item) {
++    const projectId = Number(item[1]);
++    if (!Number.isSafeInteger(projectId) || projectId > 2147483647) {
++      res.status(404).json({ error: "not_found" }); return;
++    }
++    // Also protects stats, whose legacy handler has no ownership check.
++    let project;
++    try {
++      [project] = await db.select({ id: projectsTable.id }).from(projectsTable)
++        .where(and(eq(projectsTable.id, projectId), eq(projectsTable.ownerEmail, owner)));
++    } catch {
++      res.status(503).json({ error: "cloud_local_project_unavailable" }); return;
++    }
++    if (!project) { res.status(404).json({ error: "not_found" }); return; }
++  }
++  Object.assign(req, {
++    verifiedEmail: owner,
++    verifiedIsAdmin: false,
++    verifiedClerkUserId: undefined,
++    platformUserId: user.id,
++    platformEmail: user.email,
++    platformName: user.name,
++    platformRole: user.role,
++  });
++  next();
++}
+diff --git a/artifacts/api-server/src/middleware/cloudProjectSession.test.ts b/artifacts/api-server/src/middleware/cloudProjectSession.test.ts
+new file mode 100644
+index 000000000..a66552919
+--- /dev/null
++++ b/artifacts/api-server/src/middleware/cloudProjectSession.test.ts
+@@ -0,0 +1,144 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const state = vi.hoisted(() => ({
++  results: [] as unknown[][], fail: false,
++  select: vi.fn(),
++}));
++vi.mock("@workspace/db", () => ({
++  db: { select: state.select },
++  platformUsersTable: { id: "local_id" },
++  projectsTable: { id: "project_id", ownerEmail: "project_owner" },
++}));
++vi.mock("drizzle-orm", () => ({
++  eq: (column: unknown, value: unknown) => ({ column, value }),
++  and: (...conditions: unknown[]) => conditions,
++}));
++const { cloudProjectOwner, requireCloudProjectSession } = await import("./cloudProjectSession.js");
++const id = "6c0a856b-35df-4fe6-bc80-88055e4b23d1";
++const identity = { userId: id, email: "same-as-hosted@example.test", name: "Fixture", role: "superAdmin" };
++const user = { id, email: identity.email, name: identity.name, role: identity.role, active: true };
++
++beforeEach(() => {
++  state.results = [[user], [{ id: 123 }]];
++  state.fail = false;
++  state.select.mockImplementation(() => ({
++    from: () => ({ where: async () => {
++      if (state.fail) throw new Error("unavailable");
++      return state.results.shift() ?? [];
++    } }),
++  }));
++});
++
++async function invoke(options: {
++  path?: string; method?: string; session?: unknown; authorization?: string | null;
++} = {}) {
++  const req = {
++    path: options.path ?? "/projects", method: options.method ?? "GET",
++    headers: { authorization: options.authorization === null ? undefined : options.authorization ?? "Bearer fixture" },
++    verifiedEmail: "spoofed@example.test", verifiedIsAdmin: true, verifiedClerkUserId: "user_spoofed",
++  } as any;
++  const res = { status: vi.fn().mockReturnThis(), json: vi.fn(), setHeader: vi.fn() } as any;
++  const next = vi.fn();
++  const verify = vi.fn(() => options.session === undefined ? identity : options.session) as any;
++  await requireCloudProjectSession(req, res, next, verify);
++  return { req, res, next, verify };
++}
++
++describe("cloud project local-subject admission", () => {
++  it.each(["viewer", "operator", "admin", "superAdmin"])("admits active %s reads without hosted authority", async role => {
++    state.results = [[{ ...user, role }]];
++    const { req, res, next } = await invoke({ session: { ...identity, role } });
++    expect(next).toHaveBeenCalledOnce();
++    expect(res.setHeader).toHaveBeenCalledWith("Cache-Control", "no-store");
++    expect(req.verifiedEmail).toBe(`vm-local:${id}`);
++    expect(req.verifiedEmail).not.toBe(identity.email);
++    expect(req.verifiedIsAdmin).toBe(false);
++    expect(req.verifiedClerkUserId).toBeUndefined();
++    expect(req.platformUserId).toBe(id);
++  });
++  it.each([null, {}, { ...identity, userId: [] }, { ...identity, userId: "user_hosted" },
++    { ...identity, role: "root" }, { ...identity, email: "" },
++    { ...identity, localOperator: true }, { ...identity, macOwner: true }])(
++    "rejects invalid or computer-only sessions", async session => {
++      const { next, res } = await invoke({ session });
++      expect(next).not.toHaveBeenCalled();
++      expect(res.status).toHaveBeenCalledWith(401);
++      expect(state.select).not.toHaveBeenCalled();
++    });
++  it("requires bearer authentication, not caller identity properties", async () => {
++    const { verify, next, res } = await invoke({ authorization: null });
++    expect(verify).not.toHaveBeenCalled();
++    expect(next).not.toHaveBeenCalled();
++    expect(res.status).toHaveBeenCalledWith(401);
++  });
++  it.each([[], [{ ...user, active: false }], [{ ...user, role: "viewer" }],
++    [{ ...user, email: "changed@example.test" }], [{ ...user, name: "Changed" }]].map(rows => ({ rows })))(
++    "rejects revoked or changed database accounts", async ({ rows }) => {
++      state.results = [rows];
++      const { next, res } = await invoke();
++      expect(next).not.toHaveBeenCalled();
++      expect(res.status).toHaveBeenCalledWith(401);
++    });
++  it("fails closed when active-account readback fails", async () => {
++    state.fail = true;
++    const { next, res } = await invoke();
++    expect(next).not.toHaveBeenCalled();
++    expect(res.status).toHaveBeenCalledWith(503);
++  });
++  it.each(["/projects/123", "/projects/123/stats"])("requires subject-owned %s", async path => {
++    state.results = [[user], []];
++    const { next, res } = await invoke({ path });
++    expect(next).not.toHaveBeenCalled();
++    expect(res.status).toHaveBeenCalledWith(404);
++  });
++  it.each(["/projects/123", "/projects/123/stats"])("admits owned %s", async path => {
++    const { next } = await invoke({ path });
++    expect(next).toHaveBeenCalledOnce();
++  });
++  it.each(["POST", "PUT", "DELETE"])("denies viewer %s", async method => {
++    state.results = [[{ ...user, role: "viewer" }]];
++    const { next, res } = await invoke({ method, path: method === "POST" ? "/projects" : "/projects/123",
++      session: { ...identity, role: "viewer" } });
++    expect(next).not.toHaveBeenCalled();
++    expect(res.status).toHaveBeenCalledWith(403);
++  });
++  it.each(["POST", "PUT"])("allows operator %s on owned projects", async method => {
++    state.results = [[{ ...user, role: "operator" }], [{ id: 123 }]];
++    const { next } = await invoke({ method, path: method === "POST" ? "/projects" : "/projects/123",
++      session: { ...identity, role: "operator" } });
++    expect(next).toHaveBeenCalledOnce();
++  });
++  it("does not grant operator delete authority", async () => {
++    state.results = [[{ ...user, role: "operator" }]];
++    const { next, res } = await invoke({ method: "DELETE", path: "/projects/123",
++      session: { ...identity, role: "operator" } });
++    expect(next).not.toHaveBeenCalled();
++    expect(res.status).toHaveBeenCalledWith(403);
++  });
++  it.each(["/admin", "/projects/123/boq", "/projects/ai-assist", "/projects/123/photos",
++    "/projects/../settings", "/platform/users", "/questions/1", "/projects/0", "/projects/-1"])(
++    "does not broaden admission to %s", async path => {
++      const { next, res } = await invoke({ path });
++      expect(next).not.toHaveBeenCalled();
++      expect(res.status).toHaveBeenCalledWith(403);
++    });
++  it("rejects IDs outside the database range", async () => {
++    const { next, res } = await invoke({ path: "/projects/9007199254740992" });
++    expect(next).not.toHaveBeenCalled();
++    expect(res.status).toHaveBeenCalledWith(404);
++  });
++  it("never uses display email in the ownership predicate", async () => {
++    const where = vi.fn(async () => [{ id: 123 }]);
++    state.select.mockImplementationOnce(() => ({ from: () => ({ where: async () => [user] }) }))
++      .mockImplementationOnce(() => ({ from: () => ({ where }) }));
++    await invoke({ path: "/projects/123/stats" });
++    expect(where).toHaveBeenCalledWith([
++      { column: "project_id", value: 123 },
++      { column: "project_owner", value: `vm-local:${id}` },
++    ]);
++  });
++  it("creates canonical storage keys only from UUID subjects", () => {
++    expect(cloudProjectOwner(id.toUpperCase())).toBe(`vm-local:${id}`);
++    expect(() => cloudProjectOwner(identity.email)).toThrow();
++  });
++});
+diff --git a/artifacts/api-server/src/middleware/security.cloudProjectAuth.test.ts b/artifacts/api-server/src/middleware/security.cloudProjectAuth.test.ts
+new file mode 100644
+index 000000000..1e8a6d4e0
+--- /dev/null
++++ b/artifacts/api-server/src/middleware/security.cloudProjectAuth.test.ts
+@@ -0,0 +1,84 @@
++import { afterAll, beforeEach, expect, it, vi } from "vitest";
++import jwt from "jsonwebtoken";
++
++const secret = "public-synthetic-cloud-project-auth-test-only";
++const previous = process.env.SESSION_SECRET;
++process.env.SESSION_SECRET = secret;
++const id = "6c0a856b-35df-4fe6-bc80-88055e4b23d1";
++const user = { id, email: "hosted-admin@example.test", name: "Fixture", role: "superAdmin", active: true };
++const state = vi.hoisted(() => ({ rows: [] as unknown[], fail: false }));
++vi.mock("@workspace/db", () => ({
++  db: { select: () => ({ from: () => ({ where: async () => {
++    if (state.fail) throw new Error("unavailable");
++    return state.rows;
++  } }) }) },
++  auditLogsTable: {}, platformUsersTable: { id: "id" }, projectsTable: {},
++}));
++vi.mock("../lib/cloudPilotBootPolicy.js", () => ({ CLOUD_PILOT_BUILD: true }));
++vi.mock("@workspace/admin-emails", () => ({
++  isAdminEmail: (email: string) => email === "hosted-admin@example.test",
++  isSuperAdminEmail: (email: string) => email === "hosted-admin@example.test",
++}));
++const { requireAuth, getUserEmail, requireAdmin, requireSuperAdmin, verifyToken, verifyPlatformToken } =
++  await import("./security.js");
++
++beforeEach(() => {
++  vi.stubEnv("GP_AUTH_MODE", "local");
++  state.rows = [user]; state.fail = false;
++});
++afterAll(() => {
++  vi.unstubAllEnvs();
++  if (previous === undefined) delete process.env.SESSION_SECRET;
++  else process.env.SESSION_SECRET = previous;
++});
++const claims = { sub: id, email: user.email, name: user.name, role: user.role, source: "platform" };
++async function request(payload: Record<string, unknown>) {
++  const req = { path: "/projects", method: "GET", headers: {
++    authorization: `Bearer ${jwt.sign(payload, secret, { expiresIn: "5m" })}`,
++  } } as any;
++  const res = { setHeader: vi.fn(), status: vi.fn().mockReturnThis(), json: vi.fn() } as any;
++  const next = vi.fn();
++  await requireAuth(req, res, next);
++  return { req, res, next };
++}
++it("bridges the real platform JWT only in the selected cloud local mode", async () => {
++  const { req, res, next } = await request(claims);
++  expect(next).toHaveBeenCalledOnce();
++  expect(getUserEmail(req)).toBe(`vm-local:${id}`);
++  requireAdmin(req, res, vi.fn());
++  expect(res.status).toHaveBeenCalledWith(403);
++  requireSuperAdmin(req, res, vi.fn());
++  expect(res.status).toHaveBeenLastCalledWith(403);
++});
++it.each([
++  { email: user.email, isAdmin: true },
++  { email: user.email, isAdmin: true, source: "clerk", clerkUserId: "user_hosted" },
++  { sub: user.email, purpose: "admin_action_otp", action: "delete" },
++  { ...claims, purpose: "admin_action_otp", action: "delete" },
++  { ...claims, source: "other" },
++  { ...claims, sub: ["invalid"] },
++  { ...claims, role: true },
++])("does not admit a legacy, hosted, OTP or malformed token", async payload => {
++  const { next, res } = await request(payload);
++  expect(next).not.toHaveBeenCalled();
++  expect(res.status).toHaveBeenCalledWith(401);
++});
++it("does not widen the legacy verifier to platform sessions", () => {
++  expect(verifyToken(jwt.sign(claims, secret))).toBeNull();
++});
++it("does not activate the adapter for hosted identity mode", async () => {
++  vi.stubEnv("GP_AUTH_MODE", "clerk");
++  const { next, res } = await request(claims);
++  expect(next).not.toHaveBeenCalled();
++  expect(res.status).toHaveBeenCalledWith(401);
++});
++it("checks account revocation on each request", async () => {
++  expect((await request(claims)).next).toHaveBeenCalledOnce();
++  state.rows = [{ ...user, active: false }];
++  const { next, res } = await request(claims);
++  expect(next).not.toHaveBeenCalled();
++  expect(res.status).toHaveBeenCalledWith(401);
++});
++it("rejects platform-purpose token confusion without requiring the adapter", () => {
++  expect(verifyPlatformToken(jwt.sign({ ...claims, purpose: "admin_action_otp" }, secret))).toBeNull();
++});
+diff --git a/artifacts/api-server/src/services/apiOperationEvidence.cloud.test.ts b/artifacts/api-server/src/services/apiOperationEvidence.cloud.test.ts
+new file mode 100644
+index 000000000..f045a082a
+--- /dev/null
++++ b/artifacts/api-server/src/services/apiOperationEvidence.cloud.test.ts
+@@ -0,0 +1,37 @@
++import { beforeEach, expect, it, vi } from "vitest";
++const mocks = vi.hoisted(() => ({
++  ensure: vi.fn(), receipt: vi.fn(), transaction: vi.fn(), values: vi.fn(),
++}));
++vi.mock("../lib/cloudPilotBootPolicy.js", () => ({ CLOUD_PILOT_BUILD: true }));
++vi.mock("./auditEvidenceSchema.js", () => ({ ensureAuditEvidenceSchema: mocks.ensure }));
++vi.mock("./auditTrailReceipt.js", () => ({ recordAuditEventInTransaction: mocks.receipt }));
++vi.mock("@workspace/db", () => ({
++  db: { transaction: mocks.transaction }, auditLogsTable: { id: "id" },
++}));
++const { recordCompletedApiOperation } = await import("./apiOperationEvidence.js");
++const input = { userEmail: "vm-local:6c0a856b-35df-4fe6-bc80-88055e4b23d1",
++  ipAddress: null, userAgent: null, method: "GET", path: "/projects?private=excluded",
++  statusCode: 200, latencyMs: 3 };
++beforeEach(() => {
++  mocks.values.mockReturnValue({ returning: async () => [{ id: 123 }] });
++  mocks.transaction.mockImplementation(callback => callback({ insert: () => ({ values: mocks.values }) }));
++});
++it("retains cloud operation evidence without attempting runtime schema mutation", async () => {
++  await recordCompletedApiOperation(input);
++  expect(mocks.ensure).not.toHaveBeenCalled();
++  expect(mocks.values).toHaveBeenCalledWith(expect.objectContaining({
++    userEmail: input.userEmail, path: "/projects", eventType: "api_request",
++  }));
++  expect(mocks.receipt).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
++    actor: input.userEmail, resourceId: "api-audit:123", outcome: "success",
++  }));
++});
++it("does not represent a missing-schema or failed audit transaction as committed", async () => {
++  mocks.transaction.mockRejectedValueOnce(new Error("synthetic missing schema"));
++  await expect(recordCompletedApiOperation(input)).rejects.toThrow("synthetic missing schema");
++});
++it("retains anonymous operational logs without inventing account receipts", async () => {
++  await recordCompletedApiOperation({ ...input, userEmail: null });
++  expect(mocks.values).toHaveBeenCalledOnce();
++  expect(mocks.receipt).not.toHaveBeenCalled();
++});

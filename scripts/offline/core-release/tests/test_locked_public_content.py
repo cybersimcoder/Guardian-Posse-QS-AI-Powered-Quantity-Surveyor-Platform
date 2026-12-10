@@ -52,7 +52,7 @@ class LockedPublicContentTests(unittest.TestCase):
 
     def test_marker_review_returns_hashes_not_material_or_admission(self):
         # Delimiter-only synthetic fixture; never create private key material.
-        raw = archive(body=b"parser marker: -----BEGIN " + b"PRIVATE KEY-----")
+        raw = archive(body=b"parser marker: " + b"-----BEGIN " + b"PRIVATE KEY-----")
         rows = scan_archive(raw, "fixture", "1.0.0")["markerFiles"]
         self.assertEqual(rows[0]["classification"], "PUBLIC_MARKER_LITERAL")
         self.assertIn("DENIED", rows[0]["deliveryDisposition"])

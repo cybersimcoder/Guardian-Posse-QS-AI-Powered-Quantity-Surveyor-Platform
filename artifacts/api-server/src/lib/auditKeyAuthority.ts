@@ -1,6 +1,6 @@
 // ─── Audit key authority — pluggable signing backend for AU-3.3 origin ──────
 //
-// Two authorities:
+// Authorities (Azure Government is additionally guarded by its explicit enable switch):
 //   "local"   (default) — HMAC-SHA384 via node:crypto with the key-ring
 //             rotation in auditKeyRing.ts. Zero network egress; consistent
 //             with the enclave's air-gapped default posture. NOT a
@@ -11,6 +11,9 @@
 //             CMVP certificate. This is the only path in this codebase where
 //             `cmvpValidated: true` is an honest claim — and only while this
 //             authority is selected, configured, and a live call succeeds.
+//   "azure-government-hsm" — optional Government-only managed-identity adapter.
+//             Disabled by default; see auditAzureGovernment.ts. A successful
+//             service call does not itself establish module/deployment qualification.
 //
 // HONESTY BOUNDARY:
 //   * Selecting "aws-kms" makes the enclave perform network egress to AWS on
@@ -29,8 +32,9 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { resolveLocalSigningKey, resolveLocalVerifyKey } from "./auditKeyRing.js";
+import { azureGovernmentIdentity, azureGovernmentMac, azureGovernmentStatus, isAzureGovernmentIdentity } from "./auditAzureGovernment.js";
 
-export type AuditAuthorityName = "local" | "aws-kms";
+export type AuditAuthorityName = "local" | "aws-kms" | "azure-government-hsm" | "unavailable";
 
 // ─── Hash agility (CNSA 2.0) — additive, opt-in, backward-compatible ─────────
 //
@@ -79,7 +83,7 @@ function parseAgileTag(mac: string): { algId: HashAlgId; hex: string } | null {
 
 export function activeAuthorityName(): AuditAuthorityName {
   const v = (process.env.AUDIT_KEY_AUTHORITY ?? "local").trim().toLowerCase();
-  return v === "aws-kms" ? "aws-kms" : "local";
+  return v === "local" || v === "aws-kms" || v === "azure-government-hsm" ? v : "unavailable";
 }
 
 export interface KeyIdentity {
@@ -110,6 +114,8 @@ export interface MacOutcome {
  * driven by AUDIT_KMS_KEY_ID.
  */
 export async function currentKeyIdentity(explicitKey?: string): Promise<KeyIdentity> {
+  if (activeAuthorityName() === "unavailable") return { keyId: "unavailable", unavailable: "Unsupported audit key authority; no local fallback permitted" };
+  if (activeAuthorityName() === "azure-government-hsm") return azureGovernmentIdentity();
   if (activeAuthorityName() === "aws-kms") {
     const kmsKeyId = process.env.AUDIT_KMS_KEY_ID;
     if (!kmsKeyId) {
@@ -123,8 +129,19 @@ export async function currentKeyIdentity(explicitKey?: string): Promise<KeyIdent
 }
 
 /** Compute the MAC for `payload` under the identity returned by currentKeyIdentity(). */
-export async function signPayload(payload: string, explicitKey?: string): Promise<MacOutcome> {
-  if (activeAuthorityName() === "aws-kms") {
+export async function signPayload(payload: string, explicitKey?: string, expectedKeyId?: string): Promise<MacOutcome> {
+  const authority = activeAuthorityName();
+  if (authority === "unavailable") return { ok: false, cmvpValidated: false, reason: "Unsupported audit key authority; no local fallback permitted" };
+  if (expectedKeyId && (await currentKeyIdentity(explicitKey)).keyId !== expectedKeyId)
+    return { ok: false, cmvpValidated: false, reason: "Audit signing identity changed; no MAC was accepted" };
+  if (activeAuthorityName() !== authority)
+    return { ok: false, cmvpValidated: false, reason: "Audit signing authority changed; no MAC was accepted" };
+  if (authority === "azure-government-hsm") {
+    const identity = azureGovernmentIdentity();
+    if (identity.unavailable) return { ok: false, cmvpValidated: false, reason: identity.unavailable };
+    return azureGovernmentMac(payload, identity.keyId);
+  }
+  if (authority === "aws-kms") {
     return signViaAwsKms(payload);
   }
   const { key } = resolveLocalSigningKey(explicitKey);
@@ -145,6 +162,11 @@ export async function verifyPayload(
   mac: string,
   explicitKey?: string,
 ): Promise<MacOutcome> {
+  if (isAzureGovernmentIdentity(keyId)) {
+    if (activeAuthorityName() !== "azure-government-hsm")
+      return { ok: false, cmvpValidated: false, reason: "Azure Government audit verification is not selected; no network request was made" };
+    return azureGovernmentMac(payload, keyId, mac);
+  }
   if (keyId.startsWith("aws-kms:")) {
     return verifyViaAwsKms(payload, mac);
   }
@@ -225,6 +247,9 @@ export function auditKeyAuthorityStatus(): {
   note: string;
 } {
   const authority = activeAuthorityName();
+  if (authority === "azure-government-hsm") return azureGovernmentStatus();
+  if (authority === "unavailable") return { authority, configured: false, potentialCmvpValidated: false,
+    note: "Unsupported audit key authority; signing is unavailable and does not fall back to local keys." };
   if (authority === "aws-kms") {
     const configured = Boolean(process.env.AUDIT_KMS_KEY_ID);
     return {

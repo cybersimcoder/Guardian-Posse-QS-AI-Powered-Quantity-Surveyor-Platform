@@ -81,6 +81,10 @@ mkdir -p "$MOCK_BIN" "$STATE_DIR" "$FAKE_ROOT/scripts/offline"
 cp "$(dirname "${BASH_SOURCE[0]}")/install.sh" "$FAKE_ROOT/scripts/offline/install.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/test-port-preflight-fixture.sh"
 gp_test_install_port_probe_fixture "$FAKE_ROOT" "$MOCK_BIN"
+# This fixture qualifies repeatable argument/env handling, not key provisioning.
+# Keep the private key writer out of the cloud credential environment.
+source "$(dirname "${BASH_SOURCE[0]}")/test-credential-provisioning-fixture.sh"
+gp_test_install_credential_fixture "$FAKE_ROOT"
 cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
    "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"
@@ -264,12 +268,13 @@ run_installer() {
   # DATABASE_URL to be written instead of the expected TCP URL.
   if env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGPASSWORD \
        bash "$FAKE_ROOT/scripts/offline/install.sh" "$@" \
-       >/dev/null 2>&1; then
+       >"$WORK_DIR/installer.log" 2>&1; then
     pass "$label — exits 0"
     return 0
   else
     local rc=$?
     fail "$label — exits 0 (got exit $rc)"
+    tail -12 "$WORK_DIR/installer.log" >&2
     return 1
   fi
 }
@@ -301,17 +306,17 @@ fi
 DEFAULT_DB_URL="$(grep '^DATABASE_URL=' "$ENV_FILE" | head -1 | sed 's/^DATABASE_URL=//' | tr -d '"')"
 
 # Simulate user customisations between runs:
-#   - adds SESSION_SECRET (should survive)
+#   - customises SESSION_SECRET (should survive)
 #   - adds MY_CUSTOM_KEY (should survive)
 #   - changes DATABASE_URL to a custom value (should be preserved)
 #   - changes PORT to a custom value (should be preserved)
 #   - changes AI_PROVIDER_DEFAULT to "hosted" (should be reset to "local")
 CUSTOM_DB_URL="postgresql://myhost:5433/mydb"
 cat >> "$ENV_FILE" <<ADDITIONS
-SESSION_SECRET=supersecret_abc123
 MY_CUSTOM_KEY=myvalue
 ADDITIONS
 # Replace DATABASE_URL and PORT with user-customised values
+sed -i.bak 's/^SESSION_SECRET=.*/SESSION_SECRET=supersecret_abc123/' "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
 sed -i.bak "s|^DATABASE_URL=.*|DATABASE_URL=\"${CUSTOM_DB_URL}\"|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
 sed -i.bak "s|^PORT=.*|PORT=9999|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"
 sed -i.bak "s|^AI_PROVIDER_DEFAULT=.*|AI_PROVIDER_DEFAULT=hosted|" "$ENV_FILE" && rm -f "${ENV_FILE}.bak"

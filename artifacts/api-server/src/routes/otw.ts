@@ -281,10 +281,11 @@ async function runOtwSweep(): Promise<SweepResult> {
 
 // ── Background sweep scheduler (OTWH) ────────────────────────────────────────
 // Run once at startup, then every 5 minutes.
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 let otwSweepInterval: ReturnType<typeof setInterval> | null = null;
 if (!CLOUD_PILOT_BUILD) otwTableReady.then(() => {
-  runOtwSweep().catch(() => {});
-  otwSweepInterval = setInterval(() => { runOtwSweep().catch(() => {}); }, 5 * 60 * 1000);
+  backgroundNow(() => runOtwSweep().catch(() => {}));
+  otwSweepInterval = backgroundInterval(() => runOtwSweep().catch(() => {}), 5 * 60 * 1000);
 }).catch(() => {});
 
 // ── Routes ────────────────────────────────────────────────────────────────────

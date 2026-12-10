@@ -329,7 +329,7 @@ export const PRODUCTS: Product[] = [
     category: "WHITE LABEL · COMPOSER",
     accent: CYAN,
     icon: Globe,
-    name: "Sovereign WL Composer",
+    name: "Governance WhiteLabel",
     version: "Composer v1",
     tagline: "A Branded Workspace with Governed Product Visibility",
     oneLiner:
@@ -465,52 +465,65 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "nucleus-encoder",
-    group: "proposed",
+    group: "enterprise",
     category: "SDK · COMPRESSION · ENCODER",
     accent: GOLD,
     icon: Binary,
     name: "Nucleus Encoder SDK",
-    version: "Field Server v1 · Port 7340",
-    tagline: "Post-Quantum Compression — Encode",
+    version: "NC2-LZ77 v2 · NC2F v1",
+    tagline: "Compress data; measure actual delivered savings",
     oneLiner:
-      "The Nucleus Encoder is Guardian Posse's post-quantum compression field server, binding payload encoding to the PCM chain.",
+      "GP’s NC2 file encoder runs real, consent-bound jobs in an authorized Nucleus Only workspace. Separately attributed FFmpeg video modes preserve decoded samples or measure lossy quality.",
+    readiness: {
+      state: "Operational evaluation",
+      operational: "Data lossless, FFV1 video lossless and libx264 video lossy jobs have an implemented queue, persistence, cancellation and authorized downloads. Video is a third-party pipeline, not GP’s Nucleus codec.",
+      productionGate: "Dependencies and successful jobs do not establish production acceptance. Verify the exact release signature, installed target and approved workload independently. Mac/Windows video is unavailable; no silent cloud fallback or automatic Codebook promotion.",
+    },
     specs: [
-      { label: "Field port", value: "encoder:7340 — local or air-gap deployable" },
-      { label: "Codeword profile", value: "4–12-bit compressed codewords" },
+      { label: "Input", value: "Non-empty files up to 8 MiB" },
+      { label: "Video", value: "Bounded Linux FFmpeg profile · FFV1 / libx264" },
+      { label: "Custody", value: "Hosted private storage or installed local custody" },
     ],
     bullets: [
-      "Field-server architecture: encoder binds to port 7340",
-      "Post-quantum compression using 4–12-bit codeword constraints",
-      "NCCS governance chain seals every start/stop event",
+      "NC2 restores original bytes; video lossless verifies canonical samples, not original containers",
+      "Net savings include required delivered decoder bytes; expansion is reported honestly",
+      "Nucleus entitlement, active operator membership and current launch approval are required",
+      "Compression is not encryption; PCM policy disposition is not an automatic compliance verdict",
     ],
-    badge: "Proposed",
-    ctaLabel: "View Nucleus Platform",
-    ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
+    badge: "OPERATIONAL · TARGET GATED",
+    ctaLabel: "Explore modes & open workspace",
+    ctaHref: "/nucleus",
     patents: "FAM-NCCS · GP-#1135–#1140",
   },
   {
     id: "nucleus-decoder",
-    group: "proposed",
+    group: "enterprise",
     category: "SDK · DECOMPRESSION · DECODER",
     accent: TEAL,
     icon: Server,
     name: "Nucleus Decoder SDK",
-    version: "Field Server v1 · Port 7341",
-    tagline: "Post-Quantum Compression — Decode",
+    version: "NC2F v1 · Portable Node 20+ decoder",
+    tagline: "Restore the original data and verify every byte",
     oneLiner:
-      "The Nucleus Decoder is the paired field server to the Encoder — restoring compressed streams, verifying per-frame CRTA receipts, and confirming chain continuity.",
+      "Download restored data or the matching portable decoder from an authorized NC2 job. Verify original-byte equality independently from PCM policy and target-release acceptance.",
+    readiness: {
+      state: "Operational evaluation",
+      operational: "The file worker performs strict NC2 restoration before retaining a result. Authorized operators can download restored bytes and a digest-bound standalone decoder.",
+      productionGate: "Node 20+ is required for the portable decoder. Verify exact release signatures and independent installed-target qualification before production use. File receipts are server-retained checksums, not signatures.",
+    },
     specs: [
-      { label: "Field port", value: "decoder:7341 — pairs with encoder:7340" },
-      { label: "Verification", value: "Per-frame CRTA receipt check before delivery" },
+      { label: "Data", value: "Original-byte SHA-256 verification" },
+      { label: "Video", value: "Already-installed compatible Matroska player" },
     ],
     bullets: [
-      "Paired with the Encoder at port 7341",
-      "Verifies per-frame CRTA receipts before delivering payload",
-      "Re-derives the chain tip to confirm sequence integrity",
+      "No Codebook is required for NC2 file restoration",
+      "Delivered decoder overhead is included in net savings, not hidden",
+      "Video results never claim reconstruction of original container bytes",
+      "Owner-scoped downloads expire after retention; checksum receipts remain",
     ],
-    badge: "Proposed",
-    ctaLabel: "View Nucleus Platform",
-    ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
+    badge: "OPERATIONAL · TARGET GATED",
+    ctaLabel: "Explore restoration & open workspace",
+    ctaHref: "/nucleus",
     patents: "FAM-NCCS · GP-#1135–#1140",
   },
   {
@@ -542,8 +555,8 @@ export const PRODUCTS: Product[] = [
       "Keeps construction, signature, evaluation activation, acceptance, and production promotion separate",
     ],
     badge: "OPERATIONAL · CONTROLLED EVALUATION",
-    ctaLabel: "View Nucleus Platform",
-    ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
+    ctaLabel: "Read Codebook integrity evaluation",
+    ctaHref: "/sovereign-wl-composer/nucleus-verigate",
     patents: "FAM-NCCS · GP-#1135–#1140",
   },
   {
@@ -699,6 +712,11 @@ export default function Products() {
             Nucleus NC2 is the production baseline; Codebook Full and the standalone VeriGate kit retain
             their explicit evaluation gates. Software qualification does not establish live customer acceptance.
           </p>
+          <p className="mt-4 text-sm">
+            <a href="/nucleus" data-testid="catalogue-nucleus-offer" className="font-semibold text-primary underline underline-offset-4">
+              Nucleus compression: modes, custody and authorized launch <ArrowRight className="inline h-4 w-4" />
+            </a>
+          </p>
         </header>
 
         {/* Status/Scope Summary Band */}
@@ -729,10 +747,10 @@ export default function Products() {
         <section className="mb-8 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.035] p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cyan-500/20 pb-4">
             <div>
-              <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300">White Label Program</div>
+              <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300">Governance WhiteLabel</div>
               <h2 className="text-lg font-semibold text-white">A branded workspace, scoped to licensed products</h2>
               <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
-                Sovereign WL Composer provides a branded workspace with reported Pi and security visibility and customer-owned user/key governance. Product access remains separately licensed and governed; possession of a key alone does not grant full product access. Governed compression is an available separately licensed capability, not automatically enabled. Composer visibility does not claim live enforcement.
+                Governance WhiteLabel (formerly Sovereign WL Composer) provides a branded workspace with reported Pi and security visibility and customer-owned user/key governance. It is separate from CMMC White Label, the approved-tester cloud document product. Product access remains separately licensed and governed; possession of a key alone does not grant full product access. Governed compression is an available separately licensed capability, not automatically enabled. Workspace visibility does not claim live enforcement.
               </p>
             </div>
             <div className="flex gap-2">

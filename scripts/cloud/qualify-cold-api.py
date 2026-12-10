@@ -23,18 +23,27 @@ import urllib.error
 import urllib.request
 
 
-def request(port, path, body=None, token=None):
+def request(port, path, body=None, token=None, method=None):
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request(f"http://127.0.0.1:{port}/api" + path,
                                  data=None if body is None else json.dumps(body).encode(),
-                                 headers=headers)
+                                 headers=headers, method=method)
     try:
         response = urllib.request.urlopen(req, timeout=4)
     except urllib.error.HTTPError as error:
         response = error
     return response.status, json.loads(response.read())
+
+
+def require_project_readback(status, data, role):
+    """Identity readback alone does not qualify protected application access."""
+    assert status == 200, (
+        f"Protected project readback failed for {role}: HTTP {status}. "
+        "A successful platform session check does not qualify application access."
+    )
+    assert isinstance(data, list), "Protected project readback returned an invalid list."
 
 
 def configure_private_loopback(parent_namespace_fd):
@@ -92,6 +101,7 @@ def inner(runtime, parent_namespace_fd):
     }
     results = []
     identities = {}
+    created_project = None
     for cycle in range(2):
         log = runtime.parent / f"api-cycle-{cycle}.log"
         with log.open("w") as output:
@@ -140,12 +150,50 @@ def inner(runtime, parent_namespace_fd):
                         assert user["user"]["id"] == identities[role], "identity changed after restart"
                     status, users = request(port, "/platform/users", token=token)
                     assert status == (200 if role == "superAdmin" else 403), ("role boundary", role, status)
+                    status, projects = request(port, "/projects", token=token)
+                    require_project_readback(status, projects, role)
+                    expected_names = {f"Fixture {role}"}
+                    if role == "superAdmin" and cycle == 1:
+                        expected_names.add("Fixture persisted local project")
+                    assert {p["name"] for p in projects} == expected_names, "local project ownership leaked or lost"
+                    owned = next(p for p in projects if p["name"] == f"Fixture {role}")
+                    assert request(port, f'/projects/{owned["id"]}', token=token)[0] == 200
+                    assert request(port, f'/projects/{owned["id"]}/stats', token=token)[0] == 200
+                    if role == "viewer":
+                        assert request(port, "/projects", {"name": "must not create"}, token)[0] == 403
+                        assert request(port, f'/projects/{owned["id"]}', {"name": "must not edit"},
+                                       token, method="PUT")[0] == 403
+                        assert request(port, f'/projects/{owned["id"]}', token=token, method="DELETE")[0] == 403
+                        viewer_project = owned["id"]
+                    else:
+                        assert request(port, f"/projects/{viewer_project}", token=token)[0] == 404
+                        assert request(port, f"/projects/{viewer_project}/stats", token=token)[0] == 404
+                        assert request(port, f"/projects/{viewer_project}", {"name": "cross-owner"},
+                                       token, method="PUT")[0] == 404
+                        assert request(port, f"/projects/{viewer_project}", token=token, method="DELETE")[0] == 404
+                        if cycle == 0:
+                            status, project = request(port, "/projects", {"name": "Fixture new local project"}, token)
+                            assert status == 201, ("create", status)
+                            created_project = project["id"]
+                            assert request(port, f"/projects/{created_project}",
+                                           {"name": "Fixture persisted local project"}, token, method="PUT")[0] == 200
+                        else:
+                            assert request(port, f"/projects/{created_project}", token=token)[0] == 200
+                            assert request(port, f"/projects/{created_project}", token=token, method="DELETE")[0] == 200
+                            assert request(port, f"/projects/{created_project}", token=token)[0] == 404
+                    assert request(port, "/projects/1/boq", token=token)[0] == 403, "unaudited route admitted"
+                assert request(port, "/projects")[0] in (401, 403), "anonymous project access admitted"
                 assert request(port, "/platform/login", {
                     "email": "inactive@example.test", "password": "Fixture-pass-123!"})[0] == 401
                 assert request(port, "/platform/login", {
                     "email": "superadmin@example.test", "password": "wrong-fixture-password"})[0] == 401
                 results.append({"cycle": cycle + 1, "realRoutesLoaded": True,
-                                "publicSetupDenied": True, "loginAndRolesChecked": True})
+                                "publicSetupDenied": True, "loginAndRolesChecked": True,
+                                "protectedProjectReadbackChecked": True,
+                                 "anonymousProjectAccessDenied": True,
+                                 "subjectOwnershipIsolationChecked": True,
+                                 "viewerWritesDenied": True,
+                                 "localProjectLifecycleChecked": True})
             finally:
                 child.terminate()
                 try:
@@ -158,6 +206,7 @@ def inner(runtime, parent_namespace_fd):
         assert "permission denied for schema" not in text, f"import-time DDL still attempted; see {log}"
         assert "[FPE-demo] Guardian Posse Demo auto-seeded" not in text, "demo seed ran in cloud build"
         assert "[EIA] seeded" not in text, "regulatory-alert seed ran in cloud build"
+        assert "GP_AUDIT_COLLECTION_FAILED" not in text, "API completion audit could not be retained"
     return {"status": "ISOLATED_CLOUD_API_COLD_BOOT_AND_RESTART_PASSED",
             "cycles": results, "externalRouteAbsent": True,
             "targetIdentityModeSelected": False, "publisherSignatureVerified": False,

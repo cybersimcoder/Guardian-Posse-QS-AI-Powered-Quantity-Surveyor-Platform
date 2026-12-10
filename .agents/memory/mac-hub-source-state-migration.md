@@ -3,6 +3,16 @@ name: Mac Hub source and state migration
 description: Upgrade source identity separately from preserved local operational custody.
 ---
 
+Use `$HOME/LATEST` as the single Mac test checkout and the folder for test
+commands. This is separate from the working Hub and its fresh-install path.
+
+**Why:** The operator said the many existing test builds cause confusion
+about where to run commands and explicitly chose `LATEST`.
+
+**How to apply:** Direct new Mac test commands to `LATEST` once the reviewed
+source is available. Verify the exact revision there before running a build.
+Do not rename, overwrite, or delete other checkouts or the working Hub.
+
 Mac field command blocks must include fresh-source staging before verification,
 and resolve every Node entry script from the verified fresh checkout. A
 `--source` argument does not change how Node resolves a relative entry script.

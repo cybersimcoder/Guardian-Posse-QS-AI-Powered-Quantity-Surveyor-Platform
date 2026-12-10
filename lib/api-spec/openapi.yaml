@@ -48,6 +48,556 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /spiderclaw/cloud/consultation:
+    post:
+      operationId: requestGovernedCloudConsultation
+      tags: [SpiderClaw]
+      summary: Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+      description: Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GovernedCloudConsultationInput' }
+      responses:
+        '200':
+          description: Model answer with retained governance evidence and execution details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GovernedCloudConsultationResult' }
+        '400': { description: Invalid question or missing non-CUI approval }
+        '401': { description: Verified API session required }
+        '429': { description: Consultation capacity or account cooldown reached }
+        '503': { description: Model or required governance recording unavailable }
+  /local/network-inventory:
+    get:
+      operationId: getLocalNetworkInventory
+      summary: Read the installed Hub's interfaces, configured VLANs and routes
+      description: Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+      responses:
+        "200":
+          description: Independently observed local network sources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalNetworkInventory"
+        "401":
+          description: Authentication required
+        "403":
+          description: Open the inventory in the installed Hub's local session
+        "503":
+          description: Local inventory could not be collected
+  /spiderclaw/overwatch/observer/pair/recover:
+    post:
+      operationId: recoverSpiderClawObserver
+      tags: [cyber-overwatch]
+      security: []
+      summary: Complete an independently approved native reader recovery
+      description: Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+      parameters:
+        - in: header
+          name: X-SpiderClaw-Pairing
+          required: true
+          schema: { type: string, enum: [jacob] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SpiderClawObserverRecoveryRequest' }
+      responses:
+        "200":
+          description: Atomic replacement or retry acknowledgement
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpiderClawObserverRecoveryAcknowledgement' }
+        "400": { description: Invalid recovery tuple }
+        "403": { description: Original Hub or independent approval not established }
+        "503": { description: Recovery disabled or operator approval unavailable }
+  /spiderclaw/jill/networking/reporting-status:
+    get:
+      operationId: getJillReportingStatus
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Approved Pi reporting origins and audit configuration, not receiver admission
+      responses:
+        "200":
+          description: Safe configuration metadata; no keys, device claims or historical re-signing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillReportingConfiguration'
+        "401":
+          description: Verified API-session principal required
+  /spiderclaw/jill/networking/catalog:
+    get:
+      operationId: getJillNetworkCatalog
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Reference networking guidance, never device observations
+      responses:
+        "200":
+          description: Bounded reference plans for Jill and SpiderClaw
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillNetworkCatalog'
+        "401":
+          description: Verified API-session principal required
+  /spiderclaw/jill/networking/guidance:
+    post:
+      operationId: requestJillNetworkGuidance
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Request logged advisory guidance on the installed Hub
+      description: No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JillNetworkGuidanceInput'
+      responses:
+        "200":
+          description: Completed guidance with a retained audit reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillNetworkResult'
+        "400":
+          description: Invalid topic, mode or non-CUI consent
+        "401":
+          description: Verified API-session principal required
+        "403":
+          description: Provider policy denied; no hosted fallback
+        "503":
+          description: Installed Hub, local model, authorization or audit storage unavailable
+  /spiderclaw/jill/networking/cloud-guidance:
+    post:
+      operationId: requestJillCloudNetworkGuidance
+      tags: [cyber-overwatch]
+      security: [{ BearerAuth: [] }]
+      summary: Ask Jill's cloud model an approved non-CUI networking question
+      description: Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JillCloudNetworkInput'
+      responses:
+        "200":
+          description: Cloud model answer with a retained audit reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JillNetworkResult'
+        "400":
+          description: Valid topic, question and explicit non-CUI consent required
+        "401":
+          description: Verified API-session principal required
+        "429":
+          description: Consultation rate or concurrency limit reached
+        "503":
+          description: Cloud model, authorization or activity storage unavailable
+  /white-label-customers/{slug}/private-meetings:
+    post:
+      operationId: commandPrivateMeeting
+      summary: Non-CUI private meeting membership and single-use admission
+      description: Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrivateMeetingCommand' }
+      responses:
+        '200':
+          description: Authorized result; never CUI permission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrivateMeetingResult' }
+        '400': { description: Invalid input }
+        '401': { description: Cloud identity required }
+        '403': { description: Membership or participant approval denied }
+        '429': { description: Capacity or rate limit }
+        '503': { description: Membership verification unavailable }
+  /jacob-cmmc/projects/{projectId}:
+    $ref: './jacob-cmmc.yaml#/paths/workspace'
+  /spiderclaw/overwatch/remote-observer/challenge:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/challenge'
+  /spiderclaw/overwatch/remote-observer/redeem:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/redeem'
+  /spiderclaw/overwatch/remote-observer/reader:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/reader'
+  /spiderclaw/overwatch/remote-observer/owner-readers:
+    $ref: './spiderclaw-remote-observer.yaml#/paths/ownerReaders'
+  /spiderclaw/overwatch/latest-hub-check:
+    get:
+      operationId: getSpiderclawHubObservation
+      security: [{ HubObservationReader: [] }]
+      summary: Read the existing same-device Hub health snapshot without running probes
+      description: Direct native loopback only. Dedicated expiring reader bearer bound to the configured local Hub. No queries or customer content. Unsigned, not compliance or execution authority.
+      responses:
+        "200":
+          description: Allowlisted snapshot, or null when absent or at least sixty seconds old
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpiderclawHubObservation"
+        "401":
+          description: Missing, invalid or expired dedicated reader credential
+        "403":
+          description: Nonlocal, proxied or cross-scope request
+        "405":
+          description: Only GET is accepted
+        "503":
+          description: Native reader feed not configured
+  /white-label-documents/state:
+    $ref: './white-label-documents.yaml#/paths/state'
+  /white-label-documents/command:
+    $ref: './white-label-documents.yaml#/paths/command'
+  /white-label-documents/uploads:
+    $ref: './white-label-documents.yaml#/paths/uploads'
+  /white-label-documents/{id}/complete:
+    $ref: './white-label-documents.yaml#/paths/complete'
+  /white-label-documents/{id}/download:
+    $ref: './white-label-documents.yaml#/paths/download'
+  /white-label-customers/{slug}/deployment-profile:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getCustomerDeploymentProfile
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Saved profile and effective product access
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerDeploymentView" }
+        "403": { description: Workspace access denied }
+    patch:
+      operationId: saveCustomerDeploymentProfile
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerDeploymentConfig" }
+      responses:
+        "200":
+          description: Persisted configuration requiring explicit launch approval
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerDeploymentView" }
+        "400": { description: Unsupported deployment configuration }
+        "403": { description: Workspace superuser required }
+  /white-label-customers/{slug}/compression:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getCustomerCompressionIndex
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionIndex"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    post:
+      operationId: submitCustomerCompressionJob
+      tags: [white-label]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CompressionSubmission"
+      responses:
+        "202":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/compression/{id}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: readCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    delete:
+      operationId: deleteCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/compression/{id}/cancel:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: cancelCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/compression/{id}/download/{kind}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema: { type: string }
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: kind
+        in: path
+        required: true
+        schema: { type: string, enum: [output, restored, receipt, decoder] }
+    get:
+      operationId: downloadCustomerCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression:
+    get:
+      operationId: getLocalCompressionIndex
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionIndex"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    post:
+      operationId: submitLocalCompressionJob
+      tags: [white-label]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CompressionSubmission"
+      responses:
+        "202":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: readLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+    delete:
+      operationId: deleteLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression/{id}/cancel:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: cancelLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompressionJob"
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /nucleus/local-compression/{id}/download/{kind}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: kind
+        in: path
+        required: true
+        schema: { type: string, enum: [output, restored, receipt, decoder] }
+    get:
+      operationId: downloadLocalCompressionJob
+      tags: [white-label]
+      responses:
+        "200":
+          description: Authorized compression result
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "401": { description: Authentication required }
+        "403": { description: Compression authority required }
+        "404": { description: Resource not found in this scope }
+        "409": { description: Target unavailable or state conflict }
+  /white-label-customers/{slug}/deployment-profile/nucleus:
+    post:
+      operationId: verifyCustomerNucleusPayload
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerNucleusInput" }
+      responses:
+        "200":
+          description: Verified in-memory NC2 roundtrip
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CustomerNucleusMeasurement" }
+        "403": { description: Product access denied }
+  /white-label-pilot/workspace:
+    get:
+      operationId: getWhiteLabelPilotWorkspace
+      responses:
+        "200":
+          description: Owner-only projection on the dedicated pilot host.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhiteLabelPilotWorkspace"
+        "403":
+          description: Access denied.
+  /white-label-pilot/evidence:
+    post:
+      operationId: submitWhiteLabelPilotEvidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhiteLabelPilotSubmission"
+      responses:
+        "201":
+          description: Approved projection retained.
+        "403":
+          description: Source or projection not authorized.
+        "409":
+          description: Evidence identifier already retained.
+  /white-label-pilot/support:
+    get:
+      operationId: getWhiteLabelPilotSupport
+      responses:
+        "200":
+          description: Audited, time-limited diagnostic scope. Does not return customer evidence.
+        "403":
+          description: No active support grant.
   /audittrail/custody:
     get:
       operationId: listAurCustody
@@ -214,6 +764,31 @@ paths:
         "401": { description: Authentication required }
         "403": { description: Administrator required }
         "503": { description: A complete bounded snapshot could not be obtained }
+  /log-agg/agent-activity:
+    get:
+      operationId: getAgentActivityFeed
+      tags: [health]
+      summary: Read this session's Jacob, Jill and SpiderClaw activity
+      description: Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+      parameters:
+        - name: hours
+          in: query
+          schema: { type: integer, enum: [1, 24, 168, 720], default: 24 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+      responses:
+        "200":
+          description: Source availability and bounded session-scoped activity
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentActivityFeed" }
+        "400":
+          description: Invalid history window
+        "401":
+          description: Verified API session required
+        "403":
+          description: Local operator session cannot be used remotely
   /local/hub-logs:
     get:
       operationId: getNativeHubLogs
@@ -356,6 +931,41 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/AuditOwnedChainVerification"}
+  /audit-evidence/native-logs:
+    get:
+      operationId: getNativeHubLogEvidence
+      tags: [projects]
+      responses:
+        "200":
+          description: Owner-bound redacted log history; checksum status is separate from receipt and native qualification
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NativeHubLogState"}
+  /audit-evidence/native-logs/approval:
+    post:
+      operationId: approveNativeHubLogs
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/NativeHubLogApproval"}
+      responses:
+        "200":
+          description: Explicit native installation-owner approval or revocation
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NativeHubLogState"}
+  /audit-evidence/native-logs/collect:
+    post:
+      operationId: collectNativeHubLogs
+      tags: [projects]
+      responses:
+        "200":
+          description: One bounded manual collection; failures never advance source positions
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/NativeHubLogCollection"}
   /audit-evidence/clock:
     get:
       operationId: getAuditEvidenceClock
@@ -1206,6 +1816,10 @@ paths:
         "401": { description: CRM sign-in required }
         "502": { description: Calendly could not supply the requested page }
         "503": { description: Online Calendly connection unavailable in this runtime }
+  /white-label-customers/{slug}/communications:
+    $ref: "./customer-communications.yaml#/paths/directory"
+  /white-label-customers/{slug}/communications/{projectId}:
+    $ref: "./customer-communications.yaml#/paths/workspace"
   /secure-comms/platform/enrollments:
     get:
       operationId: getPlatformSecureCommsEnrollments
@@ -2036,6 +2650,60 @@ paths:
         "404": { description: No retained record in this local account scope }
         "409": { description: Native host required }
         "503": { description: Integrity verification or storage failed }
+  /platform/network-nucleus/{id}/jacob:
+    post:
+      operationId: approveNetworkJacobHandoff
+      tags: [health]
+      summary: Approve bounded retained network metadata for one local Jacob recipient
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkJacobApproval" }
+      responses:
+        "201":
+          description: Exact approved envelope and digest code; not delivered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NetworkJacobHandoff" }
+        "400": { description: Explicit approval and Ed25519 public key required }
+        "401": { description: Local platform bearer required }
+        "404": { description: Owner-scoped retained evidence missing }
+        "409": { description: "Expired evidence, invalid custody or unavailable local bridge" }
+        "503": { description: Local Hub unavailable }
+  /platform/network-nucleus/jacob/{id}/revoke:
+    post:
+      operationId: revokeNetworkJacobHandoff
+      tags: [health]
+      summary: Withdraw network-report recipient consent in the current workspace
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NetworkJacobRevocation" }
+      responses:
+        "200":
+          description: Consent withdrawn; future exchanges denied
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [revoked] }
+        "400": { description: Explicit revocation required }
+        "401": { description: Local platform bearer required }
+        "404": { description: Handoff not found in this workspace }
   /platform/network-nucleus/{id}/payload:
     get:
       operationId: downloadNetworkNucleusPayload
@@ -3924,6 +4592,41 @@ paths:
           description: Verified sign-in required
         "500":
           description: Audit verification unavailable
+
+  /jacob-release:
+    get:
+      operationId: getJacobRelease
+      tags: [health]
+      summary: Public Jacob release inventory and bounded compatibility observation
+      parameters:
+        - in: query
+          name: desktopRelease
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Source release metadata, not native acceptance or authorization
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, releaseId, protocolVersion, qualification, entryPath, compatibilityStatus, components]
+                properties:
+                  schema: { type: string }
+                  releaseId: { type: string }
+                  protocolVersion: { type: integer }
+                  qualification: { type: string, enum: [candidate] }
+                  entryPath: { type: string }
+                  compatibilityStatus: { type: string, enum: [unknown, incompatible, candidate, qualified] }
+                  components:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, kind, signing, delivery]
+                      properties:
+                        id: { type: string }
+                        kind: { type: string }
+                        signing: { type: string }
+                        delivery: { type: string }
 
   /healthz:
     get:
@@ -6457,6 +7160,28 @@ paths:
         "409": { description: Missing or concurrently changed binding }
         "502": { description: Probe failed }
         "503": { description: Disallowed origin or unavailable local observation store }
+  /guardian-governor/attention:
+    get:
+      operationId: listGuardianGovernorAttention
+      summary: Page through active approval requests in currently accessible projects
+      description: Metadata only, not approval authority. Access and approver role are resolved on every request. Review the exact project proposal before deciding. Cursor is an exclusive proposal row ID, not a grant of access.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: after
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Bounded current page; no global count is implied
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GuardianGovernorAttentionPage" }
+        "400": { description: Invalid pagination }
+        "401": { description: Verified actor required }
+        "503": { description: Store unavailable }
   /guardian-governor/proposals:
     get:
       operationId: listGuardianGovernorProposals
@@ -6651,6 +7376,10 @@ paths:
         "503": { description: Qualification or receipt retention unavailable }
 components:
   securitySchemes:
+    HubObservationReader:
+      type: http
+      scheme: bearer
+      bearerFormat: Dedicated expiring same-device observation reader
     BearerAuth:
       type: http
       scheme: bearer
@@ -6758,6 +7487,575 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    GovernedCloudConsultationInput:
+      type: object
+      additionalProperties: false
+      required: [workflow, question, approvedNonCui]
+      properties:
+        workflow: { type: string, enum: [jacob, cmmc, calculator-engineering, calculator-nuclear] }
+        question: { type: string, minLength: 1, maxLength: 4000 }
+        context: { type: string, maxLength: 24000 }
+        calculator: { type: string, maxLength: 120, pattern: '^[a-z0-9][a-z0-9/_-]{0,119}$' }
+        approvedNonCui: { type: boolean, enum: [true] }
+    CloudCalculatorReview:
+      type: object
+      required: [summary, findings]
+      properties:
+        summary: { type: string }
+        findings:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required: [severity, title, body]
+            properties:
+              severity: { type: string, enum: [info, warning, critical] }
+              title: { type: string }
+              body: { type: string }
+    InferenceExecutionTrace:
+      type: object
+      additionalProperties: false
+      required: [schema, runId, attempt, workflow, provider, requestedModel, resolvedModel, providerResponseId, providerRequestId, startedAt, completedAt, durationMs, providerInvoked, finishReason, inputBytes, outputBytes, inputTokens, outputTokens, totalTokens, reasoningTokens, cachedTokens, parametersJson, contextHash, approvedNonCui, errorCategory, httpStatus]
+      properties:
+        schema: { type: string, enum: [gp.inference.execution.v1] }
+        runId: { type: string, format: uuid }
+        attempt: { type: integer, minimum: 1 }
+        workflow: { type: string }
+        provider: { type: string, enum: [replit-openai] }
+        requestedModel: { type: string }
+        resolvedModel: { type: ["string", "null"] }
+        providerResponseId: { type: ["string", "null"] }
+        providerRequestId: { type: ["string", "null"] }
+        startedAt: { type: string, description: Exact UTC ISO-8601 string retained in the inference receipt }
+        completedAt: { type: string, description: Exact UTC ISO-8601 string retained in the inference receipt }
+        durationMs: { type: integer, minimum: 0 }
+        providerInvoked: { type: boolean }
+        finishReason: { type: ["string", "null"] }
+        inputBytes: { type: integer, minimum: 0 }
+        outputBytes: { type: integer, minimum: 0 }
+        inputHash: { type: string }
+        outputHash: { type: string }
+        toolId: { type: ["string", "null"] }
+        providerCreatedAt: { type: ["string", "null"] }
+        inputTokens: { type: ["integer", "null"], minimum: 0 }
+        outputTokens: { type: ["integer", "null"], minimum: 0 }
+        totalTokens: { type: ["integer", "null"], minimum: 0 }
+        reasoningTokens: { type: ["integer", "null"], minimum: 0 }
+        cachedTokens: { type: ["integer", "null"], minimum: 0 }
+        parametersJson: { type: string }
+        contextHash: { type: ["string", "null"] }
+        approvedNonCui: { type: boolean }
+        errorCategory: { type: ["string", "null"] }
+        httpStatus: { type: ["integer", "null"] }
+    GovernedCloudConsultationResult:
+      type: object
+      required: [answer, model, trace, evidence]
+      properties:
+        answer: { type: string }
+        model: { type: string }
+        review: { $ref: '#/components/schemas/CloudCalculatorReview' }
+        trace: { $ref: '#/components/schemas/InferenceExecutionTrace' }
+        evidence: { $ref: '#/components/schemas/JillNetworkEvidence' }
+    LocalNetworkAddress:
+      type: object
+      required: [address, netmask, cidr, family, internal]
+      properties:
+        address: { type: string }
+        netmask: { type: string }
+        cidr: { type: [string, "null"] }
+        family: { type: string, enum: [IPv4, IPv6] }
+        internal: { type: boolean }
+    LocalNetworkInterface:
+      type: object
+      required: [name, mac, addresses]
+      properties:
+        name: { type: string }
+        mac: { type: [string, "null"] }
+        addresses:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkAddress" }
+    LocalNetworkVlan:
+      type: object
+      required: [name, vlanId, parent]
+      properties:
+        name: { type: string }
+        vlanId: { type: integer, minimum: 0, maximum: 4094 }
+        parent: { type: [string, "null"] }
+    LocalNetworkRoute:
+      type: object
+      required: [family, destination, gateway, interface, flags, table, type]
+      properties:
+        family: { type: string, enum: [IPv4, IPv6] }
+        destination: { type: string }
+        gateway: { type: [string, "null"] }
+        interface: { type: [string, "null"] }
+        flags: { type: [string, "null"] }
+        table: { type: [string, "null"] }
+        type: { type: [string, "null"] }
+    LocalNetworkSource:
+      type: object
+      required: [id, state, source, detail]
+      properties:
+        id: { type: string, enum: [interfaces, vlans, routes-v4, routes-v6] }
+        state: { type: string, enum: [available, unavailable] }
+        source: { type: string }
+        detail: { type: string }
+    LocalNetworkInventory:
+      type: object
+      required: [capturedAt, platform, scope, collectionDurationMs, interfaces, vlans, routes, sources, truncated]
+      properties:
+        capturedAt: { type: string, format: date-time }
+        platform: { type: string }
+        scope: { type: string, enum: [local-hub] }
+        collectionDurationMs: { type: integer, minimum: 0 }
+        interfaces:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkInterface" }
+        vlans:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkVlan" }
+        routes:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkRoute" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/LocalNetworkSource" }
+        truncated: { type: boolean }
+    SpiderClawObserverRecoveryRequest:
+      type: object
+      additionalProperties: false
+      required: [requestId, hubId, api, oldHash, newHash]
+      properties:
+        requestId: { type: string, pattern: '^[a-f0-9]{32}$' }
+        hubId: { type: string, pattern: '^[A-Za-z0-9._:-]{2,128}$' }
+        api: { type: string, maxLength: 256 }
+        oldHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        newHash: { type: string, pattern: '^[a-f0-9]{64}$' }
+        issuanceId:
+          type: string
+          pattern: '^[a-f0-9]{32}$'
+          description: Original-Hub retained initial issuance, required when the desktop has no old reader. Never evidence of delivery.
+    SpiderClawObserverRecoveryAcknowledgement:
+      type: object
+      additionalProperties: false
+      required: [kind, hubId, expiresAt, credentialType]
+      properties:
+        kind: { type: string, enum: [recovered] }
+        hubId: { type: string }
+        expiresAt: { type: string }
+        credentialType: { type: string, enum: [observation-reader] }
+    JillReportingConfiguration:
+      type: object
+      required: [capturedAt, source, approvedOrigins, jacobProductionOrigin, audit, receiverAdmission]
+      properties:
+        capturedAt: { type: string }
+        source: { type: string, const: current-api-configuration }
+        approvedOrigins: { type: array, items: { type: string } }
+        jacobProductionOrigin: { type: string }
+        receiverAdmission: { type: string, const: NOT_VERIFIED }
+        audit:
+          type: object
+          required: [authority, configured, qualification, historicalUnsignedRewritten]
+          properties:
+            authority: { type: string }
+            configured: { type: boolean }
+            qualification: { type: string, const: NOT_VERIFIED }
+            historicalUnsignedRewritten: { type: boolean, const: false }
+    JillNetworkTopic:
+      type: string
+      enum: [layer2, layer3, firewall, evidence, platform]
+    JillNetworkPlan:
+      type: object
+      additionalProperties: false
+      required: [id, title, focus, steps, collect, cautions, destination]
+      properties:
+        id: { $ref: '#/components/schemas/JillNetworkTopic' }
+        title: { type: string }
+        focus: { type: string }
+        steps: { type: array, items: { type: string } }
+        collect: { type: array, items: { type: string } }
+        cautions: { type: array, items: { type: string } }
+        destination: { type: string }
+    JillNetworkCatalog:
+      type: object
+      required: [plans, deviceObserved]
+      properties:
+        plans:
+          type: array
+          items: { $ref: '#/components/schemas/JillNetworkPlan' }
+        deviceObserved: { type: boolean, const: false }
+    JillNetworkGuidanceInput:
+      type: object
+      additionalProperties: false
+      required: [topic, mode]
+      properties:
+        topic: { $ref: '#/components/schemas/JillNetworkTopic' }
+        mode: { type: string, enum: [reference, local-model] }
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        approvedNonCui: { type: boolean, const: true }
+    JillCloudNetworkInput:
+      type: object
+      additionalProperties: false
+      required: [topic, question, approvedNonCui]
+      properties:
+        topic: { $ref: '#/components/schemas/JillNetworkTopic' }
+        question: { type: string, minLength: 1, maxLength: 2000 }
+        approvedNonCui: { type: boolean, const: true }
+    JillNetworkEvidence:
+      type: object
+      required: [status, governance, receiverAdmission]
+      properties:
+        status: { type: string, enum: [RECORDED, UNAVAILABLE] }
+        id: { type: integer }
+        eventId: { type: string }
+        receiptHash: { type: string }
+        governance: { type: string, enum: [LINKED, UNAVAILABLE, NOT_ATTEMPTED] }
+        receiverAdmission: { type: string, const: NOT_VERIFIED }
+    JillNetworkResult:
+      type: object
+      required: [topic, answer, plan, source, model, generatedAt, deviceObserved, changesExecuted, rawContentRetained, evidence]
+      properties:
+        execution: { $ref: '#/components/schemas/InferenceExecutionTrace' }
+        topic: { $ref: '#/components/schemas/JillNetworkTopic' }
+        answer: { type: string }
+        plan: { $ref: '#/components/schemas/JillNetworkPlan' }
+        source: { type: string, enum: [reference-guide, local-model, cloud-model, synthetic-sandbox] }
+        model: { type: [string, "null"] }
+        generatedAt: { type: string }
+        deviceObserved: { type: boolean, const: false }
+        changesExecuted: { type: boolean, const: false }
+        rawContentRetained:
+          type: boolean
+          const: false
+          description: Applies to the channel audit store, not independent local-model service logging or hosted provider processing.
+        evidence:
+          anyOf:
+            - { $ref: '#/components/schemas/JillNetworkEvidence' }
+            - { type: "null" }
+    PrivateMeetingCommand:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [action]
+          properties:
+            action: { type: string, enum: [members] }
+        - type: object
+          additionalProperties: false
+          required: [action, peerMemberId, nonCuiConfirmed]
+          properties:
+            action: { type: string, enum: [create] }
+            peerMemberId: { type: integer, minimum: 1 }
+            nonCuiConfirmed: { type: boolean, enum: [true] }
+        - type: object
+          additionalProperties: false
+          required: [action, roomId]
+          properties:
+            action: { type: string, enum: [inspect, admit, revoke] }
+            roomId: { type: string, pattern: '^private-[0-9a-f-]{36}$' }
+    PrivateMeetingParticipant:
+      type: object
+      required: [memberId, email]
+      properties:
+        memberId: { type: integer }
+        email: { type: string }
+    PrivateMeetingResult:
+      oneOf:
+        - type: object
+          required: [members]
+          properties:
+            members:
+              type: array
+              items: { $ref: '#/components/schemas/PrivateMeetingParticipant' }
+        - type: object
+          required: [roomId, workspace, expiresAt, canRevoke, cuiAllowed, participants]
+          properties:
+            roomId: { type: string }
+            workspace: { type: string }
+            expiresAt: { type: number }
+            canRevoke: { type: boolean }
+            cuiAllowed: { type: boolean, enum: [false] }
+            participants:
+              type: array
+              items: { $ref: '#/components/schemas/PrivateMeetingParticipant' }
+        - type: object
+          required: [ticket, expiresAt]
+          properties:
+            ticket: { type: string }
+            expiresAt: { type: number }
+        - type: object
+          required: [revoked]
+          properties:
+            revoked: { type: boolean, enum: [true] }
+    SpiderclawHubObservation:
+      type: object
+      additionalProperties: false
+      required: [source, signedReceipt, sourceDetail, deviceScope, maxAgeMs, observation]
+      properties:
+        source: { type: string, const: spiderclaw }
+        signedReceipt: { type: boolean, const: false }
+        sourceDetail: { type: string, const: existing-local-hub-health-service-probes }
+        deviceScope: { type: string, const: same-device-hub-only }
+        maxAgeMs: { type: integer, const: 60000 }
+        observation:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [checkedAt, status, signals]
+          properties:
+            checkedAt: { type: string, pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$' }
+            status: { type: string, enum: [observed, failed, unknown, blocked] }
+            signals:
+              type: object
+              additionalProperties: false
+              required: [dns, connection, tls, health]
+              properties:
+                dns: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                connection: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                tls: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+                health: { type: string, enum: [passed, failed, unknown, not-applicable, not-checked] }
+    NetworkJacobApproval:
+      type: object
+      additionalProperties: false
+      required: [approved, publicKey]
+      properties:
+        approved: { type: boolean, enum: [true] }
+        publicKey: { type: string, minLength: 1, maxLength: 1024 }
+    NetworkJacobRevocation:
+      type: object
+      additionalProperties: false
+      required: [approved]
+      properties:
+        approved: { type: boolean, enum: [true] }
+    NetworkJacobHandoff:
+      type: object
+      required: [handoffCode, fingerprint, payload]
+      properties:
+        handoffCode: { type: string }
+        fingerprint: { type: string }
+        payload:
+          type: object
+          required: [schema, handoffId, workspaceScope, recipientFingerprint, approvalId, expiresAt, authority, summary]
+          properties:
+            schema: { type: string, enum: ["spiderclaw-jacob-network-summary/1"] }
+            handoffId: { type: string, format: uuid }
+            workspaceScope: { type: string, pattern: "^[a-f0-9]{64}$" }
+            recipientFingerprint: { type: string }
+            approvalId: { type: string, format: uuid }
+            expiresAt: { type: string, format: date-time }
+            authority: { type: string, enum: [advisory-only] }
+            summary:
+              type: object
+              description: Bounded default-route and interface-count projection; never raw traffic, IP addresses, or Pi identity.
+              required: [source, hubId, deviceScope, recordId, sourceDigest, observedAt, freshUntil, verification, findings, gaps]
+              additionalProperties: false
+              properties:
+                source: { type: string, enum: [local-hub-retained-network-observation] }
+                hubId: { type: string }
+                deviceScope: { type: string }
+                recordId: { type: string, format: uuid }
+                sourceDigest: { type: string }
+                observedAt: { type: string, format: date-time }
+                freshUntil: { type: string, format: date-time }
+                verification: { type: string, enum: ["retained-bytes-verified; source-unsigned"] }
+                findings:
+                  type: object
+                  additionalProperties: false
+                  required: [defaultRoute, defaultInterface, wiredInterfacesObserved]
+                  properties:
+                    defaultRoute: { type: string, enum: [observed, unavailable] }
+                    defaultInterface: { type: [string, "null"], maxLength: 32 }
+                    wiredInterfacesObserved: { type: [integer, "null"], minimum: 0, maximum: 8 }
+                gaps:
+                  type: array
+                  items: { type: string }
+    CompressionMode:
+      type: string
+      enum: [data-lossless, video-lossless, video-lossy]
+    CompressionSubmission:
+      type: object
+      required: [file, mode, requestId, custodyConfirmed]
+      properties:
+        file: { type: string, format: binary }
+        mode: { $ref: "#/components/schemas/CompressionMode" }
+        requestId: { type: string, format: uuid }
+        custodyConfirmed: { type: string, enum: ['true'] }
+        crf: { type: string, pattern: '^(18|19|2[0-9]|3[0-4])$' }
+    CompressionAvailability:
+      type: object
+      required: [available, reason]
+      properties:
+        available: { type: boolean }
+        reason: { type: [string, 'null'] }
+    CompressionIndex:
+      type: object
+      required: [target, maxBytes, retentionHours, modes, jobs]
+      properties:
+        target: { type: string }
+        maxBytes: { type: integer }
+        retentionHours: { type: integer }
+        modes:
+          type: object
+          required: [data-lossless, video-lossless, video-lossy]
+          properties:
+            data-lossless: { $ref: "#/components/schemas/CompressionAvailability" }
+            video-lossless: { $ref: "#/components/schemas/CompressionAvailability" }
+            video-lossy: { $ref: "#/components/schemas/CompressionAvailability" }
+        jobs:
+          type: array
+          items: { $ref: "#/components/schemas/CompressionJob" }
+    CompressionJob:
+      type: object
+      required: [id, name, mode, crf, state, phase, createdAt, expiresAt, error, receipt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        mode: { $ref: "#/components/schemas/CompressionMode" }
+        crf: { type: [integer, 'null'] }
+        state: { type: string, enum: [queued, running, succeeded, rejected, failed, cancelled, interrupted, deleted] }
+        phase: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        error: { type: [string, 'null'] }
+        receipt:
+          oneOf:
+            - $ref: "#/components/schemas/CompressionReceiptSummary"
+            - type: 'null'
+    CompressionReceiptSummary:
+      type: object
+      required: [digest, result]
+      properties:
+        digest: { type: string }
+        result: { $ref: "#/components/schemas/CompressionResult" }
+    CompressionResult:
+      type: object
+      required: [encoder, scope, inputBytes, outputBytes, decoderOverheadBytes, netSavingsBytes, netSavingsPercent, inputSha256, outputSha256, encodeMs, verifyMs, elapsedMs, nucleus, codebook, pcmVerdict, policyId, details, baseline]
+      properties:
+        encoder: { type: string }
+        scope: { type: string }
+        inputBytes: { type: integer }
+        outputBytes: { type: integer }
+        decoderOverheadBytes: { type: integer }
+        netSavingsBytes: { type: integer }
+        netSavingsPercent: { type: number }
+        inputSha256: { type: string }
+        outputSha256: { type: string }
+        restoredSha256: { type: string }
+        encodeMs: { type: number }
+        verifyMs: { type: number }
+        elapsedMs: { type: number }
+        nucleus: { type: string }
+        codebook: { type: 'null' }
+        pcmVerdict: { type: string }
+        policyId: { type: string }
+        details: { type: object, additionalProperties: true }
+        baseline:
+          type: object
+          required: [encoder, bytes, encodeMs]
+          properties:
+            encoder: { type: string }
+            bytes: { type: integer }
+            encodeMs: { type: number }
+    CustomerDeploymentConfig:
+      type: object
+      additionalProperties: false
+      required: [profileId, products, targets]
+      properties:
+        profileId: { type: string, enum: [nucleus, secure, nuclear, home] }
+        products: { type: array, minItems: 1, maxItems: 8, items: { type: string, maxLength: 32 } }
+        targets: { type: array, minItems: 1, maxItems: 5, items: { type: string, maxLength: 32 } }
+    CustomerDeploymentPreset:
+      type: object
+      required: [id, name, description, products, targets, optionalProducts, optionalTargets]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        products: { type: array, items: { type: string } }
+        targets: { type: array, items: { type: string } }
+        optionalProducts: { type: array, items: { type: string } }
+        optionalTargets: { type: array, items: { type: string } }
+    CustomerDeploymentProduct:
+      type: object
+      required: [id, name, entitled, canOpen, reason, installation, runtime, readiness]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        entitled: { type: boolean }
+        canOpen: { type: boolean }
+        reason: { type: string }
+        installation: { type: string }
+        runtime: { type: string }
+        readiness: { type: string }
+    CustomerDeploymentView:
+      type: object
+      required: [version, workspaceSlug, configuration, presets, productNames, targetNames, approved, products]
+      properties:
+        version: { type: integer, enum: [1] }
+        workspaceSlug: { type: string }
+        configuration:
+          oneOf:
+            - $ref: "#/components/schemas/CustomerDeploymentConfig"
+            - type: "null"
+        presets: { type: array, items: { $ref: "#/components/schemas/CustomerDeploymentPreset" } }
+        productNames: { type: object, additionalProperties: { type: string } }
+        targetNames: { type: object, additionalProperties: { type: string } }
+        approved: { type: boolean }
+        products: { type: array, items: { $ref: "#/components/schemas/CustomerDeploymentProduct" } }
+    CustomerNucleusInput:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 16384 }
+    CustomerNucleusMeasurement:
+      type: object
+      required: [codec, originalBytes, compressedBytes, savingsPercent, sha256]
+      properties:
+        codec: { type: string, enum: [NC2] }
+        originalBytes: { type: integer }
+        compressedBytes: { type: integer }
+        savingsPercent: { type: number }
+        sha256: { type: string }
+    WhiteLabelPilotWorkspace:
+      type: object
+      required: [workspace, hubAssigned, stage, evidence]
+      properties:
+        workspace:
+          type: object
+          required: [slug, name]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        hubAssigned: { type: boolean }
+        stage: { type: string, enum: [staging] }
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhiteLabelPilotEvidence"
+    WhiteLabelPilotEvidence:
+      type: object
+      required: [id, hubId, kind, outcome, observedAt, receivedAt, digest, verification]
+      properties:
+        id: { type: string }
+        hubId: { type: string }
+        kind: { type: string, enum: [installation-observation, governance-observation] }
+        outcome: { type: string, enum: [reported, incomplete] }
+        observedAt: { type: string }
+        receivedAt: { type: string }
+        digest: { type: string }
+        verification: { type: string, enum: [hub-signature-at-ingest] }
+    WhiteLabelPilotSubmission:
+      type: object
+      additionalProperties: false
+      required: [id, workspace, hubId, keyId, kind, outcome, observedAt, signature]
+      properties:
+        id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        workspace: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        hubId: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        keyId: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+        kind: { type: string, enum: [installation-observation, governance-observation] }
+        outcome: { type: string, enum: [reported, incomplete] }
+        observedAt: { type: string, format: date-time }
+        signature: { type: string, pattern: '^[a-zA-Z0-9_-]{86}$' }
     AurCustodySnapshot:
       type: object
       required: [id, createdAt, snapshotDigest, archiveSha256, bytes, receiptCount, storageMode, readbackVerified, independentCustodyVerified]
@@ -6867,6 +8165,42 @@ components:
               code: { type: string }
               serial: { type: [integer, "null"] }
         limitations: { type: array, items: { type: string } }
+    AgentActivityEntry:
+      type: object
+      required: [id, source, agent, occurredAt, recordedAt, title, summary, outcome, evidenceRef, verification, durationMs, governanceLinked]
+      properties:
+        execution: { $ref: '#/components/schemas/InferenceExecutionTrace' }
+        id: { type: string }
+        source: { type: string, enum: [api-request, inference] }
+        agent: { type: string, enum: [Jacob, Jill, SpiderClaw] }
+        occurredAt: { type: ["string", "null"] }
+        recordedAt: { type: ["string", "null"] }
+        title: { type: string }
+        summary: { type: string }
+        outcome: { type: string, enum: [response-recorded, output-recorded, denied, failed, unknown] }
+        evidenceRef: { type: string }
+        verification: { type: string, enum: [not-checked] }
+        durationMs: { type: ["integer", "null"] }
+        governanceLinked: { type: boolean }
+    AgentActivitySource:
+      type: object
+      required: [id, label, state, detail]
+      properties:
+        id: { type: string, enum: [api-request, inference] }
+        label: { type: string }
+        state: { type: string, enum: [available, unavailable] }
+        detail: { type: string }
+    AgentActivityFeed:
+      type: object
+      required: [checkedAt, scope, from, entries, sources, hasMore, limitations]
+      properties:
+        checkedAt: { type: string }
+        scope: { type: string }
+        from: { type: string }
+        entries: { type: array, items: { $ref: "#/components/schemas/AgentActivityEntry" } }
+        sources: { type: array, items: { $ref: "#/components/schemas/AgentActivitySource" } }
+        hasMore: { type: boolean }
+        limitations: { type: array, items: { type: string } }
     NativeHubLogFile:
       type: object
       required: [name, bytes, modifiedAt]
@@ -6968,6 +8302,58 @@ components:
           maxItems: 3
           items: { type: string, minLength: 1, maxLength: 500 }
         limitation: { type: string }
+    NativeHubLogApproval:
+      type: object
+      additionalProperties: false
+      required: [source, approved]
+      properties:
+        source: {type: string, enum: [api-server, guardian-qs, nucleus-encoder, nucleus-decoder, update-checker]}
+        approved: {type: boolean}
+    NativeHubLogBatch:
+      type: object
+      required: [id, installation_id, source, digest, evidence, created_at, status, checksumVerified, signatureVerified]
+      properties:
+        id: {type: string}
+        installation_id: {type: string}
+        source: {type: string}
+        digest: {type: string}
+        evidence: {type: object, additionalProperties: true}
+        created_at: {type: string}
+        status: {type: string, enum: [received]}
+        checksumVerified: {type: boolean}
+        signatureVerified: {type: boolean, const: false}
+    NativeHubLogState:
+      type: object
+      required: [collectionAvailable, installationId, directory, quotaUsed, quotaLimit, sources, batches, truncated, gaps, latestCollection]
+      properties:
+        collectionAvailable: {type: boolean}
+        installationId: {type: [string, "null"]}
+        directory: {type: [string, "null"]}
+        quotaUsed: {type: integer}
+        quotaLimit: {type: integer}
+        sources:
+          type: array
+          items: {$ref: "#/components/schemas/NativeHubLogApproval"}
+        batches:
+          type: array
+          items: {$ref: "#/components/schemas/NativeHubLogBatch"}
+        truncated: {type: boolean}
+        latestCollection: {type: [object, "null"], additionalProperties: true}
+        gaps: {type: array, items: {type: string}}
+    NativeHubLogCollectionResult:
+      type: object
+      required: [source, status, cursorAdvanced]
+      properties:
+        source: {type: string}
+        status: {type: string}
+        cursorAdvanced: {type: boolean}
+    NativeHubLogCollection:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items: {$ref: "#/components/schemas/NativeHubLogCollectionResult"}
     AuditActivityPage:
       type: object
       required: [events, nextBeforeId, scope]
@@ -7190,7 +8576,7 @@ components:
       required: [filename, bytes, sha256]
       properties:
         filename: {type: string, minLength: 1, maxLength: 180, pattern: '^[^/\\]+\.([xX][lL][sS][xX])$'}
-        bytes: {type: integer, minimum: 1, maximum: 12000000}
+        bytes: {type: integer, minimum: 1, maximum: 50000000}
         sha256: {type: string, pattern: '^[a-f0-9]{64}$'}
     AirCalculationInput:
       type: object
@@ -7212,6 +8598,12 @@ components:
         storageMode: {type: string, enum: [hub-local, hosted-private]}
         createdAt: {type: string}
         status: {type: string, enum: [retained-draft]}
+        monitorId: {type: string}
+        building: {type: string}
+        location: {type: string}
+        instrumentSerial: {type: string}
+        startDate: {type: string}
+        endDate: {type: string}
     AirUploadReservation:
       type: object
       required: [id, uploadUrl, storageMode]
@@ -9425,6 +10817,33 @@ components:
         executionReceiptHash: { type: [string, "null"] }
         executingAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
+    GuardianGovernorAttentionItem:
+      type: object
+      required: [id, projectId, projectName, proposalId, agentId, toolId, action, payloadHash, policyDigest, policyVersion, leaseId, leaseExpiresAt]
+      properties:
+        id: { type: integer }
+        projectId: { type: integer }
+        projectName: { type: string }
+        proposalId: { type: string }
+        agentId: { type: string }
+        toolId: { type: string }
+        action: { type: string }
+        payloadHash: { type: string }
+        policyDigest: { type: string }
+        policyVersion: { type: integer }
+        leaseId: { type: string }
+        leaseExpiresAt: { type: string, format: date-time }
+    GuardianGovernorAttentionPage:
+      type: object
+      required: [ok, canApprove, items, nextCursor]
+      properties:
+        ok: { type: boolean }
+        canApprove: { type: boolean }
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: "#/components/schemas/GuardianGovernorAttentionItem" }
+        nextCursor: { type: [integer, "null"] }
     GuardianGovernorProposalList:
       type: object
       required: [ok, proposals]

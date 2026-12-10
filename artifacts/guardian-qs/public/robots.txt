@@ -1,78 +1,16 @@
-# robots.txt — kojie.works (Guardian Posse, LLC)
-# Public landing/login content is welcome to be crawled, indexed, and cited.
-# Authenticated /project(s)/ routes are excluded.
-#
-# NOTE: a named user-agent group overrides the wildcard group, so the
-# Disallow lines below are repeated in every bot block on purpose.
-
+# Guardian Posse public company site. Crawl rules are NOT access control.
+# One group avoids named-bot groups accidentally overriding exclusions.
+# Do not block scripts/styles needed to render public pages.
 User-agent: *
 Allow: /
 Disallow: /project/
 Disallow: /projects/
+Disallow: /guardian-qs/project/
+Disallow: /guardian-qs/projects/
+Disallow: /preview/
+Disallow: /guardian-qs/preview/
+Disallow: /air-monitoring-sandbox
+Disallow: /site-composer-preview
 
-# ── Google (Search, AI Overviews/Gemini training, other fetchers) ─────────────
-User-agent: Googlebot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-User-agent: GoogleOther
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# ── Microsoft Bing / Copilot ──────────────────────────────────────────────────
-User-agent: Bingbot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# ── OpenAI (search, on-demand fetch, training) ────────────────────────────────
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-User-agent: GPTBot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# ── Perplexity ────────────────────────────────────────────────────────────────
-User-agent: PerplexityBot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# ── Anthropic (Claude) ────────────────────────────────────────────────────────
-User-agent: ClaudeBot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# ── Apple (Siri, Spotlight, Apple Intelligence) ───────────────────────────────
-User-agent: Applebot
-Allow: /
-Disallow: /project/
-Disallow: /projects/
-
-# Sitemaps
-Sitemap: https://kojie.works/sitemap.xml
-Sitemap: https://kojie.works/kojie-tools/sitemap.xml
-Sitemap: https://kojie.works/talent-scout/sitemap.xml
-Sitemap: https://kojie.works/autospec/sitemap.xml
-Sitemap: https://kojie.works/guardianposse-grid/sitemap.xml
-Sitemap: https://kojie.works/verified-legal-ai/sitemap.xml
-
-# LLM machine-readable site overview
-# https://kojie.works/llms.txt
+# Only this reviewed sitemap is advertised; sibling products need separate audits.
+Sitemap: https://guardianposse.com/sitemap.xml

@@ -84,12 +84,18 @@ function normalizeTimes(dir) {
   }
 }
 normalizeTimes(release);
+function contentGate(target) {
+  const result = spawnSync("python3", [path.join(repo, "scripts/release-content-gate.py"), target], { stdio: "inherit" });
+  if (result.status !== 0) throw new Error("Release content check failed");
+}
+contentGate(release);
 for (const platform of ["linux-x86_64", "linux-aarch64", "macos-aarch64"]) {
   const out = path.join(repo, "releases", "standalone-products", `${id}-${version}-${platform}.tar.gz`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.rmSync(out, { force: true }); fs.rmSync(`${out}.sha256`, { force: true });
   const result = spawnSync("tar", ["--sort=name", `--mtime=@${epoch}`, "--owner=0", "--group=0", "--numeric-owner", "--format=posix", "--pax-option=delete=atime,delete=ctime", "-I", "gzip -n", "-cf", out, "-C", stage, path.basename(release)]);
   if (result.status !== 0) throw new Error(`tar failed for ${platform}`);
+  contentGate(out);
   fs.writeFileSync(`${out}.sha256`, `${crypto.createHash("sha256").update(fs.readFileSync(out)).digest("hex")}  ${path.basename(out)}\n`);
 }
 const zip = path.join(repo, "releases", "standalone-products", `${id}-${version}-windows-x86_64.zip`);
@@ -97,5 +103,6 @@ fs.rmSync(zip, { force: true }); fs.rmSync(`${zip}.sha256`, { force: true });
 const zipFiles = [...all.map(item => `${path.basename(release)}/${item.path}`), `${path.basename(release)}/release-manifest.json`, `${path.basename(release)}/sbom.spdx.json`, `${path.basename(release)}/release-signature.json`];
 const zipResult = spawnSync("zip", ["-X", "-q", zip, "-@"], { cwd: stage, input: `${zipFiles.sort().join("\n")}\n`, env: { ...process.env, TZ: "UTC" } });
 if (zipResult.status !== 0) throw new Error("zip failed");
+contentGate(zip);
 fs.writeFileSync(`${zip}.sha256`, `${crypto.createHash("sha256").update(fs.readFileSync(zip)).digest("hex")}  ${path.basename(zip)}\n`);
 fs.rmSync(stage, { recursive: true, force: true });

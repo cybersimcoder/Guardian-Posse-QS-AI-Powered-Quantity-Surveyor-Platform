@@ -4,7 +4,7 @@
  * Layout:  [GP logo]  [nav dropdowns…]  flex-1  [user controls]
  * Dropdowns use fixed-position panels anchored below each trigger button,
  * so they always render above the VerificationBar.
- * No calculator entries — those live at /calc/* via CalcPinButton.
+ * Nuclear calculators and project-scoped radiological workflows live in Nuclear.
  *
  * Overflow behaviour: a ResizeObserver watches the nav-items container. When
  * the rightmost menus would overflow, they are collapsed into a "More →"
@@ -37,9 +37,9 @@ import { isOfflineMode } from "@/lib/authContext";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import { resolveHubUrl, isOfflineHub } from "@/lib/hubUrl";
 import { getApiBase } from "@/lib/api";
+import { PROJECT_NUCLEAR_TOOLS, projectNuclearToolPath } from "@/lib/project-nuclear-tools";
 import { navTriggerClass, NAV_PANEL, NAV_MOBILE_TRIGGER, NAV_MOBILE_ITEM, NAV_TRIGGER_ACTIVE, NAV_TRIGGER_IDLE } from "@workspace/brand-tokens/nav-theme";
 import { HUB_TOOL_MENUS } from "@/lib/hub-tool-navigation";
-import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 
 interface NavItem  { name: string; path: string; icon: React.ElementType; external?: boolean }
 interface NavGroup { label: string; items: NavItem[] }
@@ -123,9 +123,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
       label: "Observe current systems",
       items: [
         { name: "Hub & Edge Overview",         path: "/sovereign-hub",             icon: Layers },
-        { name: "Mac Hub Readiness & Telemetry", path: "/mac-hub-readiness",        icon: Cpu },
         { name: "Pi Fleet Telemetry",          path: "/pi-telemetry",              icon: Signal },
-        { name: "Governance & Compression",    path: "/hub-governance",            icon: Activity },
       ],
     },
     {
@@ -187,7 +185,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
       items: [
         { name: "PCM^RTOS Grid",            path: "/guardianposse-grid/",        icon: Cpu,          external: true },
         { name: "Forward Plan Engine",      path: "/forward-plan-engine/",       icon: Layers,       external: true },
-        { name: "Sovereign WL Composer",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true },
+        { name: "Governance WhiteLabel",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true },
         { name: "Guardian CRM",             path: "/guardian-crm/",              icon: Users,        external: true },
         { name: "Verified Legal AI",        path: "/verified-legal-ai/",         icon: Scale,        external: true },
         { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",    icon: ShieldCheck,  external: true },
@@ -238,6 +236,9 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
       label: "④ Collect & Export Evidence",
       items: [
         { name: "Evidence Collection Center", path: "/evidence-collection-center",  icon: ClipboardList },
+        { name: "CyberDocs Upload",           path: "/cyber-doc-upload",           icon: ClipboardList },
+        { name: "Manual Evidence Upload",     path: "/ai-governance-evidence/cmmc-l2#manual-evidence", icon: ClipboardList },
+        { name: "Manual POA&M Entry",         path: "/ai-governance-evidence/nuclear-compliance?tab=pilots", icon: ClipboardList },
         { name: "Hub Logs",                   path: "/log-agg?view=native",          icon: ClipboardList },
         { name: "SIEM Receipt Bridge",        path: "/siem-bridge",                 icon: Zap },
       ],
@@ -347,7 +348,20 @@ export function GlobalNav() {
     : ECOSYSTEM_MENU;
 
   const menus: DropdownMenuDef[] = [
-    NUCLEAR_MENU,
+    {
+      ...NUCLEAR_MENU,
+      groups: [
+        ...NUCLEAR_MENU.groups,
+        {
+          label: "Project Radiological Workflows",
+          items: PROJECT_NUCLEAR_TOOLS.map(item => ({
+            name: item.name,
+            path: projectNuclearToolPath(item.suffix, location),
+            icon: item.icon,
+          })),
+        },
+      ],
+    },
     DEPLOY_MENU,
     ...HUB_TOOL_MENUS,
     SECURE_COMMS_MENU,
@@ -450,8 +464,7 @@ export function GlobalNav() {
   function toggleMenu(key: string, e: React.MouseEvent<HTMLButtonElement>) {
     if (open === key) { setOpen(null); setAnchor(null); return; }
     const rect = e.currentTarget.getBoundingClientRect();
-    const navBottom = navRef.current?.getBoundingClientRect().bottom ?? rect.bottom;
-    setAnchor({ top: Math.max(navBottom, rect.bottom) + 2, left: rect.left, width: rect.width });
+    setAnchor({ top: rect.bottom + 2, left: rect.left, width: rect.width });
     setOpen(key);
   }
 
@@ -476,7 +489,6 @@ export function GlobalNav() {
     return (
       <div
         ref={dropdownRef}
-        data-governance-navigation="dark"
         style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
         className={cn("z-50 max-h-[75vh] overflow-y-auto", NAV_PANEL)}
       >
@@ -496,7 +508,6 @@ export function GlobalNav() {
     return (
       <div
         ref={dropdownRef}
-        data-governance-navigation="dark"
         style={{ position: "fixed", top: panelAnchor.top, left, width: panelWidth }}
         className={cn("z-50 max-h-[75vh] overflow-y-auto", NAV_PANEL)}
       >
@@ -617,8 +628,7 @@ export function GlobalNav() {
       {/* ── Nav bar — 2-row desktop layout ──────────────────────────────────── */}
       <nav
         ref={navRef}
-        data-governance-navigation="dark"
-        data-testid="global-nav" className="evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
+        data-testid="global-nav" className="gp-navigation evidence-brand sticky top-0 z-40 flex flex-col bg-[#0f172a] border-b border-border/60 shrink-0"
       >
         {/* Subtle PCM background */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.05]" data-testid="nav-pcm-layer">
@@ -629,7 +639,7 @@ export function GlobalNav() {
         <div className="relative flex items-center h-12 px-4">
           {/* Logo */}
           <a
-            href="https://guardianposse.com"
+            href={import.meta.env.BASE_URL}
             className="flex items-center gap-2.5 shrink-0 hover:opacity-85 transition-opacity"
             aria-label="Guardian Posse hub"
           >
@@ -652,7 +662,7 @@ export function GlobalNav() {
           <span aria-hidden="true" className="mx-3 h-6 w-px bg-white/20 shrink-0" />
           <div className="flex items-center gap-2 shrink-0" role="group" aria-label="Brown Federal Services">
             <img
-              src={`${import.meta.env.BASE_URL}brown-federal-services-logo-transparent.png`}
+              src={`${import.meta.env.BASE_URL}brown-federal-services-logo-gold.png`}
               alt="Brown Federal Services"
               data-testid="img-bfs-logo"
               className="w-7 h-7 object-contain"
@@ -663,7 +673,6 @@ export function GlobalNav() {
 
           {/* Desktop user controls */}
           <div className="relative hidden md:flex items-center gap-2 shrink-0">
-            <AccountEmailSettings compact />
             {isOfflineMode && (
               <Link href="/local-account"
                 data-testid="link-local-account-status"
@@ -723,9 +732,6 @@ export function GlobalNav() {
             onClick={() => setMobileOpen(v => !v)}
             className="md:hidden ml-2 p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-hidden={mobileOpen || undefined}
-            tabIndex={mobileOpen ? -1 : undefined}
-            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -756,7 +762,6 @@ className={cn(navTriggerClass(location === "/dashboard"), "gap-1.5")}
             return (
               <button
                 key={menu.key}
-                data-nav-trigger=""
                 ref={el => { menuButtonRefs.current[i] = el; }}
                 onClick={(e) => toggleMenu(menu.key, e)}
 className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
@@ -784,15 +789,14 @@ className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
 
       {/* ── Mobile full-screen menu ─────────────────────────────────────────── */}
       {mobileOpen && (
-        <div data-testid="global-nav-mobile-drawer" data-governance-navigation="dark" className="md:hidden fixed inset-0 z-50 bg-[#050c10] overflow-y-auto">
-          <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-border/50 bg-[#050c10]">
+        <div className="gp-navigation md:hidden fixed inset-0 z-50 bg-[#050c10]/98 backdrop-blur-md overflow-y-auto">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
             <span className="font-display font-black text-sm tracking-wider">
               <span className="text-primary">GUARDIAN</span>
               <span className="text-white"> POSSE™</span>
             </span>
             <button
               onClick={() => setMobileOpen(false)}
-              aria-label="Close menu"
               className="p-2 rounded-lg border border-border/60 text-muted-foreground"
             >
               <X className="w-5 h-5" />
@@ -858,7 +862,6 @@ className={cn(navTriggerClass(isActive || isOpen), "gap-1")}
             })}
 
             {/* User controls */}
-            <AccountEmailSettings compact />
             {isOfflineMode && (
               <Link href="/local-account"
                 data-testid="link-local-account-status-mobile"

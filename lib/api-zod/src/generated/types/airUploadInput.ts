@@ -15,7 +15,7 @@ export interface AirUploadInput {
   filename: string;
   /**
      * @minimum 1
-     * @maximum 12000000
+     * @maximum 50000000
      */
   bytes: number;
   /** @pattern ^[a-f0-9]{64}$ */

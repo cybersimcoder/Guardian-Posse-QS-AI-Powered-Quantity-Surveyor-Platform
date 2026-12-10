@@ -66,3 +66,64 @@ override that instruction.
 **How to apply:** Sign the exact method/path/current Unix-seconds tuple. Preserve
 independent credential channels and report a live authenticated 200 separately
 from fixture success, configured names, GitHub publication or deployment identity.
+
+A healthy GP receiver readiness response is not PCM or receipt-custody
+qualification.
+
+**Why:** Live readiness passed while the authenticated PCM inventory remained
+empty. The reviewed receiver readiness gate checks initialization and
+critical-route regulatory citation coverage, not PCM boot, action enforcement,
+receipt signatures or retained custody.
+
+**How to apply:** Inspect each predicate in its own scope. Verify the actual
+traffic-serving deployment and worker imports through the receiver's authorized
+environment; this QS workspace's deployment logs describe a different service.
+
+Confirm the public domain's actual backend before applying a receiver deployment
+repair. A Cloud Run tag/digest match does not establish public routing or the
+worker's loaded source.
+
+**Why:** Console inspection found a candidate image matching the receiver's
+current commit-named tag while public PCM provenance remained inconsistent.
+An empty Cloud Run domain-mapping list and unavailable load-balancer views did
+not resolve whether that candidate served the public domain.
+
+**How to apply:** Retain a confirmed domain/load-balancer route or a witnessed
+request bound to the serving revision. Treat unavailable metadata and missing
+log-query matches as UNKNOWN, not proof that a service or route is absent.
+
+The user confirmed that `gpcybersecurity.com` routes through the current
+Cloud Run project, `cpwe-ai-pcaas`.
+
+**Why:** The user explicitly identified this project after the console's
+standard domain-mapping and load-balancer views did not establish routing.
+
+**How to apply:** Continue receiver investigation in that project without asking
+the user to identify it again. Keep operator-supplied scope distinct from
+independently witnessed routing, image provenance and worker-import evidence.
+
+Encrypted relay custody must use the existing durable database or an explicitly
+provisioned persistent volume, with stable encryption authority. Existing environment files
+are preserved, not silently migrated or overwritten.
+
+**Why:** Container-local writes can disappear across replacement, and a cold
+environment can contain an older credential than the last admitted Fleet refresh.
+Neither a successful write nor an environment variable establishes durability.
+
+**How to apply:** In explicitly managed custody, prefer the authenticated retained
+credential for the same pinned origin and identity. Keep persistence failure
+separate from transport availability, preserve working environment credentials
+on a rejected store, and qualify actual restart behavior before release claims.
+
+Use the configured receiver origin when qualifying a replacement heartbeat
+protocol; the public read-feed origin may differ. Do not assume a successful
+new-protocol probe leaves an older sender operational.
+
+**Why:** The configured Fleet origin and the public read domain both advertised
+the same pinned relay's sequenced contract. After v1 admission, older check-in
+requests returned 409. A domain-only test missed the configured sender path.
+
+**How to apply:** Verify the contract at the configured origin, preserve its
+credential binding, coordinate sender rollout, and never delete receiver replay
+history to make a legacy sender appear healthy. An autoscaling web process can
+recover durable state when awake but cannot promise continuous heartbeat presence.

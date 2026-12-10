@@ -1,8 +1,12 @@
 import { pool } from "@workspace/db";
+import { API_AUDIT_RETENTION_INSTALL_SQL } from "./apiAuditRetention.js";
 let ready: Promise<void> | undefined;
 /** Additive/idempotent only. Does not replace stores, delete records or backfill invented events. */
 export async function ensureAuditEvidenceSchema(): Promise<void> {
   if (!ready) ready = pool.query(`
+    SELECT pg_advisory_xact_lock(hashtextextended('gp.audit-evidence-schema.v2',0));
+    CREATE INDEX IF NOT EXISTS qs_audit_chain_stream_id_idx
+      ON qs_audit_logs ((metadata->'chain'->>'stream'),id DESC);
     CREATE TABLE IF NOT EXISTS audit_trail_receipts (
       id SERIAL PRIMARY KEY, aur_serial INTEGER NOT NULL, event_type TEXT NOT NULL, actor TEXT NOT NULL,
       resource_id TEXT NOT NULL, action_summary_hash TEXT NOT NULL, outcome TEXT NOT NULL,
@@ -24,6 +28,7 @@ export async function ensureAuditEvidenceSchema(): Promise<void> {
       snapshot_digest TEXT NOT NULL,package_json JSONB NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       CHECK (package_json->'integrity'->>'fullDigest' = snapshot_digest));
     CREATE INDEX IF NOT EXISTS gp_evidence_package_owner_created_idx ON gp_evidence_package_snapshots(owner_email,created_at DESC);
+    ${API_AUDIT_RETENTION_INSTALL_SQL}
   `).then(() => undefined).catch(error => { ready = undefined; throw error; });
   await ready;
 }

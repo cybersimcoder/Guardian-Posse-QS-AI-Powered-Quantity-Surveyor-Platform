@@ -27,6 +27,7 @@ def require(value, reason):
 def native_run(args, timeout=60):
     allowed = (
         (len(args) == 7 and args[:5] == ["/usr/bin/codesign", "--verify", "--deep", "--strict", "-R"]) or
+        (len(args) == 4 and args[:3] == ["/usr/bin/codesign", "--verify", "--strict"]) or
         (len(args) == 4 and args[:3] == ["/usr/bin/codesign", "--display", "--verbose=4"]) or
         (len(args) == 3 and args[:2] == ["/usr/bin/lipo", "-archs"]) or
         (len(args) == 3 and args[:2] == ["/usr/sbin/pkgutil", "--check-signature"]) or
@@ -136,7 +137,7 @@ def load_policy(path, expected_hash, excluded_root):
 
 def application_requirement(policy):
     validate_policy(policy)
-    return ('anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
+    return ('=anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'
             f' and certificate leaf = H"{policy["applicationCertificateSha1"]}"'
             f' and certificate leaf[subject.OU] = "{policy["teamId"]}"'
             f' and identifier "{policy["bundleId"]}"')
@@ -163,6 +164,8 @@ def validate_app(app, policy, run=native_run, assess=False):
     regular(binary, 1024**3)
     require(os.access(binary, os.X_OK), "declared app executable is not executable")
     run(["/usr/bin/codesign", "--verify", "--deep", "--strict", "-R", requirement, str(app)])
+    from mac_app_inputs import verify_nested_macos_code
+    nested = verify_nested_macos_code(app, run)
     shown = run(["/usr/bin/codesign", "--display", "--verbose=4", str(app)])
     require(one_field(shown, "TeamIdentifier") == policy["teamId"] and
             one_field(shown, "Identifier") == policy["bundleId"], "app displayed identity mismatch")
@@ -178,7 +181,7 @@ def validate_app(app, policy, run=native_run, assess=False):
     return {"applicationSignature": "approved-leaf-team-bundle-verified",
             "hardenedRuntime": "verified", "secureTimestamp": "present-in-verified-display",
             "architecture": "arm64", "bundleId": policy["bundleId"],
-            "teamId": policy["teamId"], "appExecuted": False}
+            "teamId": policy["teamId"], "appExecuted": False, "nestedCodeVerification": nested}
 
 
 def validate_installer_display(text, policy):

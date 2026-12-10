@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 let stop: (() => void) | undefined;
 afterEach(() => {
@@ -28,6 +31,23 @@ async function bootstrap(id: string, credential: string, offline = false) {
 }
 
 describe("pre-provisioned relay bootstrap", () => {
+  it("recovers the pinned encrypted credential on a fresh bootstrap, without claiming transport", async () => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), "relay-bootstrap-"));
+    try {
+      vi.stubEnv("GP_RELAY_CREDENTIAL_DIR", directory);
+      vi.stubEnv("PLATFORM_ENCRYPTION_KEY", "synthetic-encryption-root-not-live-authority");
+      const first = await bootstrap("fixture-relay", "fixture-current");
+      expect(first.relay.relayPersistence.status).toBe("persisted");
+      first.relay.stopRelay();
+      const second = await bootstrap("fixture-relay", "fixture-stale-environment");
+      expect(second.relay.relayState.jwtSecret).toBe("fixture-current");
+      expect(second.relay.relayPersistence.status).toBe("recovered");
+      expect(second.relay.isRelayTransportConnected()).toBe(false);
+      expect(second.fetch).not.toHaveBeenCalled();
+      expect((await second.relay.activateWithCredentials("different-relay", "replacement")).ok).toBe(false);
+      expect(second.relay.relayState.relayId).toBe("fixture-relay");
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
   it("uses complete static credentials without separate fleet authority, but does not claim online or acceptance", async () => {
     const { relay, fetch } = await bootstrap("fixture-relay", "fixture-credential-not-a-real-authority");
     expect(relay.relayState.registered).toBe(true);

@@ -3,9 +3,10 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { PROJECT_NUCLEAR_TOOLS } from "@/lib/project-nuclear-tools";
 import {
   LayoutDashboard, Activity, ShieldCheck, Database,
-  FileText, Wrench, Lock, CheckCircle2, FileSearch, Folder, FileSignature,
+  FileText, Wrench, Lock, FileSearch, Folder, FileSignature,
   Menu, ChevronDown
 } from "lucide-react";
 
@@ -54,26 +55,6 @@ export const PROJECT_WORKFLOW_GROUPS = [
     ]
   },
   {
-    label: "Radiological Compliance",
-    items: [
-      { name: "RWP", suffix: "/rwp", icon: ShieldCheck },
-      { name: "ALARA", suffix: "/alara", icon: ShieldCheck },
-      { name: "Air Monitoring", suffix: "/air-monitoring", icon: Activity },
-      { name: "MARSSIM", suffix: "/marssim", icon: ShieldCheck },
-      { name: "MARSAME", suffix: "/marsame", icon: ShieldCheck },
-      { name: "Survey Plan", suffix: "/survey-plan", icon: FileText },
-      { name: "Survey Units", suffix: "/survey-units", icon: Folder },
-      { name: "FSSR", suffix: "/fssr", icon: FileText },
-      { name: "Characterization", suffix: "/char-survey", icon: Activity },
-      { name: "Waste Characterization", suffix: "/waste-char", icon: Database },
-      { name: "LLRW Manifest", suffix: "/llrw-manifest", icon: FileText },
-      { name: "Remediation", suffix: "/remediation-verify", icon: CheckCircle2 },
-      { name: "Restricted Release", suffix: "/restricted-release", icon: ShieldCheck },
-      { name: "Contingency Plan", suffix: "/contingency-plan", icon: FileText },
-      { name: "Annual Report", suffix: "/rp-annual-report", icon: FileText },
-    ]
-  },
-  {
     label: "Controlled Documents",
     items: [
       { name: "HSA", suffix: "/hsa", icon: FileText },
@@ -94,7 +75,7 @@ export const PROJECT_WORKFLOW_GROUPS = [
   }
 ] as const;
 
-export const PROJECT_WORKFLOW_ROUTE_TEMPLATES = PROJECT_WORKFLOW_GROUPS.flatMap(group =>
+export const PROJECT_WORKFLOW_ROUTE_TEMPLATES = [...PROJECT_WORKFLOW_GROUPS, { items: PROJECT_NUCLEAR_TOOLS }].flatMap(group =>
   group.items.map(item => `/projects/:id${item.suffix}`)
 );
 
@@ -119,7 +100,9 @@ export function ProjectShell({ projectId, children }: { projectId: string, child
     })),
   }));
 
-  const currentItem = navGroups.flatMap(group => group.items).find(item =>
+  const currentItem = [...navGroups.flatMap(group => group.items),
+    ...PROJECT_NUCLEAR_TOOLS.map(item => ({ ...item, path: `/projects/${projectId}${item.suffix}` })),
+  ].find(item =>
     location === item.path || location === `${item.path}/`
   );
 

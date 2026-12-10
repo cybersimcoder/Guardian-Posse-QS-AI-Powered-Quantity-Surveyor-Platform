@@ -5,6 +5,17 @@ description: Durable trust and crash-recovery rules for signed Nucleus field rec
 
 Production Nucleus field evidence requires administrator-enrolled Ed25519 public keys, retained historical credential records, and separate monotonic heartbeat and receipt streams. A sequence retry is safe only when it exactly matches the previously accepted signed event; altered sequence reuse must fail.
 
+Canonical stream membership must not substitute for authenticating the exact
+historical rows returned to an evidence reader.
+
+**Why:** A separately loaded approval or result can differ from the bytes checked
+by an earlier chain traversal. A valid stream ID list does not authenticate those
+later row values.
+
+**How to apply:** Verify each returned canonical row's keyed integrity as well as
+the full stream and exact job/admission/result bindings. Keep historical
+authentication separate from current execution authority.
+
 ## Requested Pi 1 encoder placement
 
 The user wants the production encoder on Sovereign Pi 1 whenever it is active,
@@ -99,3 +110,20 @@ as production identity.
 **Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse. Automatic replacement of a partially provisioned key would also break the node's identity continuity. Available local signing material can exist without a receiver credential record or an authorized owner binding.
 
 **How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed. Verify existing Mac key bundles on reinstall without rotating or treating local key creation as Hub acceptance. Establish running-signer use through fresh verified signed evidence, and verify each receiver's enrollment and immutable owner independently.
+
+## Native endpoint namespace compatibility
+
+A 401 on an old native endpoint does not by itself establish a bad signing key,
+missing enrollment, or a failed canonical signature.
+
+**Why:** A production investigation found legacy NeurPac heartbeat requests
+falling through to the browser-session wall while the canonical Nucleus signed
+handler was reachable. The rejection occurred before native verification.
+
+**How to apply:** Confirm which handler answers before rotating or re-enrolling
+a publisher. Preserve its existing endpoint origin and identity. The operator
+approved exact legacy heartbeat/receipt POST compatibility through the same
+canonical signed handlers; never bypass enrollment/signature checks or
+publicize administrative enrollment, rotation, or evidence-read routes.
+Retired names in protocol compatibility identifiers are not permission to
+restore retired branding in user-facing product copy.

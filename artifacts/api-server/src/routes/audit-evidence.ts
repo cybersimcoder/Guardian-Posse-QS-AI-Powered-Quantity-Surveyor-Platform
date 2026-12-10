@@ -11,6 +11,9 @@ import { listOwnerAuditActivity, listOwnerAuditReceipts, listOwnerAuditChains, v
 import { auditClockState, retainAuditClock } from "../services/auditClockEvidence.js";
 import { createRadiologicalEvidenceRun, listRadiologicalEvidenceRuns, readRadiologicalEvidenceRun } from "../services/radiologicalEvidence.js";
 import { CreateRadiologicalEvidenceRunBody, CreateRadiologicalEvidenceRunResponse, ListRadiologicalEvidenceRunsResponse, GetRadiologicalEvidenceRunResponse } from "@workspace/api-zod";
+import { ApproveNativeHubLogsBody, GetNativeHubLogEvidenceResponse, CollectNativeHubLogsResponse } from "@workspace/api-zod";
+import { requirePlatformAuth, requirePlatformAdmin } from "../middleware/security.js";
+import { nativeLogState, setNativeLogApproval, collectNativeLogs } from "../services/nativeHubLogEvidence.js";
 
 const router = Router();
 router.use("/audit-evidence", requireAuth, (req, res, next) => {
@@ -19,6 +22,25 @@ router.use("/audit-evidence", requireAuth, (req, res, next) => {
 });
 router.get("/audit-evidence", async (req, res): Promise<void> => {
   res.json(GetAuditEvidenceOverviewResponse.parse(await auditEvidenceOverview(getUserEmail(req)!)));
+});
+router.get("/audit-evidence/native-logs", async (req, res): Promise<void> => {
+  res.json(GetNativeHubLogEvidenceResponse.parse(await nativeLogState(getUserEmail(req)!)));
+});
+const nativeOwner = (req: Request, res: Response, next: NextFunction) => {
+  if ((req as Request & { macOwner?: boolean }).macOwner !== true) {
+    res.status(403).json({ error: "A device-bound installation-owner session is required. Cloud and local identities are not joined." }); return;
+  }
+  next();
+};
+const nativeRate = rateLimit({ windowMs: 60_000, limit: 12, standardHeaders: "draft-7", legacyHeaders: false });
+router.post("/audit-evidence/native-logs/approval", nativeRate, requirePlatformAuth, requirePlatformAdmin, nativeOwner, async (req, res): Promise<void> => {
+  const input = ApproveNativeHubLogsBody.strict().parse(req.body);
+  await setNativeLogApproval(getUserEmail(req)!, input.source, input.approved);
+  res.json(GetNativeHubLogEvidenceResponse.parse(await nativeLogState(getUserEmail(req)!)));
+});
+router.post("/audit-evidence/native-logs/collect", nativeRate, requirePlatformAuth, requirePlatformAdmin, nativeOwner, async (req, res): Promise<void> => {
+  z.object({}).strict().parse(req.body ?? {});
+  res.json(CollectNativeHubLogsResponse.parse(await collectNativeLogs(getUserEmail(req)!)));
 });
 router.get("/audit-evidence/radiological-demo", async (req, res): Promise<void> => {
   res.json(ListRadiologicalEvidenceRunsResponse.parse(await listRadiologicalEvidenceRuns(getUserEmail(req)!)));

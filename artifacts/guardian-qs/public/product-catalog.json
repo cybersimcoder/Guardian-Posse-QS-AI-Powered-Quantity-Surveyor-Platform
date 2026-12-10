@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "catalogueType": "commercial-inventory",
   "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
-  "sourceHash": "622f9c7d5b2a564c54f62de8f65fd917a0d9b7ef8f1496b61d168cd9c2e6b620",
+  "sourceHash": "be07a66958a8712dd195fa0cc0678de0369eae18dd65c98a31d300653915f19e",
   "offerings": [
     {
       "id": "guardian-qs",
@@ -152,7 +152,7 @@
     },
     {
       "id": "sovereign-wl",
-      "name": "Sovereign WL Composer",
+      "name": "Governance WhiteLabel",
       "description": "Configure a customer-branded workspace with visibility into reported Pi and security posture, customer-owned user and key governance, and governed compression as an available separately licensed capability.",
       "category": "WHITE LABEL · COMPOSER",
       "href": "/sovereign-wl-composer/launch",
@@ -233,31 +233,36 @@
     {
       "id": "nucleus-encoder",
       "name": "Nucleus Encoder SDK",
-      "description": "The Nucleus Encoder is Guardian Posse's post-quantum compression field server, binding payload encoding to the PCM chain.",
+      "description": "GP’s NC2 file encoder runs real, consent-bound jobs in an authorized Nucleus Only workspace. Separately attributed FFmpeg video modes preserve decoded samples or measure lossy quality.",
       "category": "SDK · COMPRESSION · ENCODER",
-      "href": "/guardianposse-grid/nucleus-pq-evidence",
-      "commercialStatus": "proposed",
+      "href": "/nucleus",
+      "commercialStatus": "enterprise",
       "pricing": [],
       "licenseNotes": [],
-      "evidenceBoundary": []
+      "evidenceBoundary": [
+        "NC2 restores original bytes; video lossless verifies canonical samples, not original containers",
+        "Compression is not encryption; PCM policy disposition is not an automatic compliance verdict"
+      ]
     },
     {
       "id": "nucleus-decoder",
       "name": "Nucleus Decoder SDK",
-      "description": "The Nucleus Decoder is the paired field server to the Encoder — restoring compressed streams, verifying per-frame CRTA receipts, and confirming chain continuity.",
+      "description": "Download restored data or the matching portable decoder from an authorized NC2 job. Verify original-byte equality independently from PCM policy and target-release acceptance.",
       "category": "SDK · DECOMPRESSION · DECODER",
-      "href": "/guardianposse-grid/nucleus-pq-evidence",
-      "commercialStatus": "proposed",
+      "href": "/nucleus",
+      "commercialStatus": "enterprise",
       "pricing": [],
       "licenseNotes": [],
-      "evidenceBoundary": []
+      "evidenceBoundary": [
+        "Delivered decoder overhead is included in net savings, not hidden"
+      ]
     },
     {
       "id": "nucleus-codebook",
       "name": "Nucleus Codebook SDK",
       "description": "Builds a deterministic v2 compression dictionary from a synthetic baseline or an explicitly approved local corpus, with verified provenance and exact-artifact-bound encode/decode.",
       "category": "SDK · CODEBOOK · GOVERNANCE",
-      "href": "/guardianposse-grid/nucleus-pq-evidence",
+      "href": "/sovereign-wl-composer/nucleus-verigate",
       "commercialStatus": "enterprise",
       "pricing": [],
       "licenseNotes": [],

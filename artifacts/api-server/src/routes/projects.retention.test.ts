@@ -107,6 +107,16 @@ const remove = (actor: string | null = "owner@example.invalid") => fetch(`${base
 });
 
 describe("project deletion preserves Governor history (mocked database)", () => {
+  it("refuses unrelated project-stat reads before querying counts", async () => {
+    const response = await fetch(`${base}/projects/1/stats`, { headers: { "x-test-actor": "other@example.invalid" } });
+    expect(response.status).toBe(404);
+    expect(state.trace).toEqual([]);
+  });
+  it("refuses unauthenticated and malformed project-stat reads", async () => {
+    expect((await fetch(`${base}/projects/1/stats`)).status).toBe(401);
+    expect((await fetch(`${base}/projects/not-a-number/stats`)).status).toBe(400);
+    expect((await fetch(`${base}/projects/0/stats`)).status).toBe(400);
+  });
   it.each(["receipts", "proposals", "approvals", "policies", "agents", "tools"])(
     "refuses deletion when %s exist, without deleting any records", async name => {
       state.history.add(name);

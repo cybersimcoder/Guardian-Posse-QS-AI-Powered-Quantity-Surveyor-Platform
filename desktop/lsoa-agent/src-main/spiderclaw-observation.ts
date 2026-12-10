@@ -1,3 +1,5 @@
+import { remoteObserverApi, REMOTE_OBSERVER_SUFFIX } from "./remote-observer";
+// Canonical PR 154 dependency, reconciled from merge 627cb47e43d8.
 const statuses = ["observed", "blocked", "failed", "unknown"] as const;
 const signalNames = ["dns", "connection", "tls", "health"] as const;
 const signalStates = ["passed", "failed", "unknown", "not-applicable", "not-checked"] as const;
@@ -14,9 +16,23 @@ export async function readSpiderClawObservation(base: string, token: string | un
     return { kind: "not-configured" } as const;
   }
   url.pathname = "/api/spiderclaw/overwatch/latest-hub-check";
+  return readObservation(url, token, request);
+}
+
+/** Separate remote opt-in; the original loopback reader remains unchanged. */
+export async function readRemoteSpiderClawObservation(base: string, token: string | undefined, hubId: string | undefined, request = fetch) {
+  try {
+    const api = remoteObserverApi(base);
+    if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token) || !hubId ||
+        !/^[A-Za-z0-9._:-]{2,128}$/.test(hubId)) return { kind: "not-configured" } as const;
+    return await readObservation(new URL(`${api}${REMOTE_OBSERVER_SUFFIX}/reader`), token, request, { api, hubId });
+  } catch { return { kind: "not-configured" } as const; }
+}
+
+async function readObservation(url: URL, token: string, request: typeof fetch, remote?: { api: string; hubId: string }) {
   try {
     const response = await request(url, {
-      method: "GET", redirect: "error", signal: AbortSignal.timeout(4000),
+      method: "GET", redirect: "error", credentials: "omit", signal: AbortSignal.timeout(4000),
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
     });
     if (response.status === 401 || response.status === 403) return { kind: "access-denied" } as const;
@@ -38,6 +54,8 @@ export async function readSpiderClawObservation(base: string, token: string | un
     }
     const payload = JSON.parse(Buffer.concat(chunks).toString("utf8"));
     if (payload?.source !== "spiderclaw" || payload.signedReceipt !== false) return { kind: "unavailable" } as const;
+    if (remote && (payload.deviceScope !== "approved-remote-hub-only" || payload.api !== remote.api ||
+        payload.hubId !== remote.hubId || payload.maxAgeMs !== 60000)) return { kind: "unavailable" } as const;
     const observation = payload.observation;
     if (observation === null) return { kind: "no-recent-check" } as const;
     const { checkedAt, status, signals } = observation ?? {};
@@ -49,6 +67,7 @@ export async function readSpiderClawObservation(base: string, token: string | un
     return {
       kind: "observation", checkedAt: new Date(time).toISOString(), status: status as Status,
       signals: Object.fromEntries(signalNames.map(name => [name, signals[name]])) as Record<typeof signalNames[number], Signal>,
+      ...(remote ? { sourceScope: "approved-remote-hub-only" as const, api: remote.api, hubId: remote.hubId } : {}),
     } as const;
   } catch {
     return { kind: "unavailable" } as const;

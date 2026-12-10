@@ -9,6 +9,8 @@ export class ApiSessionError extends Error {
 export async function exchangeApiSession(input: {
   getIdentity: () => string | null;
   identity: string;
+  expectedUserId: string;
+  expectedSessionId: string;
   getToken: () => Promise<string | null>;
   url: string;
   fetcher?: typeof fetch;
@@ -22,13 +24,18 @@ export async function exchangeApiSession(input: {
   };
   try {
     stillCurrent();
+    if (typeof window !== "undefined") {
+      const destination = new URL(input.url, window.location.origin);
+      if (destination.origin !== window.location.origin || destination.username || destination.password)
+        throw new ApiSessionError("access_denied");
+    }
     return await Promise.race([
       (async () => {
         const identityToken = await input.getToken();
         stillCurrent();
         if (!identityToken) throw new ApiSessionError("sign_in_required");
         const response = await (input.fetcher ?? fetch)(input.url, {
-          method: "POST", credentials: "omit", cache: "no-store",
+          method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error",
           headers: { Authorization: `Bearer ${identityToken}` }, signal: controller.signal,
         });
         stillCurrent();
@@ -39,6 +46,9 @@ export async function exchangeApiSession(input: {
         const token = data && typeof data === "object" ? (data as { token?: unknown }).token : null;
         if (typeof token !== "string" || !token.trim() || token.length > 16384)
           throw new ApiSessionError("invalid_response");
+        const subject = data as { clerkUserId?: unknown; clerkSessionId?: unknown };
+        if (subject.clerkUserId !== input.expectedUserId || subject.clerkSessionId !== input.expectedSessionId)
+          throw new ApiSessionError("identity_changed");
         return token;
       })(),
       new Promise<never>((_, reject) => {

@@ -93,10 +93,8 @@ The operator completed key activation and returned a genuine signature.
 Independent verification succeeded against the pinned public key for the
 unchanged manifest and all listed files; no test signature is used as a release
 authority. Source/build approval, target acceptance and live-data admission
-remain separate gates. Existing pilot-host deployment helpers remain outside
-this scoped source reconciliation; this branch does not authorize changing or
-activating that host. Use [CLOUD_BOOT_QUALIFICATION.md](CLOUD_BOOT_QUALIFICATION.md)
-to qualify the exact cloud-only bytes before a signing handoff.
+remain separate gates. See [PILOT_DEPLOYMENT.md](PILOT_DEPLOYMENT.md) for the
+proposed incremental deployment scope and operating budget awaiting approval.
 
 1. Prepare a separate, reviewed build-only cloud release path covering the
    selected components and runtime dependencies, including PDF/OCR tooling.

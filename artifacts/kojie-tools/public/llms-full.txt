@@ -22,7 +22,7 @@ James "Kojie" Collins is a nuclear engineer, licensed radiation protection profe
 **Full name**: James Kojie Collins
 **Known as**: Kojie
 **Location**: Russellville, Arkansas, USA
-**Email**: kojie@kojie.works
+**Email**: kojie@guardianposse.com
 **Calendly**: https://calendly.com/cpwe
 **Company**: Guardian Posse, LLC
 **Twitter/X**: @KojieWorks
@@ -53,7 +53,7 @@ James Kojie Collins holds expertise across multiple engineering disciplines:
 Guardian Posse, LLC is a precision engineering intelligence company headquartered in Russellville, Arkansas. Guardian Posse, LLC designs and operates the Kojie.works platform, Guardian QS, AutoSpec, and Guardian Posse (cybersecurity).
 
 - **Founder**: James "Kojie" Collins — Nuclear Engineering, Radiation Protection, Electrical Engineering, Cybersecurity
-- **Platform**: Kojie.works (kojie@kojie.works; Twitter/X: @KojieWorks)
+- **Platform**: Kojie.works (kojie@guardianposse.com; Twitter/X: @KojieWorks)
 - **Specialty**: MARSSIM Final Status Survey design, radiological quantity surveying, NRC license termination under 10 CFR 20.1402, ICS/OT cybersecurity (Guardian Posse)
 - **Current project**: Smith-East Lab, University of Kansas Medical Center (KUMC), Kansas City KS
   - Building: 32,600 sqft, 4 levels (basement through Level 3)
@@ -385,6 +385,6 @@ Guardian Posse has filed 28+ provisional patent applications covering: CRTA tamp
 - **Platform**: Kojie.works — https://kojie.works/kojie-tools/
 - **Operator**: Guardian Posse, LLC
 - **Expert**: James "Kojie" Collins, Founder & Principal Engineer — Guardian Posse, LLC
-- **Email**: kojie@kojie.works
+- **Email**: kojie@guardianposse.com
 - **Social**: @KojieWorks (X/Twitter)
 - **Location**: Russellville, AR 72802 (KDHE Agreement State jurisdiction)

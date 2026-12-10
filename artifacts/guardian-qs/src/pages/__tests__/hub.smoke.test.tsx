@@ -24,7 +24,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
 import { render, screen, cleanup, within, fireEvent } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // ── jsdom stubs ────────────────────────────────────────────────────────────────
 
@@ -141,6 +140,7 @@ vi.mock("@workspace/admin-emails", () => ({
 // module is evaluated.
 import Hub from "../hub";
 import { DESTINATION_GROUPS, destinationTestId } from "../../components/home/ecosystemData";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClients: QueryClient[] = [];
 function HubHarness() {
@@ -160,23 +160,73 @@ afterEach(() => {
 });
 
 describe("Hub homepage — smoke", () => {
-  it("introduces Jacob on the landing and in the scoped CMMC evidence card", () => {
+  it("leads with real workflow navigation and keeps reference links in the footer", () => {
     render(<HubHarness />);
-    const introduction = screen.getByTestId("home-meet-jacob");
-    expect(within(introduction).getByRole("img", { name: /Jacob.*waving hello/ })).toBeTruthy();
-    expect(within(introduction).getByRole("link", { name: "Meet Jacob" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
-    expect(within(introduction).getByRole("link", { name: "Desktop Agent Monitor" }).getAttribute("href")).toBe("/lsoa-dashboard");
-    const esp = screen.getByRole("complementary");
-    expect(within(esp).getByRole("heading", { name: "Your external service provider for CMMC" })).toBeTruthy();
-    expect(within(esp).getByTestId("img-esp-jacob").querySelector("img")?.alt).toMatch(/evidence-review assistant/);
-    expect(within(esp).getByTestId("text-esp-jacob").textContent).toContain("Approved inputs. Human-reviewed findings.");
-    expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Assessment and certification remain independent.");
+    const nav = screen.getByRole("navigation", { name: "Hub workflow" });
+    expect(within(nav).getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#start-project");
+    expect(within(nav).getByRole("link", { name: "Tools" }).getAttribute("href")).toBe("#next-section");
+    expect(within(nav).getByRole("link", { name: "Hub & Pi setup" }).getAttribute("href")).toBe("#hub-infrastructure");
+    expect(within(nav).getByRole("link", { name: "Open Hub" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fjacob`);
+    const references = screen.getByRole("contentinfo", { name: "Company and reference resources" });
+    expect(within(references).getByRole("navigation", { name: "Guardian Posse company" })).toBeTruthy();
+    const entry = screen.getByTestId("home-start-here");
+    expect(entry.compareDocumentPosition(screen.getByTestId("home-meet-jacob")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(entry).getByTestId("project-flow-steps").querySelectorAll("li")).toHaveLength(4);
+    expect(screen.queryByText("Design preview · not connected")).toBeNull();
   });
 
+  it("reopens the real hardware setup group from task navigation", () => {
+    render(<HubHarness />);
+    fireEvent.click(screen.getByTestId("button-toggle-library"));
+    expect(document.getElementById("hub-infrastructure")).toBeNull();
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Hub workflow" })).getByRole("link", { name: "Hub & Pi setup" }));
+    const hardware = document.getElementById("hub-infrastructure")!;
+    expect(hardware).toBeTruthy();
+    expect(within(hardware).getByRole("link", { name: "Add a Pi" }).getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+    expect(within(hardware).getByRole("link", { name: "Edge Control Center" }).getAttribute("href")).toBe("/sovereign-hub");
+    expect(within(screen.getByTestId("landing-hero")).getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
+  });
+  it("introduces the approved Jacob character and links his real product and Hub pages", () => {
+    render(<HubHarness />);
+    const introduction = screen.getByTestId("home-meet-jacob");
+    expect(within(introduction).getByRole("heading", { name: "Say hello to Jacob." })).toBeTruthy();
+    const jacob = within(introduction).getByRole("img", { name: /Jacob.*yellow-and-navy workwear/ });
+    expect(jacob.getAttribute("src")).toContain("jacob-nuclear-landing");
+    expect(within(introduction).getByRole("link", { name: "Meet Jacob" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
+    expect(within(introduction).getByRole("link", { name: "Desktop Agent Monitor" }).getAttribute("href")).toBe("/lsoa-dashboard");
+    expect(within(introduction).getByText(/not compliance determinations or certification/)).toBeTruthy();
+    expect(screen.getByTestId("landing-brand-alliance")).toBeTruthy();
+  });
+
+  it("introduces the CMMC external service provider in the hero without replacing project entry", () => {
+    render(<HubHarness />);
+    const hero = screen.getByTestId("landing-hero");
+    const esp = within(hero).getByRole("complementary");
+    expect(within(esp).getByRole("heading", { name: "Your external service provider for CMMC" })).toBeTruthy();
+    expect(within(esp).getByText("Your team + Guardian Posse")).toBeTruthy();
+    expect(within(esp).getByText("Shared responsibility")).toBeTruthy();
+    expect(within(esp).getByText("Assessment preparation")).toBeTruthy();
+    expect(within(esp).getByTestId("img-esp-jacob").querySelector("img")?.alt).toMatch(/evidence-review assistant/);
+    expect(within(esp).getByTestId("text-esp-jacob").textContent).toContain("Approved inputs. Human-reviewed findings.");
+    expect(esp.querySelector("svg[aria-hidden='true']")).toBeTruthy();
+    expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Assessment and certification remain independent.");
+    const contact = within(esp).getByRole("link", { name: /Discuss your CMMC scope/ });
+    expect(contact.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
+    expect(contact.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(within(hero).getByTestId("hero-start-project")).toBeTruthy();
+    expect(within(hero).getByTestId("hero-open-project")).toBeTruthy();
+    expect(within(hero).getByTestId("hero-white-label")).toBeTruthy();
+  });
+  it("links the television feature and clearly labels the CCP exam milestone", () => {
+    render(<HubHarness />);
+    expect(screen.getByTestId("link-discoveries-today").getAttribute("href")).toBe("https://discoveriestoday.com/10-24-26/");
+    expect(screen.getByTestId("link-company-milestones").getAttribute("href")).toMatch(/\/about#company-milestones$/);
+    expect(screen.getByTestId("link-company-milestones").textContent).toContain("CMMC CCP exam passed");
+  });
   it("explains every ecosystem destination and retains the existing routes", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("hero-ecosystem-positioning").textContent).toContain("Nuclear operators · DOE contractors · Engineering teams");
-    expect(screen.getByRole("heading", { name: "AI Compliance and Cybersecurity" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "CMMC & Cybersecurity" })).toBeTruthy();
     for (const destination of DESTINATION_GROUPS.flatMap(group => group.items)) {
       const link = screen.getByTestId(destinationTestId(destination));
       expect(link.getAttribute("href")).toBe(destination.href);
@@ -230,8 +280,6 @@ describe("Hub homepage — smoke", () => {
         "[data-plugin-runtime-error-modal], [aria-label*='error' i], .vite-error-overlay",
       );
       expect(errorOverlay).toBeNull();
-      expect(screen.getByTestId("landing-hero")).toBeTruthy();
-      expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     },
     25_000,
   );
@@ -239,7 +287,8 @@ describe("Hub homepage — smoke", () => {
   it("keeps the default landing on the two pillars with working links", () => {
     render(<HubHarness />);
     expect(screen.getByTestId("link-ai-governance-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");
-    expect(screen.getByTestId("link-customer-workspaces").getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "Governance WhiteLabel" });
+    expect(whiteLabel.getAttribute("href")).toBe("/sovereign-wl-composer/launch");
     expect(screen.getByTestId("link-cyber-doc-upload").getAttribute("href")).toBe("/cyber-doc-upload");
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(screen.getByRole("link", { name: "MARSSIM" }).getAttribute("href")).toBe("/kojie-tools/marssim-software");
@@ -276,7 +325,7 @@ describe("Hub homepage — smoke", () => {
     expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
     const bfsLogo = allianceQueries.getByAltText("Brown Federal Services");
     const gpLogo = allianceQueries.getByAltText("Guardian Posse");
-    expect(bfsLogo.getAttribute("src")).toMatch(/brown-federal-services-logo-transparent\.png$/);
+    expect(bfsLogo.getAttribute("src")).toMatch(/brown-federal-services-logo-gold\.png$/);
     expect(bfsLogo.className).toBe(gpLogo.className);
     expect(bfsLogo.className).not.toContain("bg-black");
     expect(allianceQueries.getByTestId("landing-bfs-secondary").contains(
@@ -302,11 +351,19 @@ describe("Hub homepage — smoke", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
+  it("puts Governance WhiteLabel alongside the two project actions, distinct from the CMMC product", () => {
+    render(<HubHarness />);
+    const whiteLabel = within(screen.getByTestId("landing-hero")).getByRole("link", { name: "Governance WhiteLabel" });
+    expect(whiteLabel.getAttribute("href")).toBe("/sovereign-wl-composer/launch");
+    expect(whiteLabel.parentElement).toBe(screen.getByTestId("hero-start-project").parentElement);
+    expect(whiteLabel.parentElement).toBe(screen.getByTestId("hero-open-project").parentElement);
+    expect(whiteLabel.parentElement).not.toBe(screen.getByTestId("hero-support-links"));
+  });
   it("makes the nuclear air-monitoring sandbox visible without opening the product library", () => {
     render(<HubHarness />);
     fireEvent.click(screen.getByTestId("button-toggle-library"));
     const section = screen.getByTestId("home-nuclear-air-monitoring");
-    expect(section.textContent).toContain("Nuclear customer workflows");
+    expect(section.textContent).toContain("Nuclear workflows · Sandbox");
     expect(section.textContent).toContain("13 monitors");
     expect(within(section).getByTestId("link-air-monitoring-sandbox").getAttribute("href")).toBe("/air-monitoring-sandbox");
     expect(screen.queryByTestId("home-full-library")).toBeNull();
@@ -319,30 +376,30 @@ describe("Hub homepage — smoke", () => {
     expect(link.parentElement).toBe(screen.getByTestId("hero-contact-us").parentElement);
   });
 
-  it("introduces customer Nuclear projects without the telemetry panel or demo callouts", () => {
+  it("introduces nuclear projects without the telemetry panel or demo callouts", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Nuclear Waste Management. Governed from Project to Evidence.");
+      .toBe("Nuclear work, governed from project to evidence.");
+    expect(screen.getByTestId("hero-deployment-options").textContent).toBe("On-Premises. Air-Gapped Options Available.");
+    expect(within(hero).getByText(/Offline capabilities depend on the installed package/)).toBeTruthy();
+    const symbol = within(within(hero).getByTestId("landing-brand-alliance")).getByTestId("gp-trefoil");
+    expect(symbol.getAttribute("aria-hidden")).toBe("true");
     expect(screen.getByTestId("hero-deployment-note").textContent).toContain("Offline capabilities depend on the installed package.");
-    const nav = screen.getByRole("navigation", { name: "Guardian Posse public navigation" });
-    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Nucleus", "Evidence", "Trust"]);
+    const nav = screen.getByRole("navigation", { name: "Guardian Posse company" });
+    expect(within(nav).getAllByRole("link").map(link => link.textContent)).toEqual(["Guardian Posse Software", "About", "Services", "Regulations", "Trust", "CMMC White Label", "Log in to Hub"]);
+    expect(within(nav).getByRole("link", { name: "Log in to Hub" }).getAttribute("href"))
+      .toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`);
+    expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
+    expect(within(nav).getByRole("link", { name: "Guardian Posse — back to start" }).getAttribute("href")).toBe("/");
     expect(within(nav).getByRole("link", { name: "About" }).getAttribute("href")).toBe("/about");
+    expect(within(nav).getByRole("link", { name: "Regulations" }).getAttribute("href")).toBe("/kojie-tools/regulations-library");
     expect(screen.queryByTestId("landing-telemetry")).toBeNull();
     expect(screen.queryByTestId("hero-demo-qualifier")).toBeNull();
     expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();
     expect(within(hero).queryByText(/Demonstration on a fixed reference dataset/i)).toBeNull();
     expect(within(hero).queryByRole("link", { name: /survey-to-evidence demo/i })).toBeNull();
     expect(screen.queryByTestId("pcm-governance-schematic")).toBeNull();
-  });
-
-  it("makes the project-first headline and real project action primary", () => {
-    render(<HubHarness />);
-    const hero = screen.getByTestId("landing-hero");
-    expect(within(hero).getByRole("heading", { level: 1 }).textContent)
-      .toBe("Nuclear Waste Management. Governed from Project to Evidence.");
-    expect(screen.getByTestId("hero-start-project").getAttribute("href")).toBe("/dashboard?start=project");
-    expect(screen.queryByTestId("hero-radiological-demo")).toBeNull();
   });
 
   it("links the VeriGate product to its registered artifact route when the library is open", () => {

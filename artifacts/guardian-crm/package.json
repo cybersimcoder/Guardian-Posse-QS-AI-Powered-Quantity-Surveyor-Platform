@@ -15,6 +15,7 @@
   "dependencies": {
     "@clerk/react": "^6.7.2",
     "@clerk/themes": "^2.4.57",
+    "@workspace/jacob-shell": "workspace:*",
     "read-excel-file": "^5.8.8"
   },
   "devDependencies": {

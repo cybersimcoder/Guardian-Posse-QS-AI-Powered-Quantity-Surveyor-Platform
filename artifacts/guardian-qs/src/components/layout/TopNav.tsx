@@ -282,7 +282,7 @@ export function TopNav() {
   return (
     <nav
       ref={navRef}
-      className="hidden md:flex items-center gap-0.5 px-3 py-1.5 bg-card border-b border-border/60 sticky top-0 z-30 overflow-x-auto shrink-0"
+      className="gp-navigation hidden md:flex items-center gap-0.5 px-3 py-1.5 bg-card border-b border-border/60 sticky top-0 z-30 overflow-x-auto shrink-0"
     >
       {CATEGORIES.map(cat => {
         const isActive = activeCategory === cat.key;
@@ -311,7 +311,7 @@ export function TopNav() {
             {isOpen && anchor && (
               <div
                 style={{ position: "fixed", top: anchor.top, left: anchor.left }}
-                className="z-50 w-72 max-h-[70vh] overflow-y-auto rounded-xl border border-border/70 bg-card shadow-2xl shadow-black/40"
+                className="gp-navigation z-50 w-72 max-h-[70vh] overflow-y-auto rounded-xl border border-border/70 bg-card shadow-2xl shadow-black/40"
               >
                 <div className="p-1">
                   <div className="px-2 py-1.5 mb-1 border-b border-border/40">

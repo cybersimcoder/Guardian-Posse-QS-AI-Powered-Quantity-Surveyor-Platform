@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guardian Posse LSOA</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-jacob" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="" aria-hidden="true" />
+          <div>
+            <p class="eyebrow">GUARDIAN POSSE · JACOB</p>
+            <h1>Local Sovereign Operator Agent</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="binary-badge" class="badge neutral">Native desktop app</span>
+          <button id="refresh-btn" class="icon-button" type="button" title="Refresh local status">↻</button>
+        </div>
+      </header>
+
+      <section class="status-grid" aria-label="Agent status">
+        <article class="status-card">
+          <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
+          <strong id="ollama-status">Checking Ollama…</strong>
+          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
+        </article>
+        <article class="status-card">
+          <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
+          <strong id="evidence-status">Checking receipts…</strong>
+          <p id="evidence-detail">Hash-linked local receipts.</p>
+        </article>
+        <article class="status-card">
+          <div class="status-heading"><span class="status-dot" id="hub-dot"></span><span>Guardian Hub</span></div>
+          <strong id="hub-status">Local-only</strong>
+          <p id="hub-detail">Connection is optional and user initiated.</p>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <div class="chat-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">LOCAL OPERATOR CONSOLE</p>
+              <h2>Ask your local agent</h2>
+            </div>
+            <span id="model-chip" class="chip">Checking model…</span>
+          </div>
+          <div id="conversation" class="conversation" aria-live="polite">
+            <div class="welcome">
+              <img class="jacob-character" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="Jacob in yellow nuclear workwear and a Guardian Posse vest" decoding="async" />
+              <h3>Ask Jacob for local advice</h3>
+              <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
+              <div class="suggestions">
+                <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
+                <button type="button" data-prompt="Create a concise checklist for reviewing a new project locally.">Create a checklist</button>
+              </div>
+            </div>
+          </div>
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="instruction">Instruction for local LSOA</label>
+            <textarea id="instruction" rows="2" placeholder="Ask your selected local model…" required></textarea>
+            <div class="composer-footer">
+              <span id="composer-note">Local Ollama only · no automatic cloud fallback</span>
+              <button id="send-btn" class="primary-button" type="submit">Send <span>↗</span></button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel config-panel">
+            <div class="panel-heading compact">
+              <div><p class="eyebrow">BRING YOUR OWN MODEL</p><h2>Local Ollama model</h2></div>
+              <span class="lock">⌾</span>
+            </div>
+            <dl class="details">
+              <div><dt>Model</dt><dd id="config-model">—</dd></div>
+              <div><dt>Ollama endpoint</dt><dd id="config-ollama">—</dd></div>
+              <div><dt>Config file</dt><dd id="config-path">—</dd></div>
+              <div><dt>Session</dt><dd id="config-session">—</dd></div>
+              <div><dt>Regulation pack</dt><dd id="config-regulations">—</dd></div>
+            </dl>
+            <p class="privacy-note"><strong>Installed model fingerprint:</strong> <span id="config-model-fingerprint">Checking…</span></p>
+            <details class="privacy-note">
+              <summary>Exact model tag and fingerprint</summary>
+              <p>Tag: <code id="config-model-tag">—</code></p>
+              <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
+              <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
+              <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
+            </details>
+            <label for="local-model-picker">Installed model</label>
+            <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
+            <p class="privacy-note" id="local-model-candidate"></p>
+            <button id="local-model-approve" class="text-button" type="button" disabled>Review and approve model</button>
+            <p id="local-model-message" class="form-message" role="status"></p>
+            <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
+            <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
+          </section>
+
+          <section class="panel hub-panel">
+            <div class="panel-heading compact">
+              <div><p class="eyebrow">OPTIONAL SYNC</p><h2>Guardian Hub</h2></div>
+              <span class="hub-symbol">⌁</span>
+            </div>
+            <p class="panel-copy">Register this local session and sync completed chat receipts to a Hub you control. This does not grant Replit, production, or terminal access.</p>
+            <label for="hub-url">Hub URL</label>
+            <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
+            <p id="hub-url-help" class="privacy-note">Use the API listener from the Hub configuration, ending in /api — not UI ports 5173/5176 or Ollama port 11434. On this same computer HTTP loopback is allowed; remote Hubs require HTTPS. An HTTP 500 can come from the server or a misrouted gateway: verify the saved API/upstream port and Hub logs/schema. Do not move a working listener or add Clerk keys to guess around it.</p>
+            <div class="hub-actions">
+              <button id="hub-connect" class="secondary-button" type="button">Connect</button>
+              <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
+            </div>
+            <p id="hub-message" class="form-message" role="status"></p>
+          </section>
+        </aside>
+      </section>
+
+      <section class="panel overwatch-panel" aria-labelledby="overwatch-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">LOCAL READ-ONLY OBSERVATIONS</p>
+            <h2 id="overwatch-heading">Cyber Overwatch</h2>
+          </div>
+          <span id="overwatch-state" class="chip">Monitor off</span>
+        </div>
+        <p class="panel-copy">The shared native catalog is reference information, not an executable permission list. Three fixed host observations use the package’s read-only executors. Monitoring is opt-in, memory-only, and disabled after app restart. First successful process/listener checks pin per-check local baselines; later differences are observations, not attack classifications or grants of permission.</p>
+        <div class="overwatch-actions">
+          <button id="overwatch-scan" class="secondary-button" type="button">Scan local host now</button>
+          <button id="overwatch-watch-enable" class="secondary-button" type="button">Enable 30-second local watch</button>
+          <button id="overwatch-watch-disable" class="text-button" type="button" disabled>Disable watch</button>
+          <button id="overwatch-peer-refresh" class="secondary-button" type="button" disabled>Refresh configured Hub catalog</button>
+        </div>
+        <p id="overwatch-message" class="form-message" role="status">No host observation has been requested in this session.</p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Shared knowledge catalog</h3>
+            <p class="overwatch-note">Read-only observations may be invoked explicitly. Defense skills are knowledge entries only; their executors are unavailable.</p>
+            <div id="overwatch-catalog" class="overwatch-list"><div class="empty-evidence">Loading local shared catalog…</div></div>
+          </div>
+          <div>
+            <h3>Observed host results</h3>
+            <p class="overwatch-note">Execution is recorded in the governed skill ledger. These observations do not establish signed host identity, a complete security picture, or proof that the host is safe.</p>
+            <p id="overwatch-listener-comparison" class="overwatch-note">No configured LSOA listener endpoints are available for comparison.</p>
+            <div id="overwatch-observations" class="overwatch-list"><div class="empty-evidence">No observation requested.</div></div>
+          </div>
+        </div>
+        <div class="overwatch-grid summary-grid">
+          <div>
+            <h3>Watch deltas</h3>
+            <p id="overwatch-watch-detail" class="overwatch-note">No passive samples are running.</p>
+            <div id="overwatch-changes" class="overwatch-list"><div class="empty-evidence">First sample, when enabled, is baseline only.</div></div>
+          </div>
+          <div>
+            <h3>Peer catalog parity · explicit refresh only</h3>
+            <p id="overwatch-peer-result" class="overwatch-note">Not checked. A SHA-256 catalog match is not a signature, identity, freshness, authority, or security proof.</p>
+            <h3 class="readiness-heading">Response readiness</h3>
+            <p id="overwatch-readiness" class="overwatch-note">NOT_READY · missing identity, authority, fresh C2 evidence, and supported containment remain blockers.</p>
+          </div>
+        </div>
+        <p class="privacy-note">Process/listener observations stay local to this app and are not uploaded automatically. Overwatch creates no host listener and exposes no arbitrary terminal command or host-write action; containment has no executor. Listener comparison has no configured LSOA service endpoints and cannot establish host safety.</p>
+      </section>
+
+      <section class="panel training-panel" aria-labelledby="training-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">LOCAL MODEL LAB · APPLE SILICON</p>
+            <h2 id="training-heading">Train an adapter on this Mac</h2>
+          </div>
+          <span class="chip">MLX LoRA · candidate only</span>
+        </div>
+        <p class="panel-copy">Connect to your chosen HTTPS Guardian Hub to authenticate the plan before training. Select the exact human-approved local files it binds. The offline MLX job trains an adapter locally; it does not change the model used in chat. The signed receipt must be imported and reviewed in Guardian Hub, followed by a post-training evaluation, Ollama import check, rollback test and separate operator approval before any activation.</p>
+        <ol class="training-steps">
+          <li>Enroll this Mac's target signing key and create an <strong>offline LoRA preparation plan</strong> in Guardian Hub. Save the full preparation JSON from the Hub response.</li>
+          <li>Choose the verified base-model asset, corpus folder containing <code>train.jsonl</code> and <code>valid.jsonl</code>, approval and passing pre-training evaluation metadata, and the enrolled Ed25519 key.</li>
+          <li>Start the local job. Keep the app open. A completed job produces a candidate adapter and a receipt, not an approved model.</li>
+        </ol>
+        <div class="training-inputs">
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="plan">Choose Hub plan JSON</button><span id="training-plan" class="training-filename">Not selected</span></div>
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="model">Choose base model</button><span id="training-model" class="training-filename">Not selected</span></div>
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="corpus">Choose corpus folder or encrypted draft</button><span id="training-corpus" class="training-filename">Not selected</span></div>
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="approval">Choose approval metadata</button><span id="training-approval" class="training-filename">Not selected</span></div>
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="evaluation">Choose evaluation metadata</button><span id="training-evaluation" class="training-filename">Not selected</span></div>
+          <div class="training-input"><button class="secondary-button" type="button" data-training-select="key">Choose enrolled signing key</button><span id="training-key" class="training-filename">Not selected</span></div>
+        </div>
+        <p id="training-plan-summary" class="training-plan-summary">No plan selected. Draft Q&A data cannot be used as an approved corpus.</p>
+        <div class="training-actions">
+          <button id="training-start" class="primary-button" type="button" disabled>Start local training</button>
+          <button id="training-cancel" class="secondary-button" type="button" disabled>Stop job</button>
+          <span id="training-phase" class="chip" role="status">Not started</span>
+        </div>
+        <p id="training-message" class="form-message" role="status" aria-live="polite"></p>
+        <p id="training-receipt" class="training-receipt"></p>
+        <p class="privacy-note">Corpus bytes and the private key stay on this Mac. The ticket is sent only to your chosen Hub over HTTPS for verification and piped to the local worker; it is also embedded in the plan JSON and signed receipt, so keep those files private. This screen cannot approve or activate a trained model.</p>
+      </section>
+
+      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
+            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
+          </div>
+          <span id="nucleus-state" class="chip" role="status">Not connected</span>
+        </div>
+        <ol class="nucleus-flow">
+          <li>Inside agent: you point text or one file</li>
+          <li>Local Hub outside: receives only after your approval</li>
+          <li>Nucleus compression</li>
+          <li>GP_RTOS proof</li>
+          <li>PCM / VeriGate review</li>
+        </ol>
+        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
+        <div class="hub-endpoints">
+          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
+          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
+        </div>
+        <div class="overwatch-actions">
+          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
+          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
+        </div>
+        <label for="nucleus-text" class="nucleus-label">Point text (will be staged, not sent)</label>
+        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
+        <div class="overwatch-actions">
+          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
+          <button id="nucleus-point-file" class="secondary-button" type="button">Choose file to stage</button>
+        </div>
+        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
+        <div class="overwatch-actions">
+          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
+        </div>
+        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Hash-only journal</h3>
+            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
+            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
+          </div>
+          <div>
+            <h3>Review in local GUI</h3>
+            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <div class="overwatch-actions">
+              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
+              <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
+              <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
+              <button class="secondary-button" type="button" data-nucleus-view="governance">Governance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel governance-panel" aria-labelledby="governance-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED SKILLS · REPLAY CUSTODY</p>
+            <h2 id="governance-heading">Local Machine Governor</h2>
+          </div>
+          <span id="governance-state" class="chip" role="status">Not loaded</span>
+        </div>
+        <p class="panel-copy">Skills are available through the native catalog. Pause stops new governed actions; disabling a skill revokes it until you enable it again. Native confirmation dialogs approve consent and change actions, not this page. Replay verification does not repeat effects. “Repeat local prompt” requires a new authorization and the original runtime/model selection; it does not guarantee the same AI output or live host state. No destructive action is replayed automatically.</p>
+        <div class="overwatch-actions">
+          <button id="governance-pause" class="secondary-button" type="button" disabled>Pause governance</button>
+          <button id="governance-resume" class="secondary-button" type="button" disabled>Resume governance</button>
+          <button id="governance-refresh" class="secondary-button" type="button">Refresh</button>
+          <button id="governance-ledger-verify" class="secondary-button" type="button" disabled>Verify skill ledger</button>
+        </div>
+        <p id="governance-message" class="form-message" role="status" aria-live="polite"></p>
+        <p id="governance-capabilities" class="overwatch-note">Capabilities not loaded.</p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Skills</h3>
+            <div id="governance-skills" class="overwatch-list"><div class="empty-evidence">Skill governance not loaded.</div></div>
+            <h3 class="readiness-heading">Active actions</h3>
+            <div id="governance-active" class="overwatch-list"><div class="empty-evidence">None.</div></div>
+          </div>
+          <div>
+            <h3>Recent governed activity</h3>
+            <p class="overwatch-note">Metadata only. Retained encrypted inputs can be verified or deleted per action.</p>
+            <div id="governance-events" class="overwatch-list"><div class="empty-evidence">No governed activity.</div></div>
+          </div>
+        </div>
+        <h3 class="readiness-heading">Encrypted training draft</h3>
+        <p class="overwatch-note">Select retained, completed local.chat records. The export is an encrypted draft: it is not an approved corpus and no training is executed. Actual LoRA training uses the signed preparation plan, target and evaluation flow in the training panel above.</p>
+        <div id="governance-draft-list" class="overwatch-list"><div class="empty-evidence">No retained completed local.chat records.</div></div>
+        <div class="overwatch-actions">
+          <button id="governance-export" class="secondary-button" type="button" disabled>Export encrypted draft</button>
+        </div>
+        <p id="governance-draft-result" class="overwatch-note" role="status"></p>
+      </section>
+
+      <section class="panel recruiting-panel" aria-labelledby="recruiting-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">OFFLINE RECRUITING</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
+          <span id="recruiting-state" class="chip" role="status">Not loaded</span>
+        </div>
+        <p class="panel-copy">Tasks are queued in the local Guardian CRM. Enter the loopback API URL for this install, choose one task and run it explicitly. Results are saved for operator review in the CRM; nothing is sent or run automatically.</p>
+        <label for="recruiting-api">Local CRM API URL (loopback HTTP, ending /api)</label>
+        <input id="recruiting-api" type="url" placeholder="http://127.0.0.1:PORT/api" />
+        <div class="overwatch-actions">
+          <button id="recruiting-refresh" class="secondary-button" type="button">List queued tasks</button>
+          <button id="recruiting-run" class="primary-button" type="button" disabled>Run selected task with LSOA</button>
+        </div>
+        <p id="recruiting-message" class="form-message" role="status" aria-live="polite"></p>
+        <div id="recruiting-list" class="overwatch-list"><div class="empty-evidence">No tasks loaded.</div></div>
+        <pre id="recruiting-result" class="recruiting-result"></pre>
+      </section>
+
+      <section class="panel sheet-panel" aria-labelledby="sheet-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL SPREADSHEET WORKSPACE</p><h2 id="sheet-heading">Ask about a selected workbook</h2></div>
+          <span id="sheet-state" class="chip" role="status">No workbook</span>
+        </div>
+        <p class="panel-copy">Choose one local Excel or CSV file. The full workbook stays in the native main process; this view receives only a bounded preview. Formulas are not executed, and cached values may be stale. Session memory only; nothing is saved by this page. Monitoring detects changes to the selected file only; it does not remediate anything or certify business controls. Selecting the same workbook again refreshes a stale snapshot.</p>
+        <div class="overwatch-actions">
+          <button id="sheet-select" class="secondary-button" type="button">Choose Excel or CSV file</button>
+          <button id="sheet-watch" class="secondary-button" type="button" disabled>Start watching file</button>
+          <button id="sheet-clear" class="text-button" type="button" disabled>Clear workspace</button>
+        </div>
+        <p id="sheet-message" class="form-message" role="status" aria-live="polite"></p>
+        <dl id="sheet-meta" class="sheet-meta" hidden></dl>
+        <div id="sheet-stale" class="sheet-stale" role="alert" hidden>The file changed after this snapshot was captured. Questions are blocked. Choose the same workbook again to refresh.</div>
+        <div id="sheet-work" hidden>
+          <div class="sheet-controls">
+            <div><label for="sheet-sheet">Sheet</label><select id="sheet-sheet"></select></div>
+            <div><label for="sheet-op">Operation</label><select id="sheet-op"><option value="question">Question</option><option value="sum">Sum a column</option><option value="missing">Find missing values</option><option value="duplicates">Find duplicates</option></select></div>
+            <div><label for="sheet-column">Column letter (for example B)</label><input id="sheet-column" type="text" autocomplete="off" maxlength="2" disabled /></div>
+          </div>
+          <div id="sheet-preview-wrap" class="sheet-preview-wrap" tabindex="0" role="region" aria-label="Sheet preview"></div>
+          <form id="sheet-form">
+            <label for="sheet-question">Question</label>
+            <textarea id="sheet-question" rows="2" required></textarea>
+            <div class="overwatch-actions"><button id="sheet-ask" class="primary-button" type="submit">Ask locally</button></div>
+          </form>
+          <div id="sheet-answer" class="sheet-answer" aria-live="polite"></div>
+        </div>
+        <div id="sheet-changes" class="overwatch-list"></div>
+        <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="connector-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL MACHINE GOVERNOR</p><h2 id="connector-heading">Approved test connectors</h2></div>
+        </div>
+        <p>Connections are local to this window session. No connector runs in the background. The web planning console cannot send requests.</p>
+        <h3>Zapier Catch Hook</h3>
+        <p id="connector-zap-status" role="status"></p>
+        <form id="connector-zap-config">
+          <label for="connector-hook">Private Catch Hook URL for your isolated test Zap</label>
+          <input id="connector-hook" type="password" maxlength="512" autocomplete="off" spellcheck="false" required />
+          <div class="overwatch-actions">
+            <button type="submit" class="secondary-button">Configure test hook</button>
+            <button id="connector-zap-disconnect" type="button" class="secondary-button">Disconnect Zapier</button>
+          </div>
+        </form>
+        <div class="overwatch-actions">
+          <button id="connector-zap-dry" type="button" class="secondary-button">Dry run (no network)</button>
+          <button id="connector-zap-send" type="button" class="primary-button" disabled>Review and send one test event</button>
+        </div>
+        <pre id="connector-zap-result" class="sheet-answer" role="status"></pre>
+        <p class="privacy-note">An HTTP success confirms only webhook acceptance. Verify downstream completion independently in your own Zap run history using the event ID.</p>
+        <h3>Model Context Protocol (MCP)</h3>
+        <p id="connector-mcp-status" role="status"></p>
+        <form id="connector-mcp-config">
+          <label for="connector-mcp-url">Approved server URL (no secrets)</label>
+          <input id="connector-mcp-url" type="url" maxlength="512" autocomplete="off" required />
+          <label for="connector-mcp-tool">Independently reviewed read-only tool name</label>
+          <input id="connector-mcp-tool" maxlength="80" spellcheck="false" required />
+          <label for="connector-mcp-args">Exact non-sensitive arguments (flat JSON)</label>
+          <textarea id="connector-mcp-args" maxlength="1024" rows="2" spellcheck="false" required>{}</textarea>
+          <div class="overwatch-actions">
+            <button type="submit" class="secondary-button">Configure server and tool</button>
+            <button id="connector-mcp-disconnect" type="button" class="secondary-button">Disconnect MCP</button>
+          </div>
+        </form>
+        <div class="overwatch-actions">
+          <button id="connector-mcp-discover" type="button" class="secondary-button" disabled>Check configured server’s catalog</button>
+          <button id="connector-mcp-read" type="button" class="primary-button" disabled>Review and run one read</button>
+        </div>
+        <pre id="connector-mcp-result" class="sheet-answer" role="status"></pre>
+        <p class="privacy-note">Explicit server only; no network discovery. Supports credentialless Streamable HTTP with JSON responses. Tool annotations and output are untrusted and never grant authority.</p>
+      </section>
+
+      <section class="panel evidence-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL PROOF</p><h2>Evidence history</h2></div>
+          <div class="evidence-actions">
+            <button id="verify-btn" class="secondary-button" type="button">Verify chain</button>
+            <button id="export-btn" class="secondary-button" type="button">Export JSON</button>
+          </div>
+        </div>
+        <p id="verification-message" class="verification-message">Receipts stay on this machine until you explicitly connect a Hub.</p>
+        <div id="evidence-list" class="evidence-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Approved SpiderClaw findings and Pi inventory</h2>
+        <p>Local deterministic advisory review only. No source upload, model call, remediation or relay enrollment.</p>
+        <button id="jacob-identity" type="button">Show this session's recipient key</button>
+        <pre id="jacob-key" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <label>Approved Hub API URL <input id="jacob-api" type="url" placeholder="https://your-hub/api" /></label>
+        <label>Approved handoff ID or Pi inventory code <input id="jacob-handoff" type="text" autocomplete="off" spellcheck="false" /></label>
+        <label><input id="jacob-approved" type="checkbox" />I approve receiving and reviewing only this sanitized handoff.</label>
+        <button id="jacob-receive" type="button">Receive and return advisory result</button>
+        <pre id="jacob-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <pre id="jacob-inventory" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
+      </section>
+      <footer class="footer">
+        <span>LSOA v<span id="app-version">0.1.0</span> · Native desktop application</span>
+        <span>Local filesystem trust boundary · No arbitrary commands</span>
+      </footer>
+    </main>
+    <script src="./app.js"></script>
+    <script src="./spreadsheet.js"></script>
+    <script src="./jacob.js"></script>
+    <script src="./connectors.js"></script>
+  </body>
+</html>

@@ -64,14 +64,15 @@ export async function ensureRecruitingDailyBriefTables() {
     UNIQUE(owner_email, business_date))`);
 }
 
+import { backgroundInterval, backgroundNow } from "../lib/applicationLifecycle.js";
 let started = false;
 let scheduleCursor: string | null = null;
 export function startRecruitingDailyBriefScheduler() {
   if (started) return; started = true;
-  void ensureRecruitingDailyBriefTables().then(() => tick()).catch((error) => {
+  backgroundNow(() => ensureRecruitingDailyBriefTables().then(() => tick()).catch((error) => {
     console.error(JSON.stringify({ type: "RECRUITING_DAILY_BRIEF_SCHEDULER_FAILURE", phase: "startup", error: String(error) }));
-  });
-  const timer = setInterval(() => void tick().catch((error) => {
+  }));
+  const timer = backgroundInterval(() => tick().catch((error) => {
     console.error(JSON.stringify({ type: "RECRUITING_DAILY_BRIEF_SCHEDULER_FAILURE", phase: "tick", error: String(error) }));
   }), 30_000); timer.unref();
 }

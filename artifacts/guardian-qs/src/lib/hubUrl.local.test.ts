@@ -2,8 +2,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolveHubUrl, hubAppOrigin, isOfflineHub } from "./hubUrl";
-import { DESTINATION_GROUPS } from "../components/home/ecosystemData";
-afterEach(() => vi.unstubAllGlobals());
+import { JACOB_MODULES } from "@workspace/jacob-shell";
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe("Mac Hub sibling navigation", () => {
   it.each(["localhost", "127.0.0.1", "[::1]", "192.168.1.15", "kojie-mac.local"])("routes apps off the Hub port on %s", hostname => {
     vi.stubGlobal("window", { location: { hostname } });
@@ -44,18 +44,16 @@ describe("Mac Hub sibling navigation", () => {
     expect(source).not.toContain('href="/talent-scout/');
     expect(source).not.toMatch(/href="\/(?:kojie-tools|guardianposse-grid|forward-plan-engine|sovereign-wl-composer)(?:\/|")/);
   });
-  it("links the landing page to the registered Talent Scout codebase, not its directory name", () => {
-    const source = readFileSync("src/components/home/EcosystemDirectory.tsx", "utf8");
-    expect(source).toContain("href={resolveHubUrl(d.href)}");
+  it("keeps the supported Scout alias inside Jacob, not its retired standalone preview", () => {
     const registration = readFileSync("../kojie-talent-scout/.replit-artifact/artifact.toml", "utf8");
     const registeredPath = registration.match(/^previewPath\s*=\s*"([^"]+)"/m)?.[1];
-    const landingPath = DESTINATION_GROUPS.flatMap(group => group.items)
-      .find(item => item.label === "Talent Scout")?.href;
-    expect(registeredPath).toBe("/talent-scout/");
-    expect(landingPath).toBe(registeredPath);
+    const landingPath = JACOB_MODULES.find(module => module.id === "kojie-talent-scout")!.path;
+    expect(landingPath).toBe("/kojie-talent-scout");
+    expect(landingPath).not.toBe(registeredPath);
+    vi.stubEnv("VITE_JACOB_SINGLE_FRONTEND", "1");
     vi.stubGlobal("window", { location: { hostname: "preview.replit.dev" } });
-    expect(resolveHubUrl(landingPath!)).toBe("/talent-scout/");
+    expect(resolveHubUrl(landingPath!)).toBe("/kojie-talent-scout");
     vi.stubGlobal("window", { location: { hostname: "10.0.0.2" } });
-    expect(resolveHubUrl(landingPath!)).toBe("http://10.0.0.2:5181/talent-scout/");
+    expect(resolveHubUrl(landingPath!)).toBe("/kojie-talent-scout");
   });
 });

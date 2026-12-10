@@ -3,9 +3,8 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
-import { acceptanceCsp, frontendAcceptanceEnabled, frontendAcceptancePlugin } from "./src/lib/frontendAcceptance";
-
-const frontendAcceptance = frontendAcceptanceEnabled(process.env);
+import { publicSeoPlugin } from "./scripts/public-seo.mjs";
+import { jacobAliasTarget, jacobModulesPlugin, jacobScopedStyles } from "../../scripts/jacob/vite-modules";
 
 const rawPort = process.env.PORT;
 const port = rawPort && !Number.isNaN(Number(rawPort)) && Number(rawPort) > 0
@@ -50,15 +49,13 @@ const brownFederalDocumentPlugin: Plugin = {
 
 export default defineConfig({
   base: basePath,
-  define: {
-    "import.meta.env.VITE_GP_FRONTEND_ACCEPTANCE": JSON.stringify(frontendAcceptance ? "1" : "0"),
-  },
   plugins: [
-    ...(frontendAcceptance ? [frontendAcceptancePlugin()] : []),
+    jacobModulesPlugin(),
     react(),
     tailwindcss({ optimize: false }),
     runtimeErrorOverlay(),
     brownFederalDocumentPlugin,
+    publicSeoPlugin(),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [
@@ -84,9 +81,7 @@ export default defineConfig({
         find: /^@\/(.*)$/,
         replacement: "$1",
         customResolver(source, importer) {
-          const target = importer && importer.includes(`${path.sep}artifacts${path.sep}kojie-tools${path.sep}`)
-            ? path.resolve(import.meta.dirname, "..", "kojie-tools", "src", source)
-            : path.resolve(import.meta.dirname, "src", source);
+          const target = jacobAliasTarget(source, importer) ?? path.resolve(import.meta.dirname, "src", source);
           return this.resolve(target, importer, { skipSelf: true }).then(
             (resolved) => resolved || { id: target },
           );
@@ -97,8 +92,9 @@ export default defineConfig({
         replacement: path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
       },
     ],
-    dedupe: ["react", "react-dom"],
+    dedupe: ["react", "react-dom", "@clerk/react", "@tanstack/react-query"],
   },
+  css: { postcss: { plugins: [jacobScopedStyles()] } },
   root: path.resolve(import.meta.dirname),
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
@@ -118,12 +114,14 @@ export default defineConfig({
     headers: {
       "Cache-Control": "no-store, no-cache, must-revalidate",
       "Pragma": "no-cache",
-      ...(frontendAcceptance ? { "Content-Security-Policy": acceptanceCsp } : {}),
     },
     proxy: {
+      // Isolated, development-only design previews; never part of the product build.
+      "/__mockup": { target: "http://127.0.0.1:3003", ws: true },
       // Replit path-based routing: /guardian-qs/* → /api-server/api/*
       "/api-server/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-server/, ""),
       },
@@ -131,6 +129,7 @@ export default defineConfig({
       // and all API calls land at /api/*. Proxy them directly to the API server.
       "/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
       },
     },
@@ -148,11 +147,13 @@ export default defineConfig({
     proxy: {
       "/api-server/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-server/, ""),
       },
       "/api": {
         target: hubApiTarget,
+        ws: true,
         changeOrigin: true,
       },
     },

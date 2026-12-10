@@ -31,7 +31,10 @@ PASS=0
 FAIL=0
 
 pass() { printf '  OK  %s\n' "$1"; PASS=$((PASS+1)); }
-fail() { printf ' FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
+fail() {
+  printf ' FAIL %s\n' "$1"; FAIL=$((FAIL+1));
+  if [ -f "${WORK_DIR:-}/install-output.log" ]; then tail -25 "$WORK_DIR/install-output.log" >&2; fi
+}
 
 assert_contains() {
   local text="$1" pattern="$2" label="$3"
@@ -75,6 +78,10 @@ gp_test_install_port_probe_fixture "$FAKE_ROOT" "$MOCK_BIN"
 cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
    "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
 printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"
+# Argument parsing is independent of private key provisioning. Never run the
+# real key writer under the cloud process's inherited credential environment.
+source "$(dirname "${BASH_SOURCE[0]}")/test-credential-provisioning-fixture.sh"
+gp_test_install_credential_fixture "$FAKE_ROOT"
 
 export MOCK_STATE_DIR="$STATE_DIR"
 
@@ -201,6 +208,7 @@ _LAST_RC=0
 run_installer_capture() {
   _LAST_OUTPUT="$(bash "$FAKE_ROOT/scripts/offline/install.sh" "$@" 2>&1)" \
     && _LAST_RC=0 || _LAST_RC=$?
+  printf '%s\n' "$_LAST_OUTPUT" > "$WORK_DIR/install-output.log"
 }
 
 assert_exit_code() {
@@ -211,6 +219,7 @@ assert_exit_code() {
     fail "$label"
     printf '       expected exit code : %s\n' "$expected" >&2
     printf '       actual exit code   : %s\n' "$_LAST_RC"  >&2
+    printf '%s\n' "$_LAST_OUTPUT" | grep -E '^(Error: Cannot find module|ERROR:|Require stack:)' >&2 || true
   fi
 }
 
@@ -258,23 +267,17 @@ TEST_DB_URL="postgresql://argtest-host:7777/argtest_db"
 
 # D1  space form: --db-url <url>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" --db-url "$TEST_DB_URL" \
-     >/dev/null 2>&1; then
-  pass "D1: --db-url <url> (space form) — installer exits 0"
-else
-  fail "D1: --db-url <url> (space form) — installer exits 0"
-fi
+run_installer_capture --db-url "$TEST_DB_URL"
+assert_exit_code 0 "D1: --db-url <url> (space form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "$TEST_DB_URL" \
   "D1: --db-url <url> (space form) written to .env.offline"
+assert_file_contains "$FAKE_ROOT/.fixture-chain-env-path" "$ENV_FILE" \
+  "D1: credential provisioning was isolated and received the fixture env path"
 
 # D2  equals form: --db-url=<url>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" "--db-url=$TEST_DB_URL" \
-     >/dev/null 2>&1; then
-  pass "D2: --db-url=<url> (equals form) — installer exits 0"
-else
-  fail "D2: --db-url=<url> (equals form) — installer exits 0"
-fi
+run_installer_capture "--db-url=$TEST_DB_URL"
+assert_exit_code 0 "D2: --db-url=<url> (equals form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "$TEST_DB_URL" \
   "D2: --db-url=<url> (equals form) written to .env.offline"
 
@@ -285,23 +288,15 @@ printf '\n--- P: --port flag parsing ---\n'
 
 # P1  space form: --port <num>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" --port 9876 \
-     >/dev/null 2>&1; then
-  pass "P1: --port <num> (space form) — installer exits 0"
-else
-  fail "P1: --port <num> (space form) — installer exits 0"
-fi
+run_installer_capture --port 9876
+assert_exit_code 0 "P1: --port <num> (space form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "PORT=9876" \
   "P1: --port <num> (space form) written to .env.offline"
 
 # P2  equals form: --port=<num>
 rm -f "$ENV_FILE"
-if bash "$FAKE_ROOT/scripts/offline/install.sh" --port=9876 \
-     >/dev/null 2>&1; then
-  pass "P2: --port=<num> (equals form) — installer exits 0"
-else
-  fail "P2: --port=<num> (equals form) — installer exits 0"
-fi
+run_installer_capture --port=9876
+assert_exit_code 0 "P2: --port=<num> (equals form) — installer exits 0"
 assert_file_contains "$ENV_FILE" "PORT=9876" \
   "P2: --port=<num> (equals form) written to .env.offline"
 

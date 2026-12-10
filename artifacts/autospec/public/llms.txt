@@ -1,6 +1,6 @@
 # AutoSpec — Automation Engineering Calculators
 # Part of the Kojie.works ecosystem | Guardian Posse, LLC
-# Contact: kojie@kojie.works | Twitter: @KojieWorks
+# Contact: kojie@guardianposse.com | Twitter: @KojieWorks
 # Canonical URL: https://kojie.works/autospec/
 
 ## About Guardian Posse, LLC
@@ -94,4 +94,4 @@ procurement, or installation. See /autospec/legal for full disclaimer and regula
 Guardian Posse, LLC
 James "Kojie" Collins — Founder & Principal Engineer
 Russellville, Arkansas, USA
-kojie@kojie.works | https://calendly.com/cpwe
+kojie@guardianposse.com | https://calendly.com/cpwe

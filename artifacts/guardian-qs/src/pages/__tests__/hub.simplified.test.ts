@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PRODUCTS, FOCUS_PRODUCT_IDS } from "../Products";
-import { DESTINATION_GROUPS } from "../../components/home/ecosystemData";
 
 const hub = readFileSync(join(process.cwd(), "src/pages/hub.tsx"), "utf8");
 
@@ -11,7 +10,7 @@ describe("simplified public home", () => {
     expect(hub).toContain('data-testid="link-ai-governance-evidence"');
     expect(hub).toContain("/ai-governance-evidence/");
     expect(hub).toContain('href={resolveHubUrl("/sovereign-wl-composer/launch")}');
-    expect(hub).toContain("Customer workspaces");
+    expect(hub).toContain('data-testid="hero-white-label"');
     expect(hub).toContain("setGovModalOpen(true)");
     expect(hub).toContain("setDemoOpen(true)");
     expect(hub).toContain("<GpStackModal");
@@ -19,12 +18,8 @@ describe("simplified public home", () => {
   it("keeps both pillars and exposes operational navigation by default", () => {
     expect(hub).toContain("{showLibrary && (");
     expect(hub).toContain("useState(true)");
-    expect(hub).toContain("<EcosystemDirectory");
-    const destinations = DESTINATION_GROUPS.flatMap(group => group.items);
-    expect(destinations.find(item => item.label === "MARSSIM")?.href).toBe("/kojie-tools/marssim-software");
-    expect(destinations.find(item => item.label === "Talent Scout")?.href).toBe("/talent-scout/");
     expect(hub).toContain("AI Governance");
-    expect(hub).toContain("AI Cybersecurity");
+    expect(hub).toContain("CMMC &amp; Cybersecurity");
   });
   it("catalogue focus ids exist and full inventory is retained", () => {
     const ids = new Set(PRODUCTS.map(p => p.id));

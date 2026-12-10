@@ -1,50 +1,53 @@
-import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
-import { createRequire } from "node:module";
 import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 
-const { readSpiderClawObservation } = createRequire(import.meta.url)("../dist/spiderclaw-observation.js");
-const base = "http://127.0.0.1:8080/api";
-const token = randomBytes(32).toString("base64url");
-const payload = {
-  source: "spiderclaw", signedReceipt: false,
-  observation: {
-    checkedAt: new Date().toISOString(), status: "unknown",
-    signals: { dns: "passed", connection: "passed", tls: "passed", health: "unknown" },
-    secretField: "never forward me",
-  },
-};
+const require = createRequire(import.meta.url);
+const { readSpiderClawObservation } = require("../dist/spiderclaw-observation.js");
+const base = "http://127.0.0.1:18080/api", token = "a".repeat(43);
+const observation = () => ({
+  checkedAt: new Date().toISOString(), status: "observed",
+  signals: { dns: "passed", connection: "passed", tls: "not-applicable", health: "passed" },
+});
+const response = obs => Response.json({ source: "spiderclaw", signedReceipt: false, observation: obs });
 
-test("reader has a fixed loopback GET, projects known fields, and refuses other targets", async () => {
+test("only a configured IP-loopback reader requests the fixed feed and returns allowlisted fields", async () => {
   let calls = 0;
-  const request = async (url, options) => {
+  const request = async (url, init) => {
     calls++;
-    assert.equal(url.toString(), `${base}/spiderclaw/overwatch/latest-hub-check`);
-    assert.equal(options.method, "GET");
-    assert.equal(options.redirect, "error");
-    assert.ok(options.headers.Authorization === `Bearer ${token}`);
-    return Response.json(payload);
+    assert.equal(String(url), "http://127.0.0.1:18080/api/spiderclaw/overwatch/latest-hub-check");
+    assert.equal(init.method, "GET");
+    assert.equal(init.redirect, "error");
+    assert.equal(init.headers.Authorization, `Bearer ${token}`);
+    return response({ ...observation(), private: "must not leave reader", signals: { ...observation().signals, private: "discard" } });
   };
-  for (const url of ["https://example.test/api", "http://localhost/api", `${base}?next=foo`]) {
-    assert.deepEqual(await readSpiderClawObservation(url, token, request), { kind: "not-configured" });
-  }
-  assert.deepEqual(await readSpiderClawObservation(base, undefined, request), { kind: "not-configured" });
   const result = await readSpiderClawObservation(base, token, request);
+  assert.equal(result.kind, "observation");
+  assert.deepEqual(Object.keys(result.signals).sort(), ["connection", "dns", "health", "tls"]);
+  assert.doesNotMatch(JSON.stringify(result), /private|must not|discard/);
   assert.equal(calls, 1);
-  assert.deepEqual(result, {
-    kind: "observation", checkedAt: payload.observation.checkedAt, status: "unknown", signals: payload.observation.signals,
-  });
+  for (const url of ["https://external.invalid/api", "http://localhost:18080/api", base + "?override=1",
+    "http://127.0.0.1:18080/other", "http://user@127.0.0.1:18080/api"]) {
+    assert.equal((await readSpiderClawObservation(url, token, request)).kind, "not-configured");
+  }
+  assert.equal((await readSpiderClawObservation(base, undefined, request)).kind, "not-configured");
+  assert.equal(calls, 1);
 });
 
-test("denied, expired, inconsistent, and oversized responses never imply a current observation", async () => {
-  const read = (response) => readSpiderClawObservation(base, token, async () => response);
-  assert.deepEqual(await read(new Response(null, { status: 401 })), { kind: "access-denied" });
-  assert.deepEqual(await read(Response.json({ ...payload, observation: null })), { kind: "no-recent-check" });
-  assert.deepEqual(await read(Response.json({
-    ...payload, observation: { ...payload.observation, checkedAt: "2020-01-01T00:00:00.000Z" },
-  })), { kind: "no-recent-check" });
-  assert.deepEqual(await read(Response.json({
-    ...payload, observation: { ...payload.observation, status: "observed" },
-  })), { kind: "unavailable" });
-  assert.deepEqual(await read(Response.json({ ...payload, extra: "x".repeat(5000) })), { kind: "unavailable" });
+test("missing, denied, malformed, old, future and incompatible feeds never become observations", async () => {
+  for (const [expected, make] of [
+    ["access-denied", () => new Response("", { status: 403 })],
+    ["unavailable", () => new Response("", { status: 404 })],
+    ["unavailable", () => new Response("not json")],
+    ["unavailable", () => new Response("x".repeat(4097), { headers: { "content-type": "application/json" } })],
+    ["unavailable", () => Response.json({ source: "other", signedReceipt: false, observation: observation() })],
+    ["unavailable", () => response({ ...observation(), status: "failed" })],
+    ["unavailable", () => response({ ...observation(), checkedAt: new Date(Date.now() + 10000).toISOString() })],
+    ["no-recent-check", () => response({ ...observation(), checkedAt: new Date(Date.now() - 61000).toISOString() })],
+    ["no-recent-check", () => response(null)],
+  ]) {
+    assert.equal((await readSpiderClawObservation(base, token, async () => make())).kind, expected);
+  }
+  const result = await readSpiderClawObservation(base, token, async () => { throw Error("private failure"); });
+  assert.deepEqual(result, { kind: "unavailable" });
 });

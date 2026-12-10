@@ -90,10 +90,37 @@ export function fullHubDeliveryRouter(root: () => string = sourceRoot) {
   return router;
 }
 
+export function releaseCatalogueRouter(root: () => string = sourceRoot) {
+  const router = Router();
+  router.use(rateLimit({
+    windowMs: 60_000, limit: 60, standardHeaders: "draft-7", legacyHeaders: false,
+    message: { error: "release_catalogue_rate_limited" },
+  }));
+  router.get("/", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    try {
+      const target = path.join(fs.realpathSync(root()), "config/gpjacob-release-catalogue.json");
+      const raw = fs.readFileSync(target, "utf8");
+      const parsed = JSON.parse(raw);
+      if (parsed?.schema !== "gp.gpjacob.release-catalogue.v1" || parsed?.product !== "GPJacob") {
+        throw Error("Unexpected release catalogue schema");
+      }
+      res.json(parsed);
+    } catch {
+      res.status(503).json({ error: "release_catalogue_unavailable" });
+    }
+  });
+  return router;
+}
+
 export function mountFullHubDelivery(app: Express) {
   // These exact GET downloads contain source tools, never keys, data or authority.
   // Mount before cloud decoration; every application/device gate stays in place.
   for (const prefix of ["/api/kojie/full-hub", "/api-server/api/kojie/full-hub"]) {
     app.use(prefix, fullHubDeliveryRouter());
+  }
+  for (const prefix of ["/api/kojie/release-catalogue", "/api-server/api/kojie/release-catalogue"]) {
+    app.use(prefix, releaseCatalogueRouter());
   }
 }

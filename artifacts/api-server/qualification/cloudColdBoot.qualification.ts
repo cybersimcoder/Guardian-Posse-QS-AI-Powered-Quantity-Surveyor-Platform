@@ -79,7 +79,6 @@ test("exact built API cold-boots and restarts with local fixture auth, restricte
     report.knownSeedTableCountsUnchanged = true;
     report.postgresVersion = (await admin.query("SHOW server_version")).rows[0].server_version;
     report.targetPostgresExactVersionQualified = false;
-    report.nativeDeliveryAcceptance = "NOT_CHECKED_CLOUD_ONLY";
     report.nodeVersion = process.version;
     const output = path.join(root, "generated-artifacts/cloud-api-cold-boot-report.json");
     fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\n");

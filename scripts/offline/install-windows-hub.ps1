@@ -8,14 +8,15 @@
     Node.js).  This script adds the Hub-specific environment layer:
 
       - NODE_ROLE=hub          tell the API server it is the mesh hub
-      - HOST=0.0.0.0           listen on all interfaces so Pi nodes can reach it
+      - HOST=127.0.0.1         local-only unless -EnableLanAccess is explicit
       - PI_HUB_MODE=1          enable Pi SSE receipt ingest
       - NUCLEUS_HUB=1          activate the Nucleus codec receipt engine
       - AI_PROVIDER_DEFAULT=local  use the local Ollama model
 
-    It then auto-detects the machine's local network IP, writes hub-info.env
-    (the file you copy to each Pi so it knows where to connect), and prints the
-    exact command to paste on each Pi field node.
+    LAN opt-in binds an assigned private IPv4 address and opens only the Hub API
+    (and optionally -ExposeUi) to LocalSubnet on Private/Domain profiles.
+    No Ollama/Nucleus inbound exceptions are added. This configures a candidate; managed
+    Windows start/apply remains blocked pending application shutdown qualification.
 
     Prerequisites:
       1. Run install-windows.ps1 first (installs PostgreSQL, Ollama, Node.js)
@@ -25,8 +26,8 @@
     Safe to re-run: every step checks before changing.
 
 .PARAMETER HubPort
-    HTTP port the Hub API listens on (default: 8080).  Must match the PORT in
-    .env.offline.
+    HTTP port the Hub API listens on. Omitted: preserve PORT, defaulting to 8080.
+    Explicit: update PORT and the connection-info file together.
 
 .PARAMETER HubIp
     Override the auto-detected local IP.  Useful on multi-NIC machines or when
@@ -37,11 +38,18 @@
     Skip writing hub-info.env.  Use when the file already exists and you do not
     want it overwritten.
 
+.PARAMETER EnableLanAccess
+    Explicitly bind an assigned private IPv4 address and permit the API from
+    LocalSubnet on Private/Domain firewall profiles. Omitted: loopback only.
+
+.PARAMETER ExposeUi
+    Separately permit the configured Guardian UI port; requires -EnableLanAccess.
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1
 
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1 -HubIp 192.168.1.42
+    powershell -NoProfile -File scripts\offline\install-windows-hub.ps1 -EnableLanAccess -HubIp 192.168.1.42
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1 -HubPort 9090
@@ -52,8 +60,8 @@
 
     Windows Edge Agent (no Pi hardware):
       If your edge devices are Windows machines rather than Raspberry Pis, they
-      run the same Node.js field-encoder process.  See scripts\offline\README-windows-hub.md
-      for the mixed-fleet guide (Windows Hub + Pi nodes + Windows edge agents).
+      require their own qualified release and enrollment. See the canonical
+      docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md.
 
     Mac users:
       Use scripts/offline/install-mac-hub.sh instead — it is optimised for
@@ -61,9 +69,11 @@
 #>
 [CmdletBinding()]
 param(
-    [int]    $HubPort  = 8080,
+    [ValidateRange(1,65535)][int] $HubPort = 8080,
     [string] $HubIp    = "",
-    [switch] $NoHubInfo
+    [switch] $NoHubInfo,
+    [switch] $EnableLanAccess,
+    [switch] $ExposeUi
 )
 
 Set-StrictMode -Version Latest
@@ -74,91 +84,128 @@ $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoRoot    = (Resolve-Path (Join-Path $ScriptDir "..\..")).Path
 $EnvFile     = Join-Path $RepoRoot ".env.offline"
 $HubInfoFile = Join-Path $RepoRoot "hub-info.env"
+. (Join-Path $ScriptDir "windows-install-common.ps1")
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
-function Write-Step([string]$msg)  { Write-Host "`n── $msg" -ForegroundColor Cyan }
-function Write-Ok([string]$msg)    { Write-Host "  ✓ $msg" -ForegroundColor Green }
-function Write-Info([string]$msg)  { Write-Host "  → $msg" }
-function Write-Warn([string]$msg)  { Write-Host "  ⚠ $msg" -ForegroundColor Yellow }
+function Write-Step([string]$msg)  { Write-Host "`n== $msg" -ForegroundColor Cyan }
+function Write-Ok([string]$msg)    { Write-Host "  OK $msg" -ForegroundColor Green }
+function Write-Info([string]$msg)  { Write-Host "  -> $msg" }
+function Write-Warn([string]$msg)  { Write-Host "  !! $msg" -ForegroundColor Yellow }
 function Abort([string]$msg)       { Write-Host "`nERROR: $msg" -ForegroundColor Red; exit 1 }
 
 function Get-EnvVar([string]$Key) {
-    if (-not (Test-Path $EnvFile)) { return "" }
-    $lines = Get-Content $EnvFile -Raw -ErrorAction SilentlyContinue
-    if ($lines -match "(?m)^${Key}=(.*)$") { return $Matches[1].Trim('"') }
-    return ""
+    return Get-InstallEnv $EnvFile $Key
 }
 
 function Set-EnvVar([string]$Key, [string]$Value) {
-    if (Test-Path $EnvFile) {
-        # Check read-only
-        $fi = Get-Item $EnvFile
-        if ($fi.IsReadOnly) {
-            Abort ".env.offline is read-only.`nRun: attrib -R `"$EnvFile`""
-        }
-        $content = Get-Content $EnvFile -Raw -ErrorAction SilentlyContinue
-        if ($null -eq $content) { $content = "" }
-        if ($content -match "(?m)^${Key}=") {
-            $content = $content -replace "(?m)^${Key}=.*", "${Key}=${Value}"
-            Set-Content -Path $EnvFile -Value $content.TrimEnd() -NoNewline -Encoding UTF8
-        } else {
-            Add-Content -Path $EnvFile -Value "${Key}=${Value}" -Encoding UTF8
-        }
-    } else {
-        Add-Content -Path $EnvFile -Value "${Key}=${Value}" -Encoding UTF8
-    }
+    Set-InstallEnv $EnvFile $Key $Value
 }
 
 # ── Banner ────────────────────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "  Guardian Posse™ — Windows Hub Setup" -ForegroundColor Cyan
-Write-Host "  ──────────────────────────────────────────────────────────" -ForegroundColor DarkCyan
+Write-Host "  Guardian Posse - Windows Hub Setup" -ForegroundColor Cyan
+Write-Host "  ----------------------------------------------------------" -ForegroundColor DarkCyan
 Write-Host "  Role   : Pi Mesh Hub (Pi nodes connect to this Windows machine)"
 Write-Host "  Script : install-windows-hub.ps1"
 Write-Host "  Prereq : install-windows.ps1 must have been run first"
-Write-Host "  ──────────────────────────────────────────────────────────" -ForegroundColor DarkCyan
+Write-Host "  ----------------------------------------------------------" -ForegroundColor DarkCyan
 Write-Host ""
 
 # ── Guard: base install must exist ───────────────────────────────────────────
 Write-Step "1. Checking base install"
+Assert-InstallWindows
+Assert-InstallAdministrator
 if (-not (Test-Path $EnvFile)) {
     Abort ".env.offline not found.`nRun install-windows.ps1 first:`n  powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1"
 }
-Write-Ok ".env.offline found at $EnvFile"
+if ((Get-Item -LiteralPath $EnvFile -Force).IsReadOnly) { Abort ".env.offline is read-only; no changes made." }
+if ((Get-EnvVar "SESSION_SECRET").Length -lt 32) { Abort "A persistent SESSION_SECRET of at least 32 characters is required. Run the base installer first." }
+if ($ExposeUi -and -not $EnableLanAccess) { Abort "-ExposeUi also requires -EnableLanAccess." }
+if (-not $PSBoundParameters.ContainsKey("HubPort")) {
+    $storedPort = Get-EnvVar "PORT"
+    if ($storedPort) { $HubPort = Get-InstallPort $storedPort }
+}
+$GuardianPort = Get-EnvVar "GUARDIAN_PORT"
+if (-not $GuardianPort) { $GuardianPort = "5173" }
+$GuardianPort = Get-InstallPort $GuardianPort "GUARDIAN_PORT"
+if ($HubPort -eq $GuardianPort -or $HubPort -in @(7340,7341,11434)) { Abort "Hub API port collides with a local runtime port." }
+$EncoderPort = Get-EnvVar "NUCLEUS_ENCODER_PORT"
+if (-not $EncoderPort) { $EncoderPort = "7340" }
+$DecoderPort = Get-EnvVar "NUCLEUS_DECODER_PORT"
+if (-not $DecoderPort) { $DecoderPort = "7341" }
+$null = Get-InstallPort $EncoderPort "NUCLEUS_ENCODER_PORT"
+$null = Get-InstallPort $DecoderPort "NUCLEUS_DECODER_PORT"
+if (@($HubPort, $GuardianPort, [int]$EncoderPort, [int]$DecoderPort, 11434 | Select-Object -Unique).Count -ne 5) {
+    Abort "Configured runtime ports collide."
+}
+if (-not $NoHubInfo -and (Test-Path -LiteralPath $HubInfoFile) -and (Get-Item -LiteralPath $HubInfoFile -Force).IsReadOnly) {
+    Abort "hub-info.env is read-only; no changes made."
+}
+# The manifest provisioner is a Bash script; require native Git Bash, not WSL
+# (which has different path/identity semantics). Never silently skip this step.
+$GitBash = Join-Path $env:ProgramFiles "Git\bin\bash.exe"
+if (-not (Test-Path -LiteralPath $GitBash)) {
+    Abort "Install approved Git for Windows with Git Bash first. Governed manifest provisioning cannot be skipped."
+}
+Write-Ok ".env.offline and prerequisites checked"
 
 # Verify Node.js is present
 if (-not (Get-Command "node" -ErrorAction SilentlyContinue)) {
     Abort "Node.js not found.  Run install-windows.ps1 first."
 }
-Write-Ok "Node.js $(node --version)"
+Push-Location $RepoRoot
+try { Invoke-InstallNative "pnpm" @("run", "check:runtime") "Workspace runtime policy" }
+finally { Pop-Location }
 
-# Verify PostgreSQL
-$pgService = Get-Service -Name "postgresql*" -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $pgService) {
-    Abort "PostgreSQL service not found.  Run install-windows.ps1 first."
-}
-Write-Ok "PostgreSQL service: $($pgService.Name) [$($pgService.Status)]"
+# Verify the configured application connection, not an arbitrary local service.
+$previousDatabaseUrl = $env:DATABASE_URL
+try {
+    $env:DATABASE_URL = Get-EnvVar "DATABASE_URL"
+    Invoke-InstallNative "node" @((Join-Path $ScriptDir "windows-install-database.mjs"), "verify") "Application database connection"
+} finally { $env:DATABASE_URL = $previousDatabaseUrl }
+
+$resolvedIp = "127.0.0.1"
+if ($EnableLanAccess) {
+    $assigned = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction Stop | Where-Object {
+        $_.AddressState -eq "Preferred" -and ($_.IPAddress -match '^10\.' -or
+        $_.IPAddress -match '^172\.(1[6-9]|2[0-9]|3[01])\.' -or $_.IPAddress -match '^192\.168\.')
+    })
+    if ($HubIp) {
+        if (@($assigned | Where-Object { $_.IPAddress -ceq $HubIp }).Count -ne 1) {
+            Abort "-HubIp must be a currently assigned private IPv4 address."
+        }
+        $resolvedIp = $HubIp
+    } elseif ($assigned.Count -eq 1) { $resolvedIp = $assigned[0].IPAddress }
+    else { Abort "Multiple or no private LAN addresses found; supply the intended assigned -HubIp." }
+} elseif ($HubIp) { Abort "-HubIp requires explicit -EnableLanAccess." }
+$HubUrl = "http://${resolvedIp}:${HubPort}"
 
 # ── Step 2: Write hub-specific env vars ───────────────────────────────────────
 Write-Step "2. Writing Hub environment variables"
 
 # Hub-specific keys (mirrors install-mac-hub.sh SYNC-MARKER: hub-keys-update)
-$hubKeys = @{
-    "HOST"                    = "0.0.0.0"
+$hubKeys = [ordered]@{
+    "HOST"                    = $resolvedIp
+    "PORT"                    = "$HubPort"
+    "GUARDIAN_PORT"            = "$GuardianPort"
     "NODE_ROLE"               = "hub"
     "PI_HUB_MODE"             = "1"
     "NUCLEUS_HUB"             = "1"
     "AI_PROVIDER_DEFAULT"     = "local"
-    "NUCLEUS_ENCODER_URL"     = "http://localhost:7340"
-    "NUCLEUS_DECODER_URL"     = "http://localhost:7341"
+    "NUCLEUS_ENCODER_URL"     = "http://127.0.0.1:$EncoderPort"
+    "NUCLEUS_DECODER_URL"     = "http://127.0.0.1:$DecoderPort"
     "NUCLEUS_CODEBOOK_PATH"   = "$RepoRoot\.nucleus\codebook.json".Replace("\", "/")
     "SPIDERCLAW_STATE_DIR"    = "$RepoRoot\.nucleus\state".Replace("\", "/")
 }
 
 foreach ($kv in $hubKeys.GetEnumerator()) {
     $existing = Get-EnvVar $kv.Key
+    if ($existing -and $kv.Key -in @("SPIDERCLAW_STATE_DIR", "NUCLEUS_CODEBOOK_PATH", "AI_PROVIDER_DEFAULT")) {
+        Write-Info "$($kv.Key) preserved"
+        continue
+    }
     if ($existing -eq $kv.Value) {
-        Write-Info "$($kv.Key) already set — no change"
+        Write-Info "$($kv.Key) already set - no change"
     } else {
         Set-EnvVar $kv.Key $kv.Value
         Write-Ok "$($kv.Key)=$($kv.Value)"
@@ -166,37 +213,7 @@ foreach ($kv in $hubKeys.GetEnumerator()) {
 }
 
 # ── Step 3: Resolve Hub IP ────────────────────────────────────────────────────
-Write-Step "3. Detecting local network IP"
-
-$resolvedIp = $HubIp
-if ([string]::IsNullOrEmpty($resolvedIp)) {
-    # Prefer the first non-loopback IPv4 on a private range
-    $resolvedIp = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-        Where-Object {
-            $_.IPAddress -notmatch "^127\." -and
-            $_.IPAddress -notmatch "^169\.254\." -and
-            ($_.IPAddress -match "^10\." -or
-             $_.IPAddress -match "^172\.(1[6-9]|2[0-9]|3[01])\." -or
-             $_.IPAddress -match "^192\.168\.")
-        } |
-        Sort-Object -Property InterfaceIndex |
-        Select-Object -First 1 -ExpandProperty IPAddress
-
-    if ([string]::IsNullOrEmpty($resolvedIp)) {
-        # Fall back to any non-loopback IPv4
-        $resolvedIp = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-            Where-Object { $_.IPAddress -notmatch "^127\." -and $_.IPAddress -notmatch "^169\.254\." } |
-            Select-Object -First 1 -ExpandProperty IPAddress
-    }
-
-    if ([string]::IsNullOrEmpty($resolvedIp)) {
-        Write-Warn "Could not auto-detect IP. Using 127.0.0.1 (Pi nodes will not be able to reach this hub)."
-        Write-Warn "Re-run with: -HubIp <your-local-ip>"
-        $resolvedIp = "127.0.0.1"
-    }
-}
-
-$HubUrl = "http://${resolvedIp}:${HubPort}"
+Write-Step "3. Confirming selected interface"
 Write-Ok "Hub IP  : $resolvedIp"
 Write-Ok "Hub URL : $HubUrl"
 
@@ -204,53 +221,68 @@ Write-Ok "Hub URL : $HubUrl"
 # Without inbound rules the Windows Defender Firewall silently blocks all LAN
 # connections even when services bind on 0.0.0.0, producing the "service is
 # running but Pi nodes can't reach it" symptom.
-Write-Step "3b. Windows Firewall — opening hub ports for LAN access"
+Write-Step "3b. Windows Firewall - reconciling least-privilege access"
 
 $GpFwPorts = @(
-    [PSCustomObject]@{ Port = $HubPort; Name = "GP-Hub-API";     Desc = "Guardian Posse Hub API Server" },
-    [PSCustomObject]@{ Port = 5175;     Name = "GP-Hub-QS";      Desc = "Guardian QS UI" },
-    [PSCustomObject]@{ Port = 7340;     Name = "GP-Nucleus-Enc"; Desc = "Nucleus Codec Encoder" },
-    [PSCustomObject]@{ Port = 7341;     Name = "GP-Nucleus-Dec"; Desc = "Nucleus Codec Decoder" },
-    [PSCustomObject]@{ Port = 11434;    Name = "GP-Ollama";       Desc = "Ollama Local AI" }
+    [PSCustomObject]@{ Port = $HubPort; Name = "GuardianPosse-Hub-API"; Desc = "Guardian Posse Hub API Server" }
 )
+if ($ExposeUi) { $GpFwPorts += [PSCustomObject]@{ Port = $GuardianPort; Name = "GuardianPosse-Hub-QS"; Desc = "Guardian QS UI" } }
 
 $fwAvailable = Get-Command "New-NetFirewallRule" -ErrorAction SilentlyContinue
+if (-not $fwAvailable) { Abort "Windows Defender Firewall management is unavailable. Network setup was not completed." }
 if ($fwAvailable) {
+    # Disable only rules identifiable as this legacy installer's own rules.
+    # Preserve unrelated or ambiguous firewall rules for operator review.
+    $legacy = @{
+        "GP-Hub-API-Inbound" = "Guardian Posse Hub API Server"
+        "GP-Hub-QS-Inbound" = "Guardian QS UI"
+        "GP-Nucleus-Enc-Inbound" = "Nucleus Codec Encoder"
+        "GP-Nucleus-Dec-Inbound" = "Nucleus Codec Decoder"
+        "GP-Ollama-Inbound" = "Ollama Local AI"
+    }
+    foreach ($name in $legacy.Keys) {
+        foreach ($old in @(Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue)) {
+            if ($old.Description -ne $legacy[$name]) { Abort "Ambiguous legacy Hub firewall rule. Review it manually before proceeding." }
+            $old | Disable-NetFirewallRule -ErrorAction Stop | Out-Null
+        }
+    }
+    foreach ($name in @("GuardianPosse-Hub-API", "GuardianPosse-Hub-QS")) {
+        $old = Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue
+        if ($old) {
+            if ($old.Group -ne "GuardianPosse-Hub") { Abort "Firewall rule name is occupied by another owner." }
+            $old | Disable-NetFirewallRule -ErrorAction Stop | Out-Null
+        }
+    }
+    if ($EnableLanAccess) {
     foreach ($rule in $GpFwPorts) {
-        $ruleName = "$($rule.Name)-Inbound"
-        $existing = Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
+        $ruleName = $rule.Name
+        $existing = Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue
         if ($existing) {
-            Write-Info "Firewall rule already set: $($rule.Desc) (:$($rule.Port))"
+            Set-NetFirewallRule -Name $ruleName -Direction Inbound -Protocol TCP -LocalPort $rule.Port `
+                -LocalAddress $resolvedIp -RemoteAddress LocalSubnet -Profile Private,Domain -Action Allow -Enabled True -ErrorAction Stop | Out-Null
         } else {
-            try {
                 New-NetFirewallRule `
+                    -Name $ruleName -Group "GuardianPosse-Hub" `
                     -DisplayName  $ruleName `
                     -Direction    Inbound `
                     -Protocol     TCP `
                     -LocalPort    $rule.Port `
                     -Action       Allow `
-                    -Profile      Any `
+                    -Profile      Private,Domain -LocalAddress $resolvedIp -RemoteAddress LocalSubnet `
                     -Description  $rule.Desc | Out-Null
                 Write-Ok "Firewall rule added: $($rule.Desc) (:$($rule.Port))"
-            } catch {
-                Write-Warn "Could not add rule for :$($rule.Port) — run PowerShell as Administrator"
-                Write-Warn "Or run manually: New-NetFirewallRule -DisplayName '$ruleName' -Direction Inbound -Protocol TCP -LocalPort $($rule.Port) -Action Allow"
-            }
         }
     }
-} else {
-    Write-Warn "New-NetFirewallRule not available (older Windows or limited permissions)"
-    Write-Warn "Add inbound rules for TCP ports: $($GpFwPorts.Port -join ', ')"
-    Write-Warn "Or run: powershell -ExecutionPolicy Bypass -File scripts\offline\verify-hub-ports.ps1 -Fix"
+    }
 }
-Write-Info "Run  powershell -File scripts\offline\verify-hub-ports.ps1  to confirm all ports are LAN-reachable"
+Write-Info "Ollama and Nucleus have no inbound exception. Public-network access is not enabled."
 
 # ── Step 4: Write hub-info.env ────────────────────────────────────────────────
 Write-Step "4. Writing hub-info.env"
 
 if (-not $NoHubInfo) {
     $hubInfoContent = @"
-# Guardian Posse — Windows Hub connection info
+# Guardian Posse - Windows Hub connection info
 # Generated by install-windows-hub.ps1
 # Copy this file to each Pi node:
 #   scp hub-info.env pi@<PI_IP>:~/hub-info.env
@@ -263,8 +295,8 @@ HUB_PORT=$HubPort
 HUB_URL=$HubUrl
 NODE_ROLE=field
 "@
-    Set-Content -Path $HubInfoFile -Value $hubInfoContent -Encoding UTF8
-    Write-Ok "hub-info.env written → $HubInfoFile"
+    Write-InstallUtf8 $HubInfoFile ($hubInfoContent + "`n")
+    Write-Ok "hub-info.env written -> $HubInfoFile"
 } else {
     Write-Info "Skipped hub-info.env (-NoHubInfo)"
 }
@@ -289,44 +321,30 @@ foreach ($d in $nucleusDirs) {
 # manifest. It has no secrets or source payloads and only treats a codebook as
 # governance metadata, never as a lossless NC2 input.
 $portableProvisioner = Join-Path $ScriptDir "provision-governed-nucleus-runtime.sh"
-$bash = Get-Command "bash" -ErrorAction SilentlyContinue
-if ($bash) {
-    Write-Info "Provisioning governed Nucleus runtime manifest with bash"
-    & $bash.Path $portableProvisioner
-    if ($LASTEXITCODE -ne 0) {
-        Abort "Governed Nucleus runtime provisioning failed (exit code $LASTEXITCODE)."
-    }
-    Write-Ok "Governed Nucleus runtime manifest provisioned"
-} else {
-    Write-Warn "bash is unavailable; the governed Nucleus runtime manifest was not generated."
-    Write-Warn "Install Git Bash or WSL, then run manually from the repo root:"
-    Write-Warn "  bash scripts/offline/provision-governed-nucleus-runtime.sh"
+Push-Location $RepoRoot
+$previousState = $env:SPIDERCLAW_STATE_DIR
+$previousGovernedState = $env:GOVERNED_NUCLEUS_STATE_DIR
+try {
+    $env:SPIDERCLAW_STATE_DIR = Get-EnvVar "SPIDERCLAW_STATE_DIR"
+    $env:GOVERNED_NUCLEUS_STATE_DIR = $env:SPIDERCLAW_STATE_DIR
+    Invoke-InstallNative $GitBash @($portableProvisioner.Replace("\", "/")) "Governed Nucleus manifest provisioning"
+} finally {
+    $env:SPIDERCLAW_STATE_DIR = $previousState
+    $env:GOVERNED_NUCLEUS_STATE_DIR = $previousGovernedState
+    Pop-Location
 }
 
 # ── Done ──────────────────────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "  ══════════════════════════════════════════════════════════" -ForegroundColor Green
-Write-Host "  ✓  Windows Hub configuration complete" -ForegroundColor Green
-Write-Host "  ══════════════════════════════════════════════════════════" -ForegroundColor Green
+Write-Host "  ==========================================================" -ForegroundColor Green
+Write-Host "  Windows Hub candidate configured - NOT_READY" -ForegroundColor Yellow
+Write-Host "  ==========================================================" -ForegroundColor Green
 Write-Host ""
 Write-Host "  Hub URL  : $HubUrl" -ForegroundColor Cyan
 Write-Host "  hub-info : $HubInfoFile" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  Start the Hub:" -ForegroundColor White
-Write-Host "    powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows-hub.ps1" -ForegroundColor Yellow
+Write-Host "  Managed Windows start/apply remains BLOCKED pending shutdown qualification." -ForegroundColor Yellow
+Write-Host "  Existing Pi roles, credentials and enrollment are unchanged."
+Write-Host "  Use docs\offline-edition\GUARDIAN_POSSE_OPERATIONS_MANUAL.md for acceptance."
 Write-Host ""
-Write-Host "  Connect each Pi to this Hub:" -ForegroundColor White
-Write-Host "    scp hub-info.env pi@<PI_IP>:~/hub-info.env" -ForegroundColor Yellow
-Write-Host "    ssh pi@<PI_IP> 'bash ~/scripts/offline/install-field-agent.sh --hub-url $HubUrl'" -ForegroundColor Yellow
-Write-Host ""
-Write-Host "  Connect a Mac Mini edge server to this Hub:" -ForegroundColor White
-Write-Host "    # On the Mac Mini:" -ForegroundColor DarkGray
-Write-Host "    export HUB_URL=$HubUrl" -ForegroundColor Yellow
-Write-Host "    bash scripts/offline/install-field-agent.sh --hub-url $HubUrl" -ForegroundColor Yellow
-Write-Host ""
-Write-Host "  ──────────────────────────────────────────────────────────" -ForegroundColor DarkCyan
-Write-Host "  Platforms: Windows Hub + SovereignPi nodes is the standard" -ForegroundColor DarkGray
-Write-Host "  configuration for Windows users.  Mac Mini can also serve" -ForegroundColor DarkGray
-Write-Host "  as an edge agent by pointing its field-agent script at this" -ForegroundColor DarkGray
-Write-Host "  Windows Hub URL.  The Pi Hub remains on your Mac separately." -ForegroundColor DarkGray
-Write-Host ""
+exit 0

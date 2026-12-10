@@ -382,7 +382,8 @@ router.post("/nucleus/field/rotate", requireAuth, requireAdmin, rotate);
 router.post("/nucleus/field/revoke", requireAuth, requireAdmin, revoke);
 router.post("/nucleus/field/heartbeat", heartbeat);
 router.post("/nucleus/field/receipt", receipt);
-// Compatibility only: identical signing, enrollment and replay verification.
+// Installed legacy publishers must reach the SAME signed-event handlers.
+// Never redirect POST bodies or add aliases for enrollment/private reads.
 router.post("/neurpac/field/heartbeat", heartbeat);
 router.post("/neurpac/field/receipt", receipt);
 

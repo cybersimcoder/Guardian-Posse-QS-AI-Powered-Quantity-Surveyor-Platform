@@ -175,7 +175,7 @@ systemctl start guardianposse-watchdog.service || true
 echo ""
 echo "  ╔══════════════════════════════════════════════════════╗"
 echo "  ║   Guardian Posse installed successfully!            ║"
-echo "  ║   Dashboard: http://localhost:8080/pi-dashboard     ║"
+echo "  ║   Dashboard: http://localhost:8080/api/pi-dashboard ║"
 echo "  ║   Status: systemctl status guardianposse            ║"
 echo "  ╚══════════════════════════════════════════════════════╝"
 echo ""

@@ -1,0 +1,18 @@
+/* Shared GP pairing: Cormorant Garamond for headings, Inter for controls/body.
+   Technical code may remain monospaced; navigation labels are never code. */
+:root {
+  --gp-font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gp-font-display: "Cormorant Garamond", Georgia, serif;
+}
+
+.gp-navigation {
+  font-family: var(--gp-font-ui);
+  font-style: normal;
+}
+
+/* Include portal roots as well as desktop/mobile shells. Override inherited
+   display/mono utility classes, not sizes, colors, auth, or menu behavior. */
+.gp-navigation.gp-navigation :where(a, button, div, span, p, label, input, summary, h1, h2, h3) {
+  font-family: var(--gp-font-ui);
+  font-style: normal;
+}

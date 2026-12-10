@@ -3,9 +3,11 @@
  *
  * What is being tested
  * ────────────────────
- * At 1024 px width the desktop nav wraps its buttons into additional rows.
- * This test confirms that Projects and all current dropdown menus,
- * including the Hub-owned Cybersecurity and Laser & Photonics menus,
+ * At 1024 px width (minimum desktop breakpoint) the nav container uses
+ * `overflow-x-auto` so every button is reachable by horizontal scroll.
+  * This test confirms that all 9 nav entries — "Projects" plus the 8
+  * dropdown menus (Nuclear, Edge Control Center,
+  * Secure Comms, Apps, Sovereignty, Command) —
  * are rendered in the DOM and
  * that the last button ("⌘ Command", admin-only) is focusable and
  * triggers the open-state change when clicked.
@@ -19,10 +21,13 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
 import { GlobalNav } from "../layout/GlobalNav";
+import { PROJECT_NUCLEAR_TOOLS } from "@/lib/project-nuclear-tools";
+
+let navLocation = "/dashboard";
 
 // ── Mock wouter ───────────────────────────────────────────────────────────────
 vi.mock("wouter", () => ({
-  useLocation: () => ["/dashboard", vi.fn()],
+  useLocation: () => [navLocation, vi.fn()],
   Link: ({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) =>
     React.createElement("a", { href, ...rest }, children),
 }));
@@ -82,7 +87,40 @@ afterEach(() => {
 
 describe("GlobalNav — 1024 px viewport, admin user", () => {
   beforeEach(() => {
+    navLocation = "/dashboard";
     setViewportWidth(1024);
+  });
+
+  it("offers every moved radiological tool in Nuclear with the current project preserved", () => {
+    navLocation = "/projects/project-1/risk";
+    render(<GlobalNav />);
+    fireEvent.click(screen.getByRole("button", { name: /^Nuclear$/i }));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.getByRole("link", { name: tool.name }).getAttribute("href"))
+        .toBe(`/projects/project-1${tool.suffix}`);
+    }
+    expect(screen.getByRole("link", { name: "PSDAR Builder" })).toBeTruthy();
+  });
+
+  it("offers project-picker links for all moved tools outside a project", () => {
+    render(<GlobalNav />);
+    fireEvent.click(screen.getByRole("button", { name: /^Nuclear$/i }));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.getByRole("link", { name: tool.name }).getAttribute("href"))
+        .toBe(`/nuclear-project-tools${tool.suffix}`);
+    }
+  });
+
+  it("includes the moved nuclear links in mobile navigation", () => {
+    setViewportWidth(375);
+    navLocation = "/projects/mobile-project";
+    render(<GlobalNav />);
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    for (const tool of PROJECT_NUCLEAR_TOOLS) {
+      expect(screen.getByRole("link", { name: tool.name }).getAttribute("href"))
+        .toBe(`/projects/mobile-project${tool.suffix}`);
+    }
+    expect(screen.queryByRole("link", { name: "Knowledge Graph" })).toBeNull();
   });
 
   it("renders the curated desktop nav buttons without the retired menus", () => {
@@ -94,9 +132,9 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     // Dropdown trigger buttons (all menus including admin-only ones)
     const buttonLabels = [
       /Edge Control Center/i,
-      /Nuclear/i,
       /^Cybersecurity$/i,
       /^Laser & Photonics$/i,
+      /Nuclear/i,
       /Secure Comms/i,
       /Apps/i,
       /Sovereignty/i,
@@ -118,22 +156,6 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     render(<GlobalNav />);
     const commandBtn = screen.getByRole("button", { name: /Command/i });
     expect((commandBtn as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it("anchors a dropdown below the whole navigation when the menu row wraps", () => {
-    render(<GlobalNav />);
-    const nav = screen.getByTestId("global-nav");
-    const trigger = screen.getByRole("button", { name: /^Nuclear$/i });
-    vi.spyOn(nav, "getBoundingClientRect").mockReturnValue({
-      ...nav.getBoundingClientRect(), bottom: 160,
-    });
-    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue({
-      ...trigger.getBoundingClientRect(), bottom: 94, left: 96, width: 80,
-    });
-    fireEvent.click(trigger);
-    const panel = screen.getByRole("link", { name: "PSDAR Builder" })
-      .closest<HTMLElement>('[data-governance-navigation="dark"]')!;
-    expect(panel.style.top).toBe("162px");
   });
 
   it("clicking Command button opens the dropdown (aria/DOM state changes)", () => {
@@ -187,10 +209,12 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
       fireEvent.click(screen.getByRole("button", { name: /Edge Control Center/i }));
     });
 
-    for (const name of ["Hub & Edge Overview", "Mac Hub Readiness & Telemetry",
-      "Pi Fleet Telemetry", "Governance & Compression", "Package Installer", "Customer Installation & Receipts"]) {
+    for (const name of ["Hub & Edge Overview",
+      "Pi Fleet Telemetry", "Package Installer", "Customer Installation & Receipts"]) {
       expect(screen.getByRole("link", { name: new RegExp(name) })).toBeTruthy();
     }
+    expect(screen.queryByRole("link", { name: /Mac Hub Readiness/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Governance & Compression/i })).toBeNull();
     expect(screen.getByRole("link", { name: /Customer Installation & Receipts/ }).getAttribute("href"))
       .toContain("/sovereign-wl-composer/setup");
     expect(screen.queryByText(/1 · Download Governance SDK/i)).toBeNull();

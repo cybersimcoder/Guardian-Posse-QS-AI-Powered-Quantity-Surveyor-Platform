@@ -1,10 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
 import { randomUUID } from "node:crypto";
-import { beginApiOperation, retainApiOperation, deliverApiOperation } from "../services/apiOperationJournal.js";
-import { recordApiOperation } from "../services/apiOperationEvidence.js";
-import { observeAuditCapture } from "../services/auditCollectionHealth.js";
+import { db } from "@workspace/db";
+import { auditLogsTable } from "@workspace/db";
 import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
+import { beginApiOperation, retainApiOperation, deliverApiOperation } from "../services/apiOperationJournal.js";
+import { recordApiOperation } from "../services/apiOperationEvidence.js";
+import { apiAuditJournalEnabled } from "../services/auditCaptureConfig.js";
+import { observeAuditCapture } from "../services/auditCollectionHealth.js";
+import { auditFailureDiagnostics } from "../services/auditFailureDiagnostics.js";
 import jwt from "jsonwebtoken";
 import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
 
@@ -257,6 +261,13 @@ export function requireActionToken(action: string) {
 
 const PLATFORM_TOKEN_EXPIRY = "7d";
 
+const platformUserSessionEpoch = new Map<string, number>();
+
+/** Immediately invalidates all previously issued platform JWTs for userId in this process. */
+export function revokePlatformUserSessions(userId: string): void {
+  platformUserSessionEpoch.set(userId, (platformUserSessionEpoch.get(userId) ?? 0) + 1);
+}
+
 export function generatePlatformToken(
   userId: string,
   email: string,
@@ -264,8 +275,9 @@ export function generatePlatformToken(
   role: string,
 ): string {
   if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  const pv = platformUserSessionEpoch.get(userId) ?? 0;
   return jwt.sign(
-    { sub: userId, email, name, role, source: "platform" },
+    { sub: userId, email, name, role, source: "platform", pv },
     JWT_SECRET,
     { expiresIn: PLATFORM_TOKEN_EXPIRY },
   );
@@ -337,6 +349,9 @@ export function verifyPlatformToken(
     if (p.macOwner !== undefined && !validMacOwnerClaims(p)) return null;
     if (p.localOperator !== undefined && !validLocalOperatorClaims(p)) return null;
     if (!p.sub || !p.email || !p.role) return null;
+    const requiredEpoch = platformUserSessionEpoch.get(p.sub as string) ?? 0;
+    const tokenEpoch = typeof p.pv === "number" ? p.pv : 0;
+    if (tokenEpoch < requiredEpoch) return null;
     return {
       userId: p.sub as string,
       email: p.email as string,
@@ -462,32 +477,27 @@ export function requireParentOrigin(req: Request, res: Response, next: NextFunct
 let auditRequestsInFlight = 0;
 export function auditMiddleware(req: Request, res: Response, next: NextFunction): void {
   const start = Date.now();
+  const monotonicStart = performance.now();
   const path = req.path.split("?")[0]!.split("#")[0]!;
   if (path === "/health" || path === "/api/health") return next();
   observeAuditCapture("started");
   const requestId = randomUUID();
-  const warn = (phase: "capacity" | "admission" | "terminal" | "delivery-pending" | "non-durable-delivery") => {
+  res.setHeader?.("X-GP-Audit-Correlation-ID", requestId);
+  const warn = (phase: "capacity" | "admission" | "terminal" | "delivery-pending" | "non-durable-delivery", error?: unknown) => {
     observeAuditCapture(phase, requestId);
-    const warning = { component: "audit-evidence", phase, requestId };
+    const warning = { component: "audit-evidence", phase, requestId, ...auditFailureDiagnostics(error) };
     if (req.log) req.log.error(warning, "API audit capture is not confirmed; review the request journal");
     else process.emitWarning(JSON.stringify({ ...warning, collectionConfirmed: false }), { code: "GP_AUDIT_COLLECTION_FAILED" });
   };
-  if (auditRequestsInFlight >= 128) {
-    warn("capacity");
-    return next();
-  }
+  if (auditRequestsInFlight >= 128) { warn("capacity"); return next(); }
   auditRequestsInFlight++;
-  const ip =
-    ((req.headers["x-forwarded-for"] as string) ?? "")
-      .split(",")[0]
-      .trim() || req.socket?.remoteAddress || null;
-
+  // Proxy headers are caller-controlled unless separately authenticated; preserve the real peer.
+  const ip = req.socket?.remoteAddress || null;
   const observation = { requestId, method: req.method, path, ipAddress: ip,
-    userAgent: (req.headers["user-agent"] as string) ?? null, startedAt: new Date(start) };
-  // Enabling the durable path requires separately provisioning its declared schema.
-  const journalEnabled = process.env.GP_API_AUDIT_JOURNAL_ENABLED === "1";
+    userAgent: null, startedAt: new Date(start) };
+  const journalEnabled = apiAuditJournalEnabled();
   const admitted = journalEnabled
-    ? beginApiOperation(observation).catch(() => { warn("admission"); })
+    ? beginApiOperation(observation).catch(error => { warn("admission", error); })
     : Promise.resolve();
   let observed = false;
   const terminal = (completion: "completed" | "interrupted") => {
@@ -496,22 +506,20 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
     observeAuditCapture(completion);
     res.removeListener("finish", finished);
     res.removeListener("close", interrupted);
-    req.removeListener("aborted", interrupted);
+    req.removeListener?.("aborted", interrupted);
     // Resolve after endpoint authentication, not before optionalAuth has populated identity.
     const userEmail = getUserEmail(req);
-    const latencyMs = Math.max(0, Date.now() - start);
+    const latencyMs = Math.max(0, Math.round(performance.now() - monotonicStart));
     const input = { ...observation, userEmail, terminalAt: new Date(), completion,
-      statusCode: completion === "completed" ? res.statusCode : null, latencyMs };
+      statusCode: completion === "completed" ? res.statusCode : null, latencyMs,
+      actor: getApiAuditActor(req, userEmail) };
     void admitted.then(async () => {
       if (!journalEnabled) {
-        try { await recordApiOperation(input); }
-        catch { warn("non-durable-delivery"); }
+        try { await recordApiOperation(input); } catch (error) { warn("non-durable-delivery", error); }
         return;
       }
-      try { await retainApiOperation(input); }
-      catch { warn("terminal"); return; }
-      try { await deliverApiOperation(observation.requestId); }
-      catch { warn("delivery-pending"); }
+      try { await retainApiOperation(input); } catch (error) { warn("terminal", error); return; }
+      try { await deliverApiOperation(requestId); } catch (error) { warn("delivery-pending", error); }
     }).finally(() => { auditRequestsInFlight--; });
 
     if (res.statusCode >= 400) {
@@ -534,6 +542,20 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   const interrupted = () => terminal("interrupted");
   res.once("finish", finished);
   res.once("close", interrupted);
-  req.once("aborted", interrupted);
+  req.once?.("aborted", interrupted);
   next();
+}
+
+/** Classify verified account/device provenance without treating a Hub installation as a human. */
+export function getApiAuditActor(req: Request, email = getUserEmail(req)): import("../services/apiOperationEvidence.js").ApiAuditActor {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+  const platform = token ? verifyPlatformToken(token) : null;
+  if (platform && email === platform.email.trim().toLowerCase() && localOperatorTokenRequestAllowed(req, token!)) {
+    return { kind: platform.localOperator ? "installation-operator" : "authenticated-account",
+      subject: platform.userId, source: "platform-session", humanIdentityEstablished: false };
+  }
+  const verified = !!email && !email.startsWith("unverified:");
+  return { kind: verified ? "authenticated-account" : email ? "unverified-claim" : "anonymous",
+    subject: verified ? ((req as Request & { verifiedClerkUserId?: string }).verifiedClerkUserId ?? email) : null,
+    source: verified ? "verified-account" : "none", humanIdentityEstablished: false };
 }

@@ -39,14 +39,6 @@ export function inspectPayload(root) {
   return regularFiles;
 }
 
-export function frontendSourceBase(toml) {
-  const paths = [...toml.matchAll(/^previewPath\s*=\s*"([^"\r\n]+)"\s*$/gm)];
-  if (paths.length !== 1 || !/^\/(?:[a-z0-9-]+\/)*$/.test(paths[0][1])) {
-    throw new Error("A single safe artifact previewPath is required for cloud routing.");
-  }
-  return paths[0][1];
-}
-
 export function frontendBase(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map(m => m[1]);
   const bases = new Set(scripts.filter(src => /^\/(?:[a-z0-9-]+\/)*assets\/[A-Za-z0-9_.-]+\.js$/.test(src))
@@ -57,7 +49,7 @@ export function frontendBase(html) {
   return [...bases][0];
 }
 
-export async function assembleCandidate({ root, runtime, output, profile, provenance, frozenApi }) {
+export async function assembleCandidate({ root, runtime, output, profile, provenance }) {
   const errors = validateProfile(profile);
   if (errors.length) throw new Error(errors.join("\n"));
   const generated = path.resolve(root, "generated-artifacts");
@@ -74,23 +66,6 @@ export async function assembleCandidate({ root, runtime, output, profile, proven
     const components = [];
     for (const component of profile.components) {
       const slug = path.basename(component.directory);
-      if (component.kind === "api" && frozenApi) {
-        if (!/^[a-f0-9]{64}$/.test(frozenApi.manifestSha256) ||
-            await fileDigest(path.join(frozenApi.release, "release-manifest.json")) !== frozenApi.manifestSha256) {
-          throw new Error("Previously admitted API release manifest differs.");
-        }
-        const { manifest, expected } = verifyCandidateFiles(frozenApi.release);
-        const matches = manifest.components.filter(c => c.kind === "api");
-        if (matches.length !== 1 || matches[0].directory !== component.directory) throw new Error("Frozen API identity differs.");
-        const previous = matches[0], entry = expected.get(previous.payload);
-        const archive = path.join(frozenApi.release, previous.payload);
-        if (!entry || fs.statSync(archive).size !== entry.size || await fileDigest(archive) !== entry.sha256) {
-          throw new Error("Previously admitted API archive differs.");
-        }
-        fs.copyFileSync(archive, path.join(stage, previous.payload), fs.constants.COPYFILE_EXCL);
-        components.push(previous);
-        continue;
-      }
       const source = component.kind === "api" ? runtime : path.join(root, component.directory, "dist/public");
       if (component.kind === "api" && (!fs.existsSync(path.join(source, "dist/index.mjs")) ||
           !fs.existsSync(path.join(source, "node_modules")))) throw new Error("Isolated production API runtime is missing.");

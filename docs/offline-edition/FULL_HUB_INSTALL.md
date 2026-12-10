@@ -98,6 +98,18 @@ Require `SOURCE_PIN_VERIFIED` with the approved full commit. Review the actual
 exit/output before proceeding; a retained folder alone is not success. The
 command uses a separate Bash process and does not set `-e`/`-u` in interactive
 zsh. It downloads the complete Git checkout, not a standalone installer.
+
+### First-user local Hub administrator setup
+
+Fresh GPJacob Reporting Hub installations start with zero local accounts and no
+default password. After startup, open `/local-account` on the Hub (offline, no
+Clerk or internet required) to create the first local `superAdmin` account
+(name, email, and strong 12+ character password with an uppercase letter and
+number). Once created, first-user setup locks permanently (`HTTP 409`) so
+upgrades and repeat visits cannot overwrite existing accounts. Invite additional
+local users (`viewer`, `operator`, `admin`) from `/admin` using one-time offline
+invitation tokens. Local Hub accounts stay deployment-scoped and never inherit
+cloud Clerk records by email matching.
 No services, databases, models, device identities or gateway settings are changed.
 GitHub source provenance is not an independently trusted native release signature.
 
@@ -132,36 +144,24 @@ can be reported as apply blockers while the old Hub is still running. Any
 source, custody, ownership or recovery mismatch is a hold, not permission to
 delete a marker, rotate a key or bypass a guard.
 
-#### Preserve an existing role-specific telemetry mirror
+#### Preserve role-specific telemetry bindings before migration
 
-An old launcher's local edits are not migrated. If the old Mac launcher sets
-`NUCLEUS_TELEMETRY_MIRROR_CONFIG` separately for the encoder and decoder, record
-that binding before cutover. Preserve the existing private configuration files,
-mirror journals and Keychain identities; do not regenerate them or copy their
-contents into Git or chat.
+Record any existing encoder/decoder-specific `NUCLEUS_TELEMETRY_MIRROR_CONFIG`
+binding, private mirror configuration, journals and Keychain identities before
+cutover. An old launcher's local code edits are not migrated with state. Do not
+regenerate credentials or put private configuration contents in chat or Git.
 
-The shared launcher supports the explicit opt-in setting
-`NUCLEUS_TELEMETRY_MIRROR_ROOT`. After separate configuration and cutover
-approval, set it in the destination's private `.env.offline` to the reviewed
-absolute parent directory containing `encoder/` and `decoder/`. For the
-standard per-user location, the shell assignment is:
-
-```sh
-NUCLEUS_TELEMETRY_MIRROR_ROOT="$HOME/Library/Application Support/GuardianPosse/Telemetry/mirrors"
-```
-
-This is a configuration example, not an instruction to activate telemetry now.
-On macOS, each role receives `<root>/<role>/mirror-config.json`, overriding an
-inherited shared `NUCLEUS_TELEMETRY_MIRROR_CONFIG` when the root is nonempty.
-An unset or empty root does not opt in or discover configurations automatically;
-Linux behavior is unchanged. This keeps an existing Mac's role-specific binding
-portable without silently enabling mirroring on other installations.
-
-Source download and state migration do not apply this setting or authorize
-delivery. The next publisher start with this setting can send telemetry, so
-review the destination and role/identity binding before approving startup.
-File presence is not proof of enrollment, delivery, acknowledgement or retained
-readback. Keep the old runtime recoverable until those checks are witnessed.
+The workspace launcher now supports the compared canonical macOS-only opt-in
+`NUCLEUS_TELEMETRY_MIRROR_ROOT`: a nonempty root selects each role's
+`<root>/<role>/mirror-config.json`. An unset or empty root preserves existing
+`NUCLEUS_TELEMETRY_MIRROR_CONFIG` bindings; Linux behavior is unchanged.
+Synthetic source tests passed, resolving only the telemetry source hold.
+See the source-applicability discussion in **I-00** of the operator manual.
+This does not enable mirroring or approve target acceptance.
+Preserve existing binding evidence now; configure a new launcher
+only after its exact implementation, destination, role/identity mapping and
+separate cutover authority have been reviewed. A later start can send telemetry.
+Configuration presence never proves delivery, acknowledgement or retained readback.
 
 During the separately approved maintenance window, quiesce work and use
 [HUB-STOP-UNINSTALL.md](../../scripts/offline/HUB-STOP-UNINSTALL.md) to preview and
@@ -189,40 +189,20 @@ fully unloaded and configured ports clear. Do not uninstall the old program.
 
 ### 4. Install once through the normal entry point
 
-First complete **I-03a** in
-[the operator manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md) to set the temporary
-Mac Terminal coordinates. They do not belong in an `etc` directory or an
-application configuration file. Setting a commit variable is not source approval.
-Complete archive review and a witnessed isolated restore before using
-`--backup-restore-confirmed`; readable dumps and matching checksums alone do
-not satisfy the recovery attestation. Keep the existing runtime unchanged
-until the separately approved source, recovery and scoped-stop gates pass.
+First complete the operator manual's **I-00 source-applicability check** and
+**I-03a Mac Terminal coordinates**. A new folder does not establish a fresh Mac.
+Canonical retained-state refusal and workspace dispatch are not yet the same;
+never run plain installation over a configured working Hub or remove markers
+to bypass that distinction. Explicit repair is not migration authorization.
 
-On macOS, retained Hub markers in the selected checkout make plain `install.sh`
-stop instead of silently choosing the generic installer. The checked markers are
-`.env.offline`, `hub-info.env`, `.guardian-posse`, `.nucleus`, and `.spiderclaw`;
-files, directories, and links (including dangling links) count as retained state.
-This check is not computer-wide discovery: absence of these markers does not
-prove the Mac has no other working Hub. Use the approved existing-Hub migration
-path below; explicit `--repair`/`--update-url` retain their maintenance dispatch
-and are not a substitute for migration approval.
-A new clone does not change the root served by an existing job or gateway.
-If the Hub still looks old, first identify the browser URL, active service root
-and delivered UI before deciding whether source, build or routing needs repair.
-
-**The critical production baseline requires full proof verification.** `--production-baseline`
-selects the exact-source, all-application installation profile and the Isabelle
-kernel gate. It does not imply native appliance acceptance. First follow **WI-FORMAL-01** in
-[`GUARDIAN_POSSE_OPERATIONS_MANUAL.md`](GUARDIAN_POSSE_OPERATIONS_MANUAL.md),
-then add `--with-isabelle` to the applicable command below. A verified native
-Isabelle2024 executable must already be available through `ISABELLE_BIN`.
-Required four-session kernel or SMT failure stops acceptance; the installer
-never downloads Isabelle, including in `--strict-offline` mode.
-
-For non-production evaluation without `--with-isabelle`, the lightweight evaluator explicitly runs
-the ten-theory source audit and SMT without invoking an available Isabelle:
-`bash scripts/spiderclaw-pi/install-isabelle-harness.sh --skip-proofs --offline`.
-This is not kernel verification, release acceptance or hardware qualification.
+**Full proof verification is required.** Complete **WI-FORMAL-01** in
+[the operator manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md) before the production
+baseline commands below. `--production-baseline` requires the Isabelle gate
+even without an explicit proof flag. A verified native Isabelle2024 executable must
+already be available (pre-staged), with `ISABELLE_BIN` set to its actual executable, and retain successful four-session
+kernel and SMT results. `--with-isabelle` makes that requirement visible; it
+does not download the toolchain. Source-only audits (`install-isabelle-harness.sh --skip-proofs --offline`), SMT-only results and
+skipped sessions cannot substitute for it, including in strict-offline mode.
 
 These are **mutating installation commands**, not dry runs. Online installation
 can provision prerequisites, change schema/configuration and register/start
@@ -682,11 +662,21 @@ Database migration/cutover requires the existing reviewed backup/recovery gates.
   an option to qualify, not evidence of installation or performance.
 - **Windows and Linux — expected installation paths:** use their existing
   platform-specific procedures, not the Mac full-platform flag. Windows starts
-  with `scripts/offline/install-windows.ps1`, followed by
-  `scripts/offline/install-windows-hub.ps1`; Linux uses the generic
+  with the approved fresh-target `scripts/offline/install-windows.ps1`.
+  `scripts/offline/prepare-windows-frontend.ps1` builds the prebuilt frontend
+  only after matching dependencies are present; it does not activate services.
+  Managed Windows start and all apply operations remain **BLOCKED** pending
+  application teardown qualification. `install-windows-hub.ps1` is an optional,
+  separately authorized network/role mutation, not a harmless mandatory step.
+  Linux uses the generic
   `scripts/offline/install.sh` and its documented distribution prerequisites.
   These paths are not asserted to have Mac full-platform parity or current
   native hardware acceptance. Never copy Mac launchd/Homebrew steps to them.
+  Use the **Cross-platform installation and updates** section in the assembled
+  `GUARDIAN_POSSE_OPERATIONS_MANUAL.md` for the same platform command copy as
+  the public page; source records are maintained in
+  `config/hub-platform-guidance.json`. Neither generic setup nor startup is a
+  qualified in-place update procedure. Preserve existing hosts and retained data.
 - **Pi 1 and Pi 2:** installation/enrollment remains role-specific; Pi 2 active
   assessments still require separate bounded campaign authorization.
 

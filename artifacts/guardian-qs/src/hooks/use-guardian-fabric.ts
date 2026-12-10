@@ -1,28 +1,38 @@
+import { useAuth } from "@/lib/authContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
-import { useAuth } from "@/lib/authContext";
 
 export function useGetProjects() {
   const auth = useAuth();
-  return useQuery({
-    queryKey: ["projects", auth.authSource, auth.userId],
-    enabled: auth.isLoaded && auth.isSignedIn && !!auth.userId && auth.apiSessionStatus === "ready",
+  const ready = auth.isSignedIn && auth.apiSessionStatus === "ready";
+  const query = useQuery({
+    // Identity/session scoped so an account switch never reuses another user's list.
+    queryKey: ["fabric-projects", auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
+    enabled: ready,
+    retry: false,
     queryFn: async () => {
-      const token = await auth.getApiToken?.();
-      if (!token) throw new Error("Your verified application session is unavailable.");
       const res = await fetch(`${getApiBase()}/api/projects`, {
-        headers: { ...apiHeaders(), Authorization: `Bearer ${token}` },
+        headers: apiHeaders(),
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to fetch projects");
-      return res.json();
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.some(p => !p || !Number.isSafeInteger(p.id) || p.id <= 0)) {
+        throw new Error("Project list unavailable: unexpected server response");
+      }
+      return rows;
     },
   });
+  // Disabled queries and failed refetches can retain previous successful data.
+  return { ...query, data: ready && query.isSuccess ? query.data : undefined };
 }
 
 export function useGetFabricStatus(projectId: number | null) {
+  const auth = useAuth();
   return useQuery({
-    queryKey: ["fabric-status", projectId],
+    queryKey: ["fabric-status", projectId, auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
+    staleTime: 0,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const res = await fetch(`${getApiBase()}/api/guardian-fabric/v1/projects/${projectId}/status`, {
         headers: apiHeaders(),
@@ -31,7 +41,7 @@ export function useGetFabricStatus(projectId: number | null) {
       if (!res.ok) throw new Error("Failed to fetch fabric status");
       return res.json();
     },
-    enabled: !!projectId,
+    enabled: !!projectId && auth.isSignedIn && auth.apiSessionStatus === "ready",
   });
 }
 
@@ -308,8 +318,11 @@ export function useProjectEvidence() {
 }
 
 export function useGetFabricAudit(projectId: number | null) {
+  const auth = useAuth();
   return useQuery({
-    queryKey: ["fabric-audit", projectId],
+    queryKey: ["fabric-audit", projectId, auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null],
+    staleTime: 0,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const res = await fetch(`${getApiBase()}/api/guardian-fabric/v1/projects/${projectId}/audit`, {
         headers: apiHeaders(),
@@ -318,6 +331,6 @@ export function useGetFabricAudit(projectId: number | null) {
       if (!res.ok) throw new Error("Failed to fetch fabric audit");
       return res.json();
     },
-    enabled: !!projectId,
+    enabled: !!projectId && auth.isSignedIn && auth.apiSessionStatus === "ready",
   });
 }

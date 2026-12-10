@@ -3,6 +3,13 @@ import rateLimit from "express-rate-limit";
 import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { z } from "zod";
+import { GetCustomerDeploymentProfileResponse, VerifyCustomerNucleusPayloadBody, VerifyCustomerNucleusPayloadResponse } from "@workspace/api-zod";
+import { nc2DecodeStrict, nc2Encode } from "../lib/embeddedCodec.js";
+import {
+  canonicalJson, configurationDigest as digest, configurationSnapshot as brandingSnapshot,
+  deploymentRecord, deploymentView, deploymentWorkspaceFields as fields, parseDeployment, productAuthorized,
+  readDeploymentWorkspace, type DeploymentWorkspace as Workspace,
+} from "../services/customerDeployment.js";
 import type { Identity, Member } from "./white-label-customers.js";
 
 type Context = {
@@ -11,14 +18,6 @@ type Context = {
   requireSuperuser(res: Response, member: Member): boolean;
   ready: Promise<unknown>;
 };
-type Workspace = {
-  slug: string; name: string; tagline: string;
-  primaryColor: string; secondaryColor: string; backgroundColor: string;
-  status: string; licensedModules: string[]; role?: string;
-};
-const fields = `slug,name,tagline,primary_color AS "primaryColor",
-  secondary_color AS "secondaryColor",bg_color AS "backgroundColor",
-  status,licensed_modules AS "licensedModules"`;
 const brandKeys = ["name", "tagline", "primaryColor", "secondaryColor", "backgroundColor"];
 const defaults = { tagline: "", primaryColor: "#1A6FD6", secondaryColor: "#C0CEDD", backgroundColor: "#050D1A" };
 const limiter = rateLimit({ windowMs: 60_000, limit: 15, standardHeaders: true, legacyHeaders: false });
@@ -36,21 +35,8 @@ function validBrand(body: Record<string, unknown>, partial = false): boolean {
     key => !(key in body) || (typeof body[key] === "string" && /^#[0-9a-f]{6}$/i.test(body[key] as string)),
   );
 }
-function brandingSnapshot(workspace: Workspace) {
-  return { slug: workspace.slug, name: workspace.name, tagline: workspace.tagline,
-    primaryColor: workspace.primaryColor, secondaryColor: workspace.secondaryColor,
-    backgroundColor: workspace.backgroundColor, licensedModules: workspace.licensedModules };
-}
-function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  if (value !== null && typeof value === "object") {
-    const row = value as Record<string, unknown>;
-    return `{${Object.keys(row).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(row[key])}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
-function digest(workspace: Workspace) {
-  return createHash("sha256").update(canonicalJson(brandingSnapshot(workspace))).digest("hex");
+function publicWorkspace({ deploymentRecord: _record, approvalDigest: _approval, ...workspace }: Workspace) {
+  return workspace;
 }
 const limitations = [
   "Launching opens a saved application workspace; it does not install or activate Mac/Pi software.",
@@ -113,18 +99,18 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
     try {
       const access = await context.authenticatedMember(req, res, slug);
       if (!access) return;
-      const result = await pool.query<Workspace>(`SELECT ${fields} FROM white_label_partners WHERE slug=$1 AND status IN ('active','onboarding')`, [slug]);
-      if (!result.rows[0]) { res.status(404).json({ error: "workspace_not_found" }); return; }
+      const workspace = await readDeploymentWorkspace(slug);
+      if (!workspace) { res.status(404).json({ error: "workspace_not_found" }); return; }
       const events = await pool.query(
         `SELECT id,action,target,details,created_at AS "createdAt" FROM white_label_customer_audit
-         WHERE partner_slug=$1 AND action IN ('workspace_self_created','workspace_brand_updated','workspace_launch_approved')
+         WHERE partner_slug=$1 AND action IN ('workspace_self_created','workspace_brand_updated','workspace_launch_approved','workspace_deployment_saved')
          ORDER BY id DESC LIMIT 30`, [slug],
       );
-      const current = digest(result.rows[0]);
-      const approval = events.rows.find(event => event.action === "workspace_launch_approved");
-      res.json({ workspace: { ...result.rows[0], role: access.member.role },
+      const current = digest(workspace);
+      res.json({ workspace: { ...publicWorkspace(workspace), role: access.member.role },
         governance: events.rows, currentConfigurationDigest: current,
-        launchApprovalMatchesCurrentConfiguration: !!approval && approval.details?.configurationDigest === current,
+        launchApprovalMatchesCurrentConfiguration: workspace.status === "active" && workspace.approvalDigest === current,
+        deployment: GetCustomerDeploymentProfileResponse.parse(deploymentView({ ...workspace, role: access.member.role })),
         limitations });
     } catch (error) {
       req.log?.error({ err: error }, "customer workspace read failed");
@@ -164,32 +150,78 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
     } finally { client.release(); }
   });
 
-  for (const operation of ["brand", "launch"] as const) {
-    const method = operation === "brand" ? "patch" : "post";
-    const path = operation === "brand" ? "/white-label-customers/:slug/workspace" : "/white-label-customers/:slug/launch";
+  const deploymentPath = "/white-label-customers/:slug/deployment-profile";
+  router.get(deploymentPath, async (req, res): Promise<void> => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const slug = String(req.params.slug);
+    const access = await context.authenticatedMember(req, res, slug);
+    if (!access) return;
+    const workspace = await readDeploymentWorkspace(slug);
+    if (!workspace) { res.status(404).json({ error: "workspace_not_found" }); return; }
+    res.json(GetCustomerDeploymentProfileResponse.parse(deploymentView({ ...workspace, role: access.member.role })));
+  });
+
+  router.post(`${deploymentPath}/nucleus`, limiter, async (req, res): Promise<void> => {
+    res.setHeader("Cache-Control", "private, no-store");
+    const slug = String(req.params.slug);
+    const access = await context.authenticatedMember(req, res, slug);
+    if (!access) return;
+    if (access.member.role === "viewer") { res.status(403).json({ error: "workspace_operator_required" }); return; }
+    const parsed = VerifyCustomerNucleusPayloadBody.strict().safeParse(req.body);
+    if (!parsed.success || Buffer.byteLength(parsed.data.text) > 16_384 ||
+        Buffer.from(parsed.data.text, "utf8").toString("utf8") !== parsed.data.text) {
+      res.status(400).json({ error: "valid_utf8_text_up_to_16_kib_required" }); return;
+    }
+    const workspace = await readDeploymentWorkspace(slug);
+    if (!workspace || !productAuthorized(workspace, "nucleus")) {
+      res.status(403).json({ error: "workspace_product_access_required" }); return;
+    }
+    const original = Buffer.from(parsed.data.text, "utf8");
+    const result = nc2Encode(parsed.data.text, { observe: false });
+    const restored = result.strategy === "raw-passthrough" ? Buffer.from(result.compressed, "base64")
+      : Buffer.from(nc2DecodeStrict(result.compressed, { maxOutputBytes: 16_384 }).data, "utf8");
+    if (!restored.equals(original)) { res.status(422).json({ error: "exact_restoration_failed" }); return; }
+    res.json(VerifyCustomerNucleusPayloadResponse.parse({ codec: "NC2", originalBytes: original.length,
+      compressedBytes: result.compressedBytes, savingsPercent: 100 * (1 - result.compressedBytes / original.length),
+      sha256: createHash("sha256").update(restored).digest("hex") }));
+  });
+
+  for (const operation of ["brand", "launch", "deployment"] as const) {
+    const method = operation === "launch" ? "post" : "patch";
+    const path = operation === "brand" ? "/white-label-customers/:slug/workspace" :
+      operation === "launch" ? "/white-label-customers/:slug/launch" : deploymentPath;
     router[method](path, limiter, async (req, res): Promise<void> => {
       res.setHeader("Cache-Control", "private, no-store");
       const slug = String(req.params.slug);
       const access = await context.authenticatedMember(req, res, slug);
       if (!access || !context.requireSuperuser(res, access.member)) return;
       const body = bodyFor(req);
-      if (!body || (operation === "launch"
-        ? body.confirmLaunch !== true || Object.keys(body).some(key => key !== "confirmLaunch")
+      const deployment = operation === "deployment" ? parseDeployment(body) : null;
+      if (!body || (operation === "deployment" ? !deployment : operation === "launch"
+        ? body.confirmLaunch !== true || Object.keys(body).some(key => !["confirmLaunch", "configurationDigest"].includes(key)) ||
+          ("configurationDigest" in body && (typeof body.configurationDigest !== "string" || !/^[0-9a-f]{64}$/.test(body.configurationDigest)))
         : !Object.keys(body).length || Object.keys(body).some(key => !brandKeys.includes(key)) || !validBrand(body, true))) {
-        res.status(400).json({ error: operation === "launch" ? "explicit_launch_confirmation_required" : "invalid_branding_input" }); return;
+        res.status(400).json({ error: operation === "launch" ? "explicit_launch_confirmation_required" :
+          operation === "deployment" ? "invalid_deployment_profile" : "invalid_branding_input" }); return;
       }
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
+        const row = await client.query(`SELECT slug FROM white_label_partners WHERE slug=$1 AND status IN ('active','onboarding') FOR UPDATE`, [slug]);
+        if (!row.rows[0]) { await client.query("ROLLBACK"); res.status(404).json({ error: "workspace_not_found" }); return; }
         const member = await client.query(
           `SELECT id FROM white_label_workspace_members WHERE partner_slug=$1 AND clerk_user_id=$2
            AND LOWER(email)=$3 AND role='superuser' AND status='active' FOR UPDATE`,
           [slug, access.identity.clerkUserId, access.identity.email],
         );
         if (!member.rows.length) { await client.query("ROLLBACK"); res.status(403).json({ error: "workspace_authority_changed" }); return; }
-        const row = await client.query<Workspace>(`SELECT ${fields} FROM white_label_partners WHERE slug=$1 AND status IN ('active','onboarding') FOR UPDATE`, [slug]);
-        if (!row.rows[0]) { await client.query("ROLLBACK"); res.status(404).json({ error: "workspace_not_found" }); return; }
-        const next = { ...row.rows[0], ...(operation === "brand" ? body : {}), role: access.member.role } as Workspace;
+        const current = (await readDeploymentWorkspace(slug, client))!;
+        if (operation === "launch" && (current.deploymentRecord || body.configurationDigest) && body.configurationDigest !== digest(current)) {
+          await client.query("ROLLBACK");
+          res.status(409).json({ error: "configuration_changed_refresh_and_confirm_again" }); return;
+        }
+        const next = { ...current, ...(operation === "brand" ? body : {}), role: access.member.role,
+          ...(deployment ? { deploymentRecord: deploymentRecord(deployment) } : {}) } as Workspace;
         next.name = next.name.trim();
         next.status = operation === "launch" ? "active" : "onboarding";
         const snapshot = brandingSnapshot(next);
@@ -204,10 +236,12 @@ export function registerWhiteLabelLaunchRoutes(router: Router, context: Context)
         const receipt = await client.query(
           `INSERT INTO white_label_customer_audit(partner_slug,actor_email,action,target,details)
            VALUES($1,$2,$3,$1,$4::jsonb) RETURNING id,action,created_at AS "createdAt",details`,
-          [slug, access.identity.email, operation === "launch" ? "workspace_launch_approved" : "workspace_brand_updated", JSON.stringify(details)],
+          [slug, access.identity.email, operation === "launch" ? "workspace_launch_approved" : operation === "deployment" ? "workspace_deployment_saved" : "workspace_brand_updated",
+            JSON.stringify(deployment ? deploymentRecord(deployment) : details)],
         );
         await client.query("COMMIT");
-        res.json({ workspace: next, receipt: receipt.rows[0], limitations,
+        if (deployment) { res.json(deploymentView(next)); return; }
+        res.json({ workspace: publicWorkspace(next), receipt: receipt.rows[0], limitations,
           ...(operation === "launch" ? { launchUrl: `/sovereign-wl-composer/workspace.html?workspace=${encodeURIComponent(slug)}` } : {}) });
       } catch (error) {
         await client.query("ROLLBACK");

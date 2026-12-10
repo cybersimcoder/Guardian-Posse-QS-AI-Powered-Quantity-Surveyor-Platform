@@ -32,8 +32,10 @@ describe("privacy and terms PDF delivery", () => {
       const output = capture.text.join("");
       expect(output).toContain(notice.version);
       for (const paragraph of notice[tab]) expect(capture.body.join("")).toContain(paragraph);
-      expect(output).toContain("6 October 2026");
-      expect(capture.file).toContain("v4.13.0");
+      expect(output).toContain("23 November 2026");
+      expect(capture.file).toContain("v4.14.0");
+      expect(output).toContain(tab === "privacy" ? "Private Access and Hosting" : "Private Access and Restricted Data");
+      expect(output).toContain("VPN");
       expect(output).not.toContain("WCOC Elk Creek");
       expect(output).not.toContain("Kansas Law / KDHE");
       expect(capture.pages).toBeGreaterThan(1);

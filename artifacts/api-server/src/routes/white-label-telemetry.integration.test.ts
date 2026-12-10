@@ -9,6 +9,7 @@ const harness = vi.hoisted(() => ({
   email: "member@brown.example",
   adminEmail: false,
   memberAllowed: false,
+  identityUnavailable: false,
   desktopBootstrapFails: false,
   cloudBootstrapFails: false,
   desktopStatusRows: [] as unknown[],
@@ -19,14 +20,17 @@ vi.mock("@clerk/express", () => ({
   getAuth: () => ({ userId: harness.userId, sessionClaims: { userId: harness.claimUserId } }),
   clerkClient: {
     users: {
-      getUser: async () => ({
+      getUser: async () => {
+        if (harness.identityUnavailable) throw new Error("identity provider unavailable");
+        return ({
         primaryEmailAddressId: "email-primary",
         emailAddresses: [{
           id: "email-primary",
           emailAddress: harness.email,
           verification: { status: "verified" },
         }],
-      }),
+        });
+      },
     },
   },
 }));
@@ -100,6 +104,7 @@ beforeEach(() => {
   harness.email = "member@brown.example";
   harness.adminEmail = false;
   harness.memberAllowed = false;
+  harness.identityUnavailable = false;
   harness.desktopBootstrapFails = false;
   harness.cloudBootstrapFails = false;
   harness.desktopStatusRows = [];
@@ -210,6 +215,15 @@ it("requires active workspace membership even for a verified platform-admin emai
 });
 
 describe("white-label telemetry workspace authorization", () => {
+  it("reports identity-provider failure as unavailable rather than denying the signed-in account", async () => {
+    harness.userId = "user_member";
+    harness.identityUnavailable = true;
+    const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/telemetry`);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "workspace_identity_service_unavailable" });
+    expect(harness.query.mock.calls.some(([sql]) => String(sql).includes("FROM white_label_workspace_members"))).toBe(false);
+  });
+
   it("rejects a claim-only user ID without a verified Clerk auth userId", async () => {
     harness.claimUserId = "claim-only-user";
     const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/telemetry`);

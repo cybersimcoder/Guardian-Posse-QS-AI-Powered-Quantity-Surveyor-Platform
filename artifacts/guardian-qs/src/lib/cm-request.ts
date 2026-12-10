@@ -10,6 +10,37 @@ type Dependencies = {
 const inFlight = new Set<string>();
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+export type CmRequestResult = {
+  reconciled: boolean;
+  cleanupWarning: boolean;
+  attemptCaptureWarning: string | null;
+};
+
+/** A confirmed business commit must not hide a separate attempt-capture gap. */
+export function cmSuccessNotification(result: CmRequestResult, title: string, reconciledTitle: string) {
+  if (result.attemptCaptureWarning) return {
+    title: "CM committed; attempt evidence needs review",
+    description: result.attemptCaptureWarning + (result.cleanupWarning
+      ? " Local operation-key cleanup also needs review." : ""),
+  };
+  return { title: result.cleanupWarning ? "CM committed; local key cleanup needs review"
+    : result.reconciled ? reconciledTitle : title };
+}
+
+function attemptCaptureWarning(response: Response, value: Record<string, unknown>): string | null {
+  const raw = value.cmAttemptCapture;
+  const capture = raw && typeof raw === "object" && !Array.isArray(raw)
+    ? raw as Record<string, unknown> : null;
+  const attemptId = typeof capture?.attemptId === "string" && uuid.test(capture.attemptId)
+    && response.headers.get("X-CM-Attempt-Id") === capture.attemptId ? capture.attemptId : null;
+  if (attemptId && capture?.status === "recorded" && response.headers.get("X-CM-Attempt-Capture") === "recorded"
+    && Number.isSafeInteger(capture.receiptId) && Number(capture.receiptId) > 0
+    && response.headers.get("X-CM-Attempt-Receipt-Id") === String(capture.receiptId)) return null;
+  return "The business outcome is confirmed, but its attempt-evidence acknowledgement is missing, inconsistent or unconfirmed."
+    + (attemptId ? ` Review CM attempt ${attemptId}.` : "")
+    + " Do not repeat the business action to repair logging; review retained records separately.";
+}
+
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
   if (value !== null && typeof value === "object") {
@@ -21,7 +52,7 @@ function canonical(value: unknown): string {
 
 export async function sendCmRequest(
   url: string, init: { method: "POST" | "DELETE"; body?: string }, deps: Dependencies,
-): Promise<{ reconciled: boolean; cleanupWarning: boolean }> {
+): Promise<CmRequestResult> {
   const session = deps.session();
   if (!session) throw new Error("CM requires a verified, ready account session. Nothing sent.");
   if (!deps.crypto?.subtle || typeof deps.crypto.randomUUID !== "function")
@@ -99,7 +130,7 @@ export async function sendCmRequest(
     } catch {
       cleanupWarning = true;
     }
-    return { reconciled: committed, cleanupWarning };
+    return { reconciled: committed, cleanupWarning, attemptCaptureWarning: attemptCaptureWarning(response, value) };
   } finally {
     inFlight.delete(slot);
   }

@@ -28,3 +28,13 @@ custody and PCM approval are different evidence claims.
 independent payload decoding and exact local encrypted-artifact hash readback
 before calling that observation path witnessed. Keep absent source signatures,
 unknown network observations and unestablished PCM acceptance explicit.
+
+For Jacob reporting, approve only an owner-scoped retained observation through
+the existing recipient exchange. Do not adopt a legacy unscoped lace file or a
+networking-skills document-integrity result as operational network evidence.
+
+**Why:** A networking label does not identify the collection source or establish
+owner custody. The broader summary must not inherit Pi enrollment guarantees.
+
+**How to apply:** Keep the original evidence in Hub custody, require a separately
+approved bounded summary, and preserve unsigned-source and hardware-witness gaps.

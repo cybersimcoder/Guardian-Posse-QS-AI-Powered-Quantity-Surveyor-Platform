@@ -2,17 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { resolvePnpmFixtureTool } from "./pnpm-fixture-tool.mjs";
 import os from "node:os";
 import http from "node:http";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lockedWorkspacePlan, verifyLockedWorkspacePlan,
-  rejectUnsafeLockedDeployment, isolatedWorkspacePlan } from "../locked-workspace-plan.mjs";
+  rejectUnsafeLockedDeployment } from "../locked-workspace-plan.mjs";
 import { pnpmArguments, runPnpm } from "../materialize-production-dependencies.mjs";
-import { reviewFrozenWorkspace, assembleFrozenWorkspace, ASSEMBLY_CONSENT,
-  inspectIsolatedWorkspace, reviewIsolatedWorkspace, assembleIsolatedWorkspace,
-  ISOLATED_ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
-import { resolvePnpmFixtureTool } from "./pnpm-fixture-tool.mjs";
+import { reviewFrozenWorkspace, assembleFrozenWorkspace, ASSEMBLY_CONSENT } from "../frozen-workspace-assembly.mjs";
 
 const options = { work: "/private/fresh-fixture", apiName: "@workspace/api-server" };
 // Immutable negative control: do not derive the historical command from the
@@ -82,7 +80,7 @@ function qualifiedFixtureTool() {
   return resolvePnpmFixtureTool(execFileSync("which", ["pnpm"], { encoding: "utf8" }).trim());
 }
 
-async function registryFixture(t, includeUnrelatedTool = false) {
+async function registryFixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-lock-selection-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const archives = {};
@@ -97,29 +95,10 @@ async function registryFixture(t, includeUnrelatedTool = false) {
     const bytes = fs.readFileSync(out);
     archives[version] = { bytes, integrity: "sha512-" + createHash("sha512").update(bytes).digest("base64") };
   }
-  if (includeUnrelatedTool) {
-    const dir = path.join(root, "synthetic-tool");
-    put(dir, "package/package.json", { name: "picomatch", version: "1.0.0", main: "index.js",
-      scripts: { install: "exit 98" } });
-    put(dir, "package/index.js", "throw Error('SYNTHETIC_TOOL_MUST_NOT_EXECUTE');");
-    execFileSync("tar", ["-czf", path.join(root, "picomatch.tgz"), "-C", dir, "package"]);
-    const bytes = fs.readFileSync(path.join(root, "picomatch.tgz"));
-    archives.tool = { bytes, integrity: "sha512-" + createHash("sha512").update(bytes).digest("base64") };
-  }
   let newerAvailable = false, url;
   const requests = [];
   const server = http.createServer((req, res) => {
     requests.push(req.url);
-    if (includeUnrelatedTool && req.url === "/picomatch-1.0.0.tgz") {
-      res.writeHead(200, { "content-type": "application/octet-stream" }); res.end(archives.tool.bytes); return;
-    }
-    if (includeUnrelatedTool && req.url === "/picomatch") {
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ name: "picomatch", "dist-tags": { latest: "1.0.0" },
-        versions: { "1.0.0": { name: "picomatch", version: "1.0.0",
-          dist: { integrity: archives.tool.integrity, tarball: `${url}/picomatch-1.0.0.tgz` } } } }));
-      return;
-    }
     const tar = /^\/value-(1\.[01]\.0)\.tgz$/.exec(req.url);
     if (tar) { res.writeHead(200, { "content-type": "application/octet-stream" }); res.end(archives[tar[1]].bytes); return; }
     if (decodeURIComponent(req.url).toLowerCase() !== "/@fixture/value") {
@@ -153,14 +132,7 @@ async function registryFixture(t, includeUnrelatedTool = false) {
   put(seed, "source/.pnpmfile.cjs", "throw Error('WORKSPACE_HOOK_MUST_NOT_EXECUTE');");
   put(seed, "source/artifacts/api-server/package.json", { name: options.apiName, version: "1.0.0",
     dependencies: { "@fixture/value": "^1.0.0", "@fixture/runtime": "workspace:*" },
-    ...(includeUnrelatedTool ? { devDependencies: { "@fixture/buildonly": "workspace:*" } } : {}),
     scripts: { prepare: "exit 94", prepack: "exit 95", postinstall: "exit 96" } });
-  if (includeUnrelatedTool) {
-    put(seed, "source/artifacts/unrelated/package.json", { name: "@fixture/unrelated", version: "1.0.0",
-      dependencies: { picomatch: "1.0.0" } });
-    put(seed, "source/lib/buildonly/package.json", { name: "@fixture/buildonly", version: "1.0.0",
-      dependencies: { picomatch: "1.0.0" } });
-  }
   put(seed, "source/lib/runtime/package.json", { name: "@fixture/runtime", version: "1.0.0",
     main: "index.js", files: ["index.js", "LICENSE", "data.txt"], scripts: { prepare: "exit 97" } });
   put(seed, "source/lib/runtime/index.js", "throw Error('WORKSPACE_CODE_MUST_NOT_EXECUTE');");
@@ -246,45 +218,4 @@ test("real pnpm 10.26.1 reproduces legacy version drift and frozen workspace ins
     assert.equal(f.requests.length, beforeOffline, "offline refusal must not fall back to the registry");
     assert.equal(fs.existsSync(path.join(offline, "deployment")), false);
     assert.equal(sha(fs.readFileSync(path.join(f.seed, "source/pnpm-lock.yaml"))), sha(f.lock));
-  });
-
-test("real pnpm hoisted selection includes unrelated tooling while isolated production selection copies without it",
-  { timeout: 180000 }, async t => {
-    const f = await registryFixture(t, true);
-    const hoisted = f.copy("hoisted-production-control");
-    const args = lockedWorkspacePlan({ ...options, work: hoisted, fetch: true }).args
-      .map(arg => arg.startsWith("--filter=") ? arg.replace("--filter=", "--filter-prod=") : arg);
-    await f.run(hoisted, args);
-    const hoistedRoot = path.join(hoisted, "source"), expectedRootLockSha256 = sha(f.lock);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(hoistedRoot, "node_modules/picomatch/package.json"))).name,
-      "picomatch", "The unrelated synthetic tool must really be installed in the hoisted control");
-    assert.throws(() => inspectIsolatedWorkspace({ inputRoot: hoistedRoot, expectedRootLockSha256 }),
-      /ISOLATED_LINKER_METADATA_REQUIRED/,
-      "The old hoisted tree is a separate layout, never an isolated candidate");
-    const isolated = f.copy("isolated-production");
-    fs.cpSync(path.join(hoisted, "store"), path.join(isolated, "store"), { recursive: true });
-    const before = f.requests.length;
-    await f.run(isolated, isolatedWorkspacePlan({ ...options, work: isolated }).args);
-    assert.equal(f.requests.length, before, "Offline selection must make no registry request");
-    const inputRoot = path.join(isolated, "source");
-    assert.equal(sha(fs.readFileSync(path.join(inputRoot, "pnpm-lock.yaml"))), expectedRootLockSha256);
-    const reviewed = reviewIsolatedWorkspace({ inputRoot, expectedRootLockSha256 });
-    assert.equal(reviewed.policyFindings.length, 0);
-    assert.ok(reviewed.links.some(link => link.kind === "VIRTUAL_STORE_PACKAGE"));
-    assert.ok(reviewed.links.some(link => link.kind === "WORKSPACE_PACKAGE"));
-    assert.ok(!reviewed.files.some(row => row.path.endsWith("/node_modules/picomatch/package.json")));
-    assert.ok(!reviewed.links.some(row => row.packageName === "@fixture/buildonly"));
-    const inventoryFile = put(f.root, "isolated-review.json", reviewed);
-    const output = path.join(f.root, "isolated-copy");
-    const result = assembleIsolatedWorkspace({ inputRoot,
-      inventoryFile, inventorySha256: sha(fs.readFileSync(inventoryFile)), output,
-      executionConsent: ISOLATED_ASSEMBLY_CONSENT });
-    assert.equal(result.releaseReady, false);
-    assert.equal(result.payloadExecuted, false);
-    assert.equal(fs.readFileSync(path.join(output,
-      "workspace/artifacts/api-server/node_modules/@fixture/runtime/data.txt"), "utf8"), "REQUIRED_WORKSPACE_ASSET");
-    const delivered = JSON.parse(fs.readFileSync(path.join(output, "workspace-transformation.json")));
-    assert.deepEqual(delivered.preservedWorkspaceLinks, reviewed.links);
-    assert.equal(delivered.originalInputReverification, "PASS");
-    t.diagnostic("Actual pnpm 10.26.1: unrelated synthetic picomatch present in hoisted control, absent in offline isolated copy; frozen lock retained, hooks/payload not executed.");
   });

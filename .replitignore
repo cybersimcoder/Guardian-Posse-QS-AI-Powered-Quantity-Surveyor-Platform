@@ -1,3 +1,4 @@
+/artifacts/guardianposse-grid/public/field-toolkit/Guardian-Posse-Operator-Manual.html
 # The format of this file is identical to `.dockerignore`.
 # It is used to reduce the size of deployed images to make the process of publishing faster.
 
@@ -38,3 +39,25 @@ desktop/*/dist
 
 # Isolated source/release candidates and qualification output.
 /generated-artifacts/
+
+# Retain internal reports, rendered document pages and historical source handoffs
+# in the workspace and checkpoints, not in the published application.
+/.agents/outputs/
+
+# Retired proposals and protected historical records are not hosted delivery.
+**/[dD][aA][rR][pP][aA]/**
+**/*[dD][aA][rR][pP][aA]*
+**/*[nN][eE][uU][rR][pP][aA][cC]*
+/.agents/memory/
+/testbed/nucleus-harness/out/
+/patent-filing/
+/native/atombeam-codec-harness/freertos/sow/
+**/retained/**
+**/source-copies/**
+/source-manifest.json
+/gpcybersecurity-relay-implementation-plan.md
+/research/
+/scripts/spiderclaw-pi/dist/
+/releases/gp-control-center-component-packages-1.0.0.zip*
+/releases/standalone-products/verified-legal-ai-1.0.0-*
+/releases/component-packages/gpos-stack-1.0.0-*

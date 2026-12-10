@@ -37,6 +37,34 @@ describe("NucleusClient signed delivery", () => {
       await assert.rejects(new NucleusClient(config).sendHeartbeat(), /delivery rejected \(401\)/);
     } finally { globalThis.fetch = old; }
   });
+  it("close joins a primary delivery and its durable commit before releasing ownership", async () => {
+    const old = globalThis.fetch;
+    let accept!: () => void, commit!: () => void, started!: () => void;
+    const requestStarted = new Promise<void>(resolve => { started = resolve; });
+    const accepted = new Promise<void>(resolve => { accept = resolve; });
+    const committed = new Promise<void>(resolve => { commit = resolve; });
+    let closingFinished = false, commitStarted = false;
+    globalThis.fetch = async () => { started(); await accepted; return acknowledgement(); };
+    const client = new NucleusClient({
+      ...config,
+      sequenceStateStore: { commit: async () => { commitStarted = true; await committed; } },
+    });
+    try {
+      const sending = client.sendHeartbeat();
+      await requestStarted;
+      const closing = client.close().then(() => { closingFinished = true; });
+      await assert.rejects(client.sendHeartbeat(), /CLIENT_CLOSING/);
+      client.start(); // Must not schedule any new heartbeats during close.
+      assert.equal(closingFinished, false);
+      accept();
+      while (!commitStarted) await new Promise(resolve => setImmediate(resolve));
+      assert.equal(closingFinished, false);
+      commit();
+      await sending; await closing;
+      assert.equal(closingFinished, true);
+      await client.close();
+    } finally { accept(); commit(); globalThis.fetch = old; }
+  });
   it("reuses an uncommitted sequence after failed delivery", async () => {
     const calls: Record<string, unknown>[] = [];
     const old = globalThis.fetch;

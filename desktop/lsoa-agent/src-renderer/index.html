@@ -9,59 +9,74 @@
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Jacob · Guardian Posse</title>
+    <link rel="icon" type="image/png" href="./assets/jacob-icon-128.png" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <main class="shell">
       <header class="topbar">
         <div class="brand">
-          <img class="brand-jacob" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="" aria-hidden="true" />
+          <img class="brand-jacob" src="./assets/jacob-nuclear.webp" width="478" height="845" alt="" aria-hidden="true" />
           <div>
-            <p class="eyebrow">GUARDIAN POSSE · JACOB</p>
+            <p class="eyebrow">GUARDIAN POSSE · LOCAL SOVEREIGN OPERATOR AGENT</p>
             <h1>Jacob</h1>
           </div>
         </div>
         <div class="top-actions">
+          <button id="latest-logs-open" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="latest-logs-dialog">Latest logs</button>
           <span id="binary-badge" class="badge neutral">Native desktop app</span>
-          <button id="refresh-btn" class="icon-button" type="button" aria-label="Refresh local status" title="Refresh local status">↻</button>
+          <button id="refresh-btn" class="icon-button" type="button" title="Refresh local status">↻</button>
         </div>
       </header>
 
       <nav class="dashboard-nav" aria-label="Jacob workspace">
         <a id="home-link" href="#dashboard" aria-current="page">Dashboard</a>
         <a id="governance-link" href="#governance">Governance</a>
-        <a id="pis-link" href="#pis">Pis</a>
-        <a id="tools-link" href="#tools">Operator tools</a>
-        <a id="training-link" href="#training">Model lab</a>
+        <a id="pis-link" href="#pis">Pi fleet</a>
       </nav>
-
-      <div id="dashboard-view">
-      <section class="dashboard-hero" aria-labelledby="dashboard-heading">
-        <p class="eyebrow">WELCOME BACK</p>
-        <h2 id="dashboard-heading" tabindex="-1">Hi, I’m Jacob. Let’s get to work.</h2>
-        <p>I’m your private assistant on this computer. Ask me a question, check a spreadsheet, or connect your Guardian Hub when you’re ready. Everything stays on your computer unless you choose otherwise.</p>
-      </section>
-
-      <section class="panel setup-guide" aria-labelledby="setup-heading">
+      <section class="panel config-panel local-model-panel" id="local-model-panel" aria-labelledby="local-model-title">
         <div class="panel-heading compact">
-          <div><p class="eyebrow">GETTING STARTED</p><h2 id="setup-heading">Four quick steps to get set up</h2></div>
-          <span id="setup-progress" class="chip" role="status">0 of 4 done</span>
+          <div><p class="eyebrow">DASHBOARD · LOCAL MODEL</p><h2 id="local-model-title">Local Ollama model</h2></div>
+          <span class="lock" aria-hidden="true">⌾</span>
         </div>
-        <ol class="setup-steps" id="setup-steps">
-          <li data-step="model"><span class="step-mark" aria-hidden="true">1</span><div><strong>Get your local model ready</strong><p>Jacob thinks on this Mac. Start Ollama and pick a model.</p></div><a class="secondary-button" href="#tools">Open model settings</a></li>
-          <li data-step="chat"><span class="step-mark" aria-hidden="true">2</span><div><strong>Say hello to Jacob</strong><p>Ask a question or try “Create a checklist” below.</p></div><button class="secondary-button" type="button" data-focus="instruction">Start a chat</button></li>
-          <li data-step="sheet"><span class="step-mark" aria-hidden="true">3</span><div><strong>Try a spreadsheet</strong><p>Pick an Excel or CSV file. Jacob reads it privately, and the file never leaves your Mac.</p></div><a class="secondary-button" href="#tools">Choose a file</a></li>
-          <li data-step="hub"><span class="step-mark" aria-hidden="true">4</span><div><strong>Connect your Guardian Hub <em>(optional)</em></strong><p>Share a record of your chats with your team. Any team member can do this.</p></div><button class="secondary-button" type="button" data-focus="hub-url">Set up Hub</button></li>
-        </ol>
+        <div class="local-model-layout">
+          <div class="local-model-readiness" role="status" aria-live="polite">
+            <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Model readiness</span></div>
+            <strong id="ollama-status">Checking Ollama…</strong>
+            <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
+            <p class="panel-copy">Selected model: <strong id="config-model">—</strong></p>
+            <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
+          </div>
+          <div class="local-model-controls">
+            <label for="local-model-picker">Installed model</label>
+            <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
+            <p class="privacy-note" id="local-model-candidate"></p>
+            <div class="hub-actions">
+              <button id="local-model-approve" class="secondary-button" type="button" disabled>Review and approve model</button>
+              <button id="local-model-refresh" class="text-button" type="button">Recheck local model</button>
+            </div>
+            <p id="local-model-message" class="form-message" role="status"></p>
+          </div>
+        </div>
+        <details class="local-model-diagnostics">
+          <summary>Model fingerprint and installation details</summary>
+          <dl class="details">
+            <div><dt>Ollama endpoint</dt><dd id="config-ollama">—</dd></div>
+            <div><dt>Config file</dt><dd id="config-path">—</dd></div>
+            <div><dt>Session</dt><dd id="config-session">—</dd></div>
+            <div><dt>Regulation pack</dt><dd id="config-regulations">—</dd></div>
+          </dl>
+          <p class="privacy-note"><strong>Installed model fingerprint:</strong> <span id="config-model-fingerprint">Checking…</span></p>
+          <p>Tag: <code id="config-model-tag">—</code></p>
+          <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
+          <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
+          <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
+          <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
+          <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
+        </details>
       </section>
 
       <section class="status-grid" aria-label="Agent status">
-        <article class="status-card">
-          <div class="status-heading"><span class="status-dot" id="ollama-dot"></span><span>Local model</span></div>
-          <strong id="ollama-status">Checking Ollama…</strong>
-          <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
-          <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
-        </article>
         <article class="status-card">
           <div class="status-heading"><span class="status-dot green"></span><span>Evidence chain</span></div>
           <strong id="evidence-status">Checking receipts…</strong>
@@ -78,26 +93,32 @@
         <div class="chat-panel panel">
           <div class="panel-heading">
             <div>
-              <p class="eyebrow">LOCAL CHAT</p>
-              <h2>Ask Jacob anything</h2>
+              <p class="eyebrow">LOCAL OPERATOR CONSOLE</p>
+              <h2>Work with Jacob</h2>
             </div>
             <span id="model-chip" class="chip">Checking model…</span>
           </div>
           <div id="conversation" class="conversation" aria-live="polite">
             <div class="welcome">
-              <img class="jacob-character" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="Jacob in yellow nuclear workwear and a Guardian Posse vest" decoding="async" />
-              <h3>What can I help you with today?</h3>
-              <p>Verify an installed Ollama model first. Answers may use bounded local regulation excerpts and are advisory only; they cannot approve or execute another action.</p>
+              <img class="jacob-character" src="./assets/jacob-nuclear.webp" width="478" height="845" alt="Jacob in yellow nuclear workwear and a Guardian Posse vest" decoding="async" />
+              <h3>Ask Jacob for local advice</h3>
+              <p>Turn a project question into a practical checklist, explain local reference material, or review an approved SpiderClaw report. Select and verify your installed Ollama model to get started.</p>
+              <p class="privacy-note">Answers are advisory only; they cannot approve or execute another action. You review and approve each separate governed action.</p>
               <div class="suggestions">
-                <button type="button" data-prompt="Summarize what this local LSOA installation is ready to do.">Explain this installation</button>
+                <a class="secondary-button" href="#jacob-reporting">SpiderClaw network reports</a>
+                <button id="spiderclaw-open" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
+                <button type="button" data-prompt="Summarize what this local Jacob installation supports. Separate documented capabilities from runtime status that still needs checking, and give the next useful step.">Explain this installation</button>
                 <button type="button" data-prompt="Create a concise checklist for reviewing a new project locally.">Create a checklist</button>
               </div>
             </div>
           </div>
           <form id="chat-form" class="composer">
-            <label class="sr-only" for="instruction">Instruction for local LSOA</label>
+            <label class="sr-only" for="instruction">Question or task for Jacob</label>
             <textarea id="instruction" rows="2" placeholder="Ask your selected local model…" required></textarea>
+            <div id="chat-file-list" aria-label="Attached files"></div>
+            <p id="chat-file-status" role="status">Attach TXT, MD, CSV, TSV, JSON, LOG or XLSX · up to 4 files, 8 MiB each and 48 KiB extracted text total. Files stay selected for follow-up questions until removed or Jacob closes. Sending uses local-chat approval and its retention choice.</p>
             <div class="composer-footer">
+              <button id="chat-attach" class="secondary-button" type="button">Attach file</button>
               <span id="composer-note">Local Ollama only · no automatic cloud fallback</span>
               <button id="send-btn" class="primary-button" type="submit">Send <span>↗</span></button>
             </div>
@@ -105,338 +126,40 @@
         </div>
 
         <aside class="side-column">
-          <section class="panel hub-panel" aria-labelledby="hub-heading">
+          <section class="panel hub-panel">
             <div class="panel-heading compact">
-              <div><p class="eyebrow">WHEN YOU’RE READY</p><h2 id="hub-heading">Connect your Guardian Hub</h2></div>
-              <span class="hub-symbol" aria-hidden="true">⌁</span>
+              <div><p class="eyebrow">OPTIONAL SYNC</p><h2>Guardian Hub</h2></div>
+              <span class="hub-symbol">⌁</span>
             </div>
-            <p class="panel-copy">Want to see if your Hub is reachable? This quick check shares nothing and changes nothing.</p>
-            <div class="overwatch-actions">
-              <button id="overwatch-hub-health" class="secondary-button" type="button" disabled>Check my Hub connection</button>
-            </div>
-            <p id="overwatch-hub-health-result" class="form-message hub-result" role="status">Not checked yet. Press the button whenever you like.</p>
-            <details class="hub-settings">
-              <summary>Set up or change my Hub</summary>
-              <p class="panel-copy">Connect to your team’s Hub to keep a shared record of your chats. Any team member can connect. Admin access isn’t needed, and connecting never gives anyone control of this Mac.</p>
-              <label for="hub-url">Hub API address</label>
-              <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
-              <p id="hub-url-help" class="privacy-note">Use the API address ending in /api, not the Hub website or Ollama address. Remote Hubs require HTTPS. HTTP is allowed only on this computer’s loopback.</p>
-              <div class="hub-actions">
-                <button id="hub-connect" class="secondary-button" type="button">Connect</button>
-                <button id="hub-reseal-key" class="secondary-button" type="button" hidden>Re-seal Keychain key</button>
+            <p class="panel-copy">Connect Jacob to a Hub you control to register this session and sync completed chat receipts. Hub sync is optional; production and terminal actions keep their own approval requirements.</p>
+            <label for="hub-url">Hub URL</label>
+            <input id="hub-url" type="url" placeholder="https://your-guardian-hub.example/api" aria-describedby="hub-url-help" />
+            <p id="hub-url-help" class="privacy-note">Use the API listener from the Hub configuration, ending in /api — not UI ports 5173/5176 or Ollama port 11434. On this same computer HTTP loopback is allowed; remote Hubs require HTTPS. An HTTP 500 can come from the server or a misrouted gateway: verify the saved API/upstream port and Hub logs/schema. Do not move a working listener or add Clerk keys to guess around it.</p>
+            <div class="hub-actions">
+              <button id="hub-connect" class="secondary-button" type="button">Connect</button>
+              <button id="hub-reseal-key" class="secondary-button" type="button" hidden>Re-seal Keychain key</button>
               <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
-              </div>
-              <p id="hub-message" class="form-message" role="status"></p>
-            </details>
+            </div>
+            <p id="hub-message" class="form-message" role="status"></p>
+            <h3>Hub dashboard</h3>
+            <label for="hub-dashboard-url">Hub web address</label>
+            <input id="hub-dashboard-url" type="url" placeholder="Enter your confirmed Hub web address" aria-describedby="hub-dashboard-help" />
+            <p id="hub-dashboard-help" class="privacy-note">Use the address where your Mac Hub website opens, not the API listener above. Jacob saves this address separately and opens /lsoa-dashboard in your browser. This does not connect or sync Jacob, enroll a device, or bypass the dashboard’s sign-in.</p>
+            <div class="hub-actions">
+              <button id="hub-dashboard-open" class="secondary-button" type="button" disabled>Open Hub dashboard</button>
+            </div>
+            <p id="hub-dashboard-message" class="form-message" role="status"></p>
+            <h3>VPN &amp; update preflight</h3>
+            <p class="privacy-note">Read-only check over your approved VPN or local Hub. Verifies Hub reachability, compares this desktop version against the Hub release catalogue, and builds a sanitized diagnostic report with no secrets or project data. Never downloads or executes updates automatically.</p>
+            <div class="hub-actions">
+              <button id="hub-preflight-run" class="secondary-button" type="button" disabled>Run VPN / Hub preflight</button>
+              <button id="hub-preflight-copy" class="text-button" type="button" disabled>Copy diagnostic report</button>
+            </div>
+            <p id="hub-preflight-status" class="form-message" role="status" aria-live="polite"></p>
+            <ul id="hub-preflight-results" class="privacy-note" aria-label="VPN and Hub preflight checks"></ul>
           </section>
         </aside>
       </section>
-
-      <section class="panel sheet-panel" aria-labelledby="sheet-heading">
-        <div class="panel-heading">
-          <div><p class="eyebrow">LOCAL SPREADSHEET WORKSPACE</p><h2 id="sheet-heading">Ask about a selected workbook</h2></div>
-          <span id="sheet-state" class="chip" role="status">No workbook</span>
-        </div>
-        <p class="panel-copy">Choose one local Excel or CSV file. The full workbook stays in the native main process; this view receives only a bounded preview. Formulas are not executed, and cached values may be stale. Session memory only; nothing is saved by this page. Monitoring detects changes to the selected file only; it does not remediate anything or certify business controls. Selecting the same workbook again refreshes a stale snapshot.</p>
-        <div class="overwatch-actions">
-          <button id="sheet-select" class="secondary-button" type="button">Choose Excel or CSV file</button>
-          <button id="sheet-watch" class="secondary-button" type="button" disabled>Start watching file</button>
-          <button id="sheet-clear" class="text-button" type="button" disabled>Clear workspace</button>
-        </div>
-        <p id="sheet-message" class="form-message" role="status" aria-live="polite"></p>
-        <dl id="sheet-meta" class="sheet-meta" hidden></dl>
-        <div id="sheet-stale" class="sheet-stale" role="alert" hidden>The file changed after this snapshot was captured. Questions are blocked. Choose the same workbook again to refresh.</div>
-        <div id="sheet-work" hidden>
-          <div class="sheet-controls">
-            <div><label for="sheet-sheet">Sheet</label><select id="sheet-sheet"></select></div>
-            <div><label for="sheet-op">Operation</label><select id="sheet-op"><option value="question">Question</option><option value="sum">Sum a column</option><option value="missing">Find missing values</option><option value="duplicates">Find duplicates</option></select></div>
-            <div><label for="sheet-column">Column letter (for example B)</label><input id="sheet-column" type="text" autocomplete="off" maxlength="2" disabled /></div>
-          </div>
-          <div id="sheet-preview-wrap" class="sheet-preview-wrap" tabindex="0" role="region" aria-label="Sheet preview"></div>
-          <form id="sheet-form">
-            <label for="sheet-question">Question</label>
-            <textarea id="sheet-question" rows="2" required></textarea>
-            <div class="overwatch-actions"><button id="sheet-ask" class="primary-button" type="submit">Ask locally</button></div>
-          </form>
-          <div id="sheet-answer" class="sheet-answer" aria-live="polite"></div>
-        </div>
-        <div id="sheet-changes" class="overwatch-list"></div>
-        <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
-      </section>
-
-      <section class="panel next-steps" aria-labelledby="next-steps-heading">
-        <p class="eyebrow">WHAT NEXT</p>
-        <h2 id="next-steps-heading">A typical session</h2>
-        <ol class="panel-copy">
-          <li>Check the model chip above the chat says it is ready.</li>
-          <li>Ask Jacob a question, or choose a workbook above and ask about its cells.</li>
-          <li>Review the chat receipts below. Nothing leaves this device unless you connect a Hub.</li>
-          <li>Open <a href="#governance">Governance</a> to review governed actions, connectors and the Hub data path.</li>
-        </ol>
-      </section>
-
-      <section class="panel evidence-panel">
-        <div class="panel-heading">
-          <div><p class="eyebrow">SAVED ON THIS DEVICE</p><h2>Chat receipts</h2></div>
-          <div class="evidence-actions">
-            <button id="verify-btn" class="secondary-button" type="button">Verify chain</button>
-            <button id="export-btn" class="secondary-button" type="button">Export JSON</button>
-          </div>
-        </div>
-        <p id="verification-message" class="verification-message">Receipts stay on this machine until you explicitly connect a Hub.</p>
-        <div id="evidence-list" class="evidence-list"></div>
-      </section>
-      <section class="panel overwatch-panel" aria-labelledby="spiderclaw-network-heading">
-        <div class="panel-heading">
-          <div><p class="eyebrow">SPIDERCLAW · READ ONLY</p><h2 id="spiderclaw-network-heading">Latest network observation</h2></div>
-          <div class="evidence-actions">
-            <button id="spiderclaw-connect" class="secondary-button" type="button">Connect SpiderClaw</button>
-            <button id="spiderclaw-disconnect" class="secondary-button" type="button">Disconnect</button>
-            <button id="spiderclaw-latest" class="secondary-button" type="button" disabled>Read latest Hub check</button>
-            <button id="spiderclaw-open" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
-          </div>
-        </div>
-        <p id="spiderclaw-open-status" class="form-message" role="status"></p>
-        <p class="panel-copy">Shows the last configured-Hub check SpiderClaw ran. Reading it does not start a network check or change settings.</p>
-        <p id="spiderclaw-latest-result" class="form-message hub-result" role="status">No observation loaded.</p>
-      </section>
-      </div>
-
-      <div id="governance-view" hidden>
-        <section class="dashboard-hero" aria-labelledby="governance-console-heading">
-          <p class="eyebrow">GUARDIAN POSSE · GOVERNED OPERATIONS</p>
-          <h2 id="governance-console-heading" tabindex="-1">Jacob Governance Console</h2>
-          <p>Review an action before anything happens. See exactly what Jacob recorded and what it did not do.</p>
-        </section>
-        <div class="governed-deck">
-          <section class="panel" aria-labelledby="governance-telemetry-heading">
-            <p class="eyebrow">TELEMETRY</p>
-            <h3 id="governance-telemetry-heading">Action boundaries</h3>
-            <dl class="deck-facts">
-              <div><dt>Where it runs</dt><dd>This device</dd></div>
-              <div><dt>Mode</dt><dd>Dry run only</dd></div>
-              <div><dt>Live delivery</dt><dd>Not enabled</dd></div>
-            </dl>
-            <p class="panel-copy">Governed skills, the local ledger, connectors and the Hub data path are all on this page.</p>
-          </section>
-        </div>
-      <section class="panel governance-panel" aria-labelledby="governance-heading">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">GOVERNED SKILLS · REPLAY CUSTODY</p>
-            <h2 id="governance-heading">Local Machine Governor</h2>
-          </div>
-          <span id="governance-state" class="chip" role="status">Not loaded</span>
-        </div>
-        <p class="panel-copy">Skills are available through the native catalog. Pause stops new governed actions; disabling a skill revokes it until you enable it again. Native confirmation dialogs approve consent and change actions, not this page. Replay verification does not repeat effects. “Repeat local prompt” requires a new authorization and the original runtime/model selection; it does not guarantee the same AI output or live host state. No destructive action is replayed automatically.</p>
-        <div class="overwatch-actions">
-          <button id="governance-pause" class="secondary-button" type="button" disabled>Pause governance</button>
-          <button id="governance-resume" class="secondary-button" type="button" disabled>Resume governance</button>
-          <button id="governance-refresh" class="secondary-button" type="button">Refresh</button>
-          <button id="governance-ledger-verify" class="secondary-button" type="button" disabled>Verify skill ledger</button>
-        </div>
-        <p id="governance-message" class="form-message" role="status" aria-live="polite"></p>
-        <p id="governance-capabilities" class="overwatch-note">Capabilities not loaded.</p>
-        <div class="overwatch-grid">
-          <div>
-            <h3>Skills</h3>
-            <div id="governance-skills" class="overwatch-list"><div class="empty-evidence">Skill governance not loaded.</div></div>
-            <h3 class="readiness-heading">Active actions</h3>
-            <div id="governance-active" class="overwatch-list"><div class="empty-evidence">None.</div></div>
-          </div>
-          <div>
-            <h3>Recent governed activity</h3>
-            <p class="overwatch-note">Metadata only. Retained encrypted inputs can be verified or deleted per action.</p>
-            <div id="governance-events" class="overwatch-list"><div class="empty-evidence">No governed activity.</div></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="connector-heading">
-        <div class="panel-heading">
-          <div><p class="eyebrow">LOCAL MACHINE GOVERNOR</p><h2 id="connector-heading">Approved test connectors</h2></div>
-        </div>
-        <p>Connections are local to this window session. No connector runs in the background. The web planning console cannot send requests.</p>
-        <h3>Zapier Catch Hook</h3>
-        <p id="connector-zap-status" role="status"></p>
-        <form id="connector-zap-config">
-          <label for="connector-hook">Private Catch Hook URL for your isolated test Zap</label>
-          <input id="connector-hook" type="password" maxlength="512" autocomplete="off" spellcheck="false" required />
-          <div class="overwatch-actions">
-            <button type="submit" class="secondary-button">Configure test hook</button>
-            <button id="connector-zap-disconnect" type="button" class="secondary-button">Disconnect Zapier</button>
-          </div>
-        </form>
-        <div class="overwatch-actions">
-          <button id="connector-zap-dry" type="button" class="secondary-button">Dry run (no network)</button>
-          <button id="connector-zap-send" type="button" class="primary-button" disabled>Review and send one test event</button>
-        </div>
-        <pre id="connector-zap-result" class="sheet-answer" role="status"></pre>
-        <p class="privacy-note">An HTTP success confirms only webhook acceptance. Verify downstream completion independently in your own Zap run history using the event ID.</p>
-        <h3>Model Context Protocol (MCP)</h3>
-        <p id="connector-mcp-status" role="status"></p>
-        <form id="connector-mcp-config">
-          <label for="connector-mcp-url">Approved server URL (no secrets)</label>
-          <input id="connector-mcp-url" type="url" maxlength="512" autocomplete="off" required />
-          <label for="connector-mcp-tool">Independently reviewed read-only tool name</label>
-          <input id="connector-mcp-tool" maxlength="80" spellcheck="false" required />
-          <label for="connector-mcp-args">Exact non-sensitive arguments (flat JSON)</label>
-          <textarea id="connector-mcp-args" maxlength="1024" rows="2" spellcheck="false" required>{}</textarea>
-          <div class="overwatch-actions">
-            <button type="submit" class="secondary-button">Configure server and tool</button>
-            <button id="connector-mcp-disconnect" type="button" class="secondary-button">Disconnect MCP</button>
-          </div>
-        </form>
-        <div class="overwatch-actions">
-          <button id="connector-mcp-discover" type="button" class="secondary-button" disabled>Check configured server’s catalog</button>
-          <button id="connector-mcp-read" type="button" class="primary-button" disabled>Review and run one read</button>
-        </div>
-        <pre id="connector-mcp-result" class="sheet-answer" role="status"></pre>
-        <p class="privacy-note">Explicit server only; no network discovery. Supports credentialless Streamable HTTP with JSON responses. Tool annotations and output are untrusted and never grant authority.</p>
-      </section>
-
-      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
-            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
-          </div>
-          <span id="nucleus-state" class="chip" role="status">Not connected</span>
-        </div>
-        <ol class="nucleus-flow">
-          <li>Inside agent: you point text or one file</li>
-          <li>Local Hub outside: receives only after your approval</li>
-          <li>Nucleus compression</li>
-          <li>GP_RTOS proof</li>
-          <li>PCM / VeriGate review</li>
-        </ol>
-        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
-        <div class="hub-endpoints">
-          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
-          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
-        </div>
-        <div class="overwatch-actions">
-          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
-          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
-        </div>
-        <p class="overwatch-note"><strong>Upload your network diagram</strong> or paste notes, and Jacob will stage them for your asset inventory or SSP work. Nothing leaves this computer until you approve sending it to your local Hub.</p>
-        <label for="nucleus-text" class="nucleus-label">Or paste text (staged, not sent)</label>
-        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
-        <div class="overwatch-actions">
-          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
-          <button id="nucleus-point-file" class="secondary-button" type="button">Upload network diagram or file</button>
-        </div>
-        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
-        <div class="overwatch-actions">
-          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
-        </div>
-        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
-        <div class="overwatch-grid">
-          <div>
-            <h3>Hash-only journal</h3>
-            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
-            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
-          </div>
-          <div>
-            <h3>Review in local GUI</h3>
-            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
-            <p id="nucleus-view-note" class="overwatch-note"></p>
-            <div class="overwatch-actions">
-              <button id="spiderclaw-open-governance" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
-              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos">GP_RTOS proof</button>
-              <button class="secondary-button" type="button" data-nucleus-view="pcm">PCM</button>
-              <button class="secondary-button" type="button" data-nucleus-view="verigate">VeriGate</button>
-              <button class="secondary-button" type="button" data-nucleus-view="governance">Governance</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      </div>
-
-      <div id="pis-view" hidden>
-        <section class="dashboard-hero" aria-labelledby="pis-heading">
-          <p class="eyebrow">YOUR PIS</p>
-          <h2 id="pis-heading" tabindex="-1">Pis connected to Jacob</h2>
-          <p>Everything enrolled shows here first. Status comes from each Pi’s latest verified report.</p>
-        </section>
-        <section class="panel" aria-labelledby="pis-roster-heading">
-          <div class="pis-bar">
-            <h3 id="pis-roster-heading">Enrolled</h3>
-            <span id="pis-count" class="chip" role="status">Checking…</span>
-            <span class="pis-spacer"></span>
-            <button id="pis-add" class="primary-button" type="button">+ Add a Pi</button>
-          </div>
-          <div id="pis-list" class="pis-list" aria-live="polite"></div>
-          <p id="pis-note" class="pis-note"></p>
-          <button id="pis-signin" class="secondary-button" type="button" hidden>Sign in</button>
-        </section>
-        <section id="pis-wizard" class="panel" aria-labelledby="pis-wizard-heading" hidden>
-          <h3 id="pis-wizard-heading" tabindex="-1">Add a Pi</h3>
-          <p class="pis-note">No forms. Three steps, about two minutes.</p>
-          <ol class="pis-steps">
-            <li>
-              <div>
-                <strong>Get your one-time code</strong>
-                <p>Jacob asks your Hub for a setup code that works once and expires in 30 minutes.</p>
-                <button id="pis-get-code" class="primary-button" type="button">Get setup code</button>
-              </div>
-            </li>
-            <li id="pis-step-paste" hidden>
-              <div>
-                <strong>Paste this on the Pi</strong>
-                <p>Open a terminal on the Pi, or use its keyboard and monitor, then paste. Run the line below, then paste the code when it asks. The code stays hidden as you paste it.</p>
-                <pre id="pis-command" class="pis-command" tabindex="0"></pre>
-                <button id="pis-copy-code" class="secondary-button" type="button">Copy code</button>
-                <span id="pis-expiry" class="pis-note" role="timer"></span>
-              </div>
-            </li>
-            <li id="pis-step-wait" hidden>
-              <div>
-                <strong>Wait for it to appear</strong>
-                <p>Jacob checks every few seconds. When the Pi’s first verified report arrives, it turns green above. Nothing else to do.</p>
-              </div>
-            </li>
-          </ol>
-          <p id="pis-error" class="pis-error" role="alert" hidden></p>
-          <button id="pis-signin-wizard" class="secondary-button" type="button" hidden>Sign in</button>
-        </section>
-      </div>
-
-      <div id="tools-view" hidden>
-        <section class="dashboard-hero" aria-labelledby="tools-heading">
-          <p class="eyebrow">GUARDIAN POSSE · OPERATOR WORKSPACE</p>
-          <h2 id="tools-heading" tabindex="-1">Operator tools</h2>
-          <p>Review this device, governed skills, and specialized local workflows.</p>
-        </section>
-          <section class="panel config-panel">
-            <div class="panel-heading compact">
-              <div><p class="eyebrow">BRING YOUR OWN MODEL</p><h2>Local Ollama model</h2></div>
-              <span class="lock">⌾</span>
-            </div>
-            <dl class="details">
-              <div><dt>Model</dt><dd id="config-model">—</dd></div>
-              <div><dt>Ollama endpoint</dt><dd id="config-ollama">—</dd></div>
-              <div><dt>Config file</dt><dd id="config-path">—</dd></div>
-              <div><dt>Session</dt><dd id="config-session">—</dd></div>
-              <div><dt>Regulation pack</dt><dd id="config-regulations">—</dd></div>
-            </dl>
-            <p class="privacy-note"><strong>Installed model fingerprint:</strong> <span id="config-model-fingerprint">Checking…</span></p>
-            <details class="privacy-note">
-              <summary>Exact model tag and fingerprint</summary>
-              <p>Tag: <code id="config-model-tag">—</code></p>
-              <p>Reported fingerprint: <code id="config-model-digest">—</code></p>
-              <p>Expected fingerprint: <code id="config-model-expected">—</code></p>
-              <p>The sentence is a memory aid, not a unique ID. Approval and audit checks use the full fingerprint.</p>
-            </details>
-            <label for="local-model-picker">Installed model</label>
-            <select id="local-model-picker" disabled><option value="">Refresh to check Ollama</option></select>
-            <p class="privacy-note" id="local-model-candidate"></p>
-            <button id="local-model-approve" class="text-button" type="button" disabled>Review and approve model</button>
-            <p id="local-model-message" class="form-message" role="status"></p>
-            <p class="privacy-note">Use Ollama with cloud features disabled. Jacob sends inference only to loopback and does not fall back to another provider.</p>
-            <p class="privacy-note">Curated excerpts are local reference context, not complete or authoritative source text. Secret values stay in your local configuration file and are never sent to the renderer.</p>
-          </section>
 
       <section class="panel overwatch-panel" aria-labelledby="overwatch-heading">
         <div class="panel-heading">
@@ -483,13 +206,6 @@
         <p class="privacy-note">Process/listener observations stay local to this app and are not uploaded automatically. Overwatch creates no host listener and exposes no arbitrary terminal command or host-write action; containment has no executor. Listener comparison has no configured LSOA service endpoints and cannot establish host safety.</p>
       </section>
 
-      </div>
-      <div id="training-view" hidden>
-      <section class="dashboard-hero" aria-labelledby="lab-heading">
-        <p class="eyebrow">GUARDIAN POSSE · LOCAL MODEL LAB · MAC ONLY</p>
-        <h2 id="lab-heading" tabindex="-1">Model lab</h2>
-        <p>Prepare encrypted drafts or train an approved adapter on an Apple Silicon Mac. This does not change Jacob’s chat model.</p>
-      </section>
       <section class="panel training-panel" aria-labelledby="training-heading">
         <div class="panel-heading">
           <div>
@@ -500,6 +216,7 @@
         </div>
         <p class="panel-copy">Connect to your chosen HTTPS Guardian Hub to authenticate the plan before training. Select the exact human-approved local files it binds. The offline MLX job trains an adapter locally; it does not change the model used in chat. The signed receipt must be imported and reviewed in Guardian Hub, followed by a post-training evaluation, Ollama import check, rollback test and separate operator approval before any activation.</p>
         <ol class="training-steps">
+          <li id="training-assessment-pack">Required Jacob assessment pack: checking bundled CMMC Level 1 and deeper AI-governance preparation.</li>
           <li>Enroll this Mac's target signing key and create an <strong>offline LoRA preparation plan</strong> in Guardian Hub. Save the full preparation JSON from the Hub response.</li>
           <li>Choose the verified base-model asset, corpus folder containing <code>train.jsonl</code> and <code>valid.jsonl</code>, approval and passing pre-training evaluation metadata, and the enrolled Ed25519 key.</li>
           <li>Start the local job. Keep the app open. A completed job produces a candidate adapter and a receipt, not an approved model.</li>
@@ -523,23 +240,106 @@
         <p class="privacy-note">Corpus bytes and the private key stay on this Mac. The ticket is sent only to your chosen Hub over HTTPS for verification and piped to the local worker; it is also embedded in the plan JSON and signed receipt, so keep those files private. This screen cannot approve or activate a trained model.</p>
       </section>
 
-      <section class="panel training-panel" aria-labelledby="training-draft-heading">
-        <h2 id="training-draft-heading">Encrypted training draft</h2>
-        <p class="overwatch-note">Select retained, completed local chat records. The export is an encrypted draft: it is not an approved corpus and no training is executed.</p>
+      <section class="panel nucleus-panel" aria-labelledby="nucleus-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED DATA INGRESS · LOCAL HUB</p>
+            <h2 id="nucleus-heading">Inside agent to outside Hub</h2>
+          </div>
+          <span id="nucleus-state" class="chip" role="status">Not connected</span>
+        </div>
+        <ol class="nucleus-flow">
+          <li>Inside agent: you point text or one file</li>
+          <li>Local Hub outside: receives only after your approval</li>
+          <li>Nucleus compression</li>
+          <li>GP_RTOS proof</li>
+          <li>PCM / VeriGate review</li>
+        </ol>
+        <p class="panel-copy">Nothing is sent automatically and no folder is watched. Data must be operator-approved UTF-8 up to 256 KiB. It is staged in private app memory with an expiry; the renderer sees only byte count and hash. The Hub retains compression output; this app keeps hash-only observations. This path is separate from the cloud receipt relay above.</p>
+        <div class="hub-endpoints">
+          <div><label for="nucleus-hub-url">Local Hub URL (loopback HTTP, /api)</label><input id="nucleus-hub-url" type="url" placeholder="http://127.0.0.1:PORT/api" /></div>
+          <div><label for="nucleus-gui-url">Local GUI URL (loopback HTTP)</label><input id="nucleus-gui-url" type="url" placeholder="http://127.0.0.1:PORT" /></div>
+        </div>
+        <div class="overwatch-actions">
+          <button id="nucleus-save" class="secondary-button" type="button">Save local endpoints</button>
+          <button id="nucleus-connect" class="secondary-button" type="button">Connect to local Hub</button>
+        </div>
+        <p class="overwatch-note">Stage approved network-diagram text or project notes for your asset inventory or SSP review. This path accepts UTF-8 text files only, not image/PDF diagrams, and does not populate an inventory or SSP automatically. Nothing leaves this computer until you approve sending it to your local Hub.</p>
+        <label for="nucleus-text" class="nucleus-label">Or paste text (staged, not sent)</label>
+        <textarea id="nucleus-text" rows="3" placeholder="Paste operator-approved text"></textarea>
+        <div class="overwatch-actions">
+          <button id="nucleus-point-text" class="secondary-button" type="button">Stage text</button>
+          <button id="nucleus-point-file" class="secondary-button" type="button">Choose diagram text or file to stage</button>
+        </div>
+        <p id="nucleus-staged" class="overwatch-note">Nothing staged.</p>
+        <div class="overwatch-actions">
+          <button id="nucleus-run" class="primary-button" type="button" disabled>Approve and send to local Hub</button>
+        </div>
+        <p id="nucleus-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Hash-only journal</h3>
+            <p id="nucleus-journal-note" class="overwatch-note">Journal not read.</p>
+            <div id="nucleus-journal" class="overwatch-list"><div class="empty-evidence">No ingress records.</div></div>
+          </div>
+          <div>
+            <h3>Review in local GUI</h3>
+            <p class="overwatch-note">Opens fixed views only. Journal verification checks local metadata hash linkage, not issuer signatures or receiver admission. Receiver accepted: no. Production ready: no.</p>
+            <p id="nucleus-view-note" class="overwatch-note">Connect to your local Hub before opening these views.</p>
+            <div class="overwatch-actions">
+              <button id="spiderclaw-open-governance" data-spiderclaw-open class="secondary-button" type="button" hidden>Open SpiderClaw dashboard</button>
+              <button class="secondary-button" type="button" data-nucleus-view="gp_rtos" disabled>GP_RTOS proof</button>
+              <button class="secondary-button" type="button" data-nucleus-view="pcm" disabled>PCM</button>
+              <button class="secondary-button" type="button" data-nucleus-view="verigate" disabled>VeriGate</button>
+              <button class="secondary-button" type="button" data-nucleus-view="governance" disabled>Governance</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p id="spiderclaw-open-status" class="form-message" role="status" aria-live="polite"></p>
+      <section class="panel governance-panel" aria-labelledby="governance-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">GOVERNED SKILLS · REPLAY CUSTODY</p>
+            <h2 id="governance-heading">Local Machine Governor</h2>
+          </div>
+          <span id="governance-state" class="chip" role="status">Not loaded</span>
+        </div>
+        <p class="panel-copy">Skills are available through the native catalog. Pause stops new governed actions; disabling a skill revokes it until you enable it again. Native confirmation dialogs approve consent and change actions, not this page. Replay verification does not repeat effects. “Repeat local prompt” requires a new authorization and the original runtime/model selection; it does not guarantee the same AI output or live host state. No destructive action is replayed automatically.</p>
+        <div class="overwatch-actions">
+          <button id="governance-pause" class="secondary-button" type="button" disabled>Pause governance</button>
+          <button id="governance-resume" class="secondary-button" type="button" disabled>Resume governance</button>
+          <button id="governance-refresh" class="secondary-button" type="button">Refresh</button>
+          <button id="governance-ledger-verify" class="secondary-button" type="button" disabled>Verify skill ledger</button>
+        </div>
+        <p id="governance-message" class="form-message" role="status" aria-live="polite"></p>
+        <p id="governance-capabilities" class="overwatch-note">Capabilities not loaded.</p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Skills</h3>
+            <div id="governance-skills" class="overwatch-list"><div class="empty-evidence">Skill governance not loaded.</div></div>
+            <h3 class="readiness-heading">Active actions</h3>
+            <div id="governance-active" class="overwatch-list"><div class="empty-evidence">None.</div></div>
+          </div>
+          <div>
+            <h3>Recent governed activity</h3>
+            <p class="overwatch-note">Metadata only. Retained encrypted inputs can be verified or deleted per action.</p>
+            <div id="governance-events" class="overwatch-list"><div class="empty-evidence">No governed activity.</div></div>
+          </div>
+        </div>
+        <h3 class="readiness-heading">Encrypted training draft</h3>
+        <p class="overwatch-note">Select retained, completed local.chat records. The export is an encrypted draft: it is not an approved corpus and no training is executed. Actual LoRA training uses the signed preparation plan, target and evaluation flow in the training panel above.</p>
         <div id="governance-draft-list" class="overwatch-list"><div class="empty-evidence">No retained completed local.chat records.</div></div>
         <div class="overwatch-actions">
           <button id="governance-export" class="secondary-button" type="button" disabled>Export encrypted draft</button>
         </div>
         <p id="governance-draft-result" class="overwatch-note" role="status"></p>
       </section>
-      </div>
-
-      <div id="tools-extra" hidden>
-
 
       <section class="panel recruiting-panel" aria-labelledby="recruiting-heading">
         <div class="panel-heading">
-          <div><p class="eyebrow">OFFLINE RECRUITING · MAC ONLY</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
+          <div><p class="eyebrow">OFFLINE RECRUITING</p><h2 id="recruiting-heading">Run queued recruiting tasks</h2></div>
           <span id="recruiting-state" class="chip" role="status">Not loaded</span>
         </div>
         <p class="panel-copy">Tasks are queued in the local Guardian CRM. Enter the loopback API URL for this install, choose one task and run it explicitly. Results are saved for operator review in the CRM; nothing is sent or run automatically.</p>
@@ -554,20 +354,235 @@
         <pre id="recruiting-result" class="recruiting-result"></pre>
       </section>
 
+      <section class="panel sheet-panel" aria-labelledby="sheet-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL SPREADSHEET WORKSPACE</p><h2 id="sheet-heading">Ask about a selected workbook</h2></div>
+          <span id="sheet-state" class="chip" role="status">No workbook</span>
+        </div>
+        <p class="panel-copy">Choose one local Excel or CSV file. The full workbook stays in the native main process; this view receives only a bounded preview. Formulas are not executed, and cached values may be stale. Session memory only; nothing is saved by this page. Monitoring detects changes to the selected file only; it does not remediate anything or certify business controls. Selecting the same workbook again refreshes a stale snapshot.</p>
+        <div class="overwatch-actions">
+          <button id="sheet-select" class="secondary-button" type="button">Choose Excel or CSV file</button>
+          <button id="sheet-watch" class="secondary-button" type="button" disabled>Start watching file</button>
+          <button id="sheet-clear" class="text-button" type="button" disabled>Clear workspace</button>
+        </div>
+        <p id="sheet-message" class="form-message" role="status" aria-live="polite"></p>
+        <dl id="sheet-meta" class="sheet-meta" hidden></dl>
+        <div id="sheet-stale" class="sheet-stale" role="alert" hidden>The file changed after this snapshot was captured. Questions are blocked. Choose the same workbook again to refresh.</div>
+        <div id="sheet-work" hidden>
+          <div class="sheet-controls">
+            <div><label for="sheet-sheet">Sheet</label><select id="sheet-sheet"></select></div>
+            <div><label for="sheet-op">Operation</label><select id="sheet-op"><option value="question">Question</option><option value="sum">Sum a column</option><option value="missing">Find missing values</option><option value="duplicates">Find duplicates</option></select></div>
+            <div><label for="sheet-column">Column letter (for example B)</label><input id="sheet-column" type="text" autocomplete="off" maxlength="2" disabled /></div>
+          </div>
+          <div id="sheet-preview-wrap" class="sheet-preview-wrap" tabindex="0" role="region" aria-label="Sheet preview"></div>
+          <form id="sheet-form">
+            <label for="sheet-question">Question</label>
+            <textarea id="sheet-question" rows="2" required></textarea>
+            <div class="overwatch-actions"><button id="sheet-ask" class="primary-button" type="submit">Ask locally</button></div>
+          </form>
+          <div id="sheet-answer" class="sheet-answer" aria-live="polite"></div>
+        </div>
+        <div id="sheet-changes" class="overwatch-list"></div>
+        <p class="privacy-note">Answers are not model training and are not an audit opinion. Check cited cells against the source file before relying on them.</p>
+      </section>
 
+      <section class="panel" aria-labelledby="connector-heading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL MACHINE GOVERNOR</p><h2 id="connector-heading">Approved test connectors</h2></div>
+        </div>
+        <p>Connections are local to this window session. No connector runs in the background. The web planning console cannot send requests.</p>
+        <h3>Zapier Catch Hook</h3>
+        <p id="connector-zap-status" role="status"></p>
+        <form id="connector-zap-config">
+          <label for="connector-hook">Private Catch Hook URL for your isolated test Zap</label>
+          <input id="connector-hook" type="password" maxlength="512" autocomplete="off" spellcheck="false" required />
+          <div class="overwatch-actions">
+            <button type="submit" class="secondary-button">Configure test hook</button>
+            <button id="connector-zap-disconnect" type="button" class="secondary-button">Disconnect Zapier</button>
+          </div>
+        </form>
+        <div class="overwatch-actions">
+          <button id="connector-zap-dry" type="button" class="secondary-button">Dry run (no network)</button>
+          <button id="connector-zap-send" type="button" class="primary-button" disabled>Review and send one test event</button>
+        </div>
+        <pre id="connector-zap-result" class="sheet-answer" role="status"></pre>
+        <p class="privacy-note">An HTTP success confirms only webhook acceptance. Verify downstream completion independently in your own Zap run history using the event ID.</p>
+        <h3>Model Context Protocol (MCP)</h3>
+        <p id="connector-mcp-status" role="status"></p>
+        <form id="connector-mcp-config">
+          <label for="connector-mcp-url">Approved server URL (no secrets)</label>
+          <input id="connector-mcp-url" type="url" maxlength="512" autocomplete="off" required />
+          <label for="connector-mcp-tool">Independently reviewed read-only tool name</label>
+          <input id="connector-mcp-tool" maxlength="80" spellcheck="false" required />
+          <label for="connector-mcp-args">Exact non-sensitive arguments (flat JSON)</label>
+          <textarea id="connector-mcp-args" maxlength="1024" rows="2" spellcheck="false" required>{}</textarea>
+          <div class="overwatch-actions">
+            <button type="submit" class="secondary-button">Configure server and tool</button>
+            <button id="connector-mcp-disconnect" type="button" class="secondary-button">Disconnect MCP</button>
+          </div>
+        </form>
+        <div class="overwatch-actions">
+          <button id="connector-mcp-discover" type="button" class="secondary-button" disabled>Check configured server’s catalog</button>
+          <button id="connector-mcp-read" type="button" class="primary-button" disabled>Review and run one read</button>
+        </div>
+        <pre id="connector-mcp-result" class="sheet-answer" role="status"></pre>
+        <p class="privacy-note">Explicit server only; no network discovery. Supports credentialless Streamable HTTP with JSON responses. Tool annotations and output are untrusted and never grant authority.</p>
+      </section>
+
+      <section class="panel evidence-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">LOCAL PROOF</p><h2>Evidence history</h2></div>
+          <div class="evidence-actions">
+            <button id="verify-btn" class="secondary-button" type="button">Verify chain</button>
+            <button id="export-btn" class="secondary-button" type="button">Export JSON</button>
+          </div>
+        </div>
+        <p id="verification-message" class="verification-message">Receipts stay on this machine until you explicitly connect a Hub.</p>
+        <div id="evidence-list" class="evidence-list"></div>
+      </section>
+
+      <section class="panel jacob-panel" id="jacob-reporting">
+        <h2>SpiderClaw reports · network, findings and Pi inventory</h2>
+        <p>Local deterministic advisory review only. No source upload, model call, remediation or relay enrollment.</p>
+        <p>For network reporting: open Network → Nucleus on your local Mac Hub, inspect a retained observation, and approve its sanitized Jacob handoff using this session's key. Copy its workspace scope and exact handoff code below. Fresh captures remain separate operator actions. Network reports use only loopback HTTP; they are never cloud-synced.</p>
+        <button id="jacob-identity" type="button">Show this session's recipient key</button>
+        <pre id="jacob-key" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <label>Approved Hub API URL <input id="jacob-api" type="url" placeholder="https://your-hub/api" /></label>
+        <label>Approved handoff ID or exact inventory/network code <input id="jacob-handoff" type="text" autocomplete="off" spellcheck="false" /></label>
+        <label><input id="jacob-network-mode" type="checkbox" />Receive a network summary through the existing local connection</label>
+        <label>Approved network workspace scope (copy from Hub) <input id="jacob-network-scope" type="text" autocomplete="off" spellcheck="false" maxlength="64" /></label>
+        <label><input id="jacob-approved" type="checkbox" />I approve receiving and reviewing only this sanitized handoff.</label>
+        <button id="jacob-receive" type="button">Receive and return advisory result</button>
+        <button id="jacob-network-refresh" type="button">Refresh network connection status</button>
+        <button id="jacob-disconnect" type="button">Disconnect and withdraw local consent</button>
+        <p id="jacob-network-state" role="status">Disconnected · no network report received in this session.</p>
+        <pre id="jacob-network-report" hidden></pre>
+        <details><summary>Original approved network envelope · inspect retained metadata</summary><pre id="jacob-network-evidence"></pre></details>
+        <pre id="jacob-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+        <pre id="jacob-inventory" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
+      </section>
+      <section class="panel" aria-labelledby="spiderclaw-reader-heading">
+        <h2 id="spiderclaw-reader-heading">SpiderClaw · read-only connection</h2>
+        <p class="panel-copy">Local pairing stays on this computer. For an already approved VPN Hub, first use Your Pis → Sign in to Hub, then explicitly approve the remote reader below. The Hub operator must enable that exact HTTPS destination and owner. No manually copied key, VPN changes, commands, pentesting or CUI access.</p>
+        <div class="hub-actions">
+          <button id="spiderclaw-connect" class="secondary-button" type="button">Connect SpiderClaw</button>
+          <button id="spiderclaw-disconnect" class="secondary-button" type="button">Disconnect</button>
+          <button id="spiderclaw-connect-remote" class="secondary-button" type="button">Approve remote reader</button>
+          <button id="spiderclaw-revoke-remote" class="secondary-button" type="button">Revoke all my remote readers</button>
+        </div>
+        <p id="spiderclaw-connect-status" class="form-message" role="status" aria-live="polite"></p>
+        <details id="spiderclaw-recovery">
+          <summary>Recover a lost first response, review a reader or renew access</summary>
+          <p>Use only the original Hub on this computer. Preparing review sends no key and changes no pairing.
+            A separately authorized Hub operator must compare the Hub ID, original address and reader fingerprint
+            against installed records before approving. Do not use discovery or a new Hub to recover an old key.</p>
+          <label for="spiderclaw-original-api">Original Hub API address</label>
+          <input id="spiderclaw-original-api" type="text" placeholder="http://127.0.0.1:8080/api" autocomplete="off">
+          <label for="spiderclaw-original-id">Original Hub ID from the installed Hub configuration</label>
+          <input id="spiderclaw-original-id" type="text" autocomplete="off">
+          <p>If the first pairing response was lost and this account has no reader, ask the original Hub operator
+            to run <code>node artifacts/api-server/dist/approveObserverRecovery.mjs --inspect-initial http://127.0.0.1:8080/api</code>
+            using the actual original API address and installed database. Paste its public issuance record below.
+            This record proves retained issuance only, not delivery or account ownership. A different desktop
+            account needs its own replacement and explicit independent operator approval. Older installations
+            without a retained issuance record cannot use this path; do not clear their reader.</p>
+          <label for="spiderclaw-initial-issuance">Original-Hub issuance record (only when no reader was saved)</label>
+          <input id="spiderclaw-initial-issuance" type="text" autocomplete="off">
+          <button id="spiderclaw-recovery-prepare" type="button" class="secondary-button">Prepare operator review</button>
+          <p>On the original Hub, the operator runs this command from its installed runtime root using its
+            existing database configuration. It contains fingerprints, not credentials. No server key is needed.</p>
+          <pre id="spiderclaw-recovery-command" tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+          <p id="spiderclaw-recovery-review" role="status" aria-live="polite"></p>
+          <button id="spiderclaw-recovery-finish" type="button" class="secondary-button">Finish approved recovery</button>
+          <p>Existing local credentials, if any, and Hub pairing evidence are retained privately. If interrupted, reopen this panel
+            in the same desktop account and finish again. Approval lasts ten minutes; the renewed reader lasts one hour.
+            This does not enroll a device, connect a VPN, or grant command authority.</p>
+        </details>
+      </section>
+      <div id="pis-view" hidden>
+        <section class="panel" aria-labelledby="pis-heading">
+          <p class="eyebrow">YOUR PIS</p>
+          <h2 id="pis-heading" tabindex="-1">Pi fleet tracking</h2>
+          <p class="panel-copy">Status comes from the selected Hub's latest report metadata, not independent device attestation.</p>
+          <div class="pis-bar">
+            <button id="pis-refresh" class="secondary-button" type="button">Refresh fleet</button>
+            <span id="pis-checked" class="pis-note" role="status">Open Pi fleet to check the selected Hub.</span>
+          </div>
+          <h3>Signed heartbeat tracking</h3>
+          <p id="pis-fleet-summary" class="pis-note" role="status">Not checked.</p>
+          <div id="pis-fleet-list" class="pis-list"></div>
+          <p class="privacy-note">Signed receipt status is reported by the selected, authorized Hub. It is not independent desktop verification, LAN adjacency, firewall effectiveness or command permission. Historical health readings are labeled with their receipt time.</p>
+          <div class="pis-bar">
+            <h3>Reported presence</h3><span id="pis-count" class="chip" role="status">Checking…</span>
+            <button id="pis-add" class="primary-button" type="button">+ Add a Pi</button>
+            <button id="pis-signout" class="secondary-button" type="button">Sign out</button>
+          </div>
+          <div id="pis-list" class="pis-list" aria-live="polite"></div>
+          <p id="pis-note" class="pis-note"></p>
+          <button id="pis-signin" class="secondary-button" type="button" hidden>Sign in</button>
+        </section>
+        <section id="pis-wizard" class="panel" aria-labelledby="pis-wizard-heading" hidden>
+          <h3 id="pis-wizard-heading" tabindex="-1">Add a Pi · Pi 2 enrollment</h3>
+          <p class="pis-note">This flow uses the Hub's Pi 2 bootstrap service. It does not install software, enroll Sovereign Pi 1 or C2 Edge, or reconfigure an existing Pi.</p>
+          <ol class="pis-steps">
+            <li><strong>Get your one-time code</strong>
+              <p>An authorized Hub operator can request a code. Its actual expiry appears below.</p>
+              <button id="pis-get-code" class="primary-button" type="button">Get setup code</button>
+            </li>
+            <li id="pis-step-paste" hidden><strong>Prepare the Pi, then enroll</strong>
+              <p>Use the reviewed Pi 2 installation procedure first. Its installed fleet agent must use node ID <strong id="pis-node-id"></strong> and this same Hub.
+                Do not run this against a differently configured or already-enrolled Pi. No configuration is changed by Jacob.</p>
+              <p>On that prepared Pi, run this in Bash, then paste the copied code at the hidden prompt:</p>
+              <pre id="pis-command" class="pis-command" tabindex="0"></pre>
+              <button id="pis-copy-code" class="secondary-button" type="button" disabled>Copy code</button>
+              <span id="pis-expiry" class="pis-note" role="timer"></span>
+            </li>
+            <li id="pis-step-wait" hidden><strong>Wait for the first report</strong>
+              <p>The roster refreshes every five seconds while this tab is open. Reporting presence is not hardware acceptance.</p>
+            </li>
+          </ol>
+          <p id="pis-error" class="pis-error" role="alert" hidden></p>
+          <button id="pis-signin-wizard" class="secondary-button" type="button" hidden>Sign in</button>
+        </section>
       </div>
-
-
       <footer class="footer">
         <span>LSOA v<span id="app-version">0.1.0</span> · Native desktop application</span>
         <span>Local filesystem trust boundary · No arbitrary commands</span>
       </footer>
     </main>
+    <dialog id="latest-logs-dialog" class="latest-logs-dialog" aria-labelledby="latest-logs-title" aria-describedby="latest-logs-scope">
+      <header class="latest-logs-header">
+        <div><p class="eyebrow">LOCAL GOVERNANCE HISTORY</p><h2 id="latest-logs-title">Latest logs</h2></div>
+        <button id="latest-logs-close" class="secondary-button" type="button" autofocus>Close</button>
+      </header>
+      <p id="latest-logs-scope" class="panel-copy">Plain-English summaries of the latest 100 records in this desktop’s local governance journal. Includes local AI requests and governed actions—not unobserved provider activity or all Hub, Jill, SpiderClaw or Pi records.</p>
+      <div class="latest-logs-controls">
+        <label for="latest-logs-filter">Show
+          <select id="latest-logs-filter">
+            <option value="all">All activity</option>
+            <option value="inference">AI inference</option>
+            <option value="actions">Other actions</option>
+          </select>
+        </label>
+        <button id="latest-logs-refresh" class="secondary-button" type="button">Refresh logs</button>
+        <button id="latest-logs-verify" class="secondary-button" type="button" disabled>Check local ledger</button>
+      </div>
+      <p id="latest-logs-status" class="form-message" role="status" aria-live="polite"></p>
+      <p id="latest-logs-verification" class="privacy-note" role="status">No separate ledger check requested in this view.</p>
+      <div id="latest-logs-list" class="latest-logs-list" aria-label="Recent local governance records"></div>
+      <p class="privacy-note">Original journal entries are unchanged. Summaries use fixed wording, not an AI service. Prompts, responses, file contents, credentials and free-text error details are not displayed. A completed operation is not a compliance decision, verified external effect or successful model-training qualification.</p>
+    </dialog>
+    <script src="./latest-logs.js"></script>
+    <script src="./chat-files.js"></script>
+    <script src="./hub-dashboard.js"></script>
+    <script src="./hub-preflight.js"></script>
     <script src="./app.js"></script>
+    <script src="./spiderclaw-shortcuts.js"></script>
     <script src="./spreadsheet.js"></script>
+    <script src="./jacob.js"></script>
     <script src="./pis.js"></script>
     <script src="./workspace.js"></script>
+    <script src="./spiderclaw-connect.js"></script>
     <script src="./connectors.js"></script>
-    <script src="./onboarding.js"></script>
   </body>
 </html>

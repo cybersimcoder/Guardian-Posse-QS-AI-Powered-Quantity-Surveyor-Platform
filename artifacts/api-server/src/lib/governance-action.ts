@@ -350,7 +350,7 @@ function governanceAuditInput(envelope: GovernanceActionEnvelope): ChainedAuditI
 
 export async function appendGovernanceActionInTransaction(tx: AuditTransaction, input: GovernanceActionInput) {
   const envelope = buildGovernanceEnvelope(input);
-  const rowId = await appendChainedAuditInTransaction(tx, governanceAuditInput(envelope));
+  const rowId = (await appendChainedAuditInTransaction(tx, governanceAuditInput(envelope))).id;
   if (rowId === null) throw Error("AUDIT_APPEND_UNCONFIRMED");
   return { rowId, envelope };
 }

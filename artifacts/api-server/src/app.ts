@@ -1,4 +1,8 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
+import pinoHttp from "pino-http";
+import { logger } from "./lib/logger.js";
+import { inferenceRequestContext } from "./lib/inferenceRequestContext.js";
+import { sendAdapterInferenceError } from "./services/governedAiTransport.js";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
 import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
@@ -22,6 +26,8 @@ import {
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
+import { spiderclawJacobRouter } from "./routes/spiderclaw-v2.js";
+import { isLocalPiInventoryPath } from "./lib/spiderclaw-pi-inventory.js";
 import { VG2_RUN_JSON_BODY_LIMIT } from "./routes/verigate-squared.js";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey, verifyPlatformToken, verifyToken, guardLocalOperatorToken, isVerifiedLocalOperatorRequest } from "./middleware/security.js";
@@ -34,11 +40,22 @@ import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 import { mountFullHubDelivery } from "./routes/full-hub-delivery.js";
 import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js";
 import { CLOUD_PILOT_BUILD } from "./lib/cloudPilotBootPolicy.js";
-
-import { mountPublicLandingTelemetry } from "./routes/landing-telemetry.js";
+import spiderclawHubObservationRouter from "./routes/spiderclaw-hub-observation.js";
+import spiderclawObserverPairingRouter from "./routes/spiderclaw-observer.js";
+import { createRemoteObserverRouter } from "./routes/spiderclaw-remote-observer.js";
 
 const app: Express = express();
 app.use(publicTelemetryBoundary);
+app.use(pinoHttp({
+  logger,
+  // Existing endpoints retain their established telemetry; communications denial
+  // records include only method, path without query, request id and status.
+  autoLogging: { ignore: req => !req.url?.split("?")[0].includes("/communications") },
+  serializers: {
+    req: req => ({ id: req.id, method: req.method, url: req.url?.split("?")[0] }),
+    res: res => ({ statusCode: res.statusCode }),
+  },
+}));
 
 // Public discovery is informational only. Trust is explicitly out-of-band;
 // this unsigned manifest must never be treated as a key bootstrap.
@@ -51,6 +68,13 @@ app.get("/.well-known/guardian-posse", (_req: Request, res: Response) => {
 // it streams raw bytes upstream to Clerk. No-op in development; only active
 // in production (see clerkProxyMiddleware.ts).
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+// Fixed native observation read and explicit same-device reader pairing.
+// Both preserve finite expiry/direct-loopback/Hub identity, and precede
+// browser decoration and unrelated catch-all route guards.
+app.use(spiderclawHubObservationRouter);
+app.use(spiderclawObserverPairingRouter);
+// Independent bearer read/revoke only; never enters browser session decoration.
+app.use(createRemoteObserverRouter(false));
 
 // Trust the Replit / reverse-proxy X-Forwarded-For header so that
 // express-rate-limit can correctly identify client IPs in production.
@@ -361,6 +385,11 @@ app.use("/api-server/api/relay/zapier/activate", relayCallbackJson);
 app.use("/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use("/api-server/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use(express.json({ limit: "2mb" }));
+// Exact POST-only exchange proves possession of an owner-pinned Ed25519 key.
+// Native recipients have no browser cookie. Ordinary V2 owner routes remain
+// below browser authentication; no relay credential is accepted here.
+app.use("/api", spiderclawJacobRouter);
+app.use("/api-server/api", spiderclawJacobRouter);
 // Restrict installation-operator credentials at every route, including public
 // handlers that perform optional identity resolution. Never restrict Pi agents
 // or replace ordinary hosted/platform authentication.
@@ -390,10 +419,6 @@ app.use((req, res, next) => {
   }
   generalTextParser(req, res, next);
 });
-
-// Read-only public metadata GET before browser-auth decoration and broad child
-// router guards. Body limits, CORS and general rate limiting remain in force.
-mountPublicLandingTelemetry(app);
 
 // ── AI rate limiter on expensive endpoints ──────────────────────────────────
 app.use([
@@ -712,7 +737,8 @@ function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
 }
 
 app.use((req: Request, res: Response, next: NextFunction) => {
-  // Machine event authentication remains in the enrolled signed-event handler.
+  // Exact native event POSTs still require enrolled Ed25519 verification in
+  // their handlers. No enrollment, lifecycle or evidence-read paths are exempt.
   if (isNucleusFieldSignedPost(req.method, req.originalUrl)) return next();
   if (handleOfflineNucleusAuth(req, res, next)) return;
   if (skipOfflineClerkDecoration(req, res, next)) return;
@@ -818,7 +844,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl)) {
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl) || isLocalPiInventoryPath(req.method, req.originalUrl)) {
     return next();
   }
   // These exact metadata-only readiness probes are public and must work on an
@@ -919,7 +945,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl)) {
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl) || isLocalPiInventoryPath(req.method, req.originalUrl)) {
     return next();
   }
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
@@ -972,6 +998,10 @@ function mpsSameOriginGuard(req: Request, res: Response, next: NextFunction) {
 app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
 
 // ── Application routes ──────────────────────────────────────────────────────
+// Owner controls need existing verified Hub session decoration, but must precede
+// unrelated catch-all routers. Local pairing and feed above remain unchanged.
+app.use(createRemoteObserverRouter(true));
+app.use(inferenceRequestContext);
 app.use("/api", router);
 app.use("/api-server/api", router);
 
@@ -982,6 +1012,7 @@ app.use((_req, res) => {
 
 // ── Global error handler ─────────────────────────────────────────────────────
 app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  if (sendAdapterInferenceError(err, res)) return;
   if (err instanceof PromptInjectionError) {
     console.warn(
       `[SECURITY] Prompt injection blocked — field="${err.fieldName}" type="${err.attackType}" ip=${req.ip} ua="${req.headers["user-agent"]?.slice(0, 120)}"`,

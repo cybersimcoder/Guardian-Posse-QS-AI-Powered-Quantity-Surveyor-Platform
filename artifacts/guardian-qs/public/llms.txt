@@ -75,7 +75,7 @@ All 10 CMII principles covered. 10 regulatory frameworks mapped. Live WebCrypto 
 **Company**: Guardian Posse, LLC
 **Founder**: James "Kojie" Collins — nuclear engineer, licensed radiation protection professional, electrical engineer, software engineer
 **Location**: Russellville, Arkansas, USA
-**Email**: kojie@kojie.works
+**Email**: kojie@guardianposse.com
 **Schedule**: https://calendly.com/cpwe
 **Platform**: Kojie.works
 **Cybersecurity**: GPCybersecurity.com
@@ -110,4 +110,4 @@ All 10 CMII principles covered. 10 regulatory frameworks mapped. Live WebCrypto 
 - **Primary nuclear project**: Smith-East Lab, KUMC, Kansas City KS — 32,600 sqft, 4 levels, C-14 and H-3
 - **Cybersecurity division**: Guardian Posse — GPCybersecurity.com
 - **OT/ICS target**: OpenPLC Runtime v3 (MIT), Codesys IEC 61131-3, RSLogix/Studio 5000, Siemens S7
-- **Contact**: kojie@kojie.works | https://calendly.com/cpwe
+- **Contact**: kojie@guardianposse.com | https://calendly.com/cpwe

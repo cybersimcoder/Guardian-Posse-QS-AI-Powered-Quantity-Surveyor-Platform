@@ -17,6 +17,6 @@ export function cmmcAnswerWarnings(answer: string): string[] {
 }
 
 export function isCmmcAssessmentContext(question: string, sourceIds: string[]): boolean {
-  return /\b(?:CMMC|CCA|C3PAO|CUI|800[\s-]*171)\b|\b(?:AC|AT|AU|CM|IA|IR|MA|MP|PS|PE|RA|CA|SC|SI)\.L2-3\./i.test(question)
+  return /\b(?:CMMC|CCA|C3PAO|CUI|800[\s-]*171)\b|\b(?:AC|AT|AU|CM|IA|IR|MA|MP|PS|PE|RA|CA|SC|SI)\.(?:L2-3\.|L1-b\.1\.)/i.test(question)
     || sourceIds.some(id => /^(?:jacob-(?:cmmc|applicability)-|cmmc-|nist-sp-800-171-)/.test(id));
 }

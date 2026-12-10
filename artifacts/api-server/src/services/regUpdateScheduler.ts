@@ -31,6 +31,7 @@ function getNotifyEmail(): string {
 
 // ── Internal state ────────────────────────────────────────────────────────────
 
+import { backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
 let _timer: ReturnType<typeof setInterval> | null = null;
 let _running = false; // debounce: never two runs at once
 
@@ -44,10 +45,10 @@ export function startRegUpdateScheduler(): void {
   );
 
   // Check every 60 minutes whether it's time to run.
-  _timer = setInterval(() => void maybeFire(), 60 * 60 * 1000);
+  _timer = backgroundInterval(() => maybeFire(), 60 * 60 * 1000);
 
   // Also attempt immediately on boot (handles missed window across restarts).
-  setTimeout(() => void maybeFire(), 5_000);
+  backgroundTimeout(() => maybeFire(), 5_000);
 }
 
 // ── Run once (manually or from scheduler) ────────────────────────────────────

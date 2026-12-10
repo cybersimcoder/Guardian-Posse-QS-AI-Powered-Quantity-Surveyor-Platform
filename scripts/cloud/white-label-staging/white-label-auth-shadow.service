@@ -1,0 +1,28 @@
+[Unit]
+Description=Guardian Posse suspended staging sign-in candidate
+Requires=gp-wl-staging-postgres.service
+After=gp-wl-staging-postgres.service
+
+[Service]
+Type=exec
+User=gp-wl-staging
+Group=gp-wl-staging
+Environment=NODE_ENV=production
+Environment=PORT=18447
+Environment=WL_PILOT_AUTH_SHADOW=1
+Environment=WL_PILOT_AUTHORITY_FILE=/etc/gp-wl-staging/authority.json
+Environment=WL_PILOT_PUBLIC_DIR=/opt/gp-wl-staging/auth-shadow/public
+Environment=WL_PILOT_DATABASE_URL=postgresql://gp-wl-staging@localhost/wl_staging?host=/run/gp-wl-staging-pg
+Environment=CLERK_API_URL=https://api.clerk.com:18446
+Environment=CLERK_TELEMETRY_DISABLED=true
+EnvironmentFile=/etc/gp-wl-staging/auth-shadow.env
+BindReadOnlyPaths=/opt/gp-wl-staging/auth-shadow/clerk-hosts:/etc/hosts
+ExecStart=/opt/gp-wl-staging/pilot/bin/node /opt/gp-wl-staging/auth-shadow/server.cjs
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077

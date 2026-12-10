@@ -13,4 +13,10 @@ Accepted desktop telemetry must also advance a durable per-node chain head in th
 
 **Why:** A valid credential and HMAC prove who created a payload but do not prove freshness. Without persisted sequence/predecessor state, a captured valid message can be replayed to inflate or falsify posture.
 
-**How to apply:** Persist the agent’s local sequence/head before sending, enforce the chain transition atomically on the server, and retain a per-node sequence uniqueness invariant. In offline recovery, process in order, drop terminal duplicates/integrity failures, and retain only retryable storage failures.
+**How to apply:** Persist the agent’s local sequence/head before sending, enforce the chain transition atomically on the server, and retain a per-node sequence uniqueness invariant. Process offline recovery in order. Remove only explicitly acknowledged records; terminal rejection is not proof of prior delivery.
+
+Desktop recovery must preserve unacknowledged evidence, including permanently rejected records. Pause on credential rejection or terminal queue failures for operator reconciliation; never silently re-enroll, reset the chain, or discard a rejected record to resume syncing.
+
+**Why:** A sender can otherwise erase integrity failures without a receiver-bound acknowledgement, keep retrying an invalid credential, and submit an ever-growing queue above the server's request limit.
+
+**How to apply:** Bound batches by serialized UTF-8 bytes and attempt count, retain exact signed payloads and unconfirmed tails, and keep the receiver limit unchanged. Invalid queues and malformed acknowledgements are explicit failures, not empty queues or successful delivery.

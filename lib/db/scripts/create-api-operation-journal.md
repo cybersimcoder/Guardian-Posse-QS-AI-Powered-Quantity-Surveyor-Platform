@@ -2,13 +2,21 @@
 
 This is source-only infrastructure, not evidence that an installation is logging durably.
 No installer, startup handler or publishing workflow runs the new SQL or enables the journal.
+
+The reconciled journal also includes nullable `actor jsonb`, retaining the
+server-classified account/device provenance through replay. This is not a human
+identity attestation. Qualify that column and its service-role access before
+enabling the feature. An installation with an older journal schema needs a
+separately reviewed additive column migration; do not rerun CREATE TABLE, use a
+broad schema push, or turn on the flag against the older schema. No existing
+database was changed by this source reconciliation.
 The existing AUR schema initializer remains unchanged; it does not create this journal.
 
 ## Separate site deployment
 
 Obtain approval for the exact database, schema/search path, backup, least-privileged writer/recovery roles,
-and storage capacity/retention policy. The journal stores the same operational fields as the audit log,
-including account, IP and user-agent data; restrict access accordingly. No request bodies, query strings,
+and storage capacity/retention policy. The journal stores account and IP data and has an optional
+user-agent field, which this HTTP collector leaves null; restrict access accordingly. No request bodies, query strings,
 cookies, authorization headers or arbitrary request headers are stored by this collector.
 
 Review `create-api-operation-journal.sql`. Run it on the independently verified target with SQL

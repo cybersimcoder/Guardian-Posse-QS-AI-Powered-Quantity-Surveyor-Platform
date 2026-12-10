@@ -7,6 +7,7 @@
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
 import { useState, useEffect, useCallback, useRef } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import { JacobHubIdentity } from "@/components/JacobHubIdentity";
 import { JacobCharacter } from "@workspace/brand-tokens/JacobCharacter";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -426,6 +427,14 @@ export default function LsoaDashboard() {
       </div>
 
       <div style={{ maxWidth: 1160, margin: "0 auto", padding: "32px 24px", display: "flex", flexDirection: "column", gap: 28 }}>
+        <JacobHubIdentity
+          current="monitor"
+          titleAs="h1"
+          eyebrow="Jacob · Desktop Agent Monitor"
+          title="Desktop Agent Monitor"
+          lede="Guardian Posse Hub · Local Sovereign Operator. Review agent actions, audit-chain verification and compliance evidence reported by the Hub."
+          data-testid="jacob-monitor-identity"
+        />
 
         {/* ── No session → welcome ─────────────────────────────────────────── */}
         {!sessionId && (

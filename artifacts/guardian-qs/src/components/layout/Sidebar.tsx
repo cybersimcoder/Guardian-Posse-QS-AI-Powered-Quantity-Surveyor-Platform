@@ -433,7 +433,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Partner Registry",           path: "/white-label-registry",       icon: Building2 },
         { name: "WL Governance",             path: "/white-label-governance",     icon: GitMerge },
         { name: "Fleet Updates",             path: "/white-label-updates",        icon: RefreshCw },
-        { name: "Sovereign WL Composer",     path: "/sovereign-wl-composer/",     icon: Layers },
+        { name: "Governance WhiteLabel",     path: "/sovereign-wl-composer/",     icon: Layers },
         { name: "Sovereign Composer",        path: "/sovereign-composer",         icon: Layers },
       ],
     }] : []),
@@ -560,14 +560,14 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
 
   return (
-    <aside data-governance-navigation="" className={mobileOpen
-      ? "w-full bg-card border-r border-border h-full flex flex-col"
-      : "w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex"
+    <aside className={mobileOpen
+      ? "gp-navigation w-full bg-card border-r border-border h-full flex flex-col"
+      : "gp-navigation w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col hidden md:flex"
     }>
       {/* Logo — links back home */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
         <a
-          href="https://guardianposse.com"
+          href={import.meta.env.BASE_URL}
           className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-85 transition-opacity"
           title="Back to Guardian Posse hub"
           aria-label="Back to Guardian Posse hub"

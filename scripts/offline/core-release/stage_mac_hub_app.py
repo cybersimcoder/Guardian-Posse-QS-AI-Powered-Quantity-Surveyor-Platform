@@ -11,6 +11,7 @@ from mac_app_inputs import (SHELL_FILES, file_below, file_digest,
                             validate_inputs, verify_rows)
 from packaging_inputs import (digest, directory, inventory, output_parent,
                               regular_bytes, reviewed_public_file, write_json, PRIVATE_NAMES)
+from jacob_runtime import verify_alias
 
 RECORDS = ("build-receipt.json", "build-artifact-inventory.json",
            "postbuild-source-inventory.json")
@@ -138,10 +139,10 @@ def stage(*, retained, output, commit):
     for relative, row in sorted(rows.items()):
         if row.get("mode") != "120000":
             continue
-        # verify_rows already admits only the exact internal public-source alias.
+        # Literal allowlisted aliases only; canonical targets were copied first.
         target = runtime / relative
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        target.symlink_to("../../kojie-tools/public")
+        target.symlink_to(verify_alias(source, relative))
     records = output / "build-records"
     records.mkdir(mode=0o700)
     for name in RECORDS:

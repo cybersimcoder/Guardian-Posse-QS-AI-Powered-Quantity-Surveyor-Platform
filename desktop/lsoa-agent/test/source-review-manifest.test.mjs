@@ -53,17 +53,96 @@ function verifySnapshot(candidate, bytes) {
     `${candidate.id}: proposed excerpt is not present in pinned document`);
 }
 
-test("local candidates bind exact bytes and literal excerpts without scanning repository material", () => {
+// One owner-approved exception, pinned independently so retirement cannot become
+// a general-purpose missing-file bypass or silently rewrite historical provenance.
+const retiredSource = {
+  id: "gp-codec-historical-conflict",
+  documentPath: "docs/nucleus-codec-position.md",
+  documentSha256: "fcda691929c8b7eaebb6d3aebae8ee2666abadbdfa85f4ca565e1e062f7b4e41",
+  citation: "Section 3, AtomBeam IP current state",
+  proposedExcerpt: "Until AtomBeam delivers their SDK, there is zero AtomBeam IP in Guardian Posse's production value chain.",
+};
+const retirementReview = {
+  decision: "APPROVED_HISTORICAL_TOMBSTONE",
+  authority: "Authorized owner approval in the task conversation",
+  approvalRecord: "docs/lsoa/source-review.md#historical-source-retirement",
+  reason: "Historical conflicting source is absent from workspace HEAD; retain inventory provenance without restoring its contents.",
+  bytesAvailable: false,
+  scope: "Inventory retirement only; no source admission, hash refresh or installer-reference reapproval.",
+};
+
+function verifyLocalInventory(candidates, read = file => fs.readFileSync(path.join(root, file)),
+  exists = file => fs.existsSync(path.join(root, file))) {
   const seen = new Set();
-  for (const candidate of manifest.candidates.filter(c => c.documentPath)) {
+  for (const candidate of candidates) {
+    if (candidate.id === retiredSource.id) {
+      for (const [field, value] of Object.entries(retiredSource)) {
+        assert.equal(candidate[field], value, `Historical ${field} must remain pinned`);
+      }
+      assert.equal(candidate.sourceDisposition, "RETIRED_SOURCE_TOMBSTONE");
+      assert.deepEqual(candidate.retirementReview, retirementReview);
+      assert.equal(candidate.reviewStatus, "BLOCKED_CONFLICT");
+      assert.equal(candidate.admitted, false);
+      assert.equal(candidate.ownerReview, null);
+      assert.equal(exists(candidate.documentPath), false, "Retired source reappeared; requires owner review");
+    } else {
+      assert.equal(candidate.sourceDisposition, undefined, "Unknown source disposition requires owner review");
+      assert.equal(candidate.retirementReview, undefined, "Unexpected retirement requires owner review");
+    }
+    if (!candidate.documentPath) continue;
     assert.ok(inventory.has(candidate.documentPath), "Unknown path requires deliberate inventory review");
     assert.ok(!seen.has(candidate.documentPath), "Duplicate source path");
     seen.add(candidate.documentPath);
     assert.match(candidate.documentSha256, /^[a-f0-9]{64}$/);
     assert.ok(candidate.citation && candidate.proposedExcerpt);
-    verifySnapshot(candidate, fs.readFileSync(path.join(root, candidate.documentPath)));
+    if (candidate.id !== retiredSource.id) verifySnapshot(candidate, read(candidate.documentPath));
   }
   assert.deepEqual(seen, inventory);
+  assert.equal(candidates.filter(c => c.id === retiredSource.id).length, 1);
+}
+
+test("local candidates bind exact bytes and excerpts, with one explicit historical tombstone", () => {
+  verifyLocalInventory(manifest.candidates);
+});
+
+test("unexpectedly missing active sources still fail rather than becoming retired", () => {
+  for (const candidate of manifest.candidates.filter(c => c.documentPath && c.id !== retiredSource.id)) {
+    assert.throws(() => verifyLocalInventory(manifest.candidates, file => {
+      if (file === candidate.documentPath) {
+        const error = new Error(`Missing active source: ${file}`);
+        error.code = "ENOENT";
+        throw error;
+      }
+      return fs.readFileSync(path.join(root, file));
+    }), { code: "ENOENT" });
+  }
+});
+
+test("only the exact approved historical source can be retired, without refreshing its pins", () => {
+  const change = (id, fields) => manifest.candidates.map(c => c.id === id ? { ...c, ...fields } : c);
+  for (const candidate of manifest.candidates.filter(c => c.id !== retiredSource.id)) {
+    assert.throws(() => verifyLocalInventory(change(candidate.id, {
+      sourceDisposition: "RETIRED_SOURCE_TOMBSTONE", retirementReview,
+    })), /Unknown source disposition/);
+    assert.throws(() => verifyLocalInventory(change(candidate.id, { retirementReview })),
+      /Unexpected retirement/);
+  }
+  for (const fields of [
+    { sourceDisposition: undefined },
+    { retirementReview: null },
+    { documentPath: undefined },
+    { documentSha256: "0".repeat(64) },
+    { citation: "changed" },
+    { proposedExcerpt: "changed" },
+    { reviewStatus: "PENDING_OWNER_SELECTION" },
+    { admitted: true },
+    { ownerReview: "approved" },
+  ]) {
+    assert.throws(() => verifyLocalInventory(change(retiredSource.id, fields)));
+  }
+  assert.throws(() => verifyLocalInventory(manifest.candidates, undefined, () => true),
+    /Retired source reappeared/);
+  assert.throws(() => verifyLocalInventory(manifest.candidates.filter(c => c.id !== retiredSource.id)));
 });
 
 test("changed document bytes and invented excerpts fail snapshot checks", () => {

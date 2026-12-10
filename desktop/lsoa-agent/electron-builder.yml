@@ -4,6 +4,11 @@ productName: Guardian Posse LSOA
 copyright: "Copyright (c) Guardian Posse"
 artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"
 asar: true
+protocols:
+  - name: Jacob Hub setup
+    schemes:
+      - jacob-agent
+afterPack: scripts/check-release-content.mjs
 asarUnpack:
   - "dist/spreadsheet-parser-worker.cjs"
 compression: maximum
@@ -24,6 +29,8 @@ files:
   - "!**/*.ts"
 
 extraResources:
+  - from: "../../generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
+    to: "operator/QuickStart.html"
   - from: "scripts/setup-local-dependencies.sh"
     to: "scripts/setup-local-dependencies.sh"
   - from: "../../scripts/offline/prepare-discipline-model.sh"

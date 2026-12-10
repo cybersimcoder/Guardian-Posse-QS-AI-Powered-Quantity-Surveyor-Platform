@@ -2,6 +2,13 @@
 # Read-only full-platform source preflight. Never sources customer configuration.
 gp_hub_require_platform_sources() {
   local root="$1" app item
+  # New source has one application and canonical modules, not missing siblings.
+  # The checker validates every literal alias and target without executing them.
+  if [ -f "$root/scripts/jacob/packaging-inputs.cjs" ]; then
+    node "$root/scripts/jacob/packaging-inputs.cjs" "$root" || return 1
+    echo "FULL_PLATFORM_SOURCE_PRESENT 11 (one Jacob frontend; source only, not build or native acceptance)"
+    return 0
+  fi
   local apps=(
     guardian-qs forward-plan-engine guardianposse-grid guardian-crm
     verified-legal-ai ai-governance-evidence kojie-tools kojie-talent-scout

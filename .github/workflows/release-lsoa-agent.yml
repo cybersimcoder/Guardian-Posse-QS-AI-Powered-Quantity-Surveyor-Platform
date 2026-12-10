@@ -48,16 +48,21 @@ jobs:
           pnpm --filter @workspace/lsoa-agent run check:linux:arm64-package -- release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
           node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz
           node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
-          cd desktop/lsoa-agent/release
-          sha256sum GuardianPosse-LSOA-0.1.0-linux-*.tar.gz > LINUX-SHA256SUMS.txt
+      - name: Generate Linux SHA-256 manifest and detached GPG signatures
+        env:
+          GPG_PRIVATE_KEY_BASE64: ${{ secrets.GPG_PRIVATE_KEY_BASE64 }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+          ALLOW_UNSIGNED: ${{ inputs.allow_unsigned }}
+        run: bash desktop/lsoa-agent/scripts/sign-linux-release.sh
       - name: Test Linux desktop installation in an isolated profile
         run: bash scripts/offline/test-install-lsoa-linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: guardian-posse-lsoa-linux
           path: |
-            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-*.tar.gz
-            desktop/lsoa-agent/release/LINUX-SHA256SUMS.txt
+            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-*.tar.gz*
+            desktop/lsoa-agent/release/LINUX-SHA256SUMS.txt*
           if-no-files-found: error
           retention-days: 14
 
@@ -99,7 +104,7 @@ jobs:
 
   macos-arm64:
     name: Build LSOA macOS Apple Silicon package
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 35
     steps:
       - name: Checkout
@@ -149,6 +154,7 @@ jobs:
               exit 1
             fi
             echo "status=unsigned" >> "$GITHUB_OUTPUT"
+            # Partial signing credentials must not leak into manual unsigned QA.
             unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             pnpm --filter @workspace/lsoa-agent run dist:mac
@@ -222,14 +228,16 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             release-artifacts/GuardianPosse-LSOA-*
-            release-artifacts/*-SHA256SUMS.txt
+            release-artifacts/*-SHA256SUMS.txt*
             release-artifacts/sovereign-package-manifest.json
             desktop/lsoa-agent/scripts/smoke-macos-release.sh
           body: |
             Guardian Posse LSOA native desktop packages for macOS Apple Silicon,
             Linux x86_64, Linux aarch64, and Windows x86_64.
 
-            Verify downloads against RELEASE-SHA256SUMS.txt. The included
-            sovereign-package-manifest.json is the package contract used by the
-            offline installers. macOS publication still requires the
-            signed-and-notarized build acceptance recorded by the macOS job.
+            Verify downloads against RELEASE-SHA256SUMS.txt and verify Linux
+            detached GPG signatures (`LINUX-SHA256SUMS.txt.asc` and each
+            `.tar.gz.asc`). The included sovereign-package-manifest.json is the
+            package contract used by the offline installers. macOS publication
+            still requires the signed-and-notarized build acceptance recorded
+            by the macOS job.

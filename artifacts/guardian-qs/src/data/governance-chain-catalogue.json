@@ -744,19 +744,6 @@
       "requiresContext": false
     },
     {
-      "id": "ai-governance-evidence:CmmcEvidence",
-      "name": "Cmmc Evidence — AI Governance Evidence",
-      "path": "/ai-governance-evidence/cmmc-l2",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "CmmcEvidence",
-      "source": "artifacts/ai-governance-evidence/src/pages/CmmcEvidence.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:CmmcReadiness",
       "name": "Cmmc Readiness — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/cmmc",
@@ -1162,19 +1149,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:DoeDemoPage",
-      "name": "Doe Demo Page — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/doe-demo",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "DoeDemoPage",
-      "source": "artifacts/guardianposse-grid/src/pages/DoeDemoPage.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:DroneOpsHub",
       "name": "Drone Ops Hub — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/drone-ops",
@@ -1276,32 +1250,6 @@
       "category": "governance",
       "evidenceBasis": "source-reference",
       "external": false,
-      "requiresContext": false
-    },
-    {
-      "id": "ai-governance-evidence:EvidenceCollectionCenter",
-      "name": "Evidence Collection Center — AI Governance Evidence",
-      "path": "/ai-governance-evidence/evidence-collection-center",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "EvidenceCollectionCenter",
-      "source": "artifacts/ai-governance-evidence/src/pages/EvidenceCollectionCenter.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "ai-governance-evidence:EvidenceHubCenter",
-      "name": "Evidence Hub Center — AI Governance Evidence",
-      "path": "/ai-governance-evidence/evidence-hub",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "EvidenceHubCenter",
-      "source": "artifacts/ai-governance-evidence/src/pages/EvidenceHubCenter.tsx",
-      "category": "governance",
-      "evidenceBasis": "source-reference",
-      "external": true,
       "requiresContext": false
     },
     {
@@ -1669,45 +1617,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:Home",
-      "name": "Home — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Home",
-      "source": "artifacts/guardianposse-grid/src/pages/Home.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "lsoa-desktop-agent:Home",
-      "name": "Home — Sovereign Desktop Agent",
-      "path": "/lsoa-desktop-agent/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Home",
-      "source": "artifacts/lsoa-desktop-agent/src/pages/home.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "guardian-qs:Hub",
-      "name": "Hub",
-      "path": "/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Hub",
-      "source": "artifacts/guardian-qs/src/pages/hub.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:HubGovernance",
       "name": "Hub Governance",
       "path": "/hub-governance",
@@ -1767,19 +1676,6 @@
       "routeTemplates": [],
       "component": "HumanoidBridge",
       "source": "artifacts/guardianposse-grid/src/pages/HumanoidBridge.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "guardianposse-grid:HumanoidDemo",
-      "name": "Humanoid Demo — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/pcm-humanoid-demo",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "HumanoidDemo",
-      "source": "artifacts/guardianposse-grid/src/pages/HumanoidDemo.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -3620,19 +3516,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:SecureMeetLanding",
-      "name": "Secure Meet Landing — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/secure-meet/start",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "SecureMeetLanding",
-      "source": "artifacts/guardianposse-grid/src/pages/SecureMeet/Landing.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:SecurityAwarenessTraining",
       "name": "Security Awareness Training",
       "path": "/saw-dashboard",
@@ -3796,19 +3679,6 @@
       "routeTemplates": [],
       "component": "SovereignConfigPanel",
       "source": "artifacts/guardian-qs/src/pages/SovereignConfigPanel.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
-      "id": "guardian-qs:SovereignDesktopAgent",
-      "name": "Sovereign Desktop Agent",
-      "path": "/sovereign-desktop-agent",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "SovereignDesktopAgent",
-      "source": "artifacts/guardian-qs/src/pages/SovereignDesktopAgent.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": false,
@@ -4302,19 +4172,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:Visualizer",
-      "name": "Visualizer — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/visualizer",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Visualizer",
-      "source": "artifacts/guardianposse-grid/src/pages/Visualizer.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardianposse-grid:VrAiAccountability",
       "name": "Vr Ai Accountability — Guardian Posse PCM^RTOS",
       "path": "/guardianposse-grid/vr-ai-accountability",
@@ -4471,14 +4328,13 @@
       "requiresContext": false
     }
   ],
-  "excludedDynamicRoutes": 6,
-  "contextRouteTemplates": 8,
+  "excludedDynamicRoutes": 5,
+  "contextRouteTemplates": 7,
   "unresolvedSourceReferences": [
     "/ai-governance-evidence/score/:token",
     "/forward-plan-engine/projects/:id/ai-governer",
     "/forward-plan-engine/projects/:id/export",
     "/forward-plan-engine/projects/:id/spend-forensics",
-    "/guardianposse-grid/secure-meet/room/:roomId",
     "/score/:token"
   ]
 }

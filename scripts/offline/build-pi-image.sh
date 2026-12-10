@@ -186,4 +186,4 @@ echo "    gunzip -c guardian-posse-pi-${VERSION}.img.gz | sudo dd of=/dev/sdX bs
 echo "  Or use Raspberry Pi Imager → 'Use Custom Image'"
 echo
 echo "  On first boot: the Pi will install Guardian Posse automatically."
-echo "  Dashboard will be available at: http://guardian-posse-pi.local:8080/pi-dashboard"
+echo "  Dashboard will be available at: http://guardian-posse-pi.local:8080/api/pi-dashboard"

@@ -35,6 +35,7 @@ import {
   bridgeStatus,
   type BridgeDispatchRequest,
 } from "../services/pentestC2Bridge.js";
+import { pentestKeyAuthorized } from "../services/perplexityGrokDraft.js";
 
 const router = Router();
 
@@ -951,7 +952,8 @@ router.get("/nucleus/c2/ingest/bundle", (_req: Request, res: Response) => {
 // console.  They delegate to the shared pentestC2Bridge service which pentest-pi
 // writes to on every findings/ingest and hkat call.
 //
-// No auth required on GET (same public posture as the rest of /nucleus/c2/*).
+// Operational reads require the same scoped pentest credential as the registry.
+// This legacy registry is not an owner-bound Sovereign Pi enrollment source.
 // The dispatch endpoint validates the command against the pentest-pi allowlist
 // inside the registered dispatchFn.
 
@@ -961,8 +963,16 @@ router.get("/nucleus/c2/ingest/bundle", (_req: Request, res: Response) => {
  * Query params:
  *   ?limit=N  (max 100, default 50)
  */
-router.get("/nucleus/c2/pentest/findings", (req: Request, res: Response) => {
-  const limit = Math.min(parseInt(String(req.query["limit"] ?? "50"), 10), 100);
+router.get("/nucleus/c2/pentest/findings", requirePentestBridgeKey, (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if (!bridgeStatus().nodeGetterRegistered) {
+    res.status(503).json({ error: "pentest_bridge_not_registered" }); return;
+  }
+  const requested = Number(req.query["limit"] ?? 50);
+  if (!Number.isInteger(requested) || requested < 1 || requested > 100) {
+    res.status(400).json({ error: "limit_must_be_integer_1_to_100" }); return;
+  }
+  const limit = requested;
   const findings  = getFindings(limit);
   const hkat      = getHkatEvents(20);
   const status    = bridgeStatus();
@@ -981,6 +991,7 @@ router.get("/nucleus/c2/pentest/findings", (req: Request, res: Response) => {
 // Uses the same PENTEST_API_KEY model as pentest-pi.ts so a single key covers
 // both the Pi agent routes and the SpiderClaw bridge endpoints.
 function requirePentestBridgeKey(req: Request, res: Response, next: () => void): void {
+  res.setHeader("Cache-Control", "private, no-store");
   const key = process.env.PENTEST_API_KEY ?? "";
   if (!key) {
     res.status(503).json({ error: "PENTEST_API_KEY not configured on this server." });
@@ -992,7 +1003,7 @@ function requirePentestBridgeKey(req: Request, res: Response, next: () => void):
     res.status(401).json({ error: "Missing Authorization: Bearer <PENTEST_API_KEY>" });
     return;
   }
-  if (provided !== key) {
+  if (!pentestKeyAuthorized(key, auth)) {
     res.status(401).json({ error: "Invalid PENTEST_API_KEY" });
     return;
   }
@@ -1002,11 +1013,14 @@ function requirePentestBridgeKey(req: Request, res: Response, next: () => void):
 /**
  * GET /nucleus/c2/pentest/nodes
  * Returns registered pen-test nodes with online status + pending command counts.
- * Public read — consistent with other SpiderClaw C2 status endpoints.
- * Sensitive write operations (dispatch) still require PENTEST_API_KEY.
+ * Authorized operational read, not proof of signed fleet enrollment.
  */
-router.get("/nucleus/c2/pentest/nodes", (_req: Request, res: Response) => {
-  const nodes  = getNodes();
+router.get("/nucleus/c2/pentest/nodes", requirePentestBridgeKey, async (_req: Request, res: Response) => {
+  let nodes;
+  try { nodes = await getNodes(); }
+  catch {
+    res.status(503).json({ error: "pentest_registry_unavailable" }); return;
+  }
   const status = bridgeStatus();
   res.json({
     ok: true,
@@ -1033,7 +1047,8 @@ router.post("/nucleus/c2/pentest/dispatch", requirePentestBridgeKey, async (req:
     return res.status(400).json({ ok: false, error: "nodeId, engagementId, command, campaignId and targetHostname are required" });
   }
 
-  const result = await dispatchCommand({
+  let result;
+  try { result = await dispatchCommand({
     nodeId,
     engagementId,
     command,
@@ -1041,10 +1056,12 @@ router.post("/nucleus/c2/pentest/dispatch", requirePentestBridgeKey, async (req:
     dispatchedBy,
     campaignId,
     targetHostname,
-  });
+  }); } catch {
+    return res.status(503).json({ ok: false, error: "pentest_dispatch_unavailable" });
+  }
 
   if (!result.ok) {
-    return res.status(result.error?.includes("not registered") ? 404 : 403)
+    return res.status(result.statusCode ?? 403)
       .json({ ok: false, error: result.error });
   }
 

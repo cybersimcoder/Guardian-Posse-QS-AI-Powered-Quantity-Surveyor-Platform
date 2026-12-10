@@ -1,4 +1,6 @@
 import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
+import { preferredCloudReportingBase } from "../lib/cloudReporting.js";
+import { attachPiDesktopInstaller } from "../lib/piDesktopInstaller.js";
 /**
  * KOJIE HUB — Personal Command Center
  * Super-admin tier gated to James "Kojie" Collins' three email addresses.
@@ -18,6 +20,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifiedFrontendIdentity } from "../../../../scripts/lib/pi-web-build-provenance.mjs";
 import { spawn } from "node:child_process";
+import { assertReleaseContent, rebaseOfflineApiSelfLink, pruneOfflineParserFixtures } from "../lib/releaseContentGate.js";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { makePiInstallerToken, validatePiInstallerToken } from "../services/piInstallerToken.js";
@@ -244,7 +247,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, async (req: Request, res: R
   // Derive the public base from the request so scripts work in both dev and prod
   const proto = req.headers["x-forwarded-proto"] ?? "https";
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "localhost";
-  const gpBase = `${proto}://${host}`;
+  const gpBase = preferredCloudReportingBase(`${proto}://${host}`);
 
   // ── Resolve legacy alias targets to their canonical names ────────────────
   // These aliases appear in the allowed[] list for backward compatibility.
@@ -6422,7 +6425,7 @@ echo ""
     // No Content-Disposition here — `attachment` causes older curl builds to
     // refuse piping to stdout ("cannot generate a binary file").  The download
     // button in the UI uses the HTML <a download="..."> attribute instead.
-    res.send(domainScript);
+    res.send(attachPiDesktopInstaller(domainScript, target));
     return;
   }
 
@@ -7165,7 +7168,7 @@ else
 fi
 `;
     res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
-    res.send(pi1Script);
+    res.send(attachPiDesktopInstaller(pi1Script, target));
     return;
   }
 
@@ -7395,7 +7398,7 @@ echo ""
 
   // Send PI2 script and return
   res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
-  res.send(script);
+  res.send(attachPiDesktopInstaller(script, target));
 });
 
 // ── Mesh agent JS (reference, not served directly) ────────────────────────────
@@ -7473,7 +7476,11 @@ function _stageOfflineApiRuntime(workspaceRoot: string, deployedRuntime: string)
     deploy.on("error", reject);
     deploy.on("close", (code: number | null) => {
       if (code === 0 && fs.existsSync(path.join(deployedRuntime, "node_modules"))) {
-        resolve();
+        try {
+          rebaseOfflineApiSelfLink(workspaceRoot, deployedRuntime);
+          pruneOfflineParserFixtures(deployedRuntime);
+          resolve();
+        } catch (error) { reject(error); }
         return;
       }
       const output = Buffer.concat(stderr).toString().trim() ||
@@ -7569,6 +7576,8 @@ function _buildPiBundle(): Promise<string> {
       // copied as a directory: the launcher verifies every file using the
       // MANIFEST.sha256 written below before it starts either node role.
       { src: "scripts/spiderclaw-pi",                        dest: "standalone/scripts" },
+      { src: "scripts/offline/install-pi-desktop-launcher.py", dest: "standalone/scripts/install-pi-desktop-launcher.py" },
+      { src: "scripts/offline/guardian-posse-pi-launcher.svg", dest: "standalone/scripts/guardian-posse-pi-launcher.svg" },
       { src: "artifacts/api-server/dist/pi1-governance",       dest: "api-server/dist/pi1-governance" },
       // The Pi1 governance view must not silently disappear when a frontend
       // was not built. Stage the actual static root, not the dist wrapper.
@@ -7591,7 +7600,13 @@ function _buildPiBundle(): Promise<string> {
       for (const entry of active) {
         const destination = path.join(stagingPath, entry.dest);
         fs.mkdirSync(path.dirname(destination), { recursive: true });
-        fs.cpSync(path.join(workspaceRoot, entry.src), destination, { recursive: true });
+        const source = path.join(workspaceRoot, entry.src);
+        fs.cpSync(source, destination, {
+          recursive: true,
+          filter: (file: string) => entry.src !== "scripts/spiderclaw-pi" ||
+            !/(?:^|[/\\])(?:dist|build|out|retained|source-copies|releases|node_modules)(?:[/\\]|$)/
+              .test(path.relative(source, file)),
+        });
       }
 
       fs.writeFileSync(
@@ -7647,6 +7662,7 @@ function _buildPiBundle(): Promise<string> {
         return `${digest}  ${relative}`;
       });
       fs.writeFileSync(path.join(stagingPath, "MANIFEST.sha256"), `${manifest.join("\n")}\n`);
+      assertReleaseContent(stagingPath);
     } catch (error) {
       cleanup();
       reject(new Error("Failed to stage standalone Pi bundle: " + (error as Error).message));
@@ -7685,6 +7701,7 @@ function _buildPiBundle(): Promise<string> {
           fs.unlinkSync(tmpPath);
           reject(new Error("Pi frontend inputs or outputs changed during archive construction")); return;
         }
+        assertReleaseContent(tmpPath);
         fs.renameSync(tmpPath, _PI_BUNDLE_CACHE);
         fs.writeFileSync(_PI_BUNDLE_CACHE + ".web-sha256", frontendIdentity + "\n");
         console.log(`[pi-bundle] cache ready: ${size.toLocaleString()} bytes → ${_PI_BUNDLE_CACHE}`);
@@ -7727,7 +7744,8 @@ function _getPiBundle(): Promise<string> {
         const cachedFrontendIdentity = fs.readFileSync(_PI_BUNDLE_CACHE + ".web-sha256", "utf8").trim();
         if (frontendIdentity && cachedFrontendIdentity === frontendIdentity
           && cacheMtime >= Math.max(distMtime, governanceMtime)) {
-          return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
+          assertReleaseContent(_PI_BUNDLE_CACHE);
+          return Promise.resolve(_PI_BUNDLE_CACHE); // fresh and content checked
         }
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);
         console.log(`[pi-bundle] cache stale (dist is ${staleSecs}s newer) — rebuilding`);

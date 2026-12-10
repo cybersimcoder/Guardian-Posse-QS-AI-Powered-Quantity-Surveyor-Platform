@@ -77,6 +77,9 @@ export function isOfflineHub(): boolean {
  *   // → "http://192.168.1.50:5180/kojie-tools/alara-dose-budget"  (hub LAN)
  */
 export function resolveHubUrl(path: string): string {
+  // The maintained Jacob build contains the modules on this origin. Legacy
+  // port routing is retained only for explicitly built historical wrappers.
+  if (import.meta.env.VITE_JACOB_SINGLE_FRONTEND === "1") return path;
   const host = effectiveLocalHost();
   if (!host) return path;
   for (const [prefix, port] of HUB_APP_PORTS) {
@@ -106,6 +109,7 @@ export function resolveHubUrl(path: string): string {
  *   // → "http://10.0.0.1:5180/kojie-tools/calc/foo"    (hub crossover)
  */
 export function hubAppOrigin(pathPrefix: string): string {
+  if (import.meta.env.VITE_JACOB_SINGLE_FRONTEND === "1") return "";
   const host = effectiveLocalHost();
   if (!host) return "";
   for (const [prefix, port] of HUB_APP_PORTS) {

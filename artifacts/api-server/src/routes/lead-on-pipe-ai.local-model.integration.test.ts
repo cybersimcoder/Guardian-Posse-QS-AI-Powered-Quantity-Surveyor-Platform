@@ -12,11 +12,26 @@
 //     then succeeds on second → 200 (both go to local, not to cloud).
 //  3. Both attempts fail → 500 (no cloud bleed-through when keys absent).
 
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeAll } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import leadOnPipeRouter from "./lead-on-pipe-ai.js";
+import { governorTestPreflight, assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
+import { inferenceRequestContext } from "../lib/inferenceRequestContext.js";
+
+let leadOnPipeRouter: (typeof import("./lead-on-pipe-ai.js"))["default"];
+let security: typeof import("../middleware/security.js");
+beforeAll(async () => {
+  await governorTestPreflight();
+  const database = await import("@workspace/db");
+  await assertGovernorTestDatabase(database.pool);
+  security = await import("../middleware/security.js");
+  ({ default: leadOnPipeRouter } = await import("./lead-on-pipe-ai.js"));
+});
+const authHeaders = () => ({
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${security.generateToken("synthetic-lead-on-pipe@example.test", false)}`,
+});
 
 const REVIEW_PAYLOAD = {
   summary: "Load path is adequate for sustained + seismic with 18 % margin at worst hanger.",
@@ -81,6 +96,9 @@ function startMockLocalModel(mode: MockMode): Promise<{
 async function withLeadApp<T>(fn: (base: string) => Promise<T>): Promise<T> {
   const app = express();
   app.use(express.json());
+  // Match app.ts's per-request custody and the protected API auth wall.
+  app.use(inferenceRequestContext);
+  app.use(security.requireAuth);
   app.use("/api", leadOnPipeRouter);
   const server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -123,7 +141,7 @@ describe("lead-on-pipe-ai — chatWithFallback local-model offline mode", () => 
       await withLeadApp(async (base) => {
         const res = await fetch(`${base}/api/lead-on-pipe-ai`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify(REQUEST_BODY),
         });
         expect(res.status).toBe(200);
@@ -146,7 +164,7 @@ describe("lead-on-pipe-ai — chatWithFallback local-model offline mode", () => 
       await withLeadApp(async (base) => {
         const res = await fetch(`${base}/api/lead-on-pipe-ai`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify(REQUEST_BODY),
         });
         expect(res.status).toBe(200);
@@ -168,7 +186,7 @@ describe("lead-on-pipe-ai — chatWithFallback local-model offline mode", () => 
       await withLeadApp(async (base) => {
         const res = await fetch(`${base}/api/lead-on-pipe-ai`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify(REQUEST_BODY),
         });
         // Both attempts hit local and fail → error, not a cloud fallback

@@ -1,0 +1,149 @@
+@import "./forest-chrome.css";
+
+/* Explicit product/calculator opt-in. This is presentation, never a
+   verification-status palette. Printed reports keep their existing styles. */
+@media screen {
+  .gp-pcm-theme,
+  .gp-pcm-theme.gp-pcm-calculators {
+    color-scheme: dark;
+    --background: var(--gp-forest-base);
+    --foreground: 90 18% 94%;
+    --card: var(--gp-forest-panel);
+    --card-foreground: var(--foreground);
+    --card-border: var(--gp-forest-border);
+    --popover: var(--gp-forest-panel);
+    --popover-foreground: var(--foreground);
+    --popover-border: var(--gp-forest-border);
+    --secondary: var(--gp-forest-muted);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--gp-forest-muted);
+    --muted-foreground: 100 9% 81%;
+    --border: var(--gp-forest-border);
+    --input: var(--gp-forest-border);
+    --primary: var(--gp-forest-gold);
+    --primary-foreground: var(--gp-forest-base);
+    --accent: var(--gp-forest-mint);
+    --accent-foreground: var(--gp-forest-base);
+    --ring: var(--gp-forest-gold);
+    --gp-nuclear-navy: hsl(var(--gp-forest-base));
+    --gp-nuclear-panel: hsl(var(--gp-forest-panel));
+    --gp-deep-shadow-blue: hsl(var(--gp-forest-base));
+    --gp-cta-gradient: linear-gradient(135deg, hsl(var(--gp-forest-gold)), #ffd23f);
+    --gp-cta-text: hsl(var(--gp-forest-base));
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+  }
+
+  .gp-pcm-theme body,
+  .gp-pcm-theme :where(.min-h-screen, .min-h-dvh, .gp-welcome):not(:where([data-pcm-theme="preserve"], [data-pcm-theme="preserve"] *)),
+  .gp-pcm-theme.gp-pcm-calculators {
+    background-image: var(--gp-forest-grid);
+    background-size: 32px 32px;
+  }
+
+  .gp-pcm-theme .gp-welcome {
+    background-color: hsl(var(--gp-forest-base));
+  }
+  .gp-pcm-theme .gp-welcome-note {
+    background-color: hsl(var(--gp-forest-panel));
+  }
+  .gp-pcm-theme .pcm-grid-bg {
+    background-image: var(--gp-forest-grid);
+    background-size: 32px 32px;
+  }
+
+  /* Existing chart-series utilities keep their original identity colors.
+     Semantic --clr-* chart/radiological tokens are never reassigned. */
+  .gp-pcm-theme :where(.recharts-wrapper, [data-chart]) {
+    --primary: 186 100% 50%;
+    --accent: 200 92% 49%;
+  }
+
+  /* Compatibility for legacy opaque neutral/blue surfaces. Deliberately do
+     not select black-alpha backdrops, colored status fills, SVG/canvas,
+     charts, code, printed documents or explicit customer palette scopes. */
+  .gp-pcm-theme :where(
+    [class^="bg-slate-9"], [class*=" bg-slate-9"],
+    [class^="bg-gray-9"], [class*=" bg-gray-9"],
+    [class^="bg-zinc-9"], [class*=" bg-zinc-9"],
+    [class^="bg-neutral-9"], [class*=" bg-neutral-9"],
+    .bg-black,
+    [class~="bg-[#000]"], [class~="bg-[#000000]"],
+    [class~="bg-[#111]"], [class~="bg-[#0a0a0a]"],
+    [class~="bg-[#0d0d0d]"], [class~="bg-[#050A14]"],
+    [class~="bg-[#0a0e1a]"], [class~="bg-[#060e1c]"],
+    [class~="bg-[#070710]"], [class~="bg-[#06182b]"],
+    [class~="bg-[#181a22]"], [class~="bg-[#0f172a]"],
+    [class~="bg-[#080c18]"], [class~="bg-[#040c18]"],
+    [class~="bg-[#07102a]"], [class~="bg-[#020810]"],
+    [class~="bg-[#030a14]"], [class~="bg-[#08101d]"],
+    [class~="bg-[#07192c]"], [class~="bg-[#12141a]"],
+    [class~="bg-[#1c1e26]"], [class~="bg-[#060b14]"],
+    [class~="bg-[#080b0d]"], [class~="bg-[#0a0e12]"],
+    [class~="bg-[#111c33]"], [class~="bg-[#0f1117]"],
+    [class~="bg-[#0f1b2e]"], [class~="bg-[#030812]"],
+    [class~="bg-[#0c0e12]"], [class~="bg-[#07080a]"],
+    [class~="bg-[#06111f]"], [class~="bg-[#050d1a]"],
+    [class~="bg-[#05172a]"], [class~="bg-[#060d1a]"],
+    [class~="bg-[#040b14]"], [class~="bg-[#0a0d14]"],
+    [class~="bg-[#060911]"], [class~="bg-[#06060a]"],
+    [class~="bg-[#040d18]"], [class~="bg-[#07090b]"],
+    [class~="bg-[#040a0f]"], [class~="bg-[#040d10]"],
+    [class~="bg-[#050e18]"], [class~="bg-[#060509]"],
+    [class~="bg-[#050e1a]"], [class~="bg-[#030d17]"],
+    [class~="bg-[#0a1628]"], [class~="bg-[#060f1c]"],
+    [class~="bg-[#04080e]"], [class~="bg-[#070a0d]"],
+    [class~="bg-[#001020]"]
+  ):not(:where(
+    span, mark, [role="status"], [role="status"] *, [role="alert"], [role="alert"] *,
+    svg, svg *, canvas, pre, pre *, code, code *,
+    [role="img"], [role="img"] *,
+    .recharts-wrapper, .recharts-wrapper *,
+    .gp-doc, .gp-doc *,
+    [data-pcm-theme="preserve"], [data-pcm-theme="preserve"] *
+  )) {
+    background-color: hsl(var(--gp-forest-base));
+  }
+
+  .gp-pcm-theme :where(
+    [class^="bg-slate-8"], [class*=" bg-slate-8"],
+    [class^="bg-gray-8"], [class*=" bg-gray-8"],
+    [class^="bg-zinc-8"], [class*=" bg-zinc-8"],
+    [class^="bg-neutral-8"], [class*=" bg-neutral-8"]
+  ):not(:where(
+    span, mark, [role="status"], [role="status"] *, [role="alert"], [role="alert"] *,
+    svg, svg *, canvas, pre, pre *, code, code *,
+    [role="img"], [role="img"] *,
+    .recharts-wrapper, .recharts-wrapper *,
+    .gp-doc, .gp-doc *,
+    [data-pcm-theme="preserve"], [data-pcm-theme="preserve"] *
+  )) {
+    background-color: hsl(var(--gp-forest-panel));
+  }
+
+  .gp-pcm-theme :where(
+    .from-slate-950, .from-slate-900, .from-black,
+    [class~="from-[#0f172a]"], [class~="from-[#0d2040]"]
+  ):not(:where(.recharts-wrapper *, [data-pcm-theme="preserve"], [data-pcm-theme="preserve"] *, pre, pre *, code, code *)) {
+    --tw-gradient-from: hsl(var(--gp-forest-base));
+  }
+  .gp-pcm-theme :where(
+    .via-slate-900, [class~="via-[#0f172a]"], [class~="via-[#0a2a3a]"]
+  ):not(:where(.recharts-wrapper *, [data-pcm-theme="preserve"], [data-pcm-theme="preserve"] *, pre, pre *, code, code *)) {
+    --tw-gradient-via: hsl(var(--gp-forest-panel));
+  }
+  .gp-pcm-theme :where(
+    .to-slate-950, .to-slate-900, .to-neutral-900, .to-black,
+    [class~="to-[#060d1a]"]
+  ):not(:where(.recharts-wrapper *, [data-pcm-theme="preserve"], [data-pcm-theme="preserve"] *, pre, pre *, code, code *)) {
+    --tw-gradient-to: hsl(var(--gp-forest-base));
+  }
+}
+
+@media (forced-colors: active) {
+  .gp-pcm-theme body,
+  .gp-pcm-theme :where(.min-h-screen, .min-h-dvh, .gp-welcome),
+  .gp-pcm-theme.gp-pcm-calculators {
+    background-image: none;
+  }
+}

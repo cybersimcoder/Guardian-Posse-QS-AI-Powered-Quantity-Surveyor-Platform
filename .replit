@@ -2,33 +2,21 @@ modules = ["python-3.11", "nodejs-22", "postgresql-16"]
 
 [[artifacts]]
 id = "artifacts/api-server"
-
 [[artifacts]]
 id = "artifacts/mockup-sandbox"
 
 [deployment]
 router = "application"
 deploymentTarget = "autoscale"
-
 [deployment.build]
-args = [
-  "bash",
-  "-lc",
-  "pnpm --filter @workspace/api-server run build && bash scripts/prepare-deploy-node-runtime.sh",
-]
-env = { "CI" = "true" }
-
+args = ["bash", "-lc", "pnpm --filter @workspace/api-server run build && bash scripts/prepare-deploy-node-runtime.sh"]
+env = { CI = "true" }
 [deployment.postBuild]
-args = [
-  "bash",
-  "-lc",
-  "set -e; bash scripts/stage-api-production-runtime.sh; node scripts/cleanup-deployment-artifacts.mjs node_modules attached_assets .cache .local desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true",
-]
-env = { "CI" = "true" }
+args = ["bash", "-lc", "set -e; bash scripts/stage-api-production-runtime.sh; node scripts/cleanup-deployment-artifacts.mjs node_modules attached_assets .cache .local generated-artifacts .agents/outputs desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true"]
+env = { CI = "true" }
 
 [workflows]
 runButton = "Project"
-
 [[workflows.workflow]]
 name = "Project"
 mode = "parallel"
@@ -94,167 +82,329 @@ args = "guardianposse-grid-test"
 task = "workflow.run"
 args = "native-approval-boot-source"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "composer-pi-fleet"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-guardian-qs"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-forward-plan-engine"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-ai-governance-evidence"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-verified-legal-ai"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-guardian-crm"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-kojie-talent-scout"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-kojie-tools"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "release-preparation-tests"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "nucleus-file-workspace-db"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "private-meeting-admission"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-api-shard-2"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-api-shard-3"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "test-api-shard-4"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run test:ci && pnpm --filter @workspace/guardian-qs exec vitest run src/pages/__tests__/hub.smoke.test.tsx src/pages/__tests__/SovereignSiteComposer.profileSwitch.test.tsx src/pages/__tests__/dashboard.smoke.test.tsx src/pages/__tests__/intelligence.smoke.test.tsx src/pages/__tests__/admin.smoke.test.tsx src/pages/__tests__/AIConsole.smoke.test.tsx src/pages/__tests__/documents.smoke.test.tsx src/pages/__tests__/EvidencePackages.smoke.test.tsx src/pages/__tests__/EvidenceRelayDashboard.smoke.test.tsx src/pages/__tests__/project-index.smoke.test.tsx src/pages/__tests__/project-controls.smoke.test.tsx src/pages/__tests__/project-compliance-trail.smoke.test.tsx src/pages/__tests__/SovereignSiteComposer.smoke.test.tsx src/pages/__tests__/SiteCommandCenter.smoke.test.tsx src/pages/__tests__/chain-builder.smoke.test.tsx src/pages/__tests__/CmmcMonitor.smoke.test.tsx src/pages/__tests__/Products.smoke.test.tsx src/pages/__tests__/AiRiskRegister.contextFilter.test.ts src/pages/__tests__/PsyChain.dsmdemo.test.tsx src/pages/__tests__/SfxChain.alertchain.test.tsx src/pages/__tests__/SfxChain.fusiondemo.test.tsx src/pages/__tests__/FleetLiveDashboard.smoke.test.tsx src/pages/__tests__/HubAutomations.smoke.test.tsx && pnpm --filter @workspace/forward-plan-engine exec vitest run src/pages/__tests__/fleetStatusPanel.smoke.test.tsx src/pages/__tests__/simulation.tablet.test.tsx src/pages/__tests__/opengraph.drift.test.ts src/pages/__tests__/dashboard.smoke.test.tsx src/pages/__tests__/action-queue.smoke.test.tsx src/pages/__tests__/projects-list.smoke.test.tsx src/pages/__tests__/ai-governor.smoke.test.tsx src/pages/__tests__/forward-plan.smoke.test.tsx && pnpm --filter @workspace/ai-governance-evidence exec vitest run src/pages/__tests__/Dashboard.smoke.test.tsx src/pages/__tests__/CmmcScoreCard.smoke.test.tsx src/pages/__tests__/Home.smoke.test.tsx src/pages/__tests__/CmmcEvidence.smoke.test.tsx src/pages/__tests__/CmmcMonitor.smoke.test.tsx && pnpm --filter @workspace/verified-legal-ai exec vitest run src/pages/__tests__/TaxIntelligence.smoke.test.tsx src/pages/__tests__/Demo.smoke.test.tsx src/pages/__tests__/Home.smoke.test.tsx src/pages/__tests__/Replay.smoke.test.tsx src/pages/__tests__/Corpus.smoke.test.tsx src/pages/__tests__/Certification.smoke.test.tsx src/pages/__tests__/Legal.smoke.test.tsx src/pages/__tests__/ContractReview.smoke.test.tsx src/pages/__tests__/AiGovernance.smoke.test.tsx src/pages/__tests__/GovernerBridge.smoke.test.tsx src/pages/__tests__/MutationAnalysis.smoke.test.tsx src/pages/__tests__/not-found.smoke.test.tsx src/pages/__tests__/Process.smoke.test.tsx src/pages/__tests__/SecureLawInfrastructure.smoke.test.tsx && pnpm --filter @workspace/guardian-crm exec vitest run src/pages/__tests__/Dashboard.smoke.test.tsx src/pages/__tests__/DealList.smoke.test.tsx src/pages/__tests__/DealDetail.smoke.test.tsx src/pages/__tests__/not-found.smoke.test.tsx src/pages/__tests__/WorkOrderDetail.changeOrderCard.test.tsx src/pages/__tests__/WorkOrderDetail.commsError.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.smoke.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.remount.test.tsx src/pages/__tests__/AuditTrail.smoke.test.tsx src/pages/__tests__/PlatformAlignment.smoke.test.tsx src/pages/__tests__/DocIntelligenceBridge.smoke.test.tsx src/pages/__tests__/ConventionHub.smoke.test.tsx && pnpm --filter @workspace/kojie-talent-scout run test:ci && pnpm --filter @workspace/kojie-tools exec vitest run src/pages/__tests__/About.smoke.test.tsx src/pages/__tests__/AdminAnalytics.smoke.test.tsx src/pages/__tests__/Home.smoke.test.tsx src/pages/__tests__/PentestHub.smoke.test.tsx"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:1'"
 
 [[workflows.workflow]]
 name = "enclave-egress"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server exec vitest run src/enclave/egressGuard.test.ts"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server exec vitest run src/enclave/egressGuard.test.ts'"
 
 [[workflows.workflow]]
 name = "enclave-typecheck"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server exec tsc -p tsconfig.json --noEmit"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server exec tsc -p tsconfig.json --noEmit'"
 
 [[workflows.workflow]]
 name = "enclave-monitor"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server run enclave:monitor"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server run enclave:monitor'"
 
 [[workflows.workflow]]
 name = "security"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm run security:audit"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm run security:audit'"
 
 [[workflows.workflow]]
 name = "proofs"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/scripts run proofs:check"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/scripts run proofs:check'"
 
 [[workflows.workflow]]
 name = "offline-verifier"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/api-server exec vitest run src/services/legalVerifyOfflineVerifierPage.smoke.test.ts src/services/legalVerifyOfflineVerifier.drift.test.ts src/services/legalVerifyOfflineVerifierCli.smoke.test.ts src/services/legalVerifyOfflineVerifierSingleBundleCli.smoke.test.ts src/services/legalVerifyVerifierAssets.drift.test.ts src/services/legalVerifyAuditPackArchive.smoke.test.ts src/services/otcomplyPosture.smoke.test.ts src/services/otcomplyPosture.drift.test.ts"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server exec vitest run src/services/legalVerifyOfflineVerifierPage.smoke.test.ts src/services/legalVerifyOfflineVerifier.drift.test.ts src/services/legalVerifyOfflineVerifierCli.smoke.test.ts src/services/legalVerifyOfflineVerifierSingleBundleCli.smoke.test.ts src/services/legalVerifyVerifierAssets.drift.test.ts src/services/legalVerifyAuditPackArchive.smoke.test.ts src/services/otcomplyPosture.smoke.test.ts src/services/otcomplyPosture.drift.test.ts'"
 
 [[workflows.workflow]]
 name = "verifier-integrity"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/verified-legal-ai run test"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/verified-legal-ai run test'"
 
 [[workflows.workflow]]
 name = "proofs-smt"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/scripts run proofs:smt"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/scripts run proofs:smt'"
 
 [[workflows.workflow]]
 name = "offline-installer-tests"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-mac-hub-env.sh && bash scripts/offline/test-pi-tiers-e2e.sh && bash scripts/offline/test-usb-tamper-rejection.sh && bash scripts/offline/test-sovereign-pi-arcs-warning.sh && bash scripts/offline/test-sovereign-pi-arcs-source-drift.sh && bash scripts/offline/test-domain-pi-arcs-source-drift.sh && bash scripts/offline/test-arcs-shebang-guard.sh"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-mac-hub-env.sh && bash scripts/offline/test-pi-tiers-e2e.sh && bash scripts/offline/test-usb-tamper-rejection.sh && bash scripts/offline/test-sovereign-pi-arcs-warning.sh && bash scripts/offline/test-sovereign-pi-arcs-source-drift.sh && bash scripts/offline/test-domain-pi-arcs-source-drift.sh && bash scripts/offline/test-arcs-shebang-guard.sh'"
 
 [[workflows.workflow]]
 name = "pi-bundle-freshness"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/check-pi-bundle-freshness.sh"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence.sh bash scripts/qualification/with-validation-budget.sh -- bash -c 'bash scripts/check-pi-bundle-freshness.sh'"
 
 [[workflows.workflow]]
 name = "atombeam-brand-guard"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/check-atombeam-brand.sh"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'bash scripts/check-atombeam-brand.sh'"
 
 [[workflows.workflow]]
 name = "atombeam-brand-guard-test"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/test-atombeam-brand-guard.sh"
-
-[workflows.workflow.metadata]
-isValidation = true
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'bash scripts/test-atombeam-brand-guard.sh'"
 
 [[workflows.workflow]]
 name = "guardianposse-grid-test"
 author = "agent"
+metadata = { isValidation = true }
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pnpm --filter @workspace/guardianposse-grid run test:ci"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/guardianposse-grid run test:ci'"
+
+[[workflows.workflow]]
+name = "native-approval-boot-source"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'bash scripts/pi-telemetry/test-install-pi-fleet-agent.sh && node --test scripts/pi-telemetry/test-pi-command-approval-guard.mjs scripts/pi-telemetry/test-orchestrator-approval-effects.mjs && python3 scripts/offline/test-configure-mac-mini-boot.py && bash -n scripts/pi-telemetry/install-pi-fleet-agent.sh scripts/pi-telemetry/install-orchestrator-agent.sh scripts/pi-telemetry/gp-orchestrator-agent.sh'"
+
+[[workflows.workflow]]
+name = "composer-pi-fleet"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'node --test scripts/qualification/with-build-evidence.test.mjs && pnpm --filter @workspace/sovereign-wl-composer run test:pi-fleet'"
+
+[[workflows.workflow]]
+name = "test-guardian-qs"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/guardian-qs exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/hub.smoke.test.tsx src/pages/__tests__/SovereignSiteComposer.profileSwitch.test.tsx src/pages/__tests__/dashboard.smoke.test.tsx src/pages/__tests__/intelligence.smoke.test.tsx src/pages/__tests__/admin.smoke.test.tsx src/pages/__tests__/AIConsole.smoke.test.tsx src/pages/__tests__/documents.smoke.test.tsx src/pages/__tests__/EvidencePackages.smoke.test.tsx src/pages/__tests__/EvidenceRelayDashboard.smoke.test.tsx src/pages/__tests__/project-index.smoke.test.tsx src/pages/__tests__/project-controls.smoke.test.tsx src/pages/__tests__/project-compliance-trail.smoke.test.tsx src/pages/__tests__/SovereignSiteComposer.smoke.test.tsx src/pages/__tests__/SiteCommandCenter.smoke.test.tsx src/pages/__tests__/chain-builder.smoke.test.tsx src/pages/__tests__/CmmcMonitor.smoke.test.tsx src/pages/__tests__/Products.smoke.test.tsx src/pages/__tests__/AiRiskRegister.contextFilter.test.ts src/pages/__tests__/PsyChain.dsmdemo.test.tsx src/pages/__tests__/SfxChain.alertchain.test.tsx src/pages/__tests__/SfxChain.fusiondemo.test.tsx src/pages/__tests__/FleetLiveDashboard.smoke.test.tsx src/pages/__tests__/HubAutomations.smoke.test.tsx'"
+
+[[workflows.workflow]]
+name = "test-forward-plan-engine"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/forward-plan-engine exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/fleetStatusPanel.smoke.test.tsx src/pages/__tests__/simulation.tablet.test.tsx src/pages/__tests__/opengraph.drift.test.ts src/pages/__tests__/dashboard.smoke.test.tsx src/pages/__tests__/action-queue.smoke.test.tsx src/pages/__tests__/projects-list.smoke.test.tsx src/pages/__tests__/ai-governor.smoke.test.tsx src/pages/__tests__/forward-plan.smoke.test.tsx'"
+
+[[workflows.workflow]]
+name = "test-ai-governance-evidence"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/ai-governance-evidence exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/Dashboard.smoke.test.tsx src/pages/__tests__/CmmcScoreCard.smoke.test.tsx src/pages/__tests__/Home.smoke.test.tsx src/pages/__tests__/CmmcEvidence.smoke.test.tsx src/pages/__tests__/CmmcMonitor.smoke.test.tsx'"
+
+[[workflows.workflow]]
+name = "test-verified-legal-ai"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/verified-legal-ai exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/TaxIntelligence.smoke.test.tsx src/pages/__tests__/Demo.smoke.test.tsx src/pages/__tests__/Home.smoke.test.tsx src/pages/__tests__/Replay.smoke.test.tsx src/pages/__tests__/Corpus.smoke.test.tsx src/pages/__tests__/Certification.smoke.test.tsx src/pages/__tests__/Legal.smoke.test.tsx src/pages/__tests__/ContractReview.smoke.test.tsx src/pages/__tests__/AiGovernance.smoke.test.tsx src/pages/__tests__/GovernerBridge.smoke.test.tsx src/pages/__tests__/MutationAnalysis.smoke.test.tsx src/pages/__tests__/not-found.smoke.test.tsx src/pages/__tests__/Process.smoke.test.tsx src/pages/__tests__/SecureLawInfrastructure.smoke.test.tsx'"
+
+[[workflows.workflow]]
+name = "test-guardian-crm"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/guardian-crm exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/Dashboard.smoke.test.tsx src/pages/__tests__/DealList.smoke.test.tsx src/pages/__tests__/DealDetail.smoke.test.tsx src/pages/__tests__/not-found.smoke.test.tsx src/pages/__tests__/WorkOrderDetail.changeOrderCard.test.tsx src/pages/__tests__/WorkOrderDetail.commsError.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.smoke.test.tsx src/pages/__tests__/MeetingDetail.minutesSection.remount.test.tsx src/pages/__tests__/AuditTrail.smoke.test.tsx src/pages/__tests__/PlatformAlignment.smoke.test.tsx src/pages/__tests__/DocIntelligenceBridge.smoke.test.tsx src/pages/__tests__/ConventionHub.smoke.test.tsx'"
+
+[[workflows.workflow]]
+name = "test-kojie-talent-scout"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/kojie-talent-scout run test:ci --testTimeout=30000 --maxWorkers=2'"
+
+[[workflows.workflow]]
+name = "test-kojie-tools"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/kojie-tools exec vitest run --testTimeout=30000 --maxWorkers=2 src/pages/__tests__/About.smoke.test.tsx src/pages/__tests__/AdminAnalytics.smoke.test.tsx src/pages/__tests__/Home.smoke.test.tsx src/pages/__tests__/PentestHub.smoke.test.tsx'"
+
+[[workflows.workflow]]
+name = "release-preparation-tests"
+author = "agent"
+metadata = { isValidation = true }
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'node --test scripts/qualification/with-validation-budget.test.mjs scripts/test-pi-bundle-freshness.mjs && node --test scripts/qualification/test-release-validation-wrapper.mjs && python3 scripts/test-post-merge-pi-builds.py && bash -n scripts/qualification/with-prepared-release.sh'"
+
+[[workflows.workflow]]
+name = "nucleus-file-workspace-db"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm run test:nucleus-file-workspace-qualification && pnpm run qualify:nucleus-file-workspace-db'"
 
 [workflows.workflow.metadata]
 isValidation = true
 
 [[workflows.workflow]]
-name = "native-approval-boot-source"
+name = "private-meeting-admission"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "bash scripts/pi-telemetry/test-install-pi-fleet-agent.sh && node --test scripts/pi-telemetry/test-pi-command-approval-guard.mjs scripts/pi-telemetry/test-orchestrator-approval-effects.mjs && python3 scripts/offline/test-configure-mac-mini-boot.py && bash -n scripts/pi-telemetry/install-pi-fleet-agent.sh scripts/pi-telemetry/install-orchestrator-agent.sh scripts/pi-telemetry/gp-orchestrator-agent.sh"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/meet/meetingSignal.test.ts src/meet/privateMeeting.test.ts src/lib/websocketUpgradeRouter.test.ts src/routes/private-meetings.test.ts src/routes/secure-meet-notify.smoke.test.ts && pnpm --filter @workspace/guardianposse-grid exec vitest run --root ../../lib/jacob-guardianposse-grid --config ../../artifacts/guardianposse-grid/vitest.config.ts --maxWorkers=2 src/hooks/useMeetingSignal.test.tsx src/pages/SecureMeet/meetingFlow.test.ts src/pages/SecureMeet/useMeetingCall.test.tsx src/pages/SecureMeet/PrivateMeetingControls.test.tsx src/pages/__tests__/SecureMeet.batch.smoke.test.tsx'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "test-api-shard-2"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:2'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "test-api-shard-3"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:3'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "test-api-shard-4"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "timeout --signal=TERM --kill-after=15s 2400s bash scripts/qualification/with-build-evidence.sh --exclusive --api-release bash scripts/qualification/with-validation-budget.sh --exclusive --run-seconds 1500 -- bash -c 'pnpm --filter @workspace/api-server run test:ci:4'"
 
 [workflows.workflow.metadata]
 isValidation = true
@@ -263,17 +413,13 @@ isValidation = true
 stack = "PNPM_WORKSPACE"
 expertMode = true
 integrations = ["google-mail:1.0.0", "twilio:1.0.0", "elevenlabs:1.0.0", "whop:1.0.0", "google-sheet:1.0.0"]
-
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 600000
-
 [nix]
 channel = "stable-25_05"
 packages = ["cairo", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "gtk3", "gumbo", "harfbuzz", "jbig2dec", "libjpeg_turbo", "libxcrypt", "mupdf", "openjpeg", "pkg-config", "qhull", "swig", "tcl", "tk", "xcbuild", "xsimd"]
-
 [userenv]
-
 [userenv.shared]
 WORLDSOCIAL_APP_ID = "6989e2832a115b6e8df33851"
 WORLDSOCIAL_BASE_URL = "https://worldsocialnet.com/api"
@@ -282,13 +428,14 @@ GP_RELAY_BASE = "https://ai-comic-art.replit.app"
 OTCOMPLY_BASE_URL = "https://otcomply.com"
 OTCOMPLY_CLIENT_ID = "7"
 GP_RTOS_PRODUCTION_URL = "https://guardianposse.com"
-
 [userenv.development]
 PI2_BUNDLE_PATH = "/home/runner/workspace/scripts/spiderclaw-pi/dist/pentest-bundle.tar.gz"
-
+AUDIT_KEY_AUTHORITY = "local"
+AUDIT_SIGNING_KEY_ID = "jacob-preview-20261203"
 [userenv.production]
 KOJIE_TOOLS_PRODUCTION_URL = "https://kojieai.com"
-
+AUDIT_KEY_AUTHORITY = "local"
+AUDIT_SIGNING_KEY_ID = "jacob-production-20261203"
 [objectStorage]
 defaultBucketID = "replit-objstore-703c78e0-8ef7-48bc-90ef-d466ecfcb652"
 

@@ -16,7 +16,8 @@ function fixture(outcome = "committed") {
     observedAt: "2026-11-17T10:00:00.001Z", httpStatus: null, outcome: "started",
     projectScopeVerified: false, primaryActionId: null };
   const terminal = { ...a, stage: "terminal", observedAt: "2026-11-17T10:00:00.002Z",
-    httpStatus: outcome === "denied" ? 403 : outcome === "prior_commit_observed" ? 409 : 200,
+    httpStatus: outcome === "denied" ? 403 : outcome === "prior_commit_observed" ? 409
+      : ["rolled_back", "unconfirmed"].includes(outcome) ? 503 : 200,
     outcome, projectScopeVerified: outcome !== "denied",
     primaryActionId: ["committed", "rolled_back", "prior_commit_observed"].includes(outcome) ? `cm_${"d".repeat(48)}` : null };
   return { schema: "gp.cm-attempt-export.v1", rows: [
@@ -74,6 +75,18 @@ test("interleaved attempts pair by UUID rather than adjacency or contiguous data
   first.rows = [first.rows[0], second.rows[0], first.rows[1], second.rows[1]];
   assert.equal(inspectCmAttempts(first).attempts.length, 2);
 });
+test("accepts preserved-null and legacy-default admission status without inventing completion", () => {
+  for (const statusCode of [null, 200]) {
+    const bundle = fixture();
+    bundle.rows[0].statusCode = statusCode;
+    assert.equal(inspectCmAttempts(bundle).status, "STRUCTURALLY_CONSISTENT_UNAUTHENTICATED");
+    bundle.rows.pop();
+    assert.equal(inspectCmAttempts(bundle).attempts[0].observedOutcome, "unknown");
+  }
+  const invalid = fixture();
+  invalid.rows[0].statusCode = 201;
+  assert.throws(() => inspectCmAttempts(invalid));
+});
 test("rejects mismatched actor, input, action, project reference or request timestamp", () => {
   for (const field of ["actorHash", "inputHash", "action", "projectReferenceHash", "requestedAt"]) {
     const b = fixture();
@@ -117,6 +130,16 @@ test("does not pretend forged envelope labels, rewritten checksums or removed wh
   const result = inspectCmAttempts(b);
   assert.equal(result.authenticated, false); assert.equal(result.chainVerified, false);
   assert.equal(result.streamCompletenessVerified, false);
+});
+test("rejects successful HTTP status on a rollback and primary action links without verified project scope", () => {
+  const rollback = fixture("rolled_back");
+  rollback.rows[1].statusCode = terminal(rollback).httpStatus = 200;
+  assert.throws(() => inspectCmAttempts(rollback));
+  const unscoped = fixture("unconfirmed");
+  terminal(unscoped).primaryActionId = `cm_${"d".repeat(48)}`;
+  terminal(unscoped).projectScopeVerified = false;
+  delete unscoped.rows[1].metadata.projectId;
+  assert.throws(() => inspectCmAttempts(unscoped));
 });
 test("bounds supplied record count", () => {
   assert.throws(() => inspectCmAttempts({ schema: "gp.cm-attempt-export.v1", rows: Array(10001).fill(null) }));

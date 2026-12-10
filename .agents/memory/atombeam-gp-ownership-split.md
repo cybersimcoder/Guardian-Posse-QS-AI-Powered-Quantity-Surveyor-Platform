@@ -26,10 +26,17 @@ a bounded migration mechanism, not the canonical product identity.
   - "AtomBeam" must NOT appear as user-visible rendered text in this artifact or any GP artifact.
   - Third-party codec references do not establish that a codec was delivered or installed.
 
-- **NeurPac** is AtomBeam's codec brand. GP integrates it as a vendor, not a GP product.
-  - `@workspace/neurpac-pcm` import paths are fine anywhere.
-  - "NeurPac" as a user-visible label must not appear in pure GP artifacts (guardian-qs, guardian-crm, verified-legal-ai, kojie-tools, kojie-talent-scout, ai-governance-evidence, forward-plan-engine).
-  - "NeurPac" in the grid (guardianposse-grid) is OK as it's the codec integration context.
+- **NeurPac** is AtomBeam's retired third-party testbed context, not GP's product.
+  No current Grid integration exemption remains. Remove obsolete material rather
+  than renaming third-party measurements, patents or claims as Nucleus.
+  Required installed-sender compatibility identifiers are a separate technical
+  boundary, never an advertisement or claim that an SDK was delivered.
+
+  **Why:** The operator explicitly required source and release retirement, not
+  another cosmetic brand substitution.
+
+  **How to apply:** Follow the current retirement direction in the Nucleus
+  ownership note. Preserve immutable records outside general delivery.
 
 - **VeriGate / relay / audit / KISS / ARCS / Nucleus** — GP's own IP.
 

@@ -28,3 +28,10 @@ test("unenrolled and non-Mac windows preserve their existing path without Keycha
     assert.deepEqual(w.urls, ["http://localhost:5173"]); assert.equal(w.files.length, 0);
   }
 });
+test("Jacob entry preserves the commissioned base without invoking owner proof for guests", async () => {
+  const w = window();
+  await createOwnerWindowLoader({ platform: "darwin", pinExists: () => false,
+    appURL: "http://localhost:5173/customer/", entryPath: "jacob",
+    issueURL: () => { throw Error("must not request owner proof"); } })(w);
+  assert.deepEqual(w.urls, ["http://localhost:5173/customer/jacob"]);
+});

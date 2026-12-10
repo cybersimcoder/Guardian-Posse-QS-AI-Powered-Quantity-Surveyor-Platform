@@ -11,6 +11,7 @@
 #     --target pi --out-dir ./dist
 
 set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SOURCE=""
 MODEL_ASSET=""
 MODEL_NAME=""
@@ -112,7 +113,9 @@ ARTIFACTS="$(mktemp)"
   done
 ) > "$ARTIFACTS"
 TMP_BUNDLE="$OUT_DIR/.verified-stack-${TARGET}.tar.gz"
+python3 "$ROOT/scripts/release-content-gate.py" "$STAGE"
 tar -cf - -C "$STAGE" . | gzip -n > "$TMP_BUNDLE"
+python3 "$ROOT/scripts/release-content-gate.py" "$TMP_BUNDLE"
 BUNDLE_DIGEST="$(sha256_file "$TMP_BUNDLE")"
 FINAL_BASE="$OUT_DIR/guardian-posse-verified-stack-${TARGET}-${BUNDLE_DIGEST:0:16}"
 mv "$TMP_BUNDLE" "$FINAL_BASE.tar.gz"

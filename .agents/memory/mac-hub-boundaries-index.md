@@ -19,6 +19,7 @@ description: Index of native Mac Hub launch, routing, local operator evidence, a
 - [Repair web probes](mac-hub-repair-probe-boundary.md) — use fresh post-build connections, retain page-hash gates, and distinguish network failures from compiler success.
 - [Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — fresh authenticated beacons establish presence, not cable status or API self-tests.
 - [Source and state migration](mac-hub-source-state-migration.md) — destination source pins and preserved historical custody are separate; database recovery remains operator evidence.
+- [Diagnostic priority](native-diagnostic-priority.md) — collect live services/listeners before historical inventories; budget omissions never establish an outage.
 - [Electron startup policy](mac-hub-electron-startup-policy.md) — automatic Hub after sign-in; manual Electron never owns an installed supervisor.
 - [Critical networking scope](macbook-hub-critical-networking.md) — live MacBook Pro Hub; home LAN and Layer 3 MINT require governed changes without disrupting running tools.
 - [Stop and uninstall boundary](hub-stop-uninstall-boundary.md) — explicit scoped stop; uninstall preserves custody and is not program/data erasure.

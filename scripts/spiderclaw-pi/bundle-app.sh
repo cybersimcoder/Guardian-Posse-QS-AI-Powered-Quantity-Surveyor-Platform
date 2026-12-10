@@ -102,12 +102,14 @@ cp "$SCRIPT_DIR/run-api.sh"           "$STAGE/run-api.sh"
 mkdir -p "$STAGE/installer"
 for helper in install.sh smoke-test.sh provision-keys.mjs provision-db.sql \
               spiderclaw-nginx.conf spiderclaw.service wait-for-ollama.sh \
-              run-api.sh install-isabelle-harness.sh; do
+              run-api.sh install-isabelle-harness.sh install-desktop-shortcut.sh; do
   [ -f "$SCRIPT_DIR/$helper" ] || { echo "Missing required installer helper: $helper" >&2; exit 1; }
   cp "$SCRIPT_DIR/$helper" "$STAGE/installer/$helper"
 done
 cp "$REPO_ROOT/scripts/offline/installation-receipt.mjs" \
    "$STAGE/installer/installation-receipt.mjs"
+cp "$REPO_ROOT/scripts/offline/install-pi-desktop-launcher.py" "$STAGE/installer/"
+cp "$REPO_ROOT/scripts/offline/guardian-posse-pi-launcher.svg" "$STAGE/installer/"
 
 # ── 2. Web app builds (optional) ──────────────────────────────────────────────
 if [ "$API_ONLY" = "true" ]; then

@@ -122,7 +122,7 @@ Existing source records remain in their existing stores:
 | Audit-trail receipts (AUR) | PostgreSQL `audit_trail_receipts` |
 | Canonical evidence snapshots | PostgreSQL `gp_evidence_package_snapshots` |
 | Air-monitoring metadata/calculation index | PostgreSQL `qs_air_monitoring_uploads`; originals remain in its dedicated private file store |
-| Native Hub operational logs | Usually `<Hub source>/.nucleus/logs`; `scripts/offline/start.sh` also honors `GP_LOG_DIR` |
+| Native Hub operational logs | Usually `<Hub source>/.nucleus/logs`; `scripts/offline/start.sh` honors `GP_LOG_DIR`; approved redacted projections/coverage are retained in `gp_native_log_batches` / `gp_native_log_collections` |
 | Hosted process stdout/stderr | Deployment runtime logs; not part of this file archive adapter |
 
 This is a source-code destination inventory. It is not a claim that the physical
@@ -248,13 +248,101 @@ bounded capture, not totals across every product or tenant.
   account. Original XLSX bytes and calculation contents are not duplicated here.
 - Latest 50 immutable owner-retained clock observations, with original digest and
   audit-event reference. Daemon reporting and hash integrity are not attestation.
-- Native/hosted operational log files and other product receipt families are
-  explicitly **not collected** by these adapters.
+- Native Hub operational logs now have the explicitly approved projection adapter
+  below. Raw log messages, remote Pi files, hosted stdout and other product
+  receipt families are **not collected**.
 
 Archives over 8 MB are rejected without saving a truncated file. History lists
 the latest 100 records and discloses the limit. This increment does not provide
 arbitrary file ingestion, source relocation, deletions, retention expiry, automatic
-backup/restore qualification, or a native runtime log collector.
+backup/restore qualification, or arbitrary native runtime file ingestion.
+
+## Approved native Hub operational log collector
+
+The existing `scripts/offline/start.sh` launch stack exports `GP_LOG_DIR` and uses
+`scripts/offline/log-stream.mjs` to rotate bounded operational logs. The evidence
+collector reads only these fixed basenames in that configured directory:
+`api-server.log`, `guardian-qs.log`, `nucleus-encoder.log`,
+`nucleus-decoder.log`, and `update-checker.log`. A source need not exist: absence
+is an explicit failure, never a successful zero count. No directory traversal,
+glob, shell, journal sweep, arbitrary path input, symlink file/directory, remote
+fetch or Pi filesystem access is accepted. Files must be singly linked regular
+files owned by the API process user; files and log directory must not be writable
+by group/others. This does not establish resistance to a compromised OS owner.
+
+Open **Audit & Evidence → Approved native Hub logs** on the installed Hub.
+Review its installation ID and configured directory, approve each selected
+source explicitly, then select **Collect approved logs once**. Approval/revocation
+and collection require the existing device-bound Mac installation-owner session,
+local administrator authorization, `GP_AUTH_MODE=local`, a valid existing owner
+pin, and `GP_HUB_PRODUCT_ROOT`. Hosted sessions cannot approve or collect.
+Ordinary local accounts do not acquire this authority. No account is created,
+email matched, pin provisioned or cloud identity adopted. The installation ID,
+canonical product root and configured log directory bind each approval. A
+configuration move requires new approval and starts a new source cursor;
+historical batches are never relabeled.
+
+Collection is manual, not an always-on agent. Each source read is bounded to
+64 KiB / 100 records. Retained records contain byte offsets, a fixed severity
+enum and a numeric structured logger timestamp converted to UTC when present.
+All free text, errors, request URLs/IDs, headers, tokens, prompts, bodies, model
+output and nested fields are **omitted**, even when the source is plain text.
+This deliberately loses message detail; it is not regex-only credential
+scrubbing or a retained raw transcript. Source dev/inode/birth identity, byte
+positions, approval time, collection time, checkpoint, backlog bytes and
+rotation/oversize gaps remain explicit. Logger time is untrusted reported time,
+not a synchronized-clock assertion.
+
+Cursor and batch writes commit in one PostgreSQL transaction under an
+owner-scoped lock. There is **no retry queue** (zero queued records/bytes), no
+timer and no remote forwarding. A failed transaction leaves the source cursor
+unchanged, so a later approved manual attempt rereads the same bytes; an accepted
+transaction followed by a lost HTTP reply does not duplicate a batch.
+Revocation locks against active collection, stops subsequent reads and preserves
+already-retained history. It cannot retract bytes an in-flight read has already
+retained before revocation commits.
+
+The account has a hard bound of 100 retained batches and 100 collection attempts.
+Quota-full sources are not read and cursors do not advance. No evidence is
+silently deleted at quota. Retention/archival review is required before further
+collection; this increment intentionally provides no deletion/reset button.
+An offline backlog may be overwritten by the existing rotating logger before
+manual retry. File replacement, shrinkage or changed cursor checkpoint resets
+the new-file offset to zero with a potential-loss gap, not a continuity claim.
+Rotated backups are not swept. Incomplete trailing lines wait for completion;
+an oversized unterminated 64 KiB fragment is omitted with an explicit gap.
+Identical-prefix in-place truncation/regrowth cannot always be distinguished from
+append-only operation; no complete-history assurance is made.
+
+`gp_native_log_approvals` retains binding, consent and durable cursor.
+`gp_native_log_batches` retains immutable, owner-bound redacted evidence JSON and
+canonical SHA-256. `gp_native_log_collections` retains bounded collection coverage,
+including missing/unsafe sources, unapproved sources and quota stops. These are
+structured evidence metadata, not file-byte storage. Readback checks canonical
+digests and reports **received** separately from **checksumVerified**.
+Neither a received record nor a matching checksum is a signature, trusted
+hardware identity, clock attestation, tamper-proof retention, or compliance
+decision. Database or schema failures remain unavailable, not empty history.
+
+The workspace and newly created archives include the latest 20 retained batches
+and latest 20 attempt manifests, with digests, source/installation identity,
+offsets, bounds and gaps. Native coverage is always partial and archives remain
+marked with gaps; older archives are not rewritten. The state panel explicitly
+discloses the 20-batch read limit. Unapproved sources, remote Pi logs, hosted
+stdout, unread rotations and native restart qualification remain genuine gaps.
+The existing `scripts/c2edge/pi-push-logs.sh` transport has its own bounded retry
+and cursor rules; its shared transport or an Edge receipt is not adopted as this
+installation owner's file evidence.
+
+### Qualification boundary
+
+Cloud tests exercise synthetic temp files, real PostgreSQL retention/rollback,
+concurrent collection, fresh-module readback and archive projections. This does
+not witness a physical Mac/Pi, launchd restart, power loss, native deployment or
+remote Pi admission. Physical restart/readback acceptance remains **NOT
+QUALIFIED**, separately from passing source/cloud tests. Use the native
+acceptance procedure in **WI-HUB-04** of the single operations manual before
+claiming installed readiness.
 
 ## Audit of archive creation and failure recovery
 

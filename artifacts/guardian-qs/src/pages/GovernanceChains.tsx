@@ -88,6 +88,11 @@ function Body({ local }: { local: boolean }) {
     <main className="min-h-[100dvh] bg-[#06101c] p-4 text-slate-100 md:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
         <h1 className="text-2xl font-bold">Governance Chains</h1>
+        <section className="rounded border border-amber-400/35 bg-amber-400/5 p-4" data-testid="governance-inference-workflow">
+          <h2 className="text-lg font-semibold text-white">Start with a recorded inference</h2>
+          <p className="mt-1 text-sm text-slate-300">On the activated Hub: check the model, run a bounded synthetic inference, then verify its retained receipt and governance record. A cloud session does not substitute for local execution or VeriGate receiver admission.</p>
+          <Link href="/spiderclaw-agent-hub?tab=audit" className="mt-3 inline-block rounded bg-amber-300 px-4 py-2 text-sm font-semibold text-slate-950">Open inference and governance workflow</Link>
+        </section>
         <nav aria-label="Related" className="flex flex-wrap gap-3 text-xs">
           <Link href="/verigate-admission" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">VeriGate admission preparation</Link>
           <Link href="/verigate-sovereign-bridge" className="rounded border border-cyan-800 px-3 py-2 text-cyan-300">VeriGate Sovereign Bridge</Link>

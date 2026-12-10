@@ -9,6 +9,7 @@ import { FullHubInstallFlow } from "@/components/FullHubInstallFlow";
 import { InstallationStart } from "@/components/InstallationStart";
 import { GridPiBridge } from "@/components/GridPiBridge";
 import { resolveHubUrl } from "@/lib/hubUrl";
+import { JacobHubIdentity } from "@/components/JacobHubIdentity";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -37,6 +38,7 @@ import { HubDemoProfileNote } from "@/components/HubDemoProfileNote";
 import { EdgePresencePanel } from "@/components/EdgePresencePanel";
 import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
+import { Trefoil } from "@workspace/brand-tokens/Trefoil";
 
 const KOJIE_EMAILS = new Set([
   "cpweaeo@gmail.com",
@@ -1580,7 +1582,7 @@ export default function KojieHub() {
 
   // ── Authenticated KOJIE view ─────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#070711] text-slate-100">
+    <div className="gp-nuclear-brand gp-forest-stage min-h-screen text-slate-100" data-testid="page-kojie-hub">
       <details className="mx-auto max-w-6xl px-6 pt-4">
         <summary className="cursor-pointer text-xs text-slate-400">Advanced navigation and native diagnostics</summary>
       <NucleusOperatorTelemetry compact />
@@ -1607,23 +1609,23 @@ export default function KojieHub() {
       </div>
       </details>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
-      <div className="border-b border-cyan-900/40 bg-gradient-to-r from-cyan-950/30 via-[#070711] to-[#070711] px-6 py-8">
+      <div className="gp-forest-panel gp-green-chrome px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 shrink-0 rounded-2xl bg-cyan-950/70 border border-cyan-700/60 flex items-center justify-center p-2">
-              <img src="/guardian-posse-logo.png" alt="Guardian Posse" className="w-full h-full object-contain" />
-            </div>
-            <div>
-              <div className="flex items-center gap-3 mb-1">
-                <h1 className="text-3xl font-black tracking-tight text-cyan-300">Guardian Posse Hub</h1>
-              </div>
-              <p className="text-cyan-200 text-sm">AI Governance · AI Cybersecurity</p>
-              <p className="text-slate-400 text-xs mt-1">MacBook Pro decoder Hub · Mac mini / Mac Studio alternative · Pi 1 and Pi 2 · product installation guides.</p>
-            </div>
+          <div className="flex-1">
+            <JacobHubIdentity
+              current="hub"
+              eyebrow="Jacob · Guardian Posse Mac Hub"
+              title={<span className="inline-flex items-center gap-3"><Trefoil size={26} />Guardian Posse Hub</span>}
+              lede={<>AI Governance · AI Cybersecurity. Nuclear engineering and governed AI workstation: MacBook Pro decoder Hub · Mac mini / Mac Studio alternative · Pi 1 and Pi 2 · product installation guides.</>}
+              data-testid="jacob-hub-identity"
+            >
+              <img src="/guardian-posse-logo.png" alt="Guardian Posse" className="mt-3 h-10 w-10 object-contain" />
+            </JacobHubIdentity>
           </div>
-          <div className="text-xs text-slate-400">
+          <div className="text-sm text-slate-400 shrink-0">
             <p>Authorized operator workspace</p>
             <p className="mt-1">Commercially licensed Guardian Posse tools</p>
+            <a href={resolveHubUrl("/sovereign-wl-composer/launch")} data-testid="link-operator-white-label" className="gp-forest-gold mt-3 inline-flex rounded-md border border-current px-3 py-2 font-semibold hover:bg-white/10">White Label Workspaces</a>
           </div>
         </div>
       </div>
@@ -1747,7 +1749,7 @@ export default function KojieHub() {
           <TabsContent value="installation">
           <InstallationStart
             onOpenAdvanced={() => setActiveTab("pi-scripts")}
-            macFlow={<FullHubInstallFlow apiBase={API} />}
+            macFlow={mode => <FullHubInstallFlow apiBase={API} mode={mode} />}
           />
           <details open={legacyInstallOpen} onToggle={event => setLegacyInstallOpen(event.currentTarget.open)}
             className="mt-6 rounded-xl border border-slate-800 p-3">

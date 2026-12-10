@@ -98,20 +98,23 @@ export async function triggerStabilityTick(): Promise<StabilityTickResult> {
   return runOnce();
 }
 
+import { backgroundInterval, backgroundTimeout } from "../lib/applicationLifecycle.js";
+let firstTickTimer: ReturnType<typeof setTimeout> | null = null;
 export function startLegalVerifyStabilityScheduler(): void {
   if (tickTimer) return;
   console.info(
     `[legal-verify-stability] started — every ${INTERVAL_HOURS}h, ` +
     `threshold=${THRESHOLD_HOURS}h, maxBatch=${MAX_BATCH} (cap ${STALE_REPLAY_MAX_BATCH})`,
   );
-  setTimeout(() => {
-    void runOnce().catch((err) => console.warn("[legal-verify-stability] first tick failed:", err));
+  firstTickTimer = backgroundTimeout(() => {
+    return runOnce().catch((err) => console.warn("[legal-verify-stability] first tick failed:", err));
   }, FIRST_TICK_DELAY_MS);
-  tickTimer = setInterval(() => {
-    void runOnce().catch((err) => console.warn("[legal-verify-stability] tick failed:", err));
+  tickTimer = backgroundInterval(() => {
+    return runOnce().catch((err) => console.warn("[legal-verify-stability] tick failed:", err));
   }, TICK_INTERVAL_MS);
 }
 
 export function stopLegalVerifyStabilityScheduler(): void {
+  if (firstTickTimer) { clearTimeout(firstTickTimer); firstTickTimer = null; }
   if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
 }

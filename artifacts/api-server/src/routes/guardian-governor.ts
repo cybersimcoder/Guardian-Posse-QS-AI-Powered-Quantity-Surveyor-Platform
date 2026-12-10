@@ -1,8 +1,9 @@
 import { Router, type Request, type Response } from "express";
 import { observePublicGovernorTransition } from "../services/landingTelemetry.js";
 import { z } from "zod";
-import { and, eq, max, sql } from "drizzle-orm";
+import { and, eq, gt, max, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
+import { ListGuardianGovernorAttentionQueryParams, ListGuardianGovernorAttentionResponse } from "@workspace/api-zod";
 import {
   db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable,
   guardianApprovalsTable, guardianProposalsTable,
@@ -10,35 +11,13 @@ import {
   projectsTable,
 } from "@workspace/db";
 import { requireAuth, getUserEmail, isAdmin } from "../middleware/security.js";
-import { appendTransition, appendGovernorReceipt as appendPrimaryReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, GovernorEngineeringMathDeniedError, validateAdapterInput, type GovernorReceiptInput } from "../lib/guardian-governor.js";
-import { appendHostedGovernorReceipt, verifyHostedGovernorReceipt } from "../lib/hosted-governor-evidence.js";
-import { assertVerifiedCodecBinding, type VerifiedCodecBinding } from "../hosted/codec-artifact-binding.js";
+import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, GovernorEngineeringMathDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
 import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
 import { engineeringMathRulesSchema } from "../lib/guardian-engineering-math.js";
-import { canApproveAs, isSuperAdminEmail } from "../lib/governance-approvers.js";
+import { canApproveAs, governanceApprovers, isSuperAdminEmail } from "../lib/governance-approvers.js";
 import { ensureGovernorRequestLogger } from "../lib/governorRequestLogger.js";
 
-export function createGuardianGovernorRouter(hosted?: VerifiedCodecBinding) {
-if (hosted !== undefined) assertVerifiedCodecBinding(hosted);
 const router = Router();
-const appendGovernorReceipt = (tx: any, input: GovernorReceiptInput): Promise<any> =>
-  hosted ? appendHostedGovernorReceipt(tx, input, hosted) : appendPrimaryReceipt(tx, input);
-const transaction = (projectId: number, work: (tx: any) => Promise<any>): Promise<any> =>
-  db.transaction(async tx => {
-    if (hosted) await tx.execute(sql`SELECT pg_advisory_xact_lock(${projectId})`);
-    return work(tx);
-  });
-function expectedReceipt(proposal: any, eventType: string, receiptId?: number) {
-  return {
-    projectId: proposal.projectId, proposalId: proposal.proposalId,
-    agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action,
-    payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest,
-    policyVersion: proposal.policyVersion, leaseId: proposal.leaseId,
-    leaseExpiresAt: proposal.leaseExpiresAt.toISOString(),
-    approvalRequired: proposal.approvalRequired, eventType, receiptId,
-  };
-}
-
 router.use(ensureGovernorRequestLogger);
 /**
  * Every Governor request is scoped before its handler can read or mutate any
@@ -66,7 +45,55 @@ async function projectAccessGuard(req: any, res: any, next: any) {
   (req as any).guardianActor = email.toLowerCase();
   next();
 }
-router.use(requireAuth, projectAccessGuard);
+router.use(requireAuth);
+
+// This read-only summary deliberately precedes the mandatory single-project
+// guard. The SQL itself scopes every row to current owner/admin authorization.
+router.get("/attention", async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const email = getUserEmail(req)?.toLowerCase();
+  if (!email || email.startsWith("unverified:")) {
+    res.status(401).json({ ok: false, error: "verified actor required" }); return;
+  }
+  const parsed = ListGuardianGovernorAttentionQueryParams.strict().safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ ok: false, error: "invalid request", details: parsed.error.flatten() }); return;
+  }
+  try {
+    const p = guardianProposalsTable;
+    const a = guardianApprovalsTable;
+    const r = guardianGovernorReceiptsTable;
+    const approvers = governanceApprovers().map(({ email }) => email);
+    const rows = await db.select({
+      id: p.id, projectId: p.projectId, projectName: projectsTable.name,
+      proposalId: p.proposalId, agentId: p.agentId, toolId: p.toolId, action: p.action,
+      payloadHash: p.payloadHash, policyDigest: p.policyDigest, policyVersion: p.policyVersion,
+      leaseId: p.leaseId, leaseExpiresAt: p.leaseExpiresAt,
+    }).from(p).innerJoin(projectsTable, eq(projectsTable.id, p.projectId))
+      .where(and(
+        isAdmin(email) ? sql`true` : sql`lower(${projectsTable.ownerEmail}) = ${email}`,
+        gt(p.id, parsed.data.after), eq(p.state, "pending"), eq(p.approvalRequired, true),
+        gt(p.leaseExpiresAt, new Date()),
+        sql`not exists (
+          select 1 from ${a} inner join ${r} on ${r.id} = ${a.receiptId} and ${r.projectId} = ${a.projectId}
+          where ${a.projectId} = ${p.projectId} and ${a.proposalId} = ${p.proposalId}
+            and ${a.agentId} = ${p.agentId} and ${a.toolId} = ${p.toolId} and ${a.action} = ${p.action}
+            and ${a.payloadHash} = ${p.payloadHash} and ${a.policyDigest} = ${p.policyDigest}
+            and ${a.policyVersion} = ${p.policyVersion}
+            and lower(${r.actor}) in (select jsonb_array_elements_text(${JSON.stringify(approvers)}::jsonb))
+        )`,
+      )).orderBy(p.id).limit(parsed.data.limit + 1);
+    const items = rows.slice(0, parsed.data.limit);
+    res.json(ListGuardianGovernorAttentionResponse.parse({
+      ok: true, canApprove: canApproveAs(req, undefined), items,
+      nextCursor: rows.length > parsed.data.limit ? items[items.length - 1].id : null,
+    }));
+  } catch (error) {
+    req.log.error(error, "guardian approval attention unavailable");
+    res.status(503).json({ ok: false, error: "approval attention unavailable" });
+  }
+});
+router.use(projectAccessGuard);
 const projectId = z.coerce.number().int().positive();
 const scope = z.object({ projectId });
 const id = z.string().trim().min(1).max(120);
@@ -105,14 +132,12 @@ async function rejectLifecycle(tx: any, req: any, eventType: string, proposal: P
     agentId: proposal?.agentId, toolId: proposal?.toolId, action: proposal?.action,
     payloadHash: proposal?.payloadHash, policyVersion: proposal?.policyVersion,
     policyDigest: proposal?.policyDigest, actor: actor(req),
-    detail: { reasonCode, ...(options.submittedPayloadHash ? { submittedPayloadHash: options.submittedPayloadHash } : {}),
-      ...(hosted ? { approvalRequired: proposal?.approvalRequired === true, approver: null } : {}) },
+    detail: { reasonCode, ...(options.submittedPayloadHash ? { submittedPayloadHash: options.submittedPayloadHash } : {}) },
   });
   return { denied: true as const, status: options.status ?? 403, reasonCode, state: options.state ?? proposal?.state, receiptId: receipt.id, receiptHash: receipt.receiptHash };
 }
 /** Legacy feed projection cannot undo a committed primary Governor receipt. */
 async function projectTransition(req: any, args: Parameters<typeof appendTransition>[0]) {
-  if (hosted) return null; // Hosted projections share the mutation transaction.
   try {
     const committed = await appendTransition(args);
     observePublicGovernorTransition(args.outcome);
@@ -159,7 +184,7 @@ router.post("/agents/:agentId/revoke", async (req, res): Promise<void> => {
   const parsed = scope.extend({ agentId: id }).strict().safeParse({ ...req.body, agentId: req.params.agentId });
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const result = await transaction(parsed.data.projectId, async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       const [row] = await tx.update(guardianAgentsTable).set({ status: "revoked", revokedAt: new Date() })
         .where(and(eq(guardianAgentsTable.projectId, parsed.data.projectId), eq(guardianAgentsTable.agentId, parsed.data.agentId), eq(guardianAgentsTable.status, "active"))).returning();
@@ -214,7 +239,7 @@ router.post("/tools/:toolId/revoke", async (req, res): Promise<void> => {
   const parsed = scope.extend({ toolId: id }).strict().safeParse({ ...req.body, toolId: req.params.toolId });
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const result = await transaction(parsed.data.projectId, async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       const [row] = await tx.update(guardianToolsTable).set({ status: "revoked", revokedAt: new Date() })
         .where(and(eq(guardianToolsTable.projectId, parsed.data.projectId), eq(guardianToolsTable.toolId, parsed.data.toolId), eq(guardianToolsTable.status, "active"))).returning();
@@ -235,7 +260,7 @@ router.post("/policies", async (req, res): Promise<void> => {
   const parsed = z.object({ ...scope.shape, document: policyDocument }).strict().safeParse(req.body);
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const [row] = await transaction(parsed.data.projectId, async (tx) => {
+    const [row] = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       const [{ latest }] = await tx.select({ latest: max(guardianPoliciesTable.version) }).from(guardianPoliciesTable).where(eq(guardianPoliciesTable.projectId, parsed.data.projectId));
       const [created] = await tx.insert(guardianPoliciesTable).values({ projectId: parsed.data.projectId, version: Number(latest ?? 0) + 1, digest: sha256(canonical(parsed.data.document)), document: parsed.data.document, enabled: false }).returning();
@@ -250,7 +275,7 @@ router.post("/policies/:version/activate", async (req, res): Promise<void> => {
   const parsed = z.object({ projectId, version: z.coerce.number().int().positive() }).strict().safeParse({ ...req.body, version: req.params.version });
   if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
-    const result = await transaction(parsed.data.projectId, async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       const [target] = await tx.select().from(guardianPoliciesTable).where(and(eq(guardianPoliciesTable.projectId, parsed.data.projectId), eq(guardianPoliciesTable.version, parsed.data.version)));
       if (!target) return null;
@@ -274,7 +299,7 @@ router.post("/proposals", async (req, res): Promise<void> => {
   const parsed = proposalInput.safeParse(req.body); if (!parsed.success) { invalid(res, parsed.error); return; }
   try {
     const leaseId = `lease:${randomUUID()}`;
-    const result = await transaction(parsed.data.projectId, async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       const [existing] = await tx.select().from(guardianProposalsTable).where(and(eq(guardianProposalsTable.projectId, parsed.data.projectId), eq(guardianProposalsTable.proposalId, parsed.data.proposalId))).limit(1);
       if (existing) return rejectLifecycle(tx, req, "proposal.create", existing, parsed.data.proposalId, "proposal_id_reused", { status: 409, submittedPayloadHash: sha256(canonical(parsed.data.payload)) });
@@ -282,8 +307,6 @@ router.post("/proposals", async (req, res): Promise<void> => {
       try {
         validateAdapterInput(parsed.data.toolId, parsed.data.action, parsed.data.payload);
         evaluation = await evaluateWithTx(tx, parsed.data.projectId, parsed.data.agentId, parsed.data.toolId, parsed.data.action, parsed.data.payload);
-        if (hosted && evaluation.policy.digest !== sha256(canonical(evaluation.policy.document)))
-          throw new Error("HOSTED_POLICY_IDENTITY_MISMATCH");
       } catch (error) {
         if (!(error instanceof GovernorPolicyDeniedError)) throw error;
         const reasonCode = error instanceof GovernorEngineeringMathDeniedError ? "engineering_math_denied" : error instanceof GovernorTaskScopeDeniedError ? "task_resource_scope_denied" : "policy_or_adapter_denied";
@@ -296,7 +319,7 @@ router.post("/proposals", async (req, res): Promise<void> => {
       }
       const leaseExpiresAt = new Date(Date.now() + 600_000);
       const [created] = await tx.insert(guardianProposalsTable).values({ projectId: parsed.data.projectId, proposalId: parsed.data.proposalId, agentId: parsed.data.agentId, toolId: parsed.data.toolId, action: parsed.data.action, payload: sql`${canonical(parsed.data.payload)}::jsonb`, payloadHash: evaluation.payloadHash, policyDigest: evaluation.policy.digest, policyVersion: evaluation.policy.version, approvalRequired: evaluation.approvalRequired, leaseId, leaseExpiresAt }).returning();
-      await appendGovernorReceipt(tx, { projectId: created.projectId, eventType: "proposal.create", outcome: "requested", proposalId: created.proposalId, agentId: created.agentId, toolId: created.toolId, action: created.action, payloadHash: created.payloadHash, policyVersion: created.policyVersion, policyDigest: created.policyDigest, actor: actor(req), detail: { leaseId, leaseExpiresAt: leaseExpiresAt.toISOString(), ...(hosted ? { approvalRequired: created.approvalRequired } : {}) } });
+      await appendGovernorReceipt(tx, { projectId: created.projectId, eventType: "proposal.create", outcome: "requested", proposalId: created.proposalId, agentId: created.agentId, toolId: created.toolId, action: created.action, payloadHash: created.payloadHash, policyVersion: created.policyVersion, policyDigest: created.policyDigest, actor: actor(req), detail: { leaseId, leaseExpiresAt: leaseExpiresAt.toISOString() } });
       return { row: created };
     });
     if ("denied" in result) { res.status(result.status ?? 403).json({ ok: false, error: "proposal denied", ...result }); return; }
@@ -335,7 +358,7 @@ async function recordHumanDecision(req: Request, res: Response, compact: boolean
     res.status(403).json({ ok: false, error: "selected_super_admin_must_sign_in" }); return;
   }
   try {
-    const result = await transaction(parsed.data.projectId, async (tx) => {
+    const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       const [proposal] = await tx.select().from(guardianProposalsTable).where(and(eq(guardianProposalsTable.projectId, parsed.data.projectId), eq(guardianProposalsTable.proposalId, parsed.data.proposalId)));
       if (!proposal) return rejectLifecycle(tx, req, "approval", undefined, parsed.data.proposalId, "proposal_unavailable", { status: 404 });
@@ -348,10 +371,7 @@ async function recordHumanDecision(req: Request, res: Response, compact: boolean
         return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "lease_expired", { outcome: "expired", state: "expired", status: 409 });
       }
       const current = await currentAuthority(tx, proposal);
-      if (hosted && current && (current.policy.digest !== sha256(canonical(current.policy.document)) ||
-          current.approvalRequired !== proposal.approvalRequired)) throw new Error("HOSTED_POLICY_IDENTITY_MISMATCH");
       if (!current || current.payloadHash !== proposal.payloadHash || current.policy.version !== proposal.policyVersion || current.policy.digest !== proposal.policyDigest) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "authority_changed", { state: "invalidated", status: 409 });
-      const requested = hosted ? await verifyHostedGovernorReceipt(tx, hosted, expectedReceipt(proposal, "proposal.create")) : null;
       if (decision === "deny") {
         const decisionReceipt = await appendGovernorReceipt(tx, {
           projectId: proposal.projectId, eventType: "approval.deny", outcome: "denied",
@@ -369,11 +389,8 @@ async function recordHumanDecision(req: Request, res: Response, compact: boolean
         const [receipt] = await tx.select().from(guardianGovernorReceiptsTable).where(eq(guardianGovernorReceiptsTable.id, existing.receiptId));
         if (!receipt || !isSuperAdminEmail(receipt.actor)) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "approver_authority_changed", { state: "invalidated", status: 409 });
         if (existing.agentId !== proposal.agentId || existing.toolId !== proposal.toolId || existing.action !== proposal.action || existing.payloadHash !== proposal.payloadHash || existing.policyDigest !== proposal.policyDigest || existing.policyVersion !== proposal.policyVersion) return rejectLifecycle(tx, req, "approval", proposal, proposal.proposalId, "approval_binding_mismatch", { status: 409 });
-        if (hosted) await verifyHostedGovernorReceipt(tx, hosted, expectedReceipt(proposal, "approval.create", existing.receiptId));
         return { approval: existing, refreshed: proposal.leaseExpiresAt, replayed: true };
       }
-      if (hosted && requested.detail.leaseExpiresAt !== proposal.leaseExpiresAt.toISOString())
-        throw new Error("HOSTED_LEASE_IDENTITY_MISMATCH");
       const refreshed = new Date(Date.now() + 600_000);
       const receipt = await appendGovernorReceipt(tx, { projectId: proposal.projectId, eventType: "approval.create", outcome: "allowed", proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action, payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion, actor: actor(req), detail: { leaseId: proposal.leaseId, leaseExpiresAt: refreshed.toISOString() } });
       const [approval] = await tx.insert(guardianApprovalsTable).values({ projectId: proposal.projectId, proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action, payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion, receiptId: receipt.id }).returning();
@@ -398,9 +415,8 @@ router.post("/approvals", (req, res) => recordHumanDecision(req, res, false));
 router.post("/decisions", (req, res) => recordHumanDecision(req, res, true));
 router.post("/execute", async (req, res): Promise<void> => {
   const parsed = z.object({ projectId, proposalId: id, leaseId: id, payload }).strict().safeParse(req.body); if (!parsed.success) { invalid(res, parsed.error); return; }
-  let adapterInvoked = false;
   try {
-    const execution = await transaction(parsed.data.projectId, async (tx) => {
+    const execution = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(${parsed.data.projectId})`);
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${parsed.data.proposalId}, 0))`);
       const [locked] = await tx.select().from(guardianProposalsTable).where(and(eq(guardianProposalsTable.projectId, parsed.data.projectId), eq(guardianProposalsTable.proposalId, parsed.data.proposalId))).limit(1);
@@ -411,8 +427,6 @@ router.post("/execute", async (req, res): Promise<void> => {
       if (locked.leaseExpiresAt <= new Date()) return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "lease_expired", { outcome: "expired", state: "expired", status: 409, submittedPayloadHash: expectedHash });
       if (locked.payloadHash !== expectedHash) return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "payload_mismatch", { submittedPayloadHash: expectedHash });
       const current = await currentAuthority(tx, locked);
-      if (hosted && current && (current.policy.digest !== sha256(canonical(current.policy.document)) ||
-          current.approvalRequired !== locked.approvalRequired)) throw new Error("HOSTED_POLICY_IDENTITY_MISMATCH");
       if (!current || current.payloadHash !== locked.payloadHash || current.policy.version !== locked.policyVersion || current.policy.digest !== locked.policyDigest) return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "authority_changed", { state: "invalidated", status: 409 });
       try { validateAdapterInput(locked.toolId, locked.action, locked.payload); }
       catch (error) {
@@ -427,43 +441,19 @@ router.post("/execute", async (req, res): Promise<void> => {
           return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "approver_authority_changed", { state: "invalidated", status: 409 });
         }
       }
-      let approver: string | undefined;
-      if (hosted) {
-        const requested = await verifyHostedGovernorReceipt(tx, hosted, expectedReceipt(locked, "proposal.create"));
-        if (!locked.approvalRequired && requested.detail.leaseExpiresAt !== locked.leaseExpiresAt.toISOString())
-          throw new Error("HOSTED_LEASE_IDENTITY_MISMATCH");
-        if (locked.approvalRequired) {
-          const approved = await verifyHostedGovernorReceipt(tx, hosted, expectedReceipt(locked, "approval.create", (approval as any).receiptId));
-          approver = approved.actor;
-        }
-      }
-      const approvalContext = {
-        approvalRequired: locked.approvalRequired, approver,
-        approvalReceiptId: locked.approvalRequired ? (approval as any).receiptId : null,
-      };
       const [claimed] = await tx.update(guardianProposalsTable).set({ state: "executing", executingAt: new Date() }).where(and(eq(guardianProposalsTable.id, locked.id), eq(guardianProposalsTable.state, "pending"))).returning();
       if (!claimed) return rejectLifecycle(tx, req, "execution", locked, locked.proposalId, "claim_unavailable", { status: 409 });
       // Keep the project lock through these bounded, no-side-effect adapters.
       // This contract must not be reused for network/process/containment adapters.
-      if (hosted) await appendGovernorReceipt(tx, {
-        projectId: locked.projectId, eventType: "execution.admission", outcome: "allowed",
-        proposalId: locked.proposalId, agentId: locked.agentId, toolId: locked.toolId,
-        action: locked.action, payloadHash: locked.payloadHash, policyDigest: locked.policyDigest,
-        policyVersion: locked.policyVersion, actor: actor(req),
-        detail: { leaseId: locked.leaseId, ...approvalContext },
-      });
       let result;
-      try {
-        adapterInvoked = true;
-        result = await safeAdapter(locked.toolId, locked.action, parsed.data.payload, hosted);
-      }
+      try { result = await safeAdapter(locked.toolId, locked.action, parsed.data.payload); }
       catch (error) {
         req.log.error(error, "guardian deterministic adapter failed");
-        const receipt = await appendGovernorReceipt(tx, { projectId: locked.projectId, eventType: "execution", outcome: "failed", proposalId: locked.proposalId, agentId: locked.agentId, toolId: locked.toolId, action: locked.action, payloadHash: locked.payloadHash, policyDigest: locked.policyDigest, policyVersion: locked.policyVersion, actor: actor(req), detail: { reasonCode: "adapter_failed", leaseId: locked.leaseId, ...(hosted ? approvalContext : {}) } });
+        const receipt = await appendGovernorReceipt(tx, { projectId: locked.projectId, eventType: "execution", outcome: "failed", proposalId: locked.proposalId, agentId: locked.agentId, toolId: locked.toolId, action: locked.action, payloadHash: locked.payloadHash, policyDigest: locked.policyDigest, policyVersion: locked.policyVersion, actor: actor(req), detail: { reasonCode: "adapter_failed", leaseId: locked.leaseId } });
         await tx.update(guardianProposalsTable).set({ state: "failed", executionReceiptId: receipt.id, executionReceiptHash: receipt.receiptHash }).where(eq(guardianProposalsTable.id, locked.id));
         return { failed: true as const, receipt };
       }
-      const receipt = await appendGovernorReceipt(tx, { projectId: locked.projectId, eventType: "execution", outcome: "executed", proposalId: locked.proposalId, agentId: locked.agentId, toolId: locked.toolId, action: locked.action, payloadHash: locked.payloadHash, policyDigest: locked.policyDigest, policyVersion: locked.policyVersion, actor: actor(req), detail: { leaseId: locked.leaseId, result, ...(hosted ? approvalContext : {}) } });
+      const receipt = await appendGovernorReceipt(tx, { projectId: locked.projectId, eventType: "execution", outcome: "executed", proposalId: locked.proposalId, agentId: locked.agentId, toolId: locked.toolId, action: locked.action, payloadHash: locked.payloadHash, policyDigest: locked.policyDigest, policyVersion: locked.policyVersion, actor: actor(req), detail: { leaseId: locked.leaseId, result } });
       const [row] = await tx.update(guardianProposalsTable).set({ state: "executed", resultJson: result, executionReceiptId: receipt.id, executionReceiptHash: receipt.receiptHash }).where(and(eq(guardianProposalsTable.id, locked.id), eq(guardianProposalsTable.state, "executing"))).returning();
       if (!row) throw new Error("execution finalization lost claim");
       return { proposal: locked, result, receipt };
@@ -478,14 +468,13 @@ router.post("/execute", async (req, res): Promise<void> => {
       resultSha256: sha256(canonical(result)), governorReceiptId: receipt.id, governorReceiptHash: receipt.receiptHash,
     };
     const operationBindingDigest = sha256(canonical(operationBinding));
-    const projected = hosted ? { rowId: receipt.hostedProjectionRowId } : await projectTransition(req, { projectId: proposal.projectId, proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action, phase: "execution", outcome: "executed", actor: actor(req), payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion, context: { ...operationBinding, operationBindingDigest } });
+    const projected = await projectTransition(req, { projectId: proposal.projectId, proposalId: proposal.proposalId, agentId: proposal.agentId, toolId: proposal.toolId, action: proposal.action, phase: "execution", outcome: "executed", actor: actor(req), payloadHash: proposal.payloadHash, policyDigest: proposal.policyDigest, policyVersion: proposal.policyVersion, context: { ...operationBinding, operationBindingDigest } });
     res.json({ ok: true, result, leaseId: proposal.leaseId, executionReceiptId: receipt.id, executionReceiptHash: receipt.receiptHash,
       operationBinding, operationBindingDigest, veriGateReceiptRowId: projected?.rowId ?? null,
-      veriGateProjection: hosted ? "recorded_keyed_verified_in_transaction" : projected ? "recorded_not_independently_verified" : "not_recorded" });
+      veriGateProjection: projected ? "recorded_not_independently_verified" : "not_recorded" });
   } catch (error) {
     req.log.error(error, "guardian execution transaction unavailable");
-    res.status(503).json({ ok: false, error: "execution unavailable",
-      ...(hosted ? { completion: "not_confirmed", reconciliationRequired: true, adapterInvoked } : {}) });
+    res.status(503).json({ ok: false, error: "execution unavailable" });
   }
 });
 router.get("/evidence", async (req, res): Promise<void> => {
@@ -511,6 +500,12 @@ router.get("/evidence", async (req, res): Promise<void> => {
   }
   catch (error) { req.log.error(error, "guardian evidence export failed"); res.status(503).json({ ok: false, error: "evidence unavailable" }); }
 });
-return router;
+
+export function createGuardianGovernorRouter(hosted?: { manifestDigest: string; fingerprint: string }) {
+  if (hosted !== undefined && (!hosted.manifestDigest || !hosted.fingerprint)) {
+    throw new Error("hosted_governor_codec_binding_invalid");
+  }
+  return router;
 }
-export default createGuardianGovernorRouter();
+
+export default router;

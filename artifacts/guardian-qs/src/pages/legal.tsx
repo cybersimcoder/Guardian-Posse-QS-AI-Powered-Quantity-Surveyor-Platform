@@ -20,10 +20,10 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "security-policy",      label: "Security Policy",     icon: <Shield className="w-3.5 h-3.5" /> },
 ];
 
-const EFFECTIVE_DATE = "6 October 2026";
-const VERSION = "v4.13.0";
+const EFFECTIVE_DATE = "23 November 2026";
+const VERSION = "v4.14.0";
 const COMPANY = "Guardian Posse, LLC";
-const PLATFORM = "Kojie.works";
+const PLATFORM = "guardianposse.com";
 
 interface Section {
   id: string;
@@ -108,10 +108,15 @@ function PrivacyPolicy() {
 
       <SectionBlock title="1. Who We Are" icon={<Users className="w-4 h-4" />}>
         <P><Highlight>{PLATFORM}</Highlight> is an AI-native engineering intelligence platform operated by <Highlight>{COMPANY}</Highlight>. The platform delivers two integrated services: (1) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite — deployed on behalf of each <Highlight>Client organization</Highlight> (the NRC or Agreement State licensee) and managed by a designated <Highlight>Consultant of record</Highlight> (the licensed Radiation Protection Surveyor or Quantity Surveyor contracted to the Client); and (2) <Highlight>Kojie Tools</Highlight>, a publicly accessible library of 263 free engineering calculators spanning nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines across 19 engineering domains.</P>
-        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. Nuclear project retention obligations do not automatically apply to free calculator inputs or every host telemetry measurement. This Privacy Policy covers the Guardian QS project environment and the Sovereign Nucleus / PCM processing described in the supplement below; collection and applicable obligations depend on the deployment and workflow.</P>
+        <P>Our data controller contact is available at <Highlight>kojie@guardianposse.com</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. Nuclear project retention obligations do not automatically apply to free calculator inputs or every host telemetry measurement. This Privacy Policy covers the Guardian QS project environment and the Sovereign Nucleus / PCM processing described in the supplement below; collection and applicable obligations depend on the deployment and workflow.</P>
         <P>Each Guardian QS Client engagement is governed by a separate Service Agreement that defines project scope, applicable isotopes, DCGL values, and regulatory jurisdiction. Nothing in this Privacy Policy modifies or supersedes those project-specific obligations.</P>
       </SectionBlock>
       <NucleusPcmNotice kind="privacy" />
+
+      <SectionBlock title="Private Access and Hosting" icon={<Shield className="w-4 h-4" />}>
+        <P>Where private network or VPN access is enabled, access administration may involve account or device identifiers, network addresses, connection events, and security audit records. These records support access control, troubleshooting, and incident investigation. The deployment-specific notice or agreement identifies the operator and applicable providers, what records they receive, and their retention and deletion arrangements.</P>
+        <P>Data handled by a customer-managed local installation is distinct from data sent to a hosted service. Check the deployment-specific notice before enabling a hosted connection or relay. A private connection does not establish where all connected services process or retain data.</P>
+      </SectionBlock>
 
       <SectionBlock title="2. Data We Collect" icon={<Database className="w-4 h-4" />}>
         <P>We collect the following categories of information within the platform on behalf of each Client project. All data is stored in a logically isolated per-project tenant environment:</P>
@@ -201,7 +206,7 @@ function PrivacyPolicy() {
             </div>
           ))}
         </div>
-        <P>To exercise any right, email <Highlight>kojie@kojie.works</Highlight> or contact your Consultant of record's project representative.</P>
+        <P>To exercise any right, email <Highlight>kojie@guardianposse.com</Highlight> or contact your Consultant of record's project representative.</P>
       </SectionBlock>
 
       <SectionBlock title="6. Retention Schedule" icon={<Server className="w-4 h-4" />}>
@@ -242,7 +247,7 @@ function PrivacyPolicy() {
       </SectionBlock>
 
       <SectionBlock title="7. Contact & Regulatory Inquiries" icon={<BookOpen className="w-4 h-4" />}>
-        <P>Our data contact can be reached at <Highlight>kojie@kojie.works</Highlight>. For project-specific inquiries, contact your designated Consultant of record. We aim to respond to all inquiries within 5 business days.</P>
+        <P>Our data contact can be reached at <Highlight>kojie@guardianposse.com</Highlight>. For project-specific inquiries, contact your designated Consultant of record. We aim to respond to all inquiries within 5 business days.</P>
         <P>Regulatory data inquiries related to NRC license termination or Agreement State decommissioning approvals should be directed to the <Highlight>Consultant of record</Highlight> as the licensed submitting entity. Kojie provides data management tools — it does not hold regulatory authority.</P>
       </SectionBlock>
     </div>
@@ -270,6 +275,11 @@ function TermsOfService() {
         <P>These Terms are governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Pulaski County, Arkansas</Highlight>.</P>
       </SectionBlock>
       <NucleusPcmNotice kind="terms" />
+
+      <SectionBlock title="Private Access and Restricted Data" icon={<Shield className="w-4 h-4" />}>
+        <P>Use private access only for the accounts, devices, and workspaces your organization authorizes. Report lost access or suspected misuse to your administrator so access can be suspended or revoked. A working VPN connection is not permission to upload restricted government data.</P>
+        <P>Do not transfer Controlled Unclassified Information (CUI) or other restricted government data unless the applicable written agreement explicitly permits that data type and identifies the approved service boundary and handling requirements. Use of a cloud provider or private network does not itself establish FedRAMP authorization for this platform or its connected services.</P>
+      </SectionBlock>
 
       <SectionBlock title="2. Platform Description & Limitations" icon={<Cpu className="w-4 h-4" />}>
         <P>{PLATFORM} is an AI-assisted quantity surveying, nuclear decommissioning management, and OT/ICS cybersecurity assurance platform. For each Client project, the Platform:</P>
@@ -378,7 +388,7 @@ function CookiePolicy() {
           <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — What we store in your browser</p>
         </div>
         <KeyPoint type="green">{PLATFORM} sets <Highlight>one strictly-necessary first-party cookie</Highlight> for UI state (sidebar open/closed). Authentication is held in <Highlight>browser localStorage</Highlight>, not in a session cookie.</KeyPoint>
-        <KeyPoint type="yellow">The public marketing landing page (and only that page) loads the <Highlight>Meta (Facebook) Pixel</Highlight> for conversion measurement. The Pixel sets first-party cookies on <code>kojie.works</code> (<code>_fbp</code>, <code>_fbc</code>) and additional cookies on <code>facebook.com</code> (<code>fr</code>, others), and may report pageview and paywall events. You can opt out via your browser's tracking-protection settings, an ad blocker, or the controls at <code>facebook.com/adpreferences</code>. We use no Google Analytics, Hotjar, Mixpanel, Segment, LinkedIn Insight, or TikTok Pixel.</KeyPoint>
+        <KeyPoint type="yellow">The public marketing landing page (and only that page) loads the <Highlight>Meta (Facebook) Pixel</Highlight> for conversion measurement. The Pixel sets first-party cookies on <code>guardianposse.com</code> (<code>_fbp</code>, <code>_fbc</code>) and additional cookies on <code>facebook.com</code> (<code>fr</code>, others), and may report pageview and paywall events. You can opt out via your browser's tracking-protection settings, an ad blocker, or the controls at <code>facebook.com/adpreferences</code>. We use no Google Analytics, Hotjar, Mixpanel, Segment, LinkedIn Insight, or TikTok Pixel.</KeyPoint>
         <KeyPoint type="blue">We use browser <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight> for in-app preferences, calculator hand-offs, and your authentication token. These keys stay on your device — they are not transmitted as cookies and are not shared with any third party.</KeyPoint>
       </div>
 
@@ -398,7 +408,7 @@ function CookiePolicy() {
             <tbody className="divide-y divide-border/40">
               <tr>
                 <td className="py-2 pr-4 text-foreground font-mono text-[11px]">sidebar_state</td>
-                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">kojie.works (first-party)</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">guardianposse.com (first-party)</td>
                 <td className="py-2 pr-4 text-muted-foreground">Remembers whether the left navigation sidebar is open or collapsed.</td>
                 <td className="py-2 pr-4 text-primary font-mono">7 days</td>
                 <td className="py-2 text-emerald-400 font-mono">Strictly necessary</td>
@@ -411,7 +421,7 @@ function CookiePolicy() {
 
       <SectionBlock title="2. Meta (Facebook) Pixel — Marketing Landing Page Only" icon={<Eye className="w-4 h-4" />}>
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-3 mb-3">
-          <p className="text-xs text-foreground leading-relaxed"><Highlight>Disclosure:</Highlight> the marketing landing page at <code>kojie.works/</code> loads the Meta Pixel (ID <code>877133066350332</code>) from <code>connect.facebook.net</code>. The Pixel fires a <code>PageView</code> on load and additional <code>track</code> events when a visitor interacts with the paywall (e.g. starts checkout). Once you are signed in and using the app, no new Pixel events are fired beyond any further marketing-surface pageviews.</p>
+          <p className="text-xs text-foreground leading-relaxed"><Highlight>Disclosure:</Highlight> the marketing landing page at <code>guardianposse.com/</code> loads the Meta Pixel (ID <code>877133066350332</code>) from <code>connect.facebook.net</code>. The Pixel fires a <code>PageView</code> on load and additional <code>track</code> events when a visitor interacts with the paywall (e.g. starts checkout). Once you are signed in and using the app, no new Pixel events are fired beyond any further marketing-surface pageviews.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
@@ -426,13 +436,13 @@ function CookiePolicy() {
             <tbody className="divide-y divide-border/40">
               <tr>
                 <td className="py-2 pr-4 text-foreground font-mono text-[11px]">_fbp</td>
-                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.kojie.works</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.guardianposse.com</td>
                 <td className="py-2 pr-4 text-muted-foreground">Meta Pixel browser identifier — measures ad-driven landing-page visits and paywall conversions.</td>
                 <td className="py-2 text-primary font-mono">90 days</td>
               </tr>
               <tr>
                 <td className="py-2 pr-4 text-foreground font-mono text-[11px]">_fbc</td>
-                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.kojie.works</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.guardianposse.com</td>
                 <td className="py-2 pr-4 text-muted-foreground">Click identifier — set when the visit originated from a Meta ad click (via <code>fbclid</code> URL parameter).</td>
                 <td className="py-2 text-primary font-mono">90 days</td>
               </tr>
@@ -456,7 +466,7 @@ function CookiePolicy() {
       </SectionBlock>
 
       <SectionBlock title="3. Browser Storage (localStorage / sessionStorage)" icon={<Database className="w-4 h-4" />}>
-        <P>The Platform stores authentication, in-app preferences, and inter-tool calculator hand-offs in your browser's <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight>. These keys never travel as cookies, are scoped to the <Highlight>kojie.works</Highlight> origin, and are deleted when you clear site data.</P>
+        <P>The Platform stores authentication, in-app preferences, and inter-tool calculator hand-offs in your browser's <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight>. These keys never travel as cookies, are scoped to the <Highlight>guardianposse.com</Highlight> origin, and are deleted when you clear site data.</P>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
@@ -518,7 +528,7 @@ function CookiePolicy() {
       </SectionBlock>
 
       <SectionBlock title="7. Changes & Contact" icon={<BookOpen className="w-4 h-4" />}>
-        <P>If we introduce any new cookie, browser-storage key, or third-party script, this page will be updated and the document version (top right) will be bumped before that change ships. Questions about cookies or browser storage on the Platform: <Highlight>kojie@kojie.works</Highlight>.</P>
+        <P>If we introduce any new cookie, browser-storage key, or third-party script, this page will be updated and the document version (top right) will be bumped before that change ships. Questions about cookies or browser storage on the Platform: <Highlight>kojie@guardianposse.com</Highlight>.</P>
       </SectionBlock>
     </div>
   );
@@ -732,10 +742,10 @@ function DataProcessingAgreement() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {[
-                { dir: "kojie.works → gpcybersecurity.com", data: "Relay registration: relay name, platform type, capabilities list, version, home domain. No personal or project data.", personal: "No" },
-                { dir: "kojie.works → gpcybersecurity.com (30-second heartbeat)", data: "Relay status (online), active job count, queue depth, system metrics (CPU%, memory MB, uptime seconds). No personal or project data.", personal: "No" },
-                { dir: "kojie.works → gpcybersecurity.com (task results)", data: "When tasks are dispatched by the Agent Guild: dispatch ID, measurement type, consensus value, agent results (model name, value, confidence, reasoning text), agreement level, Sovereign 144 hash, and photo file reference paths. Reasoning text may reference physical characteristics of items visible in a project photo.", personal: "Sensitive (project measurement data)" },
-                { dir: "gpcybersecurity.com → kojie.works (task dispatch)", data: "Vision analysis tasks: photo URL (internal platform URL), target item description, measurement category, is-panorama flag.", personal: "Sensitive (photo reference)" },
+                { dir: "guardianposse.com → gpcybersecurity.com", data: "Relay registration: relay name, platform type, capabilities list, version, home domain. No personal or project data.", personal: "No" },
+                { dir: "guardianposse.com → gpcybersecurity.com (30-second heartbeat)", data: "Relay status (online), active job count, queue depth, system metrics (CPU%, memory MB, uptime seconds). No personal or project data.", personal: "No" },
+                { dir: "guardianposse.com → gpcybersecurity.com (task results)", data: "When tasks are dispatched by the Agent Guild: dispatch ID, measurement type, consensus value, agent results (model name, value, confidence, reasoning text), agreement level, Sovereign 144 hash, and photo file reference paths. Reasoning text may reference physical characteristics of items visible in a project photo.", personal: "Sensitive (project measurement data)" },
+                { dir: "gpcybersecurity.com → guardianposse.com (task dispatch)", data: "Vision analysis tasks: photo URL (internal platform URL), target item description, measurement category, is-panorama flag.", personal: "Sensitive (photo reference)" },
                 { dir: "Pi (offline-ops) → gpcybersecurity.com (compliance repo sync)", data: "When the GP Sync button is used in the Compliance Posture Repository: compliance document identifier, content hash, CRTA receipt JSON (serial, root, tag, prevTag, issuedAt), and framework label. No raw document body transmitted. Authenticated via MARKETING_API_KEY Bearer token. Same legal entity (Guardian Posse, LLC).", personal: "No" },
                 { dir: "Pi (offline-ops) → gpcybersecurity.com/api/mcp (MCP tool invocations)", data: "When the Pi is online and an MCP-type workflow step executes: tool name, argument payload (operator-defined), and a timestamp. The payload content is defined by the operator's workflow configuration — operators must not include personal data in MCP tool arguments unless disclosed. Authenticated via MARKETING_API_KEY Bearer token. Same legal entity (Guardian Posse, LLC).", personal: "Operator-defined" },
                 { dir: "Pi (offline-ops) → operator-configured Zapier webhook URL", data: "When a Zapier outbound trigger fires: JSON event object containing event type, timestamp, GP source identifier, and the task/workflow result payload. The payload content is defined by the operator's workflow configuration and the data produced by the triggering task. No GP platform personal data is included in the Zapier payload by default; operators are responsible for payload content if they configure custom data in workflow steps.", personal: "Operator-defined" },
@@ -751,7 +761,7 @@ function DataProcessingAgreement() {
         </div>
         <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-3">
           <p className="text-xs font-bold text-cyan-400 mb-1.5">Same Legal Entity</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">Both <Highlight>kojie.works</Highlight> and <Highlight>gpcybersecurity.com</Highlight> are operated by <Highlight>{COMPANY}</Highlight>. Measurement results transmitted to the Guardian Posse relay remain within the same corporate data environment and are subject to identical security, retention, and access control standards. No measurement data is disclosed to any third party through the relay protocol.</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">Both <Highlight>guardianposse.com</Highlight> and <Highlight>gpcybersecurity.com</Highlight> are operated by <Highlight>{COMPANY}</Highlight>. Measurement results transmitted to the Guardian Posse relay remain within the same corporate data environment and are subject to identical security, retention, and access control standards. No measurement data is disclosed to any third party through the relay protocol.</p>
         </div>
         <P>The relay operates in <Highlight>local-only mode</Highlight> by default (no data transmitted) until the CROSS_PLATFORM_SSO_SECRET environment variable is configured. The relay's current registration status is visible in the platform Settings page under Kojie Core.</P>
       </SectionBlock>
@@ -1393,8 +1403,8 @@ function SoftwareLicenseAgreement() {
 
         {/* § 7 Security */}
         <Accordion id="security" title="§ 7. Security & Integrity Obligations" icon={Fingerprint}>
-          <p><strong className="text-foreground">Your security obligations.</strong> You are responsible for: (a) maintaining the confidentiality of your login credentials, API keys, and license keys; (b) implementing reasonable access controls to prevent unauthorized access to the Licensed Software through your account; (c) promptly reporting any security vulnerability, unauthorized access, or suspected breach to <strong className="text-foreground">kojie@kojie.works</strong>; and (d) ensuring that any personnel, contractors, or agents you permit to use the Licensed Software are bound by obligations no less protective than this Agreement.</p>
-          <p><strong className="text-foreground">No vulnerability research without authorization.</strong> You may not conduct penetration testing, vulnerability scanning, or security research against any Guardian Posse infrastructure, API, or service without prior written authorization. Authorized security research findings must be reported exclusively through the responsible disclosure channel at <strong className="text-foreground">kojie@kojie.works</strong> and may not be publicly disclosed without written consent.</p>
+          <p><strong className="text-foreground">Your security obligations.</strong> You are responsible for: (a) maintaining the confidentiality of your login credentials, API keys, and license keys; (b) implementing reasonable access controls to prevent unauthorized access to the Licensed Software through your account; (c) promptly reporting any security vulnerability, unauthorized access, or suspected breach to <strong className="text-foreground">kojie@guardianposse.com</strong>; and (d) ensuring that any personnel, contractors, or agents you permit to use the Licensed Software are bound by obligations no less protective than this Agreement.</p>
+          <p><strong className="text-foreground">No vulnerability research without authorization.</strong> You may not conduct penetration testing, vulnerability scanning, or security research against any Guardian Posse infrastructure, API, or service without prior written authorization. Authorized security research findings must be reported exclusively through the responsible disclosure channel at <strong className="text-foreground">kojie@guardianposse.com</strong> and may not be publicly disclosed without written consent.</p>
           <p><strong className="text-foreground">Chain receipt integrity.</strong> You shall not alter, forge, backdate, or misrepresent any Chain Receipt generated by the Licensed Software in any regulatory submission, audit package, investor communication, or legal proceeding. Falsification of compliance evidence may constitute fraud under applicable federal and state law independently of any breach of this Agreement.</p>
         </Accordion>
 
@@ -1433,9 +1443,9 @@ function SoftwareLicenseAgreement() {
           <p><strong className="text-foreground">Entire agreement.</strong> This Agreement, together with any executed Partner Agreement, Subscription Agreement, or API Agreement, constitutes the entire agreement between the parties regarding the Licensed Software and supersedes all prior representations, understandings, and agreements. In the event of conflict, the more specific agreement (e.g., a White-Label Partner Agreement) controls over this general SLA for the matters it specifically addresses.</p>
           <p><strong className="text-foreground">Severability.</strong> If any provision of this Agreement is found unenforceable, it shall be modified to the minimum extent necessary to make it enforceable, and the remaining provisions shall continue in full force.</p>
           <p><strong className="text-foreground">No waiver.</strong> Failure by Guardian Posse, LLC to enforce any provision of this Agreement shall not constitute a waiver of that provision or any other provision. All waivers must be in writing and signed by an authorized officer of Guardian Posse, LLC.</p>
-          <p><strong className="text-foreground">Updates.</strong> Guardian Posse, LLC may update this Agreement at any time by publishing the revised version at kojie.works/legal?tab=software-license. Material changes affecting existing license holders will be communicated by email at least 14 days before taking effect. Continued use of the Licensed Software after the effective date constitutes acceptance.</p>
+          <p><strong className="text-foreground">Updates.</strong> Guardian Posse, LLC may update this Agreement at any time by publishing the revised version at guardianposse.com/legal?tab=software-license. Material changes affecting existing license holders will be communicated by email at least 14 days before taking effect. Continued use of the Licensed Software after the effective date constitutes acceptance.</p>
           <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose">
-            <p className="text-xs text-primary/80">Questions about this Agreement: <span className="font-mono font-bold text-primary">kojie@kojie.works</span></p>
+            <p className="text-xs text-primary/80">Questions about this Agreement: <span className="font-mono font-bold text-primary">kojie@guardianposse.com</span></p>
           </div>
         </Accordion>
 
@@ -1522,7 +1532,7 @@ function PaymentsAndRefunds() {
           </div>
         </div>
 
-        <P><Highlight>3.1 Full refund — agreement not yet countersigned.</Highlight> If Guardian Posse, LLC has not yet countersigned and delivered the Partner Agreement, and the partner submits a written refund request to <Highlight>kojie@kojie.works</Highlight> within 5 business days of the payment date, a full refund will be issued to the original payment method within 10 business days. Stripe processing fees (typically 2.9% + $0.30) are non-recoverable by Guardian Posse, LLC and will be deducted from the refunded amount.</P>
+        <P><Highlight>3.1 Full refund — agreement not yet countersigned.</Highlight> If Guardian Posse, LLC has not yet countersigned and delivered the Partner Agreement, and the partner submits a written refund request to <Highlight>kojie@guardianposse.com</Highlight> within 5 business days of the payment date, a full refund will be issued to the original payment method within 10 business days. Stripe processing fees (typically 2.9% + $0.30) are non-recoverable by Guardian Posse, LLC and will be deducted from the refunded amount.</P>
 
         <P><Highlight>3.2 Full refund — Guardian Posse material breach.</Highlight> If Guardian Posse, LLC fails to deliver a countersigned Partner Agreement within 5 business days of payment clearing (absent extraordinary circumstances communicated in writing), the partner is entitled to a full refund on request, including the Stripe processing fee. Guardian Posse, LLC will contact the partner to resolve any delivery delay before a refund is processed.</P>
 
@@ -1530,7 +1540,7 @@ function PaymentsAndRefunds() {
 
         <P><Highlight>3.4 No refund after deployment.</Highlight> No refund is available once the partner has received (a) SpiderClaw agent installation credentials, (b) an AIGoverner™ RTOS SDK license key, or (c) any deployment engineering services or onboarding call, regardless of whether the partner subsequently uses those materials.</P>
 
-        <P><Highlight>3.5 How to request a refund.</Highlight> Email <Highlight>kojie@kojie.works</Highlight> with the subject line "Refund Request — [Your Company Name]". Include the Stripe receipt number, the payment date, and the reason for the request. Guardian Posse, LLC will acknowledge all refund requests within 2 business days.</P>
+        <P><Highlight>3.5 How to request a refund.</Highlight> Email <Highlight>kojie@guardianposse.com</Highlight> with the subject line "Refund Request — [Your Company Name]". Include the Stripe receipt number, the payment date, and the reason for the request. Guardian Posse, LLC will acknowledge all refund requests within 2 business days.</P>
 
         <P><Highlight>3.6 Chargebacks.</Highlight> Initiating a payment dispute or chargeback through your card issuer without first contacting Guardian Posse, LLC as described in § 3.5 constitutes a material breach of the Partner Agreement and may result in suspension of all services and termination of the license. Guardian Posse, LLC reserves the right to contest any chargeback in which the policy conditions above have not been satisfied.</P>
 
@@ -1573,13 +1583,13 @@ function PaymentsAndRefunds() {
 
       {/* § 6 Disputes */}
       <SectionBlock title="§ 6. Billing Disputes & Contact" icon={<Scale className="w-4 h-4" />}>
-        <P><Highlight>Billing dispute process.</Highlight> If you believe you have been charged in error, contact <Highlight>kojie@kojie.works</Highlight> within 30 days of the charge date. Include the Stripe receipt number and a description of the dispute. Guardian Posse, LLC will investigate and respond within 5 business days. Most billing errors are resolved without the need for a card dispute.</P>
+        <P><Highlight>Billing dispute process.</Highlight> If you believe you have been charged in error, contact <Highlight>kojie@guardianposse.com</Highlight> within 30 days of the charge date. Include the Stripe receipt number and a description of the dispute. Guardian Posse, LLC will investigate and respond within 5 business days. Most billing errors are resolved without the need for a card dispute.</P>
         <P><Highlight>Governing law.</Highlight> This Payment Policy, and any dispute arising from a transaction with Guardian Posse, LLC, is governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to its conflict-of-law provisions. Any unresolved dispute shall be submitted to binding arbitration under JAMS rules, with proceedings conducted in Little Rock, Arkansas, except that either party may seek injunctive or other equitable relief in any court of competent jurisdiction.</P>
         <P><Highlight>Policy updates.</Highlight> Guardian Posse, LLC may update this Payment Policy at any time. The effective date above will be updated when changes are made. Material changes affecting existing Partner Agreements will be communicated by email to the address on file at least 14 days before taking effect. Continued use of the platform following notice constitutes acceptance of the updated terms.</P>
         <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose mt-4">
           <p className="text-xs text-primary/80 leading-relaxed">
             <span className="font-bold text-primary">Payment & billing questions:</span>{" "}
-            Email <span className="font-mono font-bold text-primary">kojie@kojie.works</span> — include your Stripe receipt number.
+            Email <span className="font-mono font-bold text-primary">kojie@guardianposse.com</span> — include your Stripe receipt number.
             Response within 2 business days. This policy is effective as of {EFFECTIVE_PAYMENTS_DATE}.
           </p>
         </div>
@@ -1792,12 +1802,12 @@ function GovernmentContracts() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {[
-                { clause: "FAR 52.203-13", title: "Contractor Code of Business Ethics and Conduct", posture: "Maintained. Ethics hotline: kojie@kojie.works. Disclosure obligations acknowledged." },
+                { clause: "FAR 52.203-13", title: "Contractor Code of Business Ethics and Conduct", posture: "Maintained. Ethics hotline: kojie@guardianposse.com. Disclosure obligations acknowledged." },
                 { clause: "FAR 52.204-9", title: "Personal Identity Verification of Contractor Personnel", posture: "Compliant. PIV/CAC credential verification supported for personnel requiring physical or logical access to Federal facilities." },
                 { clause: "FAR 52.204-25", title: "Prohibition on Contracting for Certain Telecommunications", posture: "Compliant. Covered by § 2 (FAR 52.204-24) representation above. No covered equipment in use." },
                 { clause: "FAR 52.212-4(u)", title: "Contract Terms — Commercial Items (Cyber)", posture: "Acknowledged. Incident reporting to US-CERT within 8 hours of discovery of a reportable cyber incident affecting Federal data." },
                 { clause: "DFARS 252.204-7012", title: "Safeguarding Covered Defense Information", posture: "Covered. NIST SP 800-171 controls applied. Cloud services identified as covered IT. Cyber incident reporting procedures active." },
-                { clause: "DFARS 252.239-7010", title: "Cloud Computing Services", posture: "Acknowledged. Government data in cloud environments subject to FedRAMP-equivalent controls. Data localization to CONUS available by contract requirement." },
+                { clause: "DFARS 252.239-7010", title: "Cloud Computing Services", posture: "Where applicable, the agreement must identify the approved cloud service, permitted government data, location and handling requirements, and supporting evidence. This page does not establish FedRAMP authorization or approval to handle CUI." },
               ].map(row => (
                 <tr key={row.clause}>
                   <td className="py-2.5 pr-4 text-primary font-mono text-[10px]">{row.clause}</td>
@@ -1818,7 +1828,7 @@ function GovernmentContracts() {
         <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 not-prose">
           <div className="grid grid-cols-1 gap-2">
             {[
-              { label: "Primary contract contact", val: "kojie@kojie.works" },
+              { label: "Primary contract contact", val: "kojie@guardianposse.com" },
               { label: "Legal entity", val: "Guardian Posse, LLC · Pulaski County, Arkansas" },
               { label: "CAGE Code / DUNS", val: "Available upon request to verified contracting officers" },
               { label: "SAM.gov registration", val: "Maintained active for duration of any Federal contract period" },
@@ -1847,7 +1857,7 @@ function SecurityPolicy() {
           <Shield className="w-4 h-4 text-primary" />
           <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — How We Handle Security</p>
         </div>
-        <KeyPoint type="green">GP platform infrastructure, SDKs, and agents are covered by this policy. Report vulnerabilities to <strong className="text-foreground">kojie@kojie.works</strong> — we respond within 72 hours and commit to no legal action against good-faith researchers.</KeyPoint>
+        <KeyPoint type="green">GP platform infrastructure, SDKs, and agents are covered by this policy. Report vulnerabilities to <strong className="text-foreground">kojie@guardianposse.com</strong> — we respond within 72 hours and commit to no legal action against good-faith researchers.</KeyPoint>
         <KeyPoint type="blue">The Nucleus^RTOS SDK, LSOA desktop agent, Pi installer scripts, and all GP-authored packages are in scope. Third-party dependencies (Ollama, PostgreSQL, OS libraries) are out of scope — report those to the upstream vendor.</KeyPoint>
         <KeyPoint type="yellow">We follow a 90-day coordinated disclosure timeline: patch within 45 days for critical findings, public advisory after patch is available, CVE requested for CVSS ≥ 7.0 findings.</KeyPoint>
         <KeyPoint type="orange">No automated scanning, fuzzing, or load testing against production infrastructure without prior written authorization. The AI Escape Pentest suite is the only self-service security testing interface available to authorized PENTEST_API_KEY holders.</KeyPoint>
@@ -1857,7 +1867,7 @@ function SecurityPolicy() {
         <P><Highlight>In scope — please report:</Highlight></P>
         <div className="grid grid-cols-1 gap-2 not-prose">
           {[
-            { item: "Guardian Posse platform API (gpcybersecurity.com, kojie.works)", detail: "Authentication bypass, authorization flaws, injection attacks, SSRF, insecure direct object references, unprotected admin endpoints" },
+            { item: "Guardian Posse platform API (guardianposse.com, gpcybersecurity.com)", detail: "Authentication bypass, authorization flaws, injection attacks, SSRF, insecure direct object references, unprotected admin endpoints" },
             { item: "Nucleus^RTOS SDK (@guardian-posse/nucleus-rtos-sdk)", detail: "Supply chain integrity, malicious dependency, CRTA receipt forgery, key provisioning bypass, API key exposure in client bundles" },
             { item: "GP Sovereign Desktop Agent (LSOA) — installer and runtime", detail: "Privilege escalation on install, arbitrary code execution via MCP connection, LAG approval queue bypass, relay credential exposure, CRTA seal forgery" },
             { item: "Pi installer scripts (install-pi.sh, install-windows.ps1, sc-pi-deploy.ts)", detail: "Command injection in shell scripts, insecure download without signature check, .env.offline credential leakage to process table, peer-auth misconfiguration exposure" },
@@ -1884,7 +1894,7 @@ function SecurityPolicy() {
       <SectionBlock title="2. Responsible Disclosure Process" icon={<BookOpen className="w-4 h-4" />}>
         <div className="grid grid-cols-1 gap-3 not-prose">
           {[
-            { step: "1 — Email report", detail: "Send a plaintext email to kojie@kojie.works with subject line: [SECURITY] <brief title>. Include: affected component, reproduction steps, impact assessment, your recommended severity (CVSS if known), and any supporting logs or screenshots. Do not attach executable files." },
+            { step: "1 — Email report", detail: "Send a plaintext email to kojie@guardianposse.com with subject line: [SECURITY] <brief title>. Include: affected component, reproduction steps, impact assessment, your recommended severity (CVSS if known), and any supporting logs or screenshots. Do not attach executable files." },
             { step: "2 — Acknowledgement (72 hours)", detail: "GP will acknowledge receipt within 72 hours. If you do not receive acknowledgement within that window, send a follow-up. We will not dismiss legitimate reports." },
             { step: "3 — Triage & remediation", detail: "Critical (CVSS ≥ 9.0): patch target 14 days. High (CVSS 7.0–8.9): patch target 30 days. Medium/Low: patch target 45 days. We will keep you informed of progress. If we need more than 45 days we will notify you with a new target date and explanation." },
             { step: "4 — Coordinated disclosure", detail: "After a patch is available, we will coordinate public disclosure timing with you. Default timeline: 90 days from initial report. We request you not publicly disclose the finding before the patch is released, unless we fail to remediate within the agreed timeline." },
@@ -1927,7 +1937,7 @@ function SecurityPolicy() {
       <SectionBlock title="5. Security Contact" icon={<Scale className="w-4 h-4" />}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 not-prose">
           {[
-            { label: "Security email", val: "kojie@kojie.works" },
+            { label: "Security email", val: "kojie@guardianposse.com" },
             { label: "Subject line format", val: "[SECURITY] <brief title>" },
             { label: "PGP key", val: "Available on request — email to request fingerprint" },
             { label: "Response SLA", val: "72 hours acknowledgement; 14–45 days remediation depending on severity" },
@@ -2043,7 +2053,7 @@ export default function Legal() {
 
       <div className="text-center space-y-2">
         <p className="text-xs text-muted-foreground">
-          Questions about these policies? Contact <span className="text-primary">kojie@kojie.works</span>
+          Questions about these policies? Contact <span className="text-primary">kojie@guardianposse.com</span>
         </p>
         <p className="text-[10px] font-mono text-muted-foreground/50">
           {PLATFORM} · {COMPANY} · {VERSION} · Effective {EFFECTIVE_DATE}

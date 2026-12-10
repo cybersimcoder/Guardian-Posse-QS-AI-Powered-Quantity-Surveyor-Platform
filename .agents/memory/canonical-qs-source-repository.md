@@ -3,6 +3,83 @@ name: Canonical Guardian Posse QS source repository
 description: The original QS repository and its master branch are the user's chosen integration and installation source.
 ---
 
+## Canonical UI qualification
+
+Canonical governance fixes brought back into a divergent workspace require scoped
+reconciliation, preserving workspace-specific cloud/local identity and native
+codec safeguards. Do not treat canonical master as a whole-tree replacement.
+
+**Why:** The user authorized governance repairs without changing the installed
+Google VM, accounts, live schema or network. Source reconciliation and target
+deployment remain separate approvals.
+
+**How to apply:** Compare the common baseline and both current trees, reconcile
+shared contracts, and qualify the actual combined source before source promotion.
+
+Cloud packages paired with a canonical PR must be rebuilt from its reconciled
+reviewed source, not represented by an older divergent workspace candidate.
+Preserve newer canonical authentication safeguards while integrating the
+necessary packaging and startup dependencies.
+
+**Why:** The user explicitly chose canonical-source reconciliation over releasing
+a workspace package whose complete tree did not match its governance PR.
+
+**How to apply:** Keep the package's immutable source observation tied to the
+reviewed canonical branch. Distinguish source/build qualification, protected
+merge approval, publisher signing and actual Google target acceptance.
+
+The same source-bound build rule applies to manuals that embed compiled helper
+fingerprints. Compile those helpers from the review candidate; never borrow
+another checkout's built output merely to make documentation assembly pass.
+
+**Why:** A clean canonical documentation review required compiled SDK helpers,
+while finding a compiler through an ancestor workspace did not make the
+candidate's declared package dependencies available.
+
+**How to apply:** Prepare dependencies against the candidate's frozen lockfile
+with installation hooks disabled, compile its required documentation inputs,
+and distinguish these checks from runtime, signing and hardware acceptance.
+
+Validate UI and approval behavior against the canonical checkout's compiler,
+regression and hosted-admission contracts, not only workspace smoke tests.
+Preserve canonical-only safeguards and update every assertion affected by an
+explicitly requested behavior change.
+
+For a source refresh, reconcile transitive dependencies and startup registrations,
+not just the most recent workspace commit's changed-file list.
+
+**Why:** A completed workspace feature can depend on earlier workspace changes
+that are still absent from the canonical checkout. Copying only its latest
+changes can omit a panel, a bounded storage contract, or its background startup,
+even when workspace tests pass.
+
+**How to apply:** Compile and test the reconciled canonical candidate, include
+the dependency closure, and preserve qualified canonical controls rather than
+replacing shared files wholesale.
+
+**Why:** Workspace and canonical contracts can differ. A passing workspace subset
+has missed stricter canonical compilation, explicit hosted route admission and
+canonical assertions that still required removed landing content.
+
+**How to apply:** Search the canonical tests for affected labels, test IDs and page
+ordering; use fresh canonical CI results for promotion. Never overlay the workspace
+test file wholesale or count a workspace pass as canonical qualification.
+
+## Release freshness requirement
+
+Keep requested release changes available on canonical master after the required
+checks pass, and build the Mac from that exact admitted source rather than a
+historical source pin that omits recent product changes.
+
+**Why:** On 2026-11-13 the user asked to continue matching-source Mac and pnpm
+preparation, “always making our changes available to the master” so the build
+includes the intended services and connections.
+
+**How to apply:** Promote through the existing protected review/check process;
+never bypass failing checks. Bind subsequent Mac instructions and receipts to the
+actual retrievable master commit. Compilation and source promotion do not prove
+that every installed service or external connection works.
+
 Use `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`
 and its `master` branch as the canonical source-integration target.
 The separate `guardian-posse-hub-nucleus-production` repository's `main`
@@ -47,16 +124,22 @@ Qualify scoped PRs using their own generated contracts and declared dependencies
 do not pull unrelated workspace features merely to resolve copied imports.
 
 An immediate PR metadata readback after a successful push can temporarily show
-the previous head and its completed checks.
+the previous head and its completed checks. PR-triggered workflow listings can
+also lag the accepted branch push by several minutes.
 
 **Why:** The authoritative Git ref advanced, but the first PR query still returned
 the old commit. A later read agreed with the ref and exposed fresh pending CI.
+In another source review, empty exact-head workflow listings preceded the
+automatic PR runs by several minutes; immediate manual dispatch duplicated CI.
 
 **How to apply:** Pin the intended commit. Allow bounded settlement only for the
 known head just replaced by that operation, verify the actual branch ref, and
 wait until metadata and checks belong to the new head. Never count old-head
 success, treat an unknown head as propagation delay, or retry an unexplained
-remote-ref change.
+remote-ref change. For that verified new head, allow a bounded workflow-event
+settlement period before manually dispatching missing checks. If delayed
+automatic runs appear, preserve their qualification and stop only redundant
+manual runs created by the same review.
 
 Inspect both check runs and combined commit statuses before describing a PR as
 fully green. Keep source qualification and external deployment outcomes distinct.
@@ -218,3 +301,15 @@ a review branch must never be presented as successful master qualification.
 and do not merge either without authorization. After the prerequisite lands,
 reconcile/retarget to master, refresh affected byte bindings and rerun the
 protected checks on the resulting exact commit before considering promotion.
+
+Sparse review checkouts must include the documents and source-register entries
+declared by desktop test manifests, even when those paths are outside the
+production source-export policy.
+
+**Why:** Desktop source-review and grounding checks can reference historical
+documents and research registers that are intentionally not exported. Missing
+checkout files caused fixture failures despite unchanged canonical bytes.
+
+**How to apply:** Materialize the manifests' referenced paths before running the
+complete desktop suite. Do not broaden export eligibility or weaken provenance
+tests just to compensate for a sparse checkout.
