@@ -3433,6 +3433,12 @@
   },
   {
     "module": "guardian-qs",
+    "href": "/jill",
+    "label": "Jill Entry",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
     "href": "/kev-catalog",
     "label": "Kev Catalog",
     "contextRequired": false
@@ -5887,6 +5893,12 @@
   },
   {
     "module": "guardian-qs",
+    "href": "/login",
+    "label": "Login",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
     "href": "/loot",
     "label": "Loot Captures",
     "contextRequired": false
@@ -6591,6 +6603,12 @@
     "module": "guardian-qs",
     "href": "/settings",
     "label": "Settings",
+    "contextRequired": false
+  },
+  {
+    "module": "guardian-qs",
+    "href": "/setup",
+    "label": "Setup",
     "contextRequired": false
   },
   {
