@@ -34,7 +34,7 @@
  */
 
 import { createHmac, createHash, randomBytes } from "node:crypto";
-import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
+import { kemDecapsulate, kemEncapsulate, kemGenerateKeyPair } from "../lib/pqcCrypto.js";
 import { db } from "@workspace/db";
 import {
   rtosPqcKemReceiptsTable,
@@ -64,9 +64,9 @@ export interface RpkerKemResult {
 }
 
 export async function runMlKemRoundTrip(): Promise<RpkerKemResult> {
-  const { secretKey, publicKey } = ml_kem768.keygen();
-  const { cipherText, sharedSecret } = ml_kem768.encapsulate(publicKey);
-  const recovered = ml_kem768.decapsulate(cipherText, secretKey);
+  const { secretKey, publicKey } = kemGenerateKeyPair();
+  const { cipherText, sharedSecret } = kemEncapsulate(publicKey);
+  const recovered = kemDecapsulate(cipherText, secretKey);
 
   const kemNonce = randomBytes(16).toString("hex");
   const mlKemPublicKeyHash = sha256(publicKey);
