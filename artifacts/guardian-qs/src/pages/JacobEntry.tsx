@@ -65,14 +65,23 @@ const STEPS = [
   { label: "Review results", href: "/log-agg" },
 ];
 
+export function JillEntry() {
+  const { agent, chooseAgent } = useAgentChoice();
+  useLayoutEffect(() => {
+    if (agent !== "jill") chooseAgent("jill");
+  }, [agent, chooseAgent]);
+  return <JacobEntry />;
+}
+
 export default function JacobEntry() {
   const { agent, name } = useAgentChoice();
   const auth = useAuth();
   const queryClient = useQueryClient();
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const search = useSearch();
   const [newProjectScope, setNewProjectScope] = useState<string | null>(null);
   const requested = new URLSearchParams(search).get("project");
+  const entryRoute = location.startsWith("/jill") ? "/jill" : "/jacob";
 
   const ready = auth.isSignedIn && auth.apiSessionStatus === "ready" && !!auth.userId;
   const identity = [auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null] as const;
@@ -127,16 +136,35 @@ export default function JacobEntry() {
   });
   const releaseQ = useGetJacobRelease(undefined, { query: { queryKey: getGetJacobReleaseQueryKey(), retry: false } });
 
-  const select = (id: number | null) => navigate(id === null ? "/jacob" : `/jacob?project=${id}`, { replace: true });
+  const select = (id: number | null) => navigate(id === null ? entryRoute : `${entryRoute}?project=${id}`, { replace: true });
   const history = toHistory(timelineQ.data);
 
   return (
-    <div className="jx" data-testid="page-jacob">
-      <SiteMeta title={`${name} | Engineering AI tools for the field`} description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path="/jacob" />
+    <div className="jx" data-agent={agent} data-testid="page-jacob">
+      <SiteMeta title={`${name} | Engineering AI tools for the field`} description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path={entryRoute} />
       <header className="jx-hero">
-        <img className="jx-hero__art" src={agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jill" ? 1024 : 478} height={agent === "jill" ? 1024 : 845} draggable={false} />
+        <div className="jx-hero__pedestal">
+          <img className="jx-hero__art" src={agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jill" ? 1024 : 478} height={agent === "jill" ? 1024 : 845} draggable={false} />
+          <span className="jx-hero__ring" aria-hidden="true" />
+        </div>
         <div className="jx-hero__body">
-          <p className="jx-eyebrow">Engineering AI tools for the field</p>
+          <p className="jx-eyebrow">
+            {agent === "jill" ? (
+              <svg className="jx-eyebrow__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 3 5 6v6c0 4.6 3 8.4 7 9.5 4-1.1 7-4.9 7-9.5V6l-7-3Z" />
+                <rect x="9.5" y="11" width="5" height="4" rx="1" />
+                <path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11" />
+              </svg>
+            ) : (
+              <svg className="jx-eyebrow__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                <ellipse cx="12" cy="12" rx="9" ry="3.8" />
+                <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" />
+                <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" />
+              </svg>
+            )}
+            <span>Engineering AI tools for the field</span>
+          </p>
           <h1 className="jx-title">{name}. Your {agent === "jill" ? "networking and security" : "engineering"} workspace.</h1>
           <p className="jx-lede">{agent === "jill"
             ? "Layer 2 and Layer 3 networking, firewall review and platform guidance with SpiderClaw. Help organize source-bound evidence for Jacob’s CMMC readiness work, with the same full toolset and human review."

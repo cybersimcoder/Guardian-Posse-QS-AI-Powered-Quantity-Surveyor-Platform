@@ -19,8 +19,28 @@ test("canonical GPJacob release catalogue validates and separates roles cleanly"
     for (const platformId of ["windows", "macos", "linux"]) {
       const entry = getPlatformRelease(catalogue, roleId, platformId);
       assert.ok(entry, `missing ${roleId}/${platformId}`);
-      assert.equal(entry.downloadUrl, null, `unreleased ${roleId}/${platformId} must not carry a downloadUrl`);
-      assert.equal(entry.publisherVerification.verified, false);
+      if (roleId === "jacob-desktop" && platformId === "linux") {
+        assert.equal(entry.availability, "released");
+        assert.equal(entry.publisherVerification.verified, true);
+        assert.equal(entry.downloads.length, 2);
+        assert.match(entry.downloadUrl, /^https:\/\/github\.com\/.+\/releases\/download\/lsoa-linux-v\d+\.\d+\.\d+\//);
+      } else if (roleId === "jacob-desktop" && platformId === "macos") {
+        assert.equal(entry.availability, "released");
+        assert.equal(entry.publisherVerification.verified, true);
+        assert.equal(entry.downloads.length, 1);
+        assert.match(entry.downloadUrl, /^https:\/\/github\.com\/.+\/releases\/download\/lsoa-macos-v\d+\.\d+\.\d+\/.*\.dmg$/);
+      } else if (roleId === "gpjacob-hub" && platformId === "macos") {
+        assert.equal(entry.availability, "released");
+        assert.equal(entry.publisherVerification.verified, true);
+        assert.match(entry.downloadUrl, /^https:\/\/github\.com\/.+\/releases\/download\/gpjacob-hub-v1\.1\.0\/.*\.dmg$/);
+      } else if (roleId === "gpjacob-hub" && platformId === "linux") {
+        assert.equal(entry.availability, "released");
+        assert.equal(entry.publisherVerification.verified, true);
+        assert.match(entry.downloadUrl, /^https:\/\/github\.com\/.+\/releases\/download\/gpjacob-hub-v1\.1\.0\/.*\.tar\.gz$/);
+      } else {
+        assert.equal(entry.downloadUrl, null, `unreleased ${roleId}/${platformId} must not carry a downloadUrl`);
+        assert.equal(entry.publisherVerification.verified, false);
+      }
     }
   }
 });
@@ -41,10 +61,10 @@ test("rejects fabricated download URLs, pending hashes claiming released, and le
   assert.throws(() => validateReleaseCatalogue(fabricatedUrl), /must not advertise a downloadUrl/);
 
   const pendingReleased = loadCatalogue();
-  pendingReleased.roles["jacob-desktop"].platforms[1].availability = "released";
-  pendingReleased.roles["jacob-desktop"].platforms[1].downloadUrl = "https://example.test/jacob.dmg";
-  pendingReleased.roles["jacob-desktop"].platforms[1].publisherVerification.verified = true;
-  pendingReleased.roles["jacob-desktop"].platforms[1].integrity.value = "pending";
+  pendingReleased.roles["jacob-desktop"].platforms[0].availability = "released";
+  pendingReleased.roles["jacob-desktop"].platforms[0].downloadUrl = "https://example.test/jacob.zip";
+  pendingReleased.roles["jacob-desktop"].platforms[0].publisherVerification.verified = true;
+  pendingReleased.roles["jacob-desktop"].platforms[0].integrity.value = "pending";
   assert.throws(() => validateReleaseCatalogue(pendingReleased), /requires a 64-hex sha256 digest/);
 
   const fieldToolkit = loadCatalogue();
@@ -53,9 +73,21 @@ test("rejects fabricated download URLs, pending hashes claiming released, and le
 
   const fakeHubRelease = loadCatalogue();
   const macHub = fakeHubRelease.roles["gpjacob-hub"].platforms[0];
+  macHub.deliveryType = "source-installer-tools";
   macHub.availability = "released";
   macHub.downloadUrl = "https://example.test/hub.pkg";
   macHub.integrity.value = "a".repeat(64);
   macHub.publisherVerification.verified = true;
   assert.throws(() => validateReleaseCatalogue(fakeHubRelease), /source-installer-tools must never be marked as a released/);
+});
+
+test("supports verified per-architecture Linux downloads and rejects unreleased per-arch assets", () => {
+  const catalogue = validateReleaseCatalogue(loadCatalogue());
+  assert.equal(catalogue.roles["jacob-desktop"].platforms[2].downloads.length, 2);
+
+  const unreleasedWithAssets = loadCatalogue();
+  unreleasedWithAssets.roles["jacob-desktop"].platforms[0].downloads = [
+    { arch: "x64", url: "https://example.test/win.zip", sha256: "d".repeat(64) },
+  ];
+  assert.throws(() => validateReleaseCatalogue(unreleasedWithAssets), /must not advertise per-architecture downloads/);
 });
