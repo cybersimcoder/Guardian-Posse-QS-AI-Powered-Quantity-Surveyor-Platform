@@ -24,4 +24,7 @@ test("OS sealed key mismatch recovery is human-confirmed, non-destructive, and d
   assert.match(indexHtml, /id="hub-reseal-key"[^>]*hidden/);
   assert.match(appJs, /OS_SEALED_KEY_MISMATCH\|safeStorage\\\.decryptString/);
   assert.match(appJs, /lsoaAgent\.resealSkillKey\(\)/);
+  assert.match(appJs, /selectLocalModel[\s\S]{0,600}updateResealKeyButton\(errText\)/);
+  assert.match(appJs, /async function connectHub\(\)[\s\S]{0,900}updateResealKeyButton\(errText\)/);
+  assert.match(appJs, /status\.hubLastError \|\| lastSealedKeyMismatchError/);
 });
