@@ -80,17 +80,121 @@ jobs:
         with:
           node-version: 22.23.5
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Build and verify Windows archive
+      - run: git config --global core.longpaths true
+      - run: pnpm install --frozen-lockfile --config.node-linker=hoisted
+      - name: Configure Windows signing mode
+        env:
+          ALLOW_UNSIGNED: ${{ inputs.allow_unsigned }}
+          AZURE_SIGNING_ENABLED: ${{ vars.AZURE_SIGNING_ENABLED }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+          AZURE_SIGNING_PUBLISHER: ${{ vars.AZURE_SIGNING_PUBLISHER }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ALLOW_UNSIGNED -eq 'true' -and $env:GITHUB_REF -notlike 'refs/tags/*') {
+            'WINDOWS_SIGNING_MODE=unsigned-qa' >> $env:GITHUB_ENV
+            'CSC_IDENTITY_AUTO_DISCOVERY=false' >> $env:GITHUB_ENV
+          } else {
+            if ($env:AZURE_SIGNING_ENABLED -ne 'true') {
+              throw 'Azure signing is not enabled. Await identity validation and explicit signing approval.'
+            }
+            foreach ($name in @('AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET',
+                'AZURE_SIGNING_ENDPOINT', 'AZURE_SIGNING_ACCOUNT', 'AZURE_SIGNING_PROFILE', 'AZURE_SIGNING_PUBLISHER')) {
+              if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+                throw "Missing required signing configuration: $name"
+              }
+            }
+            'WINDOWS_SIGNING_MODE=signed' >> $env:GITHUB_ENV
+          }
+      - name: Build Windows installer and ZIP
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
+          AZURE_SIGNING_PUBLISHER: ${{ vars.AZURE_SIGNING_PUBLISHER }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:WINDOWS_SIGNING_MODE -eq 'unsigned-qa') {
+            foreach ($name in @('AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET',
+                'CSC_LINK', 'CSC_KEY_PASSWORD', 'WIN_CSC_LINK', 'WIN_CSC_KEY_PASSWORD')) {
+              Remove-Item "Env:$name" -ErrorAction SilentlyContinue
+            }
+            pnpm --filter @workspace/lsoa-agent run dist:win:installer
+          } else {
+            $config = @{
+              extends = (Resolve-Path 'desktop/lsoa-agent/electron-builder.yml').Path
+              forceCodeSigning = $true
+              win = @{
+                azureSignOptions = @{
+                  publisherName = $env:AZURE_SIGNING_PUBLISHER
+                  endpoint = $env:AZURE_SIGNING_ENDPOINT
+                  codeSigningAccountName = $env:AZURE_SIGNING_ACCOUNT
+                  certificateProfileName = $env:AZURE_SIGNING_PROFILE
+                  fileDigest = 'SHA256'
+                  timestampDigest = 'SHA256'
+                  timestampRfc3161 = 'http://timestamp.acs.microsoft.com'
+                }
+              }
+            }
+            $configPath = Join-Path $env:RUNNER_TEMP 'lsoa-windows-signing.json'
+            $config | ConvertTo-Json -Depth 5 | Set-Content $configPath
+            pnpm --filter @workspace/lsoa-agent run dist:win:installer "--config=$configPath"
+          }
+      - name: Verify Windows payload and Authenticode
+        env:
+          EXPECTED_PUBLISHER: ${{ vars.AZURE_SIGNING_PUBLISHER }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          pnpm --filter @workspace/lsoa-agent run check:windows:x64-package -- release/GuardianPosse-LSOA-0.1.0-win-x64.zip
+          $rel = 'desktop/lsoa-agent/release'
+          $stage = Join-Path $env:RUNNER_TEMP 'lsoa-signature-check'
+          Expand-Archive "$rel/GuardianPosse-LSOA-0.1.0-win-x64.zip" $stage
+          $apps = @(Get-ChildItem $stage -Recurse -Filter 'Guardian Posse LSOA.exe')
+          if ($apps.Count -ne 1) { throw 'Expected exactly one packaged application.' }
+          $report = Join-Path $rel 'WINDOWS-SIGNING.txt'
+          "Source: $env:GITHUB_SHA`nMode: $env:WINDOWS_SIGNING_MODE" | Set-Content $report
+          foreach ($file in @((Get-Item "$rel/GuardianPosse-LSOA-0.1.0-win-x64-setup.exe"), $apps[0])) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $file.FullName
+            "$($file.Name): $($sig.Status)" | Add-Content $report
+            if ($env:WINDOWS_SIGNING_MODE -eq 'signed') {
+              if ($sig.Status -ne 'Valid' -or -not $sig.TimeStamperCertificate) {
+                throw "Missing valid timestamped Authenticode signature: $($file.Name)"
+              }
+              if ($sig.SignerCertificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false) -cne $env:EXPECTED_PUBLISHER) {
+                throw "Unexpected signing publisher: $($file.Name)"
+              }
+              "Publisher: $($sig.SignerCertificate.Subject)" | Add-Content $report
+            } elseif ($sig.Status -ne 'NotSigned') {
+              throw 'Unsigned QA unexpectedly contains a signed application or installer.'
+            }
+          }
+          Get-Content $report
+          Get-ChildItem "$rel/GuardianPosse-LSOA-0.1.0-win-x64*" -File |
+            Where-Object { $_.Extension -in '.exe', '.zip' } |
+            ForEach-Object {
+              "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+            } | Set-Content "$rel/WINDOWS-SHA256SUMS.txt"
+      - name: Verify registered Windows packages before tagged release
+        if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          pnpm --filter @workspace/lsoa-agent run dist:win:x64
-          pnpm --filter @workspace/lsoa-agent run check:windows:x64-package -- release/GuardianPosse-LSOA-0.1.0-win-x64.zip
           node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform windows --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip
-          $hash = (Get-FileHash desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  GuardianPosse-LSOA-0.1.0-win-x64.zip" | Set-Content desktop/lsoa-agent/release/WINDOWS-SHA256SUMS.txt
+          node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform windows --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64-setup.exe
       - name: Test Windows desktop installation in isolated directories
+        if: startsWith(github.ref, 'refs/tags/')
         shell: powershell
         run: '& scripts/offline/test-install-lsoa-windows-package.ps1'
       - uses: actions/upload-artifact@v4
@@ -98,7 +202,9 @@ jobs:
           name: guardian-posse-lsoa-windows-x64
           path: |
             desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip
+            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64-setup.exe
             desktop/lsoa-agent/release/WINDOWS-SHA256SUMS.txt
+            desktop/lsoa-agent/release/WINDOWS-SIGNING.txt
           if-no-files-found: error
           retention-days: 14
 
@@ -229,6 +335,7 @@ jobs:
           files: |
             release-artifacts/GuardianPosse-LSOA-*
             release-artifacts/*-SHA256SUMS.txt*
+            release-artifacts/WINDOWS-SIGNING.txt
             release-artifacts/sovereign-package-manifest.json
             desktop/lsoa-agent/scripts/smoke-macos-release.sh
           body: |

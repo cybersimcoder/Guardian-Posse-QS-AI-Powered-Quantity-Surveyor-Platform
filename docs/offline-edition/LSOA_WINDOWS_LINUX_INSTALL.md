@@ -121,3 +121,57 @@ The optional Hub operator entrypoint remover does **not** own Jacob's native
 shortcuts. Standalone SpiderClaw has its own native service lifecycle. Keep all
 state, evidence, models, accounts, keys and enrollment unless a separately
 approved retirement plan explicitly authorizes deletion.
+
+## 6. Windows Azure Artifact Signing release preparation
+
+The Windows job in `.github/workflows/release-lsoa-agent.yml` builds both the
+NSIS `GuardianPosse-LSOA-0.1.0-win-x64-setup.exe` and the ZIP. The existing
+electron-builder Azure signing integration signs during packaging, before
+the ZIP and installer embed the application. Signing a setup executable
+after packaging alone is not sufficient.
+
+Identity validation, credential configuration and signing approval are
+separate prerequisites. Do not create or replace credentials, enable signing,
+incur signing charges, or distribute packages without operator approval.
+This workflow change does not perform those operations.
+
+After identity validation and approval, configure these GitHub repository settings:
+
+| Kind | Name | Purpose |
+| --- | --- | --- |
+| Secret | `AZURE_TENANT_ID` | Signing application's tenant |
+| Secret | `AZURE_CLIENT_ID` | Signing application's client ID |
+| Secret | `AZURE_CLIENT_SECRET` | Signing application's credential |
+| Variable | `AZURE_SIGNING_ENDPOINT` | Regional Artifact Signing endpoint |
+| Variable | `AZURE_SIGNING_ACCOUNT` | Artifact Signing account name |
+| Variable | `AZURE_SIGNING_PROFILE` | Approved Public Trust certificate profile |
+| Variable | `AZURE_SIGNING_PUBLISHER` | Exact certificate publisher common name |
+| Variable | `AZURE_SIGNING_ENABLED` | Set to `true` only after approval |
+
+The signing application needs the certificate profile signer role scoped to
+the approved profile. Supply credentials through repository Secrets, never
+chat, committed files or command output. The generated builder override
+contains only signing metadata, not the credential.
+
+For private manual qualification, dispatch with `target=all` and
+`allow_unsigned=false`. This also builds macOS and Linux; their signing
+prerequisites still apply. Missing configuration or a signing/verification
+failure stops the Windows job; it never falls back to unsigned media.
+Manual `allow_unsigned=true` deliberately disables Windows signing and clears
+Azure and certificate credentials from the packaging process. This exception
+never permits an unsigned tagged build.
+
+The Windows verification step checks the setup executable and the application
+extracted from the final ZIP for valid timestamped Authenticode signatures
+and the configured publisher. It writes `WINDOWS-SIGNING.txt` with source
+commit and signing mode, and `WINDOWS-SHA256SUMS.txt` for both packages.
+These are build evidence, not isolated Windows GUI acceptance or SmartScreen
+reputation guarantees. Inspect installed application and uninstaller
+signatures during separate isolated native acceptance.
+
+Manual builds remain workflow artifacts, not published releases. Tagged
+publication additionally requires both final Windows files to match their
+exact paths and hashes in the approved release manifest. The ZIP-based
+isolated installation smoke remains a tagged-release gate. No registry
+entries or historical hashes are rewritten automatically: missing setup
+registration or mismatched signed bytes intentionally block publication.
