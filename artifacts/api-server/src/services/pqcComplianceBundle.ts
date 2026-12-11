@@ -26,7 +26,7 @@
  */
 
 import { createHmac, createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { sigGenerateKeyPair, sigSign, sigVerify } from "../lib/pqcCrypto.js";
 import { db } from "@workspace/db";
 import {
   pqcComplianceBundleReceiptsTable,
@@ -62,8 +62,8 @@ export function validatePqcbKeyPair(
     throw new Error("configured PQCB key material does not match ML-DSA-65 key sizes");
   }
   const probe = Buffer.from("guardian-posse-pqcb-key-pair-check", "utf8");
-  const signature = ml_dsa65.sign(probe, secretKey);
-  if (!ml_dsa65.verify(signature, probe, publicKey)) {
+  const signature = sigSign(probe, secretKey);
+  if (!sigVerify(probe, signature, publicKey)) {
     throw new Error("configured PQCB public and secret keys are not a matching pair");
   }
   return { secretKey, publicKey };
@@ -79,7 +79,7 @@ function getPqcKeys(): { secretKey: Uint8Array; publicKey: Uint8Array } {
     if (productionPosture || process.env.PQCB_REQUIRE_PERSISTENT_KEY === "1") {
       throw new Error("production PQCB signing requires PQCB_SECRET_KEY and PQCB_PUBLIC_KEY");
     }
-    return ml_dsa65.keygen();
+    return sigGenerateKeyPair();
   }
   if (!sk || !pk) {
     throw new Error("PQCB_SECRET_KEY and PQCB_PUBLIC_KEY must be configured together");
@@ -193,7 +193,7 @@ export async function recordPqcComplianceBundle(input: {
       mlDsaPublicKey: publicKeyHex,
       ...(legacyTransition ? { legacyTransition } : {}),
     });
-    const mlDsaSignature = toHex(ml_dsa65.sign(Buffer.from(sigPayload, "utf8"), secretKey));
+    const mlDsaSignature = toHex(sigSign(Buffer.from(sigPayload, "utf8"), secretKey));
 
     const pqcbTag = key
       ? pqcbHmac(key, {
@@ -632,12 +632,15 @@ export function verifyPqcbReceipt(
       };
     }
     const publicKey = fromHex(verificationPublicKeyHex);
+    const sig = fromHex(receipt.mlDsaSignature);
+    if (publicKey.length !== 1952 || sig.length !== 3309) {
+      throw new Error("malformed ML-DSA-65 public key or signature");
+    }
     const normalizedPublicKeyHex = toHex(publicKey);
     const keyBindingValid = sha256(normalizedPublicKeyHex) === receipt.mlDsaPublicKeyHash;
     const payloadBindingValid = payloadMatchesReceipt(receipt);
-    const sig = fromHex(receipt.mlDsaSignature);
     const msg = Buffer.from(receipt.sigPayload, "utf8");
-    const signatureValid = ml_dsa65.verify(sig, msg, publicKey);
+    const signatureValid = sigVerify(msg, sig, publicKey);
     const valid = signatureValid && keyBindingValid && payloadBindingValid;
     const authoritative = valid && trustedPqcbKeyHashes().has(receipt.mlDsaPublicKeyHash);
     const trustLevel = authoritative
@@ -682,6 +685,6 @@ export function verifyPqcbSignature(receipt: PqcComplianceBundleReceipt, publicK
 }
 
 export function generatePqcbKeypair(): { secretKeyHex: string; publicKeyHex: string } {
-  const { secretKey, publicKey } = ml_dsa65.keygen();
+  const { secretKey, publicKey } = sigGenerateKeyPair();
   return { secretKeyHex: toHex(secretKey), publicKeyHex: toHex(publicKey) };
 }

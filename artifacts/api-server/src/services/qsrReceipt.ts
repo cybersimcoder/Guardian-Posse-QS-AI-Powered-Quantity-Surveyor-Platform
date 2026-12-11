@@ -19,7 +19,7 @@
  */
 
 import crypto from "node:crypto";
-import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { sigGenerateKeyPair, sigSign, sigVerify } from "../lib/pqcCrypto.js";
 import { db } from "@workspace/db";
 import { qsrReceiptsTable } from "@workspace/db/schema";
 import { desc, sql, eq } from "drizzle-orm";
@@ -94,7 +94,7 @@ export async function signQsr(input: QsrInput): Promise<QsrReceipt | null> {
     const keys = getKeys();
     if (keys) {
       const sigPayload = `qsr:v1:${input.crtaTag}|${input.purpose}|${sourceId}|${issuedAt}`;
-      const sigBytes = ml_dsa65.sign(Buffer.from(sigPayload, "utf8"), keys.secretKey);
+      const sigBytes = sigSign(Buffer.from(sigPayload, "utf8"), keys.secretKey);
       mlDsaSig = toHex(sigBytes);
       mlDsaPublicKeyHash = sha256hex(toHex(keys.publicKey));
       // Short chaining tag: sha256 over CRTA tag + first 32 bytes of sig + prevQsrTag
@@ -142,7 +142,7 @@ export async function verifyQsrSig(
     const publicKey = fromHex(publicKeyHex);
     const sigPayload = `qsr:v1:${r.crtaTag}|${r.purpose}|${r.sourceId}|${r.issuedAt}`;
     const sig = fromHex(r.mlDsaSig);
-    const ok = ml_dsa65.verify(sig, Buffer.from(sigPayload, "utf8"), publicKey);
+    const ok = sigVerify(Buffer.from(sigPayload, "utf8"), sig, publicKey);
     return { valid: ok, reason: ok ? "Signature valid" : "Signature invalid" };
   } catch (e) {
     return { valid: false, reason: `Verification error: ${String(e)}` };
@@ -168,6 +168,6 @@ export async function getQsrStats() {
 }
 
 export function generateQsrKeypair(): { secretKeyHex: string; publicKeyHex: string } {
-  const { secretKey, publicKey } = ml_dsa65.keygen();
+  const { secretKey, publicKey } = sigGenerateKeyPair();
   return { secretKeyHex: toHex(secretKey), publicKeyHex: toHex(publicKey) };
 }

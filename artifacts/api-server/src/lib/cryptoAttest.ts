@@ -18,6 +18,11 @@
 //     a bug to paper over.
 
 import crypto from "node:crypto";
+import {
+  assertPqcFipsPolicy,
+  pqcProviderAttestation,
+  type PqcProviderAttestation,
+} from "./pqcCrypto.js";
 
 const TRUTHY = new Set(["1", "true", "yes", "on"]);
 
@@ -59,6 +64,8 @@ export interface CryptoAttestation {
   opensslVersion: string;
   /** Keyed-integrity / CRTA algorithm. */
   keyedAlgorithm: typeof KEYED_ALGORITHM;
+  /** Post-quantum provider posture (ML-KEM-768 / ML-DSA-65 seam). */
+  pqc: PqcProviderAttestation;
   /** Plain-language statement of exactly what the above does and does not mean. */
   note: string;
 }
@@ -72,6 +79,7 @@ export function cryptoAttestation(): CryptoAttestation {
     module: "node:crypto (OpenSSL)",
     opensslVersion: process.versions.openssl ?? "unknown",
     keyedAlgorithm: KEYED_ALGORITHM,
+    pqc: pqcProviderAttestation(),
     note: active
       ? "OpenSSL is in FIPS mode, but this is NOT a claim of CMVP validation — " +
         "that depends on the host OpenSSL being a FIPS 140-validated module."
@@ -101,4 +109,5 @@ export function assertCryptoPolicy(): void {
   if (isFipsRequired() && !fipsModeActive()) {
     throw new FipsPolicyError();
   }
+  assertPqcFipsPolicy();
 }
