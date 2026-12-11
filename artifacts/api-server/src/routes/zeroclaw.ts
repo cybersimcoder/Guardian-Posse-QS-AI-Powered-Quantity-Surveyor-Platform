@@ -15,12 +15,128 @@ import { CLOUD_PILOT_BUILD } from "../lib/cloudPilotBootPolicy.js";
  * Platform registry and receipts are persisted to PostgreSQL (zc_platforms / zc_receipts).
  */
 
-import { Router } from "express";
-import { createHmac, randomBytes } from "crypto";
+import { Router, type NextFunction, type Request, type Response } from "express";
+import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { isAdminEmail } from "@workspace/admin-emails";
 import { relayState } from "../lib/guardianPosseRelay.js";
 import { pool } from "@workspace/db";
+import {
+  localOperatorTokenRequestAllowed,
+  verifyPlatformToken,
+  verifyToken,
+} from "../middleware/security.js";
 
-const router = Router();
+export interface ZeroClawPlatformAccount {
+  active: boolean;
+  email: string;
+  role: string;
+}
+
+export interface ZeroClawRouterDeps {
+  query: typeof pool.query;
+  connect: typeof pool.connect;
+  lookupPlatformAccount: (userId: string) => Promise<ZeroClawPlatformAccount | null>;
+}
+
+async function lookupPlatformAccountFromDb(userId: string): Promise<ZeroClawPlatformAccount | null> {
+  const { db, platformUsersTable } = await import("@workspace/db");
+  const { eq } = await import("drizzle-orm");
+  const rows = await db
+    .select({ active: platformUsersTable.active, email: platformUsersTable.email, role: platformUsersTable.role })
+    .from(platformUsersTable)
+    .where(eq(platformUsersTable.id, userId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+function tokensEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+interface ZeroClawActor {
+  email: string;
+  isAdmin: boolean;
+  source: "session" | "platform" | "platform-credential";
+  platformId?: string;
+}
+
+async function resolveOperatorActor(
+  req: Request,
+  res: Response,
+  lookup: ZeroClawRouterDeps["lookupPlatformAccount"],
+): Promise<ZeroClawActor | null> {
+  const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+  if (!token) {
+    res.status(401).json({ ok: false, error: "auth_required", message: "Sign in to perform this action." });
+    return null;
+  }
+  if (!localOperatorTokenRequestAllowed(req, token)) {
+    res.status(403).json({ ok: false, error: "local_operator_loopback_required", message: "Local operator tokens are only accepted on loopback." });
+    return null;
+  }
+
+  const platform = verifyPlatformToken(token);
+  if (platform) {
+    let account: ZeroClawPlatformAccount | null;
+    try {
+      account = await lookup(platform.userId);
+    } catch {
+      res.status(503).json({ ok: false, error: "account_check_unavailable", message: "Your local account could not be checked right now." });
+      return null;
+    }
+    if (!account?.active || normalizeEmail(account.email) !== normalizeEmail(platform.email)) {
+      res.status(403).json({
+        ok: false,
+        error: "platform_account_changed",
+        message: "This local account was disabled or changed. Sign in again.",
+      });
+      return null;
+    }
+    if (!["operator", "admin", "superAdmin"].includes(account.role)) {
+      res.status(403).json({ ok: false, error: "operator_required", message: "An operator account is required." });
+      return null;
+    }
+    const email = normalizeEmail(account.email);
+    return { email, isAdmin: ["admin", "superAdmin"].includes(account.role), source: "platform" };
+  }
+
+  const session = verifyToken(token);
+  if (!session?.email?.trim()) {
+    res.status(401).json({ ok: false, error: "invalid_session", message: "Session expired or invalid. Please sign in again." });
+    return null;
+  }
+  const email = normalizeEmail(session.email);
+  return { email, isAdmin: Boolean(session.isAdmin) || isAdminEmail(email), source: "session" };
+}
+
+function requireZeroClawOperator(lookup: ZeroClawRouterDeps["lookupPlatformAccount"]) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const actor = await resolveOperatorActor(req, res, lookup);
+    if (!actor) return;
+    (req as any).zeroClawActor = actor;
+    next();
+  };
+}
+
+function requireZeroClawTrainAuth(deps: ZeroClawRouterDeps) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const actor = await resolveOperatorActor(req, res, deps.lookupPlatformAccount);
+    if (!actor) return;
+    // This legacy store is deployment-wide, not platform-scoped. A heartbeat
+    // credential must never grant authority to change it.
+    if (!actor.isAdmin) {
+      res.status(403).json({ ok: false, error: "admin_required", message: "An administrator is required to update deployment-wide document coverage." });
+      return;
+    }
+    (req as any).zeroClawActor = actor;
+    next();
+  };
+}
 
 // ── Epoch tag ─────────────────────────────────────────────────────────────────
 
@@ -195,80 +311,6 @@ const CHAINS = [
   { acronym: "GPC-CR", name: "Guardian Posse Compliance",        gp: "#143", desc: "Bridges FAM-NW nuclear water + FAM-ZC + VeriGate — the compliance spine across all three chains",        color: "#8B5CF6" },
 ] as const;
 
-// ── Routes ────────────────────────────────────────────────────────────────────
-
-/** GET /zeroclaw/compliance */
-router.get("/zeroclaw/compliance", (_req, res) => {
-  const online = relayState.online;
-  const chains = CHAINS.map(c => ({
-    acronym: c.acronym, name: c.name, gp: c.gp, desc: c.desc, color: c.color,
-    status:  online ? "active" : "sealed",
-    tag:     epochTag(c.acronym),
-  }));
-  const chainHead = createHmac("sha384", EPOCH_KEY)
-    .update(chains.map(c => c.tag).join("|")).digest("hex").slice(0, 16);
-  res.json({ ok: true, relay: { online, relayId: relayState.relayId ?? null, registered: relayState.registered }, chains, chainHead, ts: new Date().toISOString(), hubUrl: "/guardianposse-grid/zeroclaw" });
-});
-
-/** POST /zeroclaw/train */
-router.post("/zeroclaw/train", async (req, res) => {
-  const { docTitle, category, verticals, isCui, piiLevel, docBody } = req.body as {
-    docTitle: string; category: string; verticals: string[];
-    isCui?: boolean; piiLevel?: string; docBody?: string;
-  };
-  if (!docTitle?.trim())            return res.status(400).json({ ok: false, error: "docTitle is required" });
-  if (!CATEGORY_REGISTRY[category]) return res.status(400).json({ ok: false, error: `Unknown category: ${category}` });
-  if (!Array.isArray(verticals) || verticals.length === 0) return res.status(400).json({ ok: false, error: "At least one vertical required" });
-  const validVerticals = verticals.filter(v => VERTICAL_REQUIREMENTS[v]);
-  if (validVerticals.length === 0) return res.status(400).json({ ok: false, error: "No valid verticals provided" });
-
-  const scoreBefore = Object.fromEntries(validVerticals.map(v => [v, verticalScore(v)]));
-  const categoryCovered: { vertical: string; wasNew: boolean }[] = [];
-  for (const v of validVerticals) {
-    if (!trainedVerticals.has(v)) trainedVerticals.set(v, new Set());
-    const wasNew = !trainedVerticals.get(v)!.has(category);
-    trainedVerticals.get(v)!.add(category);
-    categoryCovered.push({ vertical: v, wasNew });
-  }
-  const { receiptId, docHash, chainHead } = mintReceipt(docTitle.trim(), category, validVerticals);
-  const ts = new Date().toISOString();
-  trainingHistory.push({ id: receiptId, docTitle: docTitle.trim(), category, verticals: validVerticals, isCui: !!isCui, piiLevel: piiLevel ?? "none", charCount: (docBody ?? "").length, submittedAt: ts, receiptId, docHash });
-
-  // Persist to DB (best-effort — in-memory Maps already updated)
-  try {
-    await pool.query(
-      `INSERT INTO zc_training_coverage (vertical, category)
-       SELECT unnest($1::text[]), $2 ON CONFLICT (vertical, category) DO NOTHING`,
-      [validVerticals, category],
-    );
-    await pool.query(
-      `INSERT INTO zc_training_docs (id, doc_title, category, verticals, is_cui, pii_level, char_count, submitted_at, receipt_id, doc_hash)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
-      [receiptId, docTitle.trim(), category, validVerticals, !!isCui, piiLevel ?? "none", (docBody ?? "").length, ts, receiptId, docHash],
-    );
-    await pool.query(
-      `UPDATE zc_training_chain SET chain_head = $1 WHERE singleton = 1`,
-      [chainHead],
-    );
-  } catch (err) {
-    console.error("[zeroclaw] train DB write failed:", err);
-  }
-
-  const scoreDelta = validVerticals.map(v => ({ vertical: v, label: VERTICAL_LABELS[v] ?? v, before: scoreBefore[v] ?? 0, after: verticalScore(v) }));
-  return res.json({ ok: true, receiptId, docHash, chainHead, ts, categoryLabel: CATEGORY_REGISTRY[category], categoryCovered, scoreDelta });
-});
-
-/** GET /zeroclaw/train/status */
-router.get("/zeroclaw/train/status", (_req, res) => {
-  const verticals = Object.entries(VERTICAL_REQUIREMENTS).map(([id, required]) => {
-    const covered = required.filter(c => trainedVerticals.get(id)?.has(c));
-    const missing  = required.filter(c => !trainedVerticals.get(id)?.has(c));
-    return { id, label: VERTICAL_LABELS[id] ?? id, score: Math.round((covered.length / required.length) * 100), required: required.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })), covered: covered.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })), missing: missing.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })), docCount: trainingHistory.filter(d => d.verticals.includes(id)).length };
-  });
-  const totalScore = Math.round(verticals.reduce((s, v) => s + v.score, 0) / verticals.length);
-  res.json({ ok: true, verticals, totalScore, chainHead: trainingChainHead, categories: Object.entries(CATEGORY_REGISTRY).map(([key, label]) => ({ key, label })), history: trainingHistory.slice(-20).reverse(), ts: new Date().toISOString() });
-});
-
 // ── Platform coverage scores ───────────────────────────────────────────────────
 
 const PLATFORM_VERTICALS: Record<string, { label: string; verticals: string[]; href: string }> = {
@@ -278,44 +320,22 @@ const PLATFORM_VERTICALS: Record<string, { label: string; verticals: string[]; h
   "verigate":          { label: "VeriGate",          verticals: ["defense", "nuclear", "drone", "grid"], href: "/guardianposse-grid/" },
 };
 
-/** GET /zeroclaw/train/platform-scores */
-router.get("/zeroclaw/train/platform-scores", (_req, res) => {
-  const platforms = Object.entries(PLATFORM_VERTICALS).map(([id, p]) => {
-    const verticalDetails = p.verticals.map(vid => {
-      const required = VERTICAL_REQUIREMENTS[vid] ?? [];
-      const covered  = required.filter(c => trainedVerticals.get(vid)?.has(c));
-      const missing  = required.filter(c => !trainedVerticals.get(vid)?.has(c));
-      return {
-        id:    vid,
-        label: VERTICAL_LABELS[vid] ?? vid,
-        score: required.length > 0 ? Math.round((covered.length / required.length) * 100) : 100,
-        missing: missing.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })),
-      };
-    });
-    const score = Math.round(verticalDetails.reduce((s, v) => s + v.score, 0) / verticalDetails.length);
-    const allMissing = verticalDetails.flatMap(v =>
-      v.missing.map(m => ({ ...m, vertical: v.label }))
-    );
-    return { id, label: p.label, href: p.href, score, verticals: verticalDetails, missing: allMissing };
-  });
-  res.json({ ok: true, platforms, chainHead: trainingChainHead, ts: new Date().toISOString() });
-});
-
-// ── Platform Registry — DB-backed ─────────────────────────────────────────────
+// ── Platform Registry types & helpers ─────────────────────────────────────────
 
 const PLATFORM_TOKEN_KEY   = "zeroclaw-platform-token-v1";
 const PLATFORM_RECEIPT_KEY = "zeroclaw-platform-receipt-v1";
 
 interface PlatformRow {
-  id:          string;
-  name:        string;
-  slug:        string;
-  token:       string;
-  enrolled_at: string;
-  last_seen:   string | null;
-  event_count: number;
-  chain_head:  string;
-  status:      string;
+  id:           string;
+  name:         string;
+  slug:         string;
+  token:        string;
+  enrolled_at:  string;
+  last_seen:    string | null;
+  event_count:  number;
+  chain_head:   string;
+  status:       string;
+  owner_email?: string | null;
 }
 
 interface ReceiptRow {
@@ -328,8 +348,7 @@ interface ReceiptRow {
 }
 
 function mintPlatformToken(platformId: string, enrolledAt: string): string {
-  return createHmac("sha384", PLATFORM_TOKEN_KEY)
-    .update(`${platformId}:${enrolledAt}`).digest("hex").slice(0, 40);
+  return randomBytes(32).toString("hex");
 }
 
 function mintPlatformReceipt(
@@ -343,176 +362,325 @@ function mintPlatformReceipt(
   return { receiptId, chainHead };
 }
 
-/** GET /zeroclaw/platforms — list all enrolled platforms */
-router.get("/zeroclaw/platforms", async (_req, res) => {
-  try {
-    const { rows } = await pool.query<PlatformRow>(
-      `SELECT id, name, slug, status, enrolled_at, last_seen, event_count, chain_head
-         FROM zc_platforms ORDER BY enrolled_at ASC`,
-    );
-    const platforms = rows.map((p: PlatformRow) => ({
-      id:         p.id,
-      name:       p.name,
-      slug:       p.slug,
-      status:     p.status,
-      enrolledAt: p.enrolled_at,
-      lastSeen:   p.last_seen,
-      eventCount: p.event_count,
-      chainHead:  p.chain_head,
-    }));
-    res.json({ ok: true, platforms, ts: new Date().toISOString() });
-  } catch (err) {
-    console.error("[zeroclaw/platforms]", err);
-    res.status(500).json({ ok: false, error: "DB error" });
-  }
-});
+// ── Routes ────────────────────────────────────────────────────────────────────
 
-/** GET /zeroclaw/platforms/:id/receipts */
-router.get("/zeroclaw/platforms/:id/receipts", async (req, res) => {
-  try {
-    const { rows: pRows } = await pool.query<PlatformRow>(
-      `SELECT id, chain_head FROM zc_platforms WHERE id = $1`, [req.params.id],
-    );
-    if (!pRows.length) return res.status(404).json({ ok: false, error: "Platform not found" });
-    const { rows } = await pool.query<ReceiptRow>(
-      `SELECT platform_id, receipt_id, event_type, payload_hash, chain_head, created_at
-         FROM zc_receipts WHERE platform_id = $1
-         ORDER BY created_at DESC LIMIT 20`,
-      [req.params.id],
-    );
-    const receipts = rows.map((r: ReceiptRow) => ({
-      platformId:  r.platform_id,
-      receiptId:   r.receipt_id,
-      eventType:   r.event_type,
-      payloadHash: r.payload_hash,
-      chainHead:   r.chain_head,
-      ts:          r.created_at,
-    }));
-    res.json({ ok: true, platformId: req.params.id, receipts, chainHead: pRows[0].chain_head, ts: new Date().toISOString() });
-  } catch (err) {
-    console.error("[zeroclaw/platforms/receipts]", err);
-    res.status(500).json({ ok: false, error: "DB error" });
-  }
-});
+export function createZeroClawRouter(deps: ZeroClawRouterDeps = {
+  query: pool.query.bind(pool),
+  connect: pool.connect.bind(pool),
+  lookupPlatformAccount: lookupPlatformAccountFromDb,
+}): Router {
+  const router = Router();
 
-/** POST /zeroclaw/platforms/enroll */
-router.post("/zeroclaw/platforms/enroll", async (req, res) => {
-  const { platformId, platformName } = req.body as { platformId: string; platformName?: string };
-  if (!platformId?.trim()) return res.status(400).json({ ok: false, error: "platformId required" });
-
-  const id = platformId.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
-
-  try {
-    // Fetch existing if any
-    const { rows: existing } = await pool.query<PlatformRow>(
-      `SELECT * FROM zc_platforms WHERE id = $1`, [id],
-    );
-
-    const enrolledAt = existing[0]?.enrolled_at ?? new Date().toISOString();
-    const token      = mintPlatformToken(id, enrolledAt);
-    const name       = platformName?.trim() || existing[0]?.name || id;
-    const chainHead  = existing[0]?.chain_head
-      ?? createHmac("sha384", PLATFORM_RECEIPT_KEY).update(`${id}:init`).digest("hex").slice(0, 16);
-
-    await pool.query(
-      `INSERT INTO zc_platforms (id, name, slug, token, enrolled_at, last_seen, event_count, chain_head, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-       ON CONFLICT (id) DO UPDATE
-         SET name = EXCLUDED.name, token = EXCLUDED.token`,
-      [id, name, id, token, enrolledAt,
-       existing[0]?.last_seen ?? null,
-       existing[0]?.event_count ?? 0,
-       chainHead,
-       existing[0]?.status ?? "enrolled"],
-    );
-
-    return res.json({
-      ok: true, platformId: id, name, token, enrolledAt, chainHead,
-      sdkExample: {
-        curl:  `curl -X POST https://api.kojie.works/zeroclaw/platforms/heartbeat \\\n  -H "Content-Type: application/json" \\\n  -d '{"platformId":"${id}","token":"${token}","eventType":"api_call","payload":{"action":"example"}}'`,
-        fetch: `await fetch('https://api.kojie.works/zeroclaw/platforms/heartbeat', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ platformId: '${id}', token: '${token}', eventType: 'api_call', payload: { action: 'example' } })\n})`,
-      },
-      ts: new Date().toISOString(),
-    });
-  } catch (err) {
-    console.error("[zeroclaw/platforms/enroll]", err);
-    res.status(500).json({ ok: false, error: "DB error" });
-  }
-});
-
-/** POST /zeroclaw/platforms/heartbeat */
-router.post("/zeroclaw/platforms/heartbeat", async (req, res) => {
-  const { platformId, token, eventType, payload } = req.body as {
-    platformId: string; token: string; eventType?: string; payload?: Record<string, unknown>;
-  };
-  if (!platformId || !token) return res.status(400).json({ ok: false, error: "platformId and token required" });
-
-  const id = platformId.toLowerCase();
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-
-    // Lock the platform row
-    const { rows } = await client.query<PlatformRow>(
-      `SELECT * FROM zc_platforms WHERE id = $1 FOR UPDATE`, [id],
-    );
-    if (!rows.length) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ ok: false, error: "Platform not enrolled — POST /zeroclaw/platforms/enroll first" });
+  // Read only the existing public SpiderClaw metadata. Unlike the legacy
+  // governance aggregate, missing storage must not masquerade as an empty list.
+  router.get("/zeroclaw/records", async (_req, res) => {
+    res.set("Cache-Control", "no-store");
+    try {
+      const [platforms, receipts] = await Promise.all([
+        deps.query(`SELECT id, name, slug, status, event_count AS "eventCount",
+          chain_head AS "chainHead", last_seen AS "lastSeen" FROM zc_platforms ORDER BY enrolled_at ASC LIMIT 200`),
+        deps.query(`SELECT platform_id AS "platformId", receipt_id AS "receiptId",
+          event_type AS "eventType", payload_hash AS "payloadHash", chain_head AS "chainHead",
+          created_at AS ts FROM zc_receipts ORDER BY created_at DESC, id DESC LIMIT 20`),
+      ]);
+      res.json({ ok: true, platforms: platforms.rows, receipts: receipts.rows, ts: new Date().toISOString() });
+    } catch (error) {
+      const missing = (error as { code?: string })?.code === "42P01";
+      res.status(missing ? 424 : 503).json({ ok: false, error: missing ? "not_connected" : "unavailable" });
     }
-    const record = rows[0];
-    if (record.token !== token) {
-      await client.query("ROLLBACK");
-      return res.status(401).json({ ok: false, error: "Invalid platform token" });
-    }
+  });
 
-    const evType      = (eventType ?? "heartbeat").slice(0, 64);
-    const payloadStr  = payload ? JSON.stringify(payload) : "{}";
-    const payloadHash = createHmac("sha384", PLATFORM_RECEIPT_KEY).update(payloadStr).digest("hex").slice(0, 32);
-    const { receiptId, chainHead } = mintPlatformReceipt(id, evType, payloadHash, record.chain_head);
+  /** GET /zeroclaw/compliance */
+  router.get("/zeroclaw/compliance", (_req, res) => {
+    const online = relayState.online;
+    const chains = CHAINS.map(c => ({
+      acronym: c.acronym, name: c.name, gp: c.gp, desc: c.desc, color: c.color,
+      status:  online ? "active" : "sealed",
+      tag:     epochTag(c.acronym),
+    }));
+    const chainHead = createHmac("sha384", EPOCH_KEY)
+      .update(chains.map(c => c.tag).join("|")).digest("hex").slice(0, 16);
+    res.json({ ok: true, relay: { online, relayId: relayState.relayId ?? null, registered: relayState.registered }, chains, chainHead, ts: new Date().toISOString(), hubUrl: "/guardianposse-grid/zeroclaw" });
+  });
+
+  /** POST /zeroclaw/train — deployment-wide coverage requires an administrator */
+  router.post("/zeroclaw/train", requireZeroClawTrainAuth(deps), async (req, res) => {
+    const { docTitle, category, verticals, isCui, piiLevel, docBody } = req.body as {
+      docTitle: string; category: string; verticals: string[];
+      isCui?: boolean; piiLevel?: string; docBody?: string;
+    };
+    if (!docTitle?.trim())            return res.status(400).json({ ok: false, error: "docTitle is required" });
+    if (!CATEGORY_REGISTRY[category]) return res.status(400).json({ ok: false, error: `Unknown category: ${category}` });
+    if (!Array.isArray(verticals) || verticals.length === 0) return res.status(400).json({ ok: false, error: "At least one vertical required" });
+    const validVerticals = verticals.filter(v => VERTICAL_REQUIREMENTS[v]);
+    if (validVerticals.length === 0) return res.status(400).json({ ok: false, error: "No valid verticals provided" });
+
+    const scoreBefore = Object.fromEntries(validVerticals.map(v => [v, verticalScore(v)]));
+    const categoryCovered: { vertical: string; wasNew: boolean }[] = [];
+    for (const v of validVerticals) {
+      if (!trainedVerticals.has(v)) trainedVerticals.set(v, new Set());
+      const wasNew = !trainedVerticals.get(v)!.has(category);
+      trainedVerticals.get(v)!.add(category);
+      categoryCovered.push({ vertical: v, wasNew });
+    }
+    const { receiptId, docHash, chainHead } = mintReceipt(docTitle.trim(), category, validVerticals);
     const ts = new Date().toISOString();
+    trainingHistory.push({ id: receiptId, docTitle: docTitle.trim(), category, verticals: validVerticals, isCui: !!isCui, piiLevel: piiLevel ?? "none", charCount: (docBody ?? "").length, submittedAt: ts, receiptId, docHash });
 
-    // Insert receipt
-    await client.query(
-      `INSERT INTO zc_receipts (platform_id, receipt_id, event_type, payload_hash, chain_head, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [id, receiptId, evType, payloadHash, chainHead, ts],
-    );
+    // Persist to DB (best-effort — in-memory Maps already updated)
+    try {
+      await deps.query(
+        `INSERT INTO zc_training_coverage (vertical, category)
+         SELECT unnest($1::text[]), $2 ON CONFLICT (vertical, category) DO NOTHING`,
+        [validVerticals, category],
+      );
+      await deps.query(
+        `INSERT INTO zc_training_docs (id, doc_title, category, verticals, is_cui, pii_level, char_count, submitted_at, receipt_id, doc_hash)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+        [receiptId, docTitle.trim(), category, validVerticals, !!isCui, piiLevel ?? "none", (docBody ?? "").length, ts, receiptId, docHash],
+      );
+      await deps.query(
+        `UPDATE zc_training_chain SET chain_head = $1 WHERE singleton = 1`,
+        [chainHead],
+      );
+    } catch (err) {
+      console.error("[zeroclaw] train DB write failed:", err);
+    }
 
-    // Update platform
-    await client.query(
-      `UPDATE zc_platforms
-          SET chain_head   = $1,
-              last_seen    = $2,
-              event_count  = event_count + 1,
-              status       = 'active'
-        WHERE id = $3`,
-      [chainHead, ts, id],
-    );
+    const scoreDelta = validVerticals.map(v => ({ vertical: v, label: VERTICAL_LABELS[v] ?? v, before: scoreBefore[v] ?? 0, after: verticalScore(v) }));
+    return res.json({ ok: true, receiptId, docHash, chainHead, ts, categoryLabel: CATEGORY_REGISTRY[category], categoryCovered, scoreDelta });
+  });
 
-    // Prune old receipts beyond 200 per platform
-    await client.query(
-      `DELETE FROM zc_receipts WHERE id IN (
-         SELECT id FROM zc_receipts WHERE platform_id = $1
-         ORDER BY created_at DESC OFFSET 200
-       )`,
-      [id],
-    );
-
-    await client.query("COMMIT");
-
-    return res.json({
-      ok: true, receiptId, chainHead, eventType: evType,
-      payloadHash, platformId: id, ts,
-      zeroClawTag: epochTag("GPC-CR"),
+  /** GET /zeroclaw/train/status */
+  router.get("/zeroclaw/train/status", (_req, res) => {
+    const verticals = Object.entries(VERTICAL_REQUIREMENTS).map(([id, required]) => {
+      const covered = required.filter(c => trainedVerticals.get(id)?.has(c));
+      const missing  = required.filter(c => !trainedVerticals.get(id)?.has(c));
+      return { id, label: VERTICAL_LABELS[id] ?? id, score: Math.round((covered.length / required.length) * 100), required: required.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })), covered: covered.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })), missing: missing.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })), docCount: trainingHistory.filter(d => d.verticals.includes(id)).length };
     });
-  } catch (err) {
-    await client.query("ROLLBACK");
-    console.error("[zeroclaw/heartbeat]", err);
-    return res.status(500).json({ ok: false, error: "DB error" });
-  } finally {
-    client.release();
-  }
-});
+    const totalScore = Math.round(verticals.reduce((s, v) => s + v.score, 0) / verticals.length);
+    res.json({ ok: true, verticals, totalScore, chainHead: trainingChainHead, categories: Object.entries(CATEGORY_REGISTRY).map(([key, label]) => ({ key, label })), history: trainingHistory.slice(-20).reverse(), ts: new Date().toISOString() });
+  });
 
-export default router;
+  /** GET /zeroclaw/train/platform-scores */
+  router.get("/zeroclaw/train/platform-scores", (_req, res) => {
+    const platforms = Object.entries(PLATFORM_VERTICALS).map(([id, p]) => {
+      const verticalDetails = p.verticals.map(vid => {
+        const required = VERTICAL_REQUIREMENTS[vid] ?? [];
+        const covered  = required.filter(c => trainedVerticals.get(vid)?.has(c));
+        const missing  = required.filter(c => !trainedVerticals.get(vid)?.has(c));
+        return {
+          id:    vid,
+          label: VERTICAL_LABELS[vid] ?? vid,
+          score: required.length > 0 ? Math.round((covered.length / required.length) * 100) : 100,
+          missing: missing.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })),
+        };
+      });
+      const score = Math.round(verticalDetails.reduce((s, v) => s + v.score, 0) / verticalDetails.length);
+      const allMissing = verticalDetails.flatMap(v =>
+        v.missing.map(m => ({ ...m, vertical: v.label }))
+      );
+      return { id, label: p.label, href: p.href, score, verticals: verticalDetails, missing: allMissing };
+    });
+    res.json({ ok: true, platforms, chainHead: trainingChainHead, ts: new Date().toISOString() });
+  });
+
+  /** GET /zeroclaw/platforms — list all enrolled platforms */
+  router.get("/zeroclaw/platforms", async (_req, res) => {
+    try {
+      const { rows } = await deps.query<PlatformRow>(
+        `SELECT id, name, slug, status, enrolled_at, last_seen, event_count, chain_head
+           FROM zc_platforms ORDER BY enrolled_at ASC`,
+      );
+      const platforms = rows.map((p: PlatformRow) => ({
+        id:         p.id,
+        name:       p.name,
+        slug:       p.slug,
+        status:     p.status,
+        enrolledAt: p.enrolled_at,
+        lastSeen:   p.last_seen,
+        eventCount: p.event_count,
+        chainHead:  p.chain_head,
+      }));
+      res.json({ ok: true, platforms, ts: new Date().toISOString() });
+    } catch (err) {
+      console.error("[zeroclaw/platforms]", err);
+      res.status(500).json({ ok: false, error: "DB error" });
+    }
+  });
+
+  /** GET /zeroclaw/platforms/:id/receipts */
+  router.get("/zeroclaw/platforms/:id/receipts", async (req, res) => {
+    try {
+      const { rows: pRows } = await deps.query<PlatformRow>(
+        `SELECT id, chain_head FROM zc_platforms WHERE id = $1`, [req.params.id],
+      );
+      if (!pRows.length) return res.status(404).json({ ok: false, error: "Platform not found" });
+      const { rows } = await deps.query<ReceiptRow>(
+        `SELECT platform_id, receipt_id, event_type, payload_hash, chain_head, created_at
+           FROM zc_receipts WHERE platform_id = $1
+           ORDER BY created_at DESC LIMIT 20`,
+        [req.params.id],
+      );
+      const receipts = rows.map((r: ReceiptRow) => ({
+        platformId:  r.platform_id,
+        receiptId:   r.receipt_id,
+        eventType:   r.event_type,
+        payloadHash: r.payload_hash,
+        chainHead:   r.chain_head,
+        ts:          r.created_at,
+      }));
+      res.json({ ok: true, platformId: req.params.id, receipts, chainHead: pRows[0].chain_head, ts: new Date().toISOString() });
+    } catch (err) {
+      console.error("[zeroclaw/platforms/receipts]", err);
+      res.status(500).json({ ok: false, error: "DB error" });
+    }
+  });
+
+  /** POST /zeroclaw/platforms/enroll — requires authorized operator session; enforces owner on re-enroll */
+  router.post("/zeroclaw/platforms/enroll", requireZeroClawOperator(deps.lookupPlatformAccount), async (req, res) => {
+    const actor = (req as any).zeroClawActor as ZeroClawActor;
+    const { platformId, platformName } = req.body as { platformId: string; platformName?: string };
+    if (typeof platformId !== "string" || !/^[a-zA-Z0-9-]{1,100}$/.test(platformId.trim()) ||
+        (platformName !== undefined && (typeof platformName !== "string" || platformName.length > 200))) {
+      return res.status(400).json({ ok: false, error: "Valid platformId and display name required" });
+    }
+
+    const id = platformId.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
+
+    const client = await deps.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [`zeroclaw-enroll:${id}`]);
+      const { rows: existing } = await client.query<PlatformRow>(
+        `SELECT * FROM zc_platforms WHERE id = $1`, [id],
+      );
+
+      const existingOwner = existing[0]?.owner_email?.trim().toLowerCase() ?? null;
+      if (existing.length && existingOwner !== actor.email && !actor.isAdmin) {
+        await client.query("ROLLBACK");
+        return res.status(403).json({
+          ok: false,
+          error: "platform_owner_mismatch",
+          message: "This platform is owned by another operator.",
+        });
+      }
+
+      const enrolledAt = existing[0]?.enrolled_at ?? new Date().toISOString();
+      const token      = existing[0]?.token ?? mintPlatformToken(id, enrolledAt);
+      const name       = platformName?.trim() || existing[0]?.name || id;
+      const chainHead  = existing[0]?.chain_head
+        ?? createHmac("sha384", PLATFORM_RECEIPT_KEY).update(`${id}:init`).digest("hex").slice(0, 16);
+      const ownerEmail = existingOwner ?? actor.email;
+
+        await client.query(
+          `INSERT INTO zc_platforms (id, name, slug, token, enrolled_at, last_seen, event_count, chain_head, status, owner_email)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+           ON CONFLICT (id) DO UPDATE
+             SET name = EXCLUDED.name, token = EXCLUDED.token, owner_email = COALESCE(zc_platforms.owner_email, EXCLUDED.owner_email)`,
+          [id, name, id, token, enrolledAt,
+           existing[0]?.last_seen ?? null,
+           existing[0]?.event_count ?? 0,
+           chainHead,
+           existing[0]?.status ?? "enrolled",
+           ownerEmail],
+        );
+      await client.query("COMMIT");
+      res.set("Cache-Control", "private, no-store");
+
+      return res.json({
+        ok: true, platformId: id, name, token, enrolledAt, chainHead, ownerEmail,
+        sdkExample: {
+          curl:  `curl -X POST https://api.kojie.works/zeroclaw/platforms/heartbeat \\\n  -H "Content-Type: application/json" \\\n  -d '{"platformId":"${id}","token":"${token}","eventType":"api_call","payload":{"action":"example"}}'`,
+          fetch: `await fetch('https://api.kojie.works/zeroclaw/platforms/heartbeat', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ platformId: '${id}', token: '${token}', eventType: 'api_call', payload: { action: 'example' } })\n})`,
+        },
+        ts: new Date().toISOString(),
+      });
+    } catch (err) {
+      await client.query("ROLLBACK");
+      console.error("[zeroclaw/platforms/enroll]", err);
+      res.status(503).json({ ok: false, error: "Enrollment storage unavailable; no ownership fallback is allowed." });
+    } finally {
+      client.release();
+    }
+  });
+
+  /** POST /zeroclaw/platforms/heartbeat — authenticated by enrolled platform token */
+  router.post("/zeroclaw/platforms/heartbeat", async (req, res) => {
+    const { platformId, token, eventType, payload } = req.body as {
+      platformId: string; token: string; eventType?: string; payload?: Record<string, unknown>;
+    };
+    if (!platformId || !token) return res.status(400).json({ ok: false, error: "platformId and token required" });
+
+    const id = platformId.toLowerCase();
+    const client = await deps.connect();
+    try {
+      await client.query("BEGIN");
+
+      // Lock the platform row
+      const { rows } = await client.query<PlatformRow>(
+        `SELECT * FROM zc_platforms WHERE id = $1 FOR UPDATE`, [id],
+      );
+      if (!rows.length) {
+        await client.query("ROLLBACK");
+        return res.status(404).json({ ok: false, error: "Platform not enrolled — POST /zeroclaw/platforms/enroll first" });
+      }
+      const record = rows[0];
+      if (!tokensEqual(record.token, token)) {
+        await client.query("ROLLBACK");
+        return res.status(401).json({ ok: false, error: "Invalid platform token" });
+      }
+
+      const evType      = (eventType ?? "heartbeat").slice(0, 64);
+      const payloadStr  = payload ? JSON.stringify(payload) : "{}";
+      const payloadHash = createHmac("sha384", PLATFORM_RECEIPT_KEY).update(payloadStr).digest("hex").slice(0, 32);
+      const { receiptId, chainHead } = mintPlatformReceipt(id, evType, payloadHash, record.chain_head);
+      const ts = new Date().toISOString();
+
+      // Insert receipt
+      await client.query(
+        `INSERT INTO zc_receipts (platform_id, receipt_id, event_type, payload_hash, chain_head, created_at)
+         VALUES ($1,$2,$3,$4,$5,$6)`,
+        [id, receiptId, evType, payloadHash, chainHead, ts],
+      );
+
+      // Update platform
+      await client.query(
+        `UPDATE zc_platforms
+            SET chain_head   = $1,
+                last_seen    = $2,
+                event_count  = event_count + 1,
+                status       = 'active'
+          WHERE id = $3`,
+        [chainHead, ts, id],
+      );
+
+      // Prune old receipts beyond 200 per platform
+      await client.query(
+        `DELETE FROM zc_receipts WHERE id IN (
+           SELECT id FROM zc_receipts WHERE platform_id = $1
+           ORDER BY created_at DESC OFFSET 200
+         )`,
+        [id],
+      );
+
+      await client.query("COMMIT");
+
+      return res.json({
+        ok: true, receiptId, chainHead, eventType: evType,
+        payloadHash, platformId: id, ts,
+        zeroClawTag: epochTag("GPC-CR"),
+      });
+    } catch (err) {
+      await client.query("ROLLBACK");
+      console.error("[zeroclaw/heartbeat]", err);
+      return res.status(500).json({ ok: false, error: "DB error" });
+    } finally {
+      client.release();
+    }
+  });
+
+  return router;
+}
+
+export default createZeroClawRouter();

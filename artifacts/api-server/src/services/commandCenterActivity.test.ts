@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@workspace/db", () => ({ pool: { query: vi.fn() } }));
-import { buildActivityFeed, describeAuditEvent, describeReceipt, describeSpiderClawReceipt, type ActivityLoaders } from "./commandCenterActivity.js";
+import {
+  buildActivityFeed,
+  describeAuditEvent,
+  describeJacobEvidenceAnswer,
+  describeReceipt,
+  describeSpiderClawReceipt,
+  type ActivityLoaders,
+} from "./commandCenterActivity.js";
 
 const missing = () => Object.assign(new Error("relation does not exist"), { code: "42P01" });
 
@@ -28,38 +35,73 @@ describe("command center activity wording", () => {
     expect(e.sentence).toBe("You recorded a “partner careers upsert” event. It failed.");
   });
 
-  it("describes receipts and SpiderClaw records with links to their source", () => {
+  it("describes receipts, SpiderClaw records and Jacob evidence answers with links to their source", () => {
     expect(describeReceipt({ id: 1, serial: 42, eventType: "data_access", resourceId: "r", issuedAt: "2026-12-01T10:00:00.000Z", outcome: "failure" }).sentence)
       .toBe("Your data access was receipted (receipt #42). Outcome: failure.");
     const sc = describeSpiderClawReceipt({ id: 3, platformId: "p1", platformName: "Pi 1", eventType: "heartbeat", createdAt: "2026-12-01T10:00:00.000Z" });
     expect(sc.sentence).toBe("SpiderClaw recorded a “heartbeat” receipt for Pi 1.");
     expect(sc.record.path).toBe("/spiderclaw-compliance");
+
+    const j3 = describeJacobEvidenceAnswer({
+      id: 14, track: "cmmc-l2", topicId: "cmmc-l2-ac", questionFingerprint: "abc123",
+      sourceIds: ["l2-guide", "nist-800-171", "cmmc-rule"], reviewStatus: "needs_human_review", createdAt: "2026-12-04T10:00:00.000Z",
+    });
+    expect(j3.actor).toBe("Jacob");
+    expect(j3.sentence).toBe("Jacob drafted an evidence answer citing 3 sources. A person still needs to review it.");
+    expect(j3.record).toEqual({ label: "Jacob evidence draft #14", app: "evidence", path: "/jacob" });
+
+    const j1 = describeJacobEvidenceAnswer({
+      id: 15, track: "fedramp", topicId: "fedramp-rules", questionFingerprint: "def456",
+      sourceIds: ["fedramp-rules"], reviewStatus: "needs_human_review", createdAt: "2026-12-04T11:00:00.000Z",
+    });
+    expect(j1.sentence).toBe("Jacob drafted an evidence answer citing 1 source. A person still needs to review it.");
   });
 });
 
 describe("command center activity feed", () => {
-  it("reports missing sources as not connected and never fabricates entries", async () => {
+  it("reports missing sources as not connected and read errors as unavailable without fabricating entries", async () => {
     const loaders: ActivityLoaders = {
       audit: async () => ({ rows: [], routineCount24h: 3 }),
       receipts: async () => { throw missing(); },
       spiderclaw: async () => { throw new Error("boom"); },
+      jacobEvidence: async () => { throw missing(); },
     };
     const feed = await buildActivityFeed("Owner@Example.test", loaders, new Date("2026-12-05T00:00:00Z"));
     expect(feed.entries).toEqual([]);
     expect(feed.routineCount24h).toBe(3);
     const byId = Object.fromEntries(feed.sources.map(s => [s.id, s.state]));
-    expect(byId).toEqual({ "account-audit": "connected", "account-receipts": "not_connected", "spiderclaw-receipts": "unavailable", "jacob-evidence": "not_connected" });
+    expect(byId).toEqual({
+      "account-audit": "connected",
+      "account-receipts": "not_connected",
+      "spiderclaw-receipts": "unavailable",
+      "jacob-evidence": "not_connected",
+    });
+
+    const unavailableFeed = await buildActivityFeed("Owner@Example.test", {
+      ...loaders,
+      jacobEvidence: async () => { throw new Error("db timeout"); },
+    });
+    expect(unavailableFeed.sources.find(s => s.id === "jacob-evidence")?.state).toBe("unavailable");
   });
 
-  it("scopes account sources to the lower-cased owner and orders entries newest first", async () => {
+  it("scopes account sources (including Jacob evidence answers) to the lower-cased owner and orders entries newest first", async () => {
     const seen: string[] = [];
     const loaders: ActivityLoaders = {
-      audit: async (email) => { seen.push(email); return { rows: [{ id: 1, eventType: "calc_result", createdAt: "2026-12-01T00:00:00.000Z", method: null, path: null, statusCode: 200 }], routineCount24h: 0 }; },
-      receipts: async (email) => { seen.push(email); return [{ id: 2, serial: 5, eventType: "data_access", resourceId: null, issuedAt: "2026-12-03T00:00:00.000Z", outcome: "success" }]; },
+      audit: async (email) => { seen.push(`audit:${email}`); return { rows: [{ id: 1, eventType: "calc_result", createdAt: "2026-12-01T00:00:00.000Z", method: null, path: null, statusCode: 200 }], routineCount24h: 0 }; },
+      receipts: async (email) => { seen.push(`receipts:${email}`); return [{ id: 2, serial: 5, eventType: "data_access", resourceId: null, issuedAt: "2026-12-03T00:00:00.000Z", outcome: "success" }]; },
       spiderclaw: async () => [],
+      jacobEvidence: async (email) => {
+        seen.push(`jacob:${email}`);
+        return [{
+          id: 9, track: "cmmc-l2", topicId: "cmmc-l2-ac", questionFingerprint: "fp-hash",
+          sourceIds: ["s1", "s2", "s3"], reviewStatus: "needs_human_review", createdAt: "2026-12-04T00:00:00.000Z",
+        }];
+      },
     };
     const feed = await buildActivityFeed("Owner@Example.test", loaders);
-    expect(seen).toEqual(["owner@example.test", "owner@example.test"]);
-    expect(feed.entries.map(e => e.id)).toEqual(["aur:2", "audit:1"]);
+    expect(seen).toEqual(["audit:owner@example.test", "receipts:owner@example.test", "jacob:owner@example.test"]);
+    expect(feed.entries.map(e => e.id)).toEqual(["jacob-evidence:9", "aur:2", "audit:1"]);
+    expect(feed.sources.find(s => s.id === "jacob-evidence")?.state).toBe("connected");
+    expect(feed.sources.find(s => s.id === "jacob-evidence")?.count).toBe(1);
   });
 });

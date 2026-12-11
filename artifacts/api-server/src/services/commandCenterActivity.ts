@@ -49,6 +49,7 @@ export interface ActivityFeed {
 export interface AuditRow { id: number; eventType: string; createdAt: string; method: string | null; path: string | null; statusCode: number | null }
 export interface ReceiptRow { id: number; serial: number; eventType: string; resourceId: string | null; issuedAt: string; outcome: string | null }
 export interface SpiderClawRow { id: number; platformId: string; platformName: string | null; eventType: string; createdAt: string }
+export interface JacobEvidenceRow { id: number; track: string; topicId: string; questionFingerprint: string; sourceIds: string[]; reviewStatus: string; createdAt: string }
 
 /** Routine request/page-view rows are counted, not listed, so real actions stay readable. */
 export const ROUTINE_EVENT_TYPES = ["api_request", "nav"] as const;
@@ -135,11 +136,24 @@ export function describeSpiderClawReceipt(row: SpiderClawRow): ActivityEntry {
   };
 }
 
+export function describeJacobEvidenceAnswer(row: JacobEvidenceRow): ActivityEntry {
+  const count = Array.isArray(row.sourceIds) ? row.sourceIds.length : 0;
+  const sourcePhrase = count === 1 ? "1 source" : `${count} sources`;
+  const reviewNote = row.reviewStatus === "needs_human_review" ? " A person still needs to review it." : "";
+  return {
+    id: `jacob-evidence:${row.id}`, sourceId: "jacob-evidence", occurredAt: row.createdAt, actor: "Jacob",
+    sentence: `Jacob drafted an evidence answer citing ${sourcePhrase}.${reviewNote}`,
+    result: "recorded", approval: "not-shown",
+    record: { label: `Jacob evidence draft #${row.id}`, app: "evidence", path: "/jacob" },
+  };
+}
+
 // ── Loaders (each fails independently) ───────────────────────────────────────
 export interface ActivityLoaders {
   audit(email: string): Promise<{ rows: AuditRow[]; routineCount24h: number }>;
   receipts(email: string): Promise<ReceiptRow[]>;
   spiderclaw(): Promise<SpiderClawRow[]>;
+  jacobEvidence(email: string): Promise<JacobEvidenceRow[]>;
 }
 
 const isMissingTable = (error: unknown) => (error as { code?: string } | null)?.code === "42P01";
@@ -169,6 +183,19 @@ export const pgActivityLoaders: ActivityLoaders = {
       FROM zc_receipts r LEFT JOIN zc_platforms p ON p.id = r.platform_id ORDER BY r.created_at DESC LIMIT 20`);
     return result.rows.map(r => ({ id: r.id, platformId: r.platform_id, platformName: r.name, eventType: r.event_type, createdAt: iso(r.created_at) }));
   },
+  async jacobEvidence(email) {
+    const result = await pool.query(`SELECT id, track, topic_id, question_fingerprint, source_ids, review_status, created_at
+      FROM jacob_evidence_answers WHERE lower(owner_email)=$1 ORDER BY id DESC LIMIT 20`, [email]);
+    return result.rows.map(r => ({
+      id: r.id,
+      track: r.track,
+      topicId: r.topic_id,
+      questionFingerprint: r.question_fingerprint,
+      sourceIds: Array.isArray(r.source_ids) ? r.source_ids : [],
+      reviewStatus: r.review_status,
+      createdAt: iso(r.created_at),
+    }));
+  },
 };
 
 type Settled<T> = { ok: true; value: T } | { ok: false; missing: boolean };
@@ -185,13 +212,17 @@ function status(id: ActivitySourceId, label: string, scope: string, s: Settled<u
 
 export async function buildActivityFeed(email: string, loaders: ActivityLoaders = pgActivityLoaders, now = new Date()): Promise<ActivityFeed> {
   const owner = email.trim().toLowerCase();
-  const [audit, receipts, spiderclaw] = await Promise.all([
-    settle(() => loaders.audit(owner)), settle(() => loaders.receipts(owner)), settle(() => loaders.spiderclaw()),
+  const [audit, receipts, spiderclaw, jacobEvidence] = await Promise.all([
+    settle(() => loaders.audit(owner)),
+    settle(() => loaders.receipts(owner)),
+    settle(() => loaders.spiderclaw()),
+    settle(() => loaders.jacobEvidence(owner)),
   ]);
   const entries: ActivityEntry[] = [
     ...(audit.ok ? audit.value.rows.map(describeAuditEvent) : []),
     ...(receipts.ok ? receipts.value.map(describeReceipt) : []),
     ...(spiderclaw.ok ? spiderclaw.value.map(describeSpiderClawReceipt) : []),
+    ...(jacobEvidence.ok ? jacobEvidence.value.map(describeJacobEvidenceAnswer) : []),
   ].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, 60);
 
   return {
@@ -202,8 +233,7 @@ export async function buildActivityFeed(email: string, loaders: ActivityLoaders 
       status("account-audit", "Your audit events", "Your account only", audit, audit.ok ? audit.value.rows.length : 0, "Connected. No actions recorded yet."),
       status("account-receipts", "Your data-access receipts", "Your account only", receipts, receipts.ok ? receipts.value.length : 0, "Connected. No receipts issued yet."),
       status("spiderclaw-receipts", "SpiderClaw platform receipts", "Whole deployment", spiderclaw, spiderclaw.ok ? spiderclaw.value.length : 0, "Connected. No SpiderClaw platform has reported yet."),
-      { id: "jacob-evidence", label: "Jacob evidence answers", scope: "Your account only", state: "not_connected", count: 0,
-        detail: "Not connected: Jacob's evidence answers are drafted on request and are not stored, so they cannot appear here." },
+      status("jacob-evidence", "Jacob evidence answers", "Your account only", jacobEvidence, jacobEvidence.ok ? jacobEvidence.value.length : 0, "Connected. No evidence answers drafted yet."),
     ],
     limitation: "Read-only. Each line is a stored record. Receipts listed here are not re-verified by this feed; open the linked record to verify it.",
   };

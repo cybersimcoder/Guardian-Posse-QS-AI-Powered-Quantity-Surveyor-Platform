@@ -15,6 +15,8 @@ if [ "${GP_POST_MERGE_FULL_QUALIFICATION:-0}" != "1" ]; then
     (async () => { try {
       await ensureAuditEvidenceSchema();
       await ensureAuditClockTable();
+      const { ensureSpiderclawCommandSchema } = await import("./src/services/spiderclawCommandSchema.ts");
+      await ensureSpiderclawCommandSchema();
     } finally { await pool.end(); } })().catch(() => { process.exitCode = 1; });
   '
   echo "Post-merge dependency and additive audit-schema setup completed. Full native/release qualification requires GP_POST_MERGE_FULL_QUALIFICATION=1."

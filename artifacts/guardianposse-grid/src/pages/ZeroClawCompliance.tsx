@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
+import { useActivityIdentity } from "@/lib/activityIdentity";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -35,18 +36,31 @@ const api = {
   trainStatus:     () => fetch(`${API_BASE}zeroclaw/train/status`).then(r => r.json()) as Promise<TrainStatus>,
   platformScores:  () => fetch(`${API_BASE}zeroclaw/train/platform-scores`).then(r => r.json()) as Promise<{ ok: boolean; platforms: PlatformScore[] }>,
   platforms:       () => fetch(`${API_BASE}zeroclaw/platforms`).then(r => r.json()) as Promise<{ ok: boolean; platforms: Platform[] }>,
-  enroll: (platformId: string, platformName: string) =>
-    fetch(`${API_BASE}zeroclaw/platforms/enroll`, {
-      method: "POST", credentials: "include",
-      headers: { "Content-Type": "application/json" },
+  enroll: async (platformId: string, platformName: string, token: string) => {
+    const res = await fetch(`${API_BASE}zeroclaw/platforms/enroll`, {
+      method: "POST", credentials: "omit", cache: "no-store",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ platformId, platformName }),
-    }).then(r => r.json()) as Promise<{ ok: boolean; platformId: string; name: string; token: string; enrolledAt: string; chainHead: string; sdkExample: { curl: string; fetch: string } }>,
-  submitDoc: (body: { docTitle: string; category: string; verticals: string[]; isCui: boolean; piiLevel: string; docBody?: string }) =>
-    fetch(`${API_BASE}zeroclaw/train`, {
-      method: "POST", credentials: "include",
-      headers: { "Content-Type": "application/json" },
+    });
+    const body = await res.json().catch(() => ({})) as {
+      ok?: boolean; error?: string; message?: string;
+      platformId?: string; name?: string; token?: string; enrolledAt?: string; chainHead?: string;
+      sdkExample?: { curl: string; fetch: string };
+    };
+    return { status: res.status, ...body };
+  },
+  submitDoc: async (body: { docTitle: string; category: string; verticals: string[]; isCui: boolean; piiLevel: string; docBody?: string }, token: string) => {
+    const res = await fetch(`${API_BASE}zeroclaw/train`, {
+      method: "POST", credentials: "omit", cache: "no-store",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(body),
-    }).then(r => r.json()),
+    });
+    const data = await res.json().catch(() => ({})) as {
+      ok?: boolean; error?: string; message?: string; receiptId?: string;
+      scoreDelta?: { vertical: string; label: string; before: number; after: number }[];
+    };
+    return { status: res.status, ...data };
+  },
 };
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
@@ -198,17 +212,63 @@ function PlatformRow({ p }: { p: Platform }) {
 
 function EnrollForm({ categories }: { categories: { key: string; label: string }[]; onSuccess?: () => void }) {
   const qc = useQueryClient();
+  const identity = useActivityIdentity();
+  const isSignedOut = !identity.loading && identity.key.endsWith(":signed-out");
   const [platformId, setPlatformId] = useState("");
   const [platformName, setPlatformName] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
   const [result, setResult] = useState<Awaited<ReturnType<typeof api.enroll>> | null>(null);
 
   const enroll = useMutation({
-    mutationFn: () => api.enroll(platformId.trim(), platformName.trim()),
-    onSuccess: (data) => { setResult(data); if (data.ok) void qc.invalidateQueries({ queryKey: ["zc-platforms"] }); },
+    onError: () => setAuthError("Could not reach the server. Enrollment was not confirmed."),
+    mutationFn: async () => {
+      setAuthError(null);
+      const ctl = new AbortController();
+      const cred = await identity.getCredential(ctl.signal);
+      if (cred.kind === "signed-out") {
+        setAuthError("Sign in to enroll a SpiderClaw platform.");
+        return null;
+      }
+      if (cred.kind === "refused") {
+        setAuthError("This account cannot enroll platforms. Sign out and sign in again.");
+        return null;
+      }
+      if (cred.kind === "unavailable") {
+        setAuthError("Your sign-in could not be confirmed right now. Please try again.");
+        return null;
+      }
+      const data = await api.enroll(platformId.trim(), platformName.trim(), cred.token);
+      if (!data.ok) {
+        setAuthError(
+          data.message
+            ?? (data.status === 401
+              ? "Sign in to enroll a SpiderClaw platform."
+              : data.status === 403
+                ? "You do not have permission to enroll or update this platform."
+                : data.error ?? "Enrollment failed."),
+        );
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      if (!data) return;
+      setResult(data);
+      if (data.ok) void qc.invalidateQueries({ queryKey: ["zc-platforms"] });
+    },
   });
 
   return (
     <div className="flex flex-col gap-4">
+      {isSignedOut && (
+        <div
+          role="status"
+          data-testid="prompt-enroll-signin"
+          className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200"
+        >
+          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <span>Sign in with an operator account using the sign-in button in the header before enrolling a platform.</span>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Platform ID *</label>
@@ -221,12 +281,19 @@ function EnrollForm({ categories }: { categories: { key: string; label: string }
             className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-sm outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-all placeholder:text-muted-foreground/40" />
         </div>
       </div>
-      <button onClick={() => enroll.mutate()} disabled={!platformId.trim() || enroll.isPending}
+      <button onClick={() => enroll.mutate()} disabled={!platformId.trim() || enroll.isPending || isSignedOut || identity.loading}
         className="flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40">
         {enroll.isPending ? <><RefreshCw className="h-3.5 w-3.5 animate-spin" /> Enrolling…</> : <><Plus className="h-3.5 w-3.5" /> Enroll Platform</>}
       </button>
 
-      {result?.ok && (
+      {authError && (
+        <div role="alert" data-testid="error-enroll-auth" className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
+          <span>{authError}</span>
+        </div>
+      )}
+
+      {result?.ok && result.token && result.sdkExample && (
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
           <div className="mb-2 flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -262,15 +329,54 @@ function EnrollForm({ categories }: { categories: { key: string; label: string }
 
 function DocSubmitForm({ categories, verticalOptions }: { categories: { key: string; label: string }[]; verticalOptions: string[] }) {
   const qc = useQueryClient();
+  const identity = useActivityIdentity();
+  const isSignedOut = !identity.loading && identity.key.endsWith(":signed-out");
   const [docTitle, setDocTitle] = useState("");
   const [category, setCategory] = useState(categories[0]?.key ?? "");
   const [selectedVerticals, setSelectedVerticals] = useState<string[]>([]);
   const [isCui, setIsCui] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; receiptId?: string; scoreDelta?: { vertical: string; label: string; before: number; after: number }[] } | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ ok?: boolean; receiptId?: string; scoreDelta?: { vertical: string; label: string; before: number; after: number }[] } | null>(null);
 
   const submit = useMutation({
-    mutationFn: () => api.submitDoc({ docTitle: docTitle.trim(), category, verticals: selectedVerticals, isCui, piiLevel: isCui ? "cui" : "none" }),
-    onSuccess: (data) => { setResult(data); if (data.ok) { void qc.invalidateQueries({ queryKey: ["zc-train"] }); setDocTitle(""); setSelectedVerticals([]); } },
+    onError: () => setAuthError("Could not reach the server. Document coverage was not confirmed."),
+    mutationFn: async () => {
+      setAuthError(null);
+      const ctl = new AbortController();
+      const cred = await identity.getCredential(ctl.signal);
+      if (cred.kind === "signed-out") {
+        setAuthError("Sign in to submit compliance training documents.");
+        return null;
+      }
+      if (cred.kind === "refused") {
+        setAuthError("This account cannot submit training documents. Sign out and sign in again.");
+        return null;
+      }
+      if (cred.kind === "unavailable") {
+        setAuthError("Your sign-in could not be confirmed right now. Please try again.");
+        return null;
+      }
+      const data = await api.submitDoc(
+        { docTitle: docTitle.trim(), category, verticals: selectedVerticals, isCui, piiLevel: isCui ? "cui" : "none" },
+        cred.token,
+      );
+      if (!data.ok) {
+        setAuthError(
+          data.message
+            ?? (data.status === 401
+              ? "Sign in to submit compliance training documents."
+              : data.status === 403
+                ? "You do not have permission to submit training documents."
+                : data.error ?? "Submission failed."),
+        );
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      if (!data) return;
+      setResult(data);
+      if (data.ok) { void qc.invalidateQueries({ queryKey: ["zc-train"] }); setDocTitle(""); setSelectedVerticals([]); }
+    },
   });
 
   const toggleVertical = (v: string) => setSelectedVerticals(s => s.includes(v) ? s.filter(x => x !== v) : [...s, v]);
@@ -278,6 +384,16 @@ function DocSubmitForm({ categories, verticalOptions }: { categories: { key: str
 
   return (
     <div className="flex flex-col gap-4">
+      {isSignedOut && (
+        <div
+          role="status"
+          data-testid="prompt-train-signin"
+          className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200"
+        >
+          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <span>Sign in with an operator account using the sign-in button in the header before submitting compliance training documents.</span>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Document Title *</label>
@@ -313,10 +429,17 @@ function DocSubmitForm({ categories, verticalOptions }: { categories: { key: str
         <span className="text-xs text-muted-foreground">This document handles CUI (Controlled Unclassified Information)</span>
       </label>
 
-      <button onClick={() => submit.mutate()} disabled={!docTitle.trim() || selectedVerticals.length === 0 || submit.isPending}
+      <button onClick={() => submit.mutate()} disabled={!docTitle.trim() || selectedVerticals.length === 0 || submit.isPending || isSignedOut || identity.loading}
         className="flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40">
         {submit.isPending ? <><RefreshCw className="h-3.5 w-3.5 animate-spin" /> Submitting…</> : <><BookOpen className="h-3.5 w-3.5" /> Submit Document</>}
       </button>
+
+      {authError && (
+        <div role="alert" data-testid="error-train-auth" className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
+          <span>{authError}</span>
+        </div>
+      )}
 
       {result?.ok && (
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
@@ -354,6 +477,7 @@ const TABS: { id: Tab; label: string; icon: typeof Activity }[] = [
 ];
 
 export default function ZeroClawCompliance() {
+  const identity = useActivityIdentity();
   const [tab, setTab] = useState<Tab>("chains");
   const qc = useQueryClient();
 
@@ -534,7 +658,7 @@ export default function ZeroClawCompliance() {
                     <Plus className="h-4 w-4 text-primary" />
                     <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Enroll a new platform</span>
                   </div>
-                  <EnrollForm categories={train?.categories ?? []} />
+                  <EnrollForm key={identity.key} categories={train?.categories ?? []} />
                 </div>
               </div>
             )}
@@ -546,12 +670,13 @@ export default function ZeroClawCompliance() {
                   <h2 className="mb-1 text-lg font-bold">Submit a Compliance Document</h2>
                   <p className="text-sm text-muted-foreground">
                     Upload a policy, procedure, or advisory that covers one of the compliance categories below.
-                    Each submission is receipt-chained — you have a provable record of when training occurred.
+                    An administrator can record document-category coverage. This does not train a model or establish compliance.
                   </p>
                 </div>
                 <div className="rounded-xl border border-border/30 bg-card/20 p-6">
                   {train ? (
                     <DocSubmitForm
+                      key={identity.key}
                       categories={train.categories}
                       verticalOptions={train.verticals.map(v => v.id)}
                     />
@@ -566,9 +691,9 @@ export default function ZeroClawCompliance() {
                   <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">What a document submission does</div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
-                      { icon: Lock, color: "#6366F1", title: "Sealed receipt issued", body: "A tamper-proof HMAC receipt is generated and chained to all previous submissions." },
-                      { icon: TrendingUp, color: "#10B981", title: "Vertical score updated", body: "The compliance score for each selected vertical immediately increases in the dashboard." },
-                      { icon: Globe, color: "#F59E0B", title: "Coverage persists", body: "Coverage is stored in the database and survives server restarts — your compliance record is durable." },
+                      { icon: Lock, color: "#6366F1", title: "Coverage record created", body: "The legacy submission record includes a chain tag; this page does not independently verify it." },
+                      { icon: TrendingUp, color: "#10B981", title: "Category coverage updated", body: "The percentage counts registered categories, not implemented controls or compliance." },
+                      { icon: Globe, color: "#F59E0B", title: "Administrator required", body: "These coverage records are deployment-wide. A heartbeat token cannot update them." },
                     ].map(({ icon: Icon, color, title, body }) => (
                       <div key={title} className="flex flex-col gap-2">
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg border" style={{ borderColor: color + "40", backgroundColor: color + "12" }}>

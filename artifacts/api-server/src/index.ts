@@ -477,6 +477,8 @@ async function runStartupTasks() {
     await ensureAuditEvidenceSchema();
     const { ensureAuditClockTable } = await import("./services/auditClockEvidence.js");
     await ensureAuditClockTable();
+    const { ensureSpiderclawCommandSchema } = await import("./services/spiderclawCommandSchema.js");
+    await ensureSpiderclawCommandSchema();
     const { initializeCalcGuardAuditTable } = await import("./services/calcPromptGuard.js");
     await initializeCalcGuardAuditTable();
   });

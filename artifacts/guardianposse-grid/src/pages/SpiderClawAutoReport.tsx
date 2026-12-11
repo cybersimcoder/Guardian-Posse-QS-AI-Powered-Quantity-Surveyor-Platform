@@ -5,6 +5,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { PageMeta } from '@/components/PageMeta';
 import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
+import { useLiveComplianceRecords } from '@/lib/useLiveComplianceRecords';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileText, Calculator, Database, ShieldAlert,
@@ -743,6 +744,162 @@ const ZC_REPORT_INVENTIONS = [
   },
 ];
 
+export function LiveRecordsPanel() {
+  const [selection, setSelection] = useState<{ projectId?: number; pilotId?: number }>({});
+  const { spiderclaw, otcomply, refresh } = useLiveComplianceRecords(selection.projectId, selection.pilotId);
+  const scoped = otcomply.posture?.selection?.selectionRequired === false;
+  const sourceLabel = (state: string) => state === "connected" ? "Connected" : state === "loading" ? "Loading…" : state === "unavailable" ? "Unavailable" : "Not connected";
+  const activePlatforms = spiderclaw.platforms.filter(p => p.status === 'active').length;
+  const totalPlatformEvents = spiderclaw.platforms.reduce((sum, p) => sum + (p.eventCount ?? 0), 0);
+
+  return (
+    <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30" data-testid="panel-live-autoreport-records">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+          <p className="text-[13px] font-mono text-emerald-400 uppercase tracking-widest mb-1">Your Data · Stored Records</p>
+          <h2 className="text-xl font-bold">Stored SpiderClaw Receipts &amp; OTComply Posture</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Live records read directly from SpiderClaw platform storage and OTComply. Missing sources are shown as Not connected.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={refresh}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border/40 px-3 py-1.5 text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors"
+          data-testid="button-autoreport-refresh"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Refresh
+        </button>
+      </div>
+
+      {/* Source status cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        {/* SpiderClaw source */}
+        <div className="rounded-xl border border-border/30 bg-card/20 p-4 space-y-3" data-testid="source-autoreport-spiderclaw">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">SpiderClaw Platform Receipts</span>
+            <span
+              data-testid="badge-autoreport-spiderclaw"
+              className={`text-[11px] font-mono rounded-full border px-2 py-0.5 ${
+                spiderclaw.state === 'connected'
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                  : spiderclaw.state === 'loading'
+                    ? 'border-border/40 bg-muted/20 text-muted-foreground'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+              }`}
+            >
+              {sourceLabel(spiderclaw.state)}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">{spiderclaw.detail}</p>
+          {spiderclaw.state === 'connected' && (
+            <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-center">
+              <div className="rounded-lg border border-border/20 bg-background/40 p-2">
+                <div className="text-lg font-bold text-foreground" data-testid="stat-autoreport-platforms">{spiderclaw.platforms.length}</div>
+                <div className="text-[10px] uppercase text-muted-foreground">Platforms</div>
+              </div>
+              <div className="rounded-lg border border-border/20 bg-background/40 p-2">
+                <div className="text-lg font-bold text-emerald-400">{activePlatforms}</div>
+                <div className="text-[10px] uppercase text-muted-foreground">Stored active status</div>
+              </div>
+              <div className="rounded-lg border border-border/20 bg-background/40 p-2">
+                <div className="text-lg font-bold text-cyan-400" data-testid="stat-autoreport-receipts">{totalPlatformEvents}</div>
+                <div className="text-[10px] uppercase text-muted-foreground">Total Events</div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* OTComply source */}
+        <div className="rounded-xl border border-border/30 bg-card/20 p-4 space-y-3" data-testid="source-autoreport-otcomply">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">OTComply Posture</span>
+            <span
+              data-testid="badge-autoreport-otcomply"
+              className={`text-[11px] font-mono rounded-full border px-2 py-0.5 ${
+                otcomply.state === 'connected'
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                  : otcomply.state === 'loading'
+                    ? 'border-border/40 bg-muted/20 text-muted-foreground'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+              }`}
+            >
+              {sourceLabel(otcomply.state)}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">{otcomply.detail}</p>
+          {otcomply.posture?.available && (
+            <label className="block text-xs text-muted-foreground">
+              Project and pilot
+              <select aria-label="Project and pilot" className="block mt-2 w-full rounded border border-border bg-background p-2"
+                value={selection.pilotId ? `${selection.projectId}:${selection.pilotId}` : ""}
+                onChange={e => {
+                  const [projectId, pilotId] = e.target.value.split(":").map(Number);
+                  setSelection(projectId && pilotId ? { projectId, pilotId } : {});
+                }}>
+                <option value="">Select an authorized project and pilot</option>
+                {otcomply.posture.available.pilots.map(p => (
+                  <option key={p.id} value={`${p.projectId}:${p.id}`}>
+                    {otcomply.posture?.available?.projects.find(pr => pr.id === p.projectId)?.name ?? `Project ${p.projectId}`} — {p.systemName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {otcomply.posture && !scoped && <p className="text-xs text-amber-300">Select a project and pilot. No project score or POA&amp;M totals are shown without a selected boundary.</p>}
+          {otcomply.posture?.catalog?.sourceAuthority?.reason && <p className="text-xs text-amber-300">{otcomply.posture.catalog.sourceAuthority.reason}</p>}
+          {otcomply.state === 'connected' && otcomply.posture && (
+            <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-center">
+              <div className="rounded-lg border border-border/20 bg-background/40 p-2">
+                <div className="text-lg font-bold text-foreground">
+                  {scoped && otcomply.posture.score ? `${otcomply.posture.score.percent}%` : '—'}
+                </div>
+                <div className="text-[10px] uppercase text-muted-foreground">Score</div>
+              </div>
+              <div className="rounded-lg border border-border/20 bg-background/40 p-2">
+                <div className="text-lg font-bold text-amber-400">{scoped ? otcomply.posture.poams?.active ?? "—" : "—"}</div>
+                <div className="text-[10px] uppercase text-muted-foreground">Active POAMs</div>
+              </div>
+              <div className="rounded-lg border border-border/20 bg-background/40 p-2">
+                <div className="text-lg font-bold text-cyan-400">{otcomply.posture.available?.projects.length ?? 0}</div>
+                <div className="text-[10px] uppercase text-muted-foreground">Projects</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Stored SpiderClaw receipts table */}
+      {spiderclaw.state === 'connected' && (
+        <div className="rounded-xl border border-border/30 overflow-hidden" data-testid="table-autoreport-receipts">
+          <div className="px-4 py-2.5 border-b border-border/20 bg-muted/10 flex items-center justify-between">
+            <span className="text-xs font-mono font-semibold text-foreground">Recent Stored SpiderClaw Receipts</span>
+            <span className="text-xs font-mono text-muted-foreground">{spiderclaw.receipts.length} shown</span>
+          </div>
+          {spiderclaw.receipts.length === 0 ? (
+            <p className="px-4 py-6 text-xs text-muted-foreground text-center" data-testid="empty-autoreport-receipts">
+              Connected — no SpiderClaw receipts have been recorded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-border/10">
+              {spiderclaw.receipts.slice(0, 10).map(r => (
+                <div key={r.receiptId} className="px-4 py-2.5 flex flex-wrap items-center gap-3 text-xs font-mono">
+                  <span className="text-cyan-400 font-semibold">{r.platformId}</span>
+                  <span className="rounded border border-border/30 px-1.5 py-0.5 text-[11px] text-foreground/80">{r.eventType}</span>
+                  <span className="text-muted-foreground truncate flex-1 min-w-[10rem]">{r.receiptId}</span>
+                  <span className="text-emerald-400/80">{r.chainHead}</span>
+                  <span className="text-muted-foreground/70">{new Date(r.ts).toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <p className="mt-4 text-xs text-muted-foreground">Read-only source records, not a certification or a receipt-verification result. Stored active status does not establish current health. Displayed receipts are the most recent 20; platform lists are limited to 200. OTComply scores require a selected project and pilot.</p>
+    </section>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function SpiderClawAutoReport() {
@@ -794,6 +951,9 @@ export default function SpiderClawAutoReport() {
         </div>
       </section>
 
+      {/* Stored Live Records */}
+      <LiveRecordsPanel />
+
       {/* Pipeline diagram */}
       <section id="poam-engine" className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30 scroll-mt-28">
         <div className="text-center mb-6">
@@ -806,27 +966,26 @@ export default function SpiderClawAutoReport() {
         <PipelineFlow />
       </section>
 
-      {/* Live POAM Generator */}
+      {/* Illustrative POAM Generator */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
+          <p className="text-[13px] font-mono text-amber-400/80 uppercase tracking-widest mb-1">Illustrative Walkthrough · Sample Data</p>
           <h2 className="text-xl font-bold">SC-POAM-CR · Automated POAM Generator</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Select governance findings from the queue, then generate a NIST SP 800-53 CA-5 POAM.
-            Each finding is backed by a governance receipt — click any row to expand the full item.
+            Interactive sample walkthrough showing how governance findings map to a NIST SP 800-53 CA-5 POAM.
+            Nothing in this walkthrough modifies stored records.
           </p>
         </div>
         <PoamGenerator />
       </section>
 
-      {/* Artifact Registry */}
+      {/* Illustrative Artifact Registry */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
+          <p className="text-[13px] font-mono text-amber-400/80 uppercase tracking-widest mb-1">Illustrative Walkthrough · Sample Data</p>
           <h2 className="text-xl font-bold">SC-ART-CR · Artifact Registry</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Every governed artifact — calculator reports, SSP sections, OSCAL exports, config files —
-            registered content-addressed. MODIFIED = chain divergence detected.
+            Sample artifact registry layout illustrating content-addressed status states. MODIFIED = chain divergence detected.
           </p>
         </div>
         <ArtifactRegistry />

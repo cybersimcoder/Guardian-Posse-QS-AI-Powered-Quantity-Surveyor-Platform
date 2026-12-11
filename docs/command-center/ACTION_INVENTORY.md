@@ -24,16 +24,16 @@ The source of truth for the home-page list is
 
 | Group | Action | Hosting app · path | API used | Gate today | Receipt / record | Data |
 |---|---|---|---|---|---|---|
-| SpiderClaw | SpiderClaw platforms | Grid `/spiderclaw-compliance` | `GET /api/zeroclaw/platforms`, `GET /api/zeroclaw/compliance`, `POST /api/zeroclaw/platforms/enroll`, `POST /api/zeroclaw/train` | Reads are open. Enroll and train have **no sign-in check** (see findings). Heartbeats need the platform token. | `zc_receipts` hash chain per platform | Live |
+| SpiderClaw | SpiderClaw platforms | Grid `/spiderclaw-compliance` | `GET /api/zeroclaw/platforms`, `GET /api/zeroclaw/compliance`, `POST /api/zeroclaw/platforms/enroll`, `POST /api/zeroclaw/train` | Reads are open. Enroll requires an active operator session (and enforces owner match on re-enroll, or admin). Training coverage updates require an administrator session. Heartbeats need the platform token. | `zc_receipts` hash chain per platform | Live |
 | SpiderClaw | SpiderClaw field checks | Grid `/zeroclaw` | `GET /api/nucleus/c2/pentest/nodes`, `GET …/findings`, `POST …/dispatch` | Dispatch needs the pentest bridge key (`requirePentestBridgeKey`) | Pentest findings records | Live, with demo panels on the page |
-| SpiderClaw | SpiderClaw report preview | Grid `/spiderclaw-autoreport` | none | none | none | Sample |
+| SpiderClaw | SpiderClaw report & POAM | Grid `/spiderclaw-autoreport` | `GET /api/zeroclaw/records`, `GET /api/otcomply/intelligence/posture` | SpiderClaw receipts are read-only; OTComply posture requires a signed-in account and selected project/pilot | `zc_platforms`, `zc_receipts`, OTComply posture | Live (illustrative walkthrough clearly labelled) |
 | SpiderClaw | Get SpiderClaw | Grid `/get-spiderclaw` | none | none | none | Guide |
 | Compliance | Compliance console | Grid `/compliance` | `GET /api/otcomply/posture` | `requireAuth` (platform session) | OTComply posture records | Live |
 | Compliance | Compliance hub | Grid `/compliance-hub` | none | none | none | Guide |
 | Compliance | OT managed compliance | Grid `/ot-managed-compliance` | none | none | none | Guide |
 | Compliance | OT compliance Level 2 | Grid `/ot-compliance-l2` | none (in-browser) | none | none | Guide |
-| Compliance | Compliance agent preview | Grid `/bo-agent-dashboard` | none | none | none | Sample |
-| Evidence | Ask Jacob about evidence | Evidence `/jacob` | `POST /api/evidence/jacob/ask` | `requireAuth`, 6 requests per minute, public-question confirmation | **Not stored.** Answers are drafts for human review. | Live |
+| Compliance | Compliance agent dashboard | Grid `/bo-agent-dashboard` | `GET /api/zeroclaw/records`, `GET /api/otcomply/intelligence/posture` | SpiderClaw receipts are read-only; OTComply posture requires a signed-in account and selected project/pilot | `zc_platforms`, `zc_receipts`, OTComply posture | Live |
+| Evidence | Ask Jacob about evidence | Evidence `/jacob` | `POST /api/evidence/jacob/ask` | `requireAuth`, 6 requests per minute, public-question confirmation | `jacob_evidence_answers` (owner-scoped question fingerprint, cited sources, `needs_human_review`; raw question text is not stored) | Live |
 | Evidence | CMMC Level 2 evidence | Evidence `/cmmc-l2` | Evidence-app CMMC routes | Evidence-app sign-in | Evidence records | Live |
 | Evidence | FedRAMP evidence | Evidence `/fedramp` | Evidence-app routes | Evidence-app sign-in | Evidence records | Live |
 | Evidence | Evidence workspace | Evidence `/evidence/workspace` | Evidence-app routes | Evidence-app sign-in; uploads are owner-scoped | Evidence records | Live |
@@ -59,7 +59,7 @@ The source of truth for the home-page list is
   - **Your audit events.** Source: `qs_audit_logs`, filtered to your email. Routine `api_request` and `nav` rows are counted for the last 24 hours but not listed.
   - **Your data-access receipts.** Source: `audit_trail_receipts`, filtered to you as the actor.
   - **SpiderClaw platform receipts.** Source: `zc_receipts`. This source covers the whole deployment. The same data is already public through `/api/ai-governer/governance-feed`.
-  - **Jacob evidence answers.** Always "not connected", because these answers are not stored.
+  - **Jacob evidence answers.** Source: `jacob_evidence_answers`, filtered to your account email. Records timestamp, a SHA-256 fingerprint of the question (never raw question text), cited sources, and `needs_human_review` status. Missing table shows as "Not connected"; read error shows as "Unavailable".
 - **Wording:** each entry is one stored row. It shows:
   - the actor: You, Jacob, SpiderClaw, Agent or System;
   - a plain-English sentence;
@@ -72,11 +72,8 @@ The source of truth for the home-page list is
   When any source is missing, the page says how many, and an empty list never claims that nothing happened.
 - **Verification:** the log does not re-verify receipts. Open the linked record to verify one.
 
-## Findings to review (not changed in this work)
+## Resolved findings
 
-1. The `POST /api/zeroclaw/platforms/enroll` and `POST /api/zeroclaw/train`
-   routes accept requests without a sign-in. Changing approval rules was out of
-   scope, so they were recorded here and proposed as a follow-up.
-2. Two pages still run on sample data: the SpiderClaw report preview and the
-   compliance agent preview. They are labelled. Connecting them to real
-   records is a separate task.
+1. `POST /api/zeroclaw/platforms/enroll` now requires an active operator session and enforces owner matching on re-enroll (or administrator); `POST /api/zeroclaw/train` requires an administrator session. Signed platform heartbeats continue to authenticate with their platform token.
+2. Both `/spiderclaw-autoreport` and `/bo-agent-dashboard` now read stored SpiderClaw platforms/receipts (`GET /api/zeroclaw/records`) and project-scoped OTComply posture (`GET /api/otcomply/intelligence/posture`), showing "Not connected" or "Unavailable" when a source is missing. Remaining illustrative walkthroughs on `/spiderclaw-autoreport` are clearly labelled as sample data.
+3. `POST /api/evidence/jacob/ask` now persists owner-scoped metadata rows in `jacob_evidence_answers` (question fingerprint, cited sources, `needs_human_review`) so Jacob's evidence drafts appear in the command center activity log.

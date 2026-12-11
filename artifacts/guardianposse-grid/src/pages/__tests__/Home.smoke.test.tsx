@@ -72,8 +72,8 @@ describe("guardianposse-grid Home — smoke", () => {
     localStorage.removeItem("platform_token");
     const { default: C } = await import("../Home");
     render(React.createElement(C));
-    expect(within(screen.getByTestId("link-cc-spiderclaw-autoreport")).getByText("Sample data")).toBeTruthy();
-    expect(within(screen.getByTestId("link-cc-compliance-agent")).getByText("Sample data")).toBeTruthy();
+    expect(within(screen.getByTestId("link-cc-spiderclaw-autoreport")).getByText("Your data")).toBeTruthy();
+    expect(within(screen.getByTestId("link-cc-compliance-agent")).getByText("Your data")).toBeTruthy();
     expect(await screen.findByTestId("text-activity-signed-out")).toBeTruthy();
     expect(screen.queryByTestId("list-activity")).toBeNull();
   });
