@@ -101,7 +101,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "ce80688ac3a0e5bde8a8a2a83bb6354675e3dd6fbc4b7b91aa2111a9e8f620ca",
+      "sha256": "1561f1c89f72bb56ef30216025444cbb57361f5a13c5543b6eabbc571e52bc8f",
       "signature": {
         "status": "unsigned"
       }
@@ -1958,6 +1958,14 @@
       "kind": "codec-runtime",
       "path": "lib/nucleus-sdk/dist/nucleusClient.test.js",
       "sha256": "64ef57dea0c90539737335aaff23ebef8e089864f818d0cf0e29d09860b86133",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "codec-runtime",
+      "path": "lib/nucleus-sdk/dist/nucleusFieldCli.pathC.test.js",
+      "sha256": "5cf3b67a33bc810111eee3ac1d2f47e5594b1a30a51c66f0d3343664a43650f9",
       "signature": {
         "status": "unsigned"
       }
