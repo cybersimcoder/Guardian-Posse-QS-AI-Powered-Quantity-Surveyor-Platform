@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "32b40fd29677ab0da730f0331757b222aa75616f",
+  "workspaceCommit": "f6cb26dda2368b2a7b21cb24502c0812704fff81",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "27568032ceea3ebcea14249a4d12247d1b47a2fc6d77f8aff134aa72edf78dfc",
+  "inventorySha256": "0a388babaf23f70ec89612d4236311ae161894d44967efd64844c3df293b2d65",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -52541,8 +52541,8 @@
     {
       "path": "lib/nucleus-sdk/src/bin/nucleus-field.ts",
       "mode": "100644",
-      "bytes": 15802,
-      "sha256": "2fd605f90615070895c271909e2efcd7f787dc6737af5a9c97d5fff39c991aa8"
+      "bytes": 15906,
+      "sha256": "0dbe7f8f60fb5b55a33391d3c5304327e2774e4b542e53ad2685f316c5c71374"
     },
     {
       "path": "lib/nucleus-sdk/src/codebookBuilder.test.ts",
