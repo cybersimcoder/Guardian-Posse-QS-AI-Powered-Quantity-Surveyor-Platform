@@ -78,39 +78,73 @@ export interface EvidenceBundle {
   admission: Signed<Admission>; source: Signed<SourceEvidence>;
   acknowledgement: Signed<Acknowledgement>; terminal: Signed<Terminal>;
 }
+export type PathCFailureReason =
+  | "ADMISSION_OR_SIGNATURE" | "BINDING" | "EXACT_BYTE_MISMATCH" | "TIMESTAMP_ORDER" | "FRESHNESS";
+/** Operator-diagnosable timestamp-order detail. Source times come from the Pi clock; verifiedAt from the receiver clock. */
+export interface PathCTimestampOrderFailure {
+  earlier: "source.capturedAt" | "acknowledgement.verifiedAt";
+  later: "acknowledgement.verifiedAt" | "terminal.completedAt";
+  /** How far the later-in-protocol timestamp precedes the earlier one, in milliseconds (always > 0). */
+  inversionMs: number;
+  hint: string;
+}
+export interface PathCVerificationDiagnostic {
+  reason: PathCFailureReason | null; exactByteMatch: boolean | null;
+  timestampOrder: PathCTimestampOrderFailure | null;
+}
+const CLOCK_HINT = "Signed timestamps are out of protocol order across the source and receiver clocks. "+
+  "Check NTP synchronisation and the Mac-to-Pi clock offset (for example `chronyc tracking` on the Pi and "+
+  "`sntp` on the Mac), resynchronise, then run a new approved admission. Do not edit or backdate retained evidence.";
 export function verifyPathCEvidence(bundle: EvidenceBundle, trust: Trust, now = Date.now()) {
+  const base = { nativeHardwareQualified:false, captureFidelity:"UNQUALIFIED", wireSavingsVerified:false } as const;
+  let exactByteMatch: boolean | null = null;
+  let timestampOrder: PathCTimestampOrderFailure | null = null;
+  const fail = (reason: PathCFailureReason) => ({ verified:false, verdict:"HARD_FAIL" as const,
+    evidenceClass:"unverified-path-c", reason, exactByteMatch, timestampOrder, ...base });
+  let a: Admission, s: SourceEvidence, r: Acknowledgement, t: Terminal;
   try {
-    const a = authorize(bundle.admission, trust, now);
-    const s = open(bundle.source, trust.sourcePublicKey);
-    const r = open(bundle.acknowledgement, trust.receiverPublicKey);
-    const t = open(bundle.terminal, trust.sourcePublicKey);
+    a = authorize(bundle.admission, trust, now);
+    s = open(bundle.source, trust.sourcePublicKey);
+    r = open(bundle.acknowledgement, trust.receiverPublicKey);
+    t = open(bundle.terminal, trust.sourcePublicKey);
+  } catch { return fail("ADMISSION_OR_SIGNATURE"); }
+  try {
     const ah = digest(bundle.admission), sh = digest(bundle.source), rh = digest(bundle.acknowledgement);
-    const valid = s.schema === "gp.path-c.source.v1" && r.schema === "gp.path-c.ack.v1" &&
+    const bound = s.schema === "gp.path-c.source.v1" && r.schema === "gp.path-c.ack.v1" &&
       t.schema === "gp.path-c.terminal.v1" && s.admissionHash === ah && r.admissionHash === ah &&
       t.admissionHash === ah && s.id === a.id && r.id === a.id && t.id === a.id &&
       s.node === a.sourceNode && r.node === a.receiverNode && s.runtime === a.sourceRuntime &&
       r.runtime === a.receiverRuntime && s.profile === a.profile && s.codebookArtifactDigest === null && r.sourceHash === sh &&
       t.sourceHash === sh && t.acknowledgementHash === rh && r.disposition === "COMPLETED" &&
       t.disposition === "COMPLETED" && r.method === "sha256-and-length" &&
-      r.restoredHash === s.inputHash && r.restoredBytes === s.inputBytes &&
       /^[a-f0-9]{64}$/.test(s.inputHash) && /^[a-f0-9]{64}$/.test(s.encodedHash) &&
       Number.isSafeInteger(s.inputBytes) && s.inputBytes > 0 && s.inputBytes <= a.maxBytes &&
       Number.isSafeInteger(s.encodedBytes) && s.encodedBytes > 0 && s.encodedBytes <= a.maxBytes &&
       ["packed","raw-passthrough"].includes(s.strategy) && s.capture.sourceInterface === a.sourceInterface &&
       Number.isFinite(s.startedAt) && Number.isFinite(s.capturedAt) &&
       Number.isFinite(r.verifiedAt) && Number.isFinite(t.completedAt) &&
-      s.startedAt >= a.notBefore && s.capturedAt >= s.startedAt &&
-      s.capturedAt-s.startedAt <= a.maxSeconds*1000+1000 &&
-      r.verifiedAt >= s.capturedAt && t.completedAt >= r.verifiedAt &&
-      t.completedAt <= now && t.completedAt < a.expiresAt && now-t.completedAt <= 120000 &&
       Number.isSafeInteger(t.transport.requestJsonBytes) && t.transport.requestJsonBytes > s.encodedBytes &&
       Number.isSafeInteger(t.transport.acknowledgementJsonBytes) && t.transport.acknowledgementJsonBytes > 0 &&
       t.transport.wireBytes === null;
-    if (!valid) throw Error("BINDING_OR_FRESHNESS");
+    // Exact-byte status is reported whenever the signed records open, independent of later timing failures.
+    exactByteMatch = r.restoredHash === s.inputHash && r.restoredBytes === s.inputBytes;
+    if (!bound) return fail("BINDING");
+    if (!exactByteMatch) return fail("EXACT_BYTE_MISMATCH");
+    if (r.verifiedAt < s.capturedAt) {
+      timestampOrder = { earlier:"source.capturedAt", later:"acknowledgement.verifiedAt",
+        inversionMs:s.capturedAt-r.verifiedAt, hint:CLOCK_HINT };
+      return fail("TIMESTAMP_ORDER");
+    }
+    if (t.completedAt < r.verifiedAt) {
+      timestampOrder = { earlier:"acknowledgement.verifiedAt", later:"terminal.completedAt",
+        inversionMs:r.verifiedAt-t.completedAt, hint:CLOCK_HINT };
+      return fail("TIMESTAMP_ORDER");
+    }
+    const fresh = s.startedAt >= a.notBefore && s.capturedAt >= s.startedAt &&
+      s.capturedAt-s.startedAt <= a.maxSeconds*1000+1000 &&
+      t.completedAt <= now && t.completedAt < a.expiresAt && now-t.completedAt <= 120000;
+    if (!fresh) return fail("FRESHNESS");
     return { verified:true, verdict:"PASS" as const, evidenceClass:"signed-path-c-metadata",
-      nativeHardwareQualified:false, captureFidelity:"UNQUALIFIED", wireSavingsVerified:false };
-  } catch {
-    return { verified:false, verdict:"HARD_FAIL" as const, evidenceClass:"unverified-path-c",
-      nativeHardwareQualified:false, captureFidelity:"UNQUALIFIED", wireSavingsVerified:false };
-  }
+      reason:null, exactByteMatch, timestampOrder, ...base };
+  } catch { return fail("BINDING"); }
 }

@@ -388,3 +388,88 @@ test("resend fails closed on tampered spool bytes, symlinks, and revoked admissi
     assert.equal((await fetch(`${s.url}/path-c/resend/capture_test_001`,{method:"POST"})).status,409);
   } finally {await s.close();f.cleanup();}
 });
+
+test("Mac-ahead clock skew fails as a diagnosable TIMESTAMP_ORDER without hiding the exact-byte match",async()=>{
+  // Regression: a 33 ms Mac-ahead-of-Pi offset produced a valid receiver acknowledgement whose
+  // verifiedAt was later than the Pi's terminal completedAt; the run was rejected with no reason.
+  const f=fixture(), data=Buffer.from("clock skew regression sample ".repeat(200));
+  const receiverApp=express(); receiverApp.use(express.json({limit:"12mb"}));
+  mountPathC(receiverApp,{mode:"decoder",nodeId:"mac-hub",privateKey:f.receiver.private,apiToken:"fixture-token",
+    config:()=>({...f.config,stateDirectory:path.join(f.dir,"receiver")})});
+  const r=await listen(receiverApp);
+  const skewMs=60000; // Deterministically larger than the in-process round trip.
+  const sourceApp=express(); sourceApp.use(express.json());
+  mountPathC(sourceApp,{mode:"encoder",nodeId:"pi-one",privateKey:f.source.private,apiToken:"fixture-token",config:()=>f.config,
+    capture:async()=>({bytes:Buffer.from(data),capture:{sourceInterface:"fixture0",stop:"time-limit",fidelity:"UNQUALIFIED"}}),
+    send:async(_url:unknown,init?:RequestInit)=>{
+      const response=await fetch(`${r.url}/path-c/receive`,init);
+      assert.equal(response.status,200,"receiver itself accepts and signs");
+      const ack=await response.json() as EvidenceBundle["acknowledgement"];
+      // Simulate the receiver (Mac) clock running ahead of the source (Pi) clock.
+      return Response.json(seal({...ack.body,verifiedAt:ack.body.verifiedAt+skewMs},f.receiver.private));
+    }});
+  const s=await listen(sourceApp);
+  try {
+    const response=await fetch(`${s.url}/path-c/capture`,json({admission:f.admission}));
+    assert.equal(response.status,409);
+    const body=await response.json() as any;
+    assert.equal(body.error,"PATH_C_CAPTURE_DENIED_OR_FAILED");
+    assert.equal(body.verification.reason,"TIMESTAMP_ORDER");
+    assert.equal(body.verification.exactByteMatch,true,"exact restored hash/length still reported");
+    assert.equal(body.verification.timestampOrder.earlier,"acknowledgement.verifiedAt");
+    assert.equal(body.verification.timestampOrder.later,"terminal.completedAt");
+    assert.ok(body.verification.timestampOrder.inversionMs>0 && body.verification.timestampOrder.inversionMs<=skewMs);
+    assert.match(body.verification.timestampOrder.hint,/NTP/);
+    const folder=path.join(f.config.stateDirectory,"source-capture_test_001");
+    assert.equal(fs.existsSync(path.join(folder,"evidence.json")),false,"skewed run is never a retained PASS");
+    const failure=JSON.parse(fs.readFileSync(path.join(folder,"failure.json"),"utf8"));
+    assert.equal(failure.verification.reason,"TIMESTAMP_ORDER");
+    assert.equal(failure.verification.exactByteMatch,true);
+  } finally {await s.close();await r.close();f.cleanup();}
+});
+
+test("verifier reports exact 33 ms ordering inversions and keeps byte-mismatch distinct from clock skew",async()=>{
+  const f=fixture();
+  const receiverApp=express(); receiverApp.use(express.json({limit:"12mb"}));
+  mountPathC(receiverApp,{mode:"decoder",nodeId:"mac-hub",privateKey:f.receiver.private,apiToken:"fixture-token",
+    config:()=>({...f.config,stateDirectory:path.join(f.dir,"receiver")})});
+  const r=await listen(receiverApp);
+  const sourceApp=express(); sourceApp.use(express.json());
+  mountPathC(sourceApp,{mode:"encoder",nodeId:"pi-one",privateKey:f.source.private,apiToken:"fixture-token",config:()=>f.config,
+    capture:async()=>({bytes:Buffer.from("ordering sample ".repeat(100)),capture:{sourceInterface:"fixture0",stop:"time-limit",fidelity:"UNQUALIFIED"}}),
+    send:async(_url:unknown,init?:RequestInit)=>fetch(`${r.url}/path-c/receive`,init)});
+  const s=await listen(sourceApp);
+  try {
+    const ok=await (await fetch(`${s.url}/path-c/capture`,json({admission:f.admission}))).json() as {bundle:EvidenceBundle;verification:any};
+    assert.equal(ok.verification.verified,true);
+    assert.equal(ok.verification.reason,null);
+    assert.equal(ok.verification.exactByteMatch,true);
+    const resign=(b:EvidenceBundle,ack:Partial<EvidenceBundle["acknowledgement"]["body"]>)=>{
+      const out=structuredClone(b);
+      out.acknowledgement=seal({...b.acknowledgement.body,...ack},f.receiver.private);
+      out.terminal=seal({...b.terminal.body,acknowledgementHash:digest(out.acknowledgement)},f.source.private);
+      return out;
+    };
+    const t=ok.bundle.terminal.body.completedAt, captured=ok.bundle.source.body.capturedAt;
+    const ahead=verifyPathCEvidence(resign(ok.bundle,{verifiedAt:t+33}),f.config);
+    assert.equal(ahead.verified,false);
+    assert.equal(ahead.reason,"TIMESTAMP_ORDER");
+    assert.equal(ahead.exactByteMatch,true);
+    assert.deepEqual({...ahead.timestampOrder,hint:undefined},
+      {earlier:"acknowledgement.verifiedAt",later:"terminal.completedAt",inversionMs:33,hint:undefined});
+    const behind=verifyPathCEvidence(resign(ok.bundle,{verifiedAt:captured-33}),f.config);
+    assert.equal(behind.reason,"TIMESTAMP_ORDER");
+    assert.equal(behind.exactByteMatch,true);
+    assert.equal(behind.timestampOrder?.earlier,"source.capturedAt");
+    assert.equal(behind.timestampOrder?.inversionMs,33);
+    const mismatch=verifyPathCEvidence(resign(ok.bundle,{verifiedAt:t+33,restoredHash:"0".repeat(64)}),f.config);
+    assert.equal(mismatch.reason,"EXACT_BYTE_MISMATCH","byte mismatch is never reported as clock skew");
+    assert.equal(mismatch.exactByteMatch,false);
+    assert.equal(mismatch.timestampOrder,null);
+    const forged=structuredClone(ok.bundle); forged.acknowledgement.body.verifiedAt=t+33;
+    const unsigned=verifyPathCEvidence(forged,f.config);
+    assert.equal(unsigned.reason,"ADMISSION_OR_SIGNATURE");
+    assert.equal(unsigned.exactByteMatch,null,"unsigned records never assert a byte-match status");
+    assert.equal(verifyPathCEvidence(ok.bundle,f.config,Date.now()+180000).reason,"ADMISSION_OR_SIGNATURE");
+  } finally {await s.close();await r.close();f.cleanup();}
+});

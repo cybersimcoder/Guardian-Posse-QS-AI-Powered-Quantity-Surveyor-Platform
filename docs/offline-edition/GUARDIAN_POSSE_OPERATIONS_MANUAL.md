@@ -890,6 +890,33 @@ acknowledgement or lost response is incomplete, not success. Do not silently
 recapture a different input under the same admission to make it pass.
 Preserve the working installation until this acceptance succeeds.
 
+**Pre-flight clock check (required before each live capture).** Path C
+verification requires the signed timestamps to run in protocol order across
+two machines: Pi 1 `capturedAt` ≤ Mac Hub acknowledgement `verifiedAt` ≤ Pi 1
+terminal `completedAt`. Even a small Mac-ahead-of-Pi offset can therefore make
+a correct HTTP 200 receiver acknowledgement fail final verification with HTTP
+409. During physical acceptance a 33 ms offset did exactly this; resynchronising
+NTP on Pi 1 resolved it. Before preparing the admission:
+
+1. On Pi 1, run `chronyc tracking` (or `timedatectl timesync-status` when
+   systemd-timesyncd is used) and confirm the clock is synchronised. Record the
+   reported offset.
+2. On the Mac Hub, run `sntp <same NTP server>` (read-only; do not pass `-S`
+   or `-s`) and record its offset. Both machines must use the same reachable
+   time source.
+3. Proceed only when both report synchronised and the absolute difference
+   between their offsets is below **10 ms**. Otherwise resynchronise first
+   (for example `sudo chronyc makestep` on Pi 1 under approved configuration
+   authority), then repeat steps 1–2 and record both readings with the run.
+
+If a capture still returns HTTP 409, read the `verification` object in the
+response (also retained in the source `failure.json`). `reason:
+"TIMESTAMP_ORDER"` names the two inverted fields and the inversion in
+milliseconds; `exactByteMatch` separately reports whether the restored SHA-256
+and length matched. A clock-order failure with `exactByteMatch: true` is not a
+pass: fix synchronisation and run a new approved admission. Never backdate a
+clock, re-sign records or edit retained evidence to make the order valid.
+
 If Pi 1's existing encoder service repeatedly exits because its configured
 `.nucleus/encoder-server.js` is missing, do not fabricate that launcher, rotate
 credentials or rerun the broad Pi installer. Use the

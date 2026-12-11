@@ -8,7 +8,7 @@ import type { CodebookTrust } from "./codebookPathProtocol.js";
 import {
   authorize, bytesDigest, digest, seal, open, verifyPathCEvidence,
   type Signed, type Admission, type SourceEvidence, type Acknowledgement, type Terminal,
-  type EvidenceBundle, type Trust,
+  type EvidenceBundle, type Trust, type PathCVerificationDiagnostic,
 } from "./pathCProtocol.js";
 
 export interface PathCConfig extends Trust, CodebookTrust {
@@ -132,6 +132,7 @@ export function mountPathC(app: Application, context: Context) {
   if (context.mode === "encoder") app.post("/path-c/capture",async(req: Request,res: Response)=>{
     let folder: string | undefined, captureLock: string | undefined, input: Buffer | undefined;
     let encodedForRetry: Buffer | undefined, completed = false;
+    let diagnostic: PathCVerificationDiagnostic | undefined;
     try {
       const c=config(), admission=req.body.admission as Signed<Admission>;
       const a=authorize(admission,c,Date.now());
@@ -182,7 +183,11 @@ export function mountPathC(app: Application, context: Context) {
         }},context.privateKey);
       const bundle: EvidenceBundle={admission,source,acknowledgement,terminal};
       const verification=verifyPathCEvidence(bundle,config());
-      if (!verification.verified) throw Error("TWO_ENDED_VERIFICATION_FAILED");
+      if (!verification.verified) {
+        diagnostic={reason:verification.reason,exactByteMatch:verification.exactByteMatch,
+          timestampOrder:verification.timestampOrder};
+        throw Error("TWO_ENDED_VERIFICATION_FAILED");
+      }
       writeOnce(folder,"evidence.json",bundle);
       completed=true;
       res.json({bundle,verification});
@@ -192,9 +197,10 @@ export function mountPathC(app: Application, context: Context) {
           // Retain only the already-encoded bytes for bounded same-input outage resend; never raw input.
           try { writeBytesOnce(folder,"pending-compressed.bin",encodedForRetry); } catch { /* immutable */ }
         }
-        try { writeOnce(folder,"failure.json",{disposition:"FAILED_OR_INTERRUPTED",at:Date.now()}); } catch { /* immutable */ }
+        try { writeOnce(folder,"failure.json",{disposition:"FAILED_OR_INTERRUPTED",at:Date.now(),
+          ...(diagnostic ? {verification:diagnostic} : {})}); } catch { /* immutable */ }
       }
-      res.status(409).json({error:"PATH_C_CAPTURE_DENIED_OR_FAILED"});
+      res.status(409).json({error:"PATH_C_CAPTURE_DENIED_OR_FAILED",...(diagnostic ? {verification:diagnostic} : {})});
     } finally {
       input?.fill(0);
       if (captureLock) fs.rmdirSync(captureLock);
@@ -202,6 +208,7 @@ export function mountPathC(app: Application, context: Context) {
   });
   if (context.mode === "encoder") app.post("/path-c/resend/:id",async(req: Request,res: Response)=>{
     let resendLock: string | undefined;
+    let diagnostic: PathCVerificationDiagnostic | undefined;
     try {
       const c=config(), id=req.params.id;
       if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{8,80}$/.test(id)) throw Error("ID");
@@ -242,12 +249,16 @@ export function mountPathC(app: Application, context: Context) {
         }},context.privateKey);
       const bundle: EvidenceBundle={admission,source,acknowledgement,terminal};
       const verification=verifyPathCEvidence(bundle,config());
-      if (!verification.verified) throw Error("TWO_ENDED_VERIFICATION_FAILED");
+      if (!verification.verified) {
+        diagnostic={reason:verification.reason,exactByteMatch:verification.exactByteMatch,
+          timestampOrder:verification.timestampOrder};
+        throw Error("TWO_ENDED_VERIFICATION_FAILED");
+      }
       writeOnce(folder,"evidence.json",bundle);
       try { fs.unlinkSync(pendingPath); } catch { /* already removed */ }
       res.json({bundle,verification,recoveredFromOutage:true});
     } catch {
-      res.status(409).json({error:"PATH_C_RESEND_DENIED_OR_FAILED"});
+      res.status(409).json({error:"PATH_C_RESEND_DENIED_OR_FAILED",...(diagnostic ? {verification:diagnostic} : {})});
     } finally {
       if (resendLock) fs.rmdirSync(resendLock);
     }

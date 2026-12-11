@@ -167,26 +167,35 @@ auto-restarting Pi service is restoration of a failed baseline, not readiness.
 2. Pin the actual delivered source and receiver runtime digests and independent
    source, receiver and operator Ed25519 public keys. Resolve owner/workspace,
    node IDs, receiver URL, state custody and authentic current policies.
-3. Prepare the admission just in time, with explicit interface/scope, runtime
+3. **Clock pre-flight.** Immediately before preparing the admission, record
+   Pi 1 `chronyc tracking` (or `timedatectl timesync-status`) and a read-only
+   Mac Hub `sntp <same NTP server>` result. Both must be synchronised to the
+   same source with an offset difference below **10 ms**; otherwise
+   resynchronise under approved authority and re-check. A 33 ms Mac-ahead
+   offset previously turned a valid receiver acknowledgement into an HTTP 409
+   `TIMESTAMP_ORDER` failure. Witness and retain both readings.
+4. Prepare the admission just in time, with explicit interface/scope, runtime
    pins, limits and a window no longer than five minutes. The independent
    operator signs it; its exact signed digest must be active in both policies.
    Editing/activating policy is itself an approved configuration action.
-4. Execute the approved capture once. Verify the original input hash/length,
+5. Execute the approved capture once. Verify the original input hash/length,
    compressed hash/length, source signature, receiver signature and matching
-   restored SHA-256/length. Preserve every admission/source/acknowledgement/
+   restored SHA-256/length. On HTTP 409, record the response `verification`
+   object: `TIMESTAMP_ORDER` with `exactByteMatch: true` is a clock failure,
+   not a pass and not a byte mismatch. Preserve every admission/source/acknowledgement/
    terminal binding and the complete signed bundle. Matching hash and length
    is the implemented integrity method, not a retained raw-byte comparison.
-5. Identify the actual PCM governance adapter and retain its independently
+6. Identify the actual PCM governance adapter and retain its independently
    verified decision/receipt references bound to this exact run and bundle.
    Path C verification does not automatically establish PCM/CRTA ledger
    acceptance, native RTOS enforcement or hardware qualification. A missing
    adapter/receipt is an explicit integration gap.
-6. Under separately approved restart authority, retain and independently read
+7. Under separately approved restart authority, retain and independently read
    back the original source bundle and receiver records after process restart.
    Bind both stores to the same original admission and acknowledgement.
    The receiver-only read route intentionally reports incomplete evidence;
    HTTP 409 there is not, by itself, loss of its retained records.
-7. Schedule restart/readback within the active admission and the verifier's
+8. Schedule restart/readback within the active admission and the verifier's
    two-minute terminal-freshness bound. Never backdate the clock, reactivate an
    expired admission to obtain a pass or relabel historical evidence as fresh.
    If timing prevents the required witness, retain the result as incomplete.
