@@ -1,0 +1,71 @@
+{
+  "schema": "gp.pi1-nucleus.preparation-record.v1",
+  "status": "PREPARED_UNSIGNED_NOT_APPROVED_FOR_INSTALLATION",
+  "scope": "Build-host preparation only; no equipment access or changes",
+  "sourceCommitAtPreparation": "fffee34d38c34ac2c6a58c79b93b6bdc02e3c9ba",
+  "sourceBinding": "The candidate manifest inventories exact worktree inputs, including preparation tools not yet committed at this revision. This is not a clean-source or approved-release attestation.",
+  "candidateManifestSha256": "5356f16497048ab1c2a2f1e403ef66d797eeb534bd5e9ecaa385245240309399",
+  "sourceInputInventorySha256": "9c91c6244deb9b04af9899bb5e0583fce0481a2f9e9c668a22c3f8daf5825800",
+  "payloadInventorySha256": "1153099f59024e032c6db1fbac48c7b9f71aa71ea1f0a433a73e6d90cde97276",
+  "nc2RuntimeSha256": "70da3b1a2d7c7bfdc537035633fd8b92fb42814d98c25a98d86e4407a08b40c1",
+  "runtimeEntry": "runtime/bin/nucleus-field.js",
+  "payloadFiles": 94,
+  "resolvedDependencyPackages": 68,
+  "tools": {
+    "node": "22.23.5",
+    "typescript": "5.9.3",
+    "esbuild": "0.28.2"
+  },
+  "checks": {
+    "packagingTests": {
+      "command": "node --test scripts/offline/prepare-pi1-nucleus-candidate.test.mjs",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "evidenceClass": "Disposable source fixtures, not physical acceptance"
+    },
+    "reproducibility": "Two environment-isolated compilations produced the same candidate manifest digest",
+    "candidateByteVerification": "CANDIDATE_BYTES_MATCH_NOT_RELEASE_ACCEPTANCE",
+    "releaseContentGate": "RELEASE_CONTENT_PASS",
+    "entrypointAndDependencySyntax": "PASS",
+    "offlineDependencyImport": "Bundled Express imported without starting a server, with an allowlisted child environment",
+    "nc2Restoration": {
+      "evidenceClass": "Synthetic build-host check only",
+      "inputBytes": 660,
+      "encodedBytes": 45,
+      "exactRestoration": true
+    }
+  },
+  "trackedDeliverables": [
+    "scripts/offline/prepare-pi1-nucleus-candidate.mjs",
+    "scripts/offline/verify-pi1-nucleus-candidate.mjs",
+    "scripts/offline/prepare-pi1-nucleus-candidate.test.mjs",
+    "scripts/offline/PI1_NUCLEUS_ENCODER_REPAIR.md",
+    "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md"
+  ],
+  "generatedEvidence": {
+    "candidate": "generated-artifacts/pi1-nucleus-encoder-isolated",
+    "reproduction": "generated-artifacts/pi1-nucleus-encoder-isolated-reproduction",
+    "mergeBoundary": "Generated payloads do not transfer with source merges. Run the tracked preparer after source promotion, record the new source-bound manifest digest, and repeat exact-candidate review. This record never authorizes a later rebuild."
+  },
+  "notEstablished": [
+    "Independent source and publisher approval",
+    "Publisher signature verification",
+    "Native Pi 1 dependency and credential-backend compatibility",
+    "Effective installed role configuration and authenticated Mac receiver transport",
+    "Exact-target installation or service-cutover authority",
+    "Signed Path C admission and policy activation",
+    "Physical exact-byte roundtrip and complete signed evidence bundle",
+    "Independent retained receiver readback after restart",
+    "Approved receiver-outage recovery using the original exact bytes",
+    "Dependency vulnerability clearance and complete release QA"
+  ],
+  "installed": false,
+  "servicesChanged": false,
+  "networkChanged": false,
+  "credentialsReadOrRotated": false,
+  "codebooksChanged": false,
+  "captureStarted": false,
+  "signatureVerified": false,
+  "physicalAcceptance": false
+}

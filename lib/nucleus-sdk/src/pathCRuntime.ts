@@ -41,6 +41,19 @@ export function writeOnce(root: string, name: string, data: unknown) {
   const directory=fs.openSync(root,"r");
   try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
 }
+function writeBytesOnce(root: string, name: string, bytes: Buffer) {
+  const fd=fs.openSync(path.join(root,name),"wx",0o600);
+  try { fs.writeFileSync(fd,bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  const directory=fs.openSync(root,"r");
+  try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
+}
+function readPrivateRegular(file: string, maxBytes: number): Buffer {
+  const st=fs.lstatSync(file);
+  if (!st.isFile() || st.isSymbolicLink() || st.size < 1 || st.size > maxBytes ||
+      st.uid !== process.getuid?.() || (st.mode & 0o077)) throw Error("UNSAFE_PRIVATE_FILE");
+  const fd=fs.openSync(file,fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  try { return fs.readFileSync(fd); } finally { fs.closeSync(fd); }
+}
 export function claim(c: PathCConfig, role: string, id: string) {
   const folder=path.join(rootFor(c),`${role}-${id}`);
   // Atomic persistent one-use claim. A crash leaves a visible gap, never a retryable capture.
@@ -118,6 +131,7 @@ export function mountPathC(app: Application, context: Context) {
   });
   if (context.mode === "encoder") app.post("/path-c/capture",async(req: Request,res: Response)=>{
     let folder: string | undefined, captureLock: string | undefined, input: Buffer | undefined;
+    let encodedForRetry: Buffer | undefined, completed = false;
     try {
       const c=config(), admission=req.body.admission as Signed<Admission>;
       const a=authorize(admission,c,Date.now());
@@ -149,6 +163,7 @@ export function mountPathC(app: Application, context: Context) {
         encodedBytes:encoded.bytes.length,startedAt,capturedAt,capture:result.capture,
       },context.privateKey);
       writeOnce(folder,"source.json",source);
+      encodedForRetry=encoded.bytes;
       const request=JSON.stringify({admission,source,compressed:encoded.bytes.toString("base64")});
       const timeout=Math.min(30000,a.expiresAt-Date.now());
       if (timeout <= 0) throw Error("EXPIRED");
@@ -169,13 +184,72 @@ export function mountPathC(app: Application, context: Context) {
       const verification=verifyPathCEvidence(bundle,config());
       if (!verification.verified) throw Error("TWO_ENDED_VERIFICATION_FAILED");
       writeOnce(folder,"evidence.json",bundle);
+      completed=true;
       res.json({bundle,verification});
     } catch {
-      if (folder) { try { writeOnce(folder,"failure.json",{disposition:"FAILED_OR_INTERRUPTED",at:Date.now()}); } catch { /* immutable */ } }
+      if (folder) {
+        if (!completed && encodedForRetry) {
+          // Retain only the already-encoded bytes for bounded same-input outage resend; never raw input.
+          try { writeBytesOnce(folder,"pending-compressed.bin",encodedForRetry); } catch { /* immutable */ }
+        }
+        try { writeOnce(folder,"failure.json",{disposition:"FAILED_OR_INTERRUPTED",at:Date.now()}); } catch { /* immutable */ }
+      }
       res.status(409).json({error:"PATH_C_CAPTURE_DENIED_OR_FAILED"});
     } finally {
       input?.fill(0);
       if (captureLock) fs.rmdirSync(captureLock);
+    }
+  });
+  if (context.mode === "encoder") app.post("/path-c/resend/:id",async(req: Request,res: Response)=>{
+    let resendLock: string | undefined;
+    try {
+      const c=config(), id=req.params.id;
+      if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{8,80}$/.test(id)) throw Error("ID");
+      const url=new URL(c.receiverUrl ?? "");
+      if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search ||
+          url.pathname !== "/path-c/receive") throw Error("AUTHENTICATED_HTTPS_RECEIVER_REQUIRED");
+      const folder=path.join(rootFor(c),`source-${id}`);
+      const st=fs.lstatSync(folder);
+      if (!st.isDirectory() || st.isSymbolicLink() || st.uid !== process.getuid?.() || (st.mode & 0o077)) throw Error("UNSAFE_SOURCE_FOLDER");
+      if (fs.existsSync(path.join(folder,"evidence.json"))) throw Error("ALREADY_COMPLETED");
+      const lock=path.join(folder,".resend-lock");
+      fs.mkdirSync(lock,{mode:0o700}); resendLock=lock;
+      const admission=JSON.parse(readPrivateRegular(path.join(folder,"admission.json"),65536).toString("utf8")) as Signed<Admission>;
+      const a=authorize(admission,c,Date.now());
+      if (a.id !== id || a.sourceRuntime !== nc2RuntimeDigest()) throw Error("RESEND_ADMISSION_BINDING");
+      const source=JSON.parse(readPrivateRegular(path.join(folder,"source.json"),65536).toString("utf8")) as Signed<SourceEvidence>;
+      const sourceBody=open(source,c.sourcePublicKey);
+      if (sourceBody.schema !== "gp.path-c.source.v1" || sourceBody.id !== a.id ||
+          sourceBody.admissionHash !== digest(admission) || sourceBody.node !== c.sourceNode ||
+          sourceBody.runtime !== nc2RuntimeDigest()) throw Error("RESEND_SOURCE_BINDING");
+      const pendingPath=path.join(folder,"pending-compressed.bin");
+      const pending=readPrivateRegular(pendingPath,a.maxBytes);
+      if (pending.length !== sourceBody.encodedBytes || bytesDigest(pending) !== sourceBody.encodedHash) throw Error("RESEND_BYTES_MISMATCH");
+      const request=JSON.stringify({admission,source,compressed:pending.toString("base64")});
+      const timeout=Math.min(30000,a.expiresAt-Date.now());
+      if (timeout <= 0) throw Error("EXPIRED");
+      authorize(admission,config(),Date.now());
+      const response=await (context.send ?? fetch)(url,{method:"POST",redirect:"error",
+        headers:{"content-type":"application/json",authorization:`Bearer ${context.apiToken}`},
+        body:request,signal:AbortSignal.timeout(timeout)});
+      const ack=await boundedResponse(response);
+      const acknowledgement=ack.data as Signed<Acknowledgement>;
+      open(acknowledgement,c.receiverPublicKey);
+      const terminal=seal<Terminal>({schema:"gp.path-c.terminal.v1",id:a.id,
+        admissionHash:digest(admission),sourceHash:digest(source),acknowledgementHash:digest(acknowledgement),
+        disposition:"COMPLETED",completedAt:Date.now(),transport:{
+          requestJsonBytes:Buffer.byteLength(request),acknowledgementJsonBytes:ack.bytes,wireBytes:null,
+        }},context.privateKey);
+      const bundle: EvidenceBundle={admission,source,acknowledgement,terminal};
+      const verification=verifyPathCEvidence(bundle,config());
+      if (!verification.verified) throw Error("TWO_ENDED_VERIFICATION_FAILED");
+      writeOnce(folder,"evidence.json",bundle);
+      try { fs.unlinkSync(pendingPath); } catch { /* already removed */ }
+      res.json({bundle,verification,recoveredFromOutage:true});
+    } catch {
+      res.status(409).json({error:"PATH_C_RESEND_DENIED_OR_FAILED"});
+    } finally {
+      if (resendLock) fs.rmdirSync(resendLock);
     }
   });
   app.get("/path-c/evidence/:id",(req: Request,res: Response)=>{

@@ -302,3 +302,89 @@ test("real NC2 peers preserve binary capture and reject altered transport or a m
     }finally{await s.close();await r.close();await restarted?.close();f.cleanup();}
   }
 });
+
+test("receiver outage recovers via /path-c/resend/:id using exact original compressed bytes without recapturing",async()=>{
+  const f=fixture(), data=Buffer.from("approved outage-recovery payload ".repeat(300));
+  const receiverApp=express(); receiverApp.use(express.json({limit:"12mb"}));
+  const receiverConfig={...f.config,stateDirectory:path.join(f.dir,"receiver")};
+  mountPathC(receiverApp,{mode:"decoder",nodeId:"mac-hub",privateKey:f.receiver.private,apiToken:"fixture-token",
+    config:()=>receiverConfig});
+  const r=await listen(receiverApp);
+  let captures=0, receiverOnline=false;
+  const sentBodies: string[]=[];
+  const sourceContext={
+    mode:"encoder" as const,nodeId:"pi-one",privateKey:f.source.private,apiToken:"fixture-token",config:()=>f.config,
+    capture:async()=>{captures++;return {bytes:Buffer.from(data),
+      capture:{sourceInterface:"fixture0",stop:"time-limit",fidelity:"UNQUALIFIED" as const}};},
+    send:async(_url: unknown,init?: RequestInit)=>{
+      sentBodies.push(String(init?.body));
+      if (!receiverOnline) throw Error("RECEIVER_UNAVAILABLE");
+      return fetch(`${r.url}/path-c/receive`,init);
+    },
+  };
+  const sourceApp=express(); sourceApp.use(express.json()); mountPathC(sourceApp,sourceContext);
+  const s=await listen(sourceApp);
+  let restarted: Awaited<ReturnType<typeof listen>> | undefined;
+  try {
+    const first=await fetch(`${s.url}/path-c/capture`,json({admission:f.admission}));
+    assert.equal(first.status,409);
+    assert.equal(captures,1);
+    const folder=path.join(f.config.stateDirectory,"source-capture_test_001");
+    assert.ok(fs.existsSync(path.join(folder,"failure.json")));
+    assert.equal(fs.existsSync(path.join(folder,"evidence.json")),false);
+    const pendingPath=path.join(folder,"pending-compressed.bin");
+    assert.ok(fs.existsSync(pendingPath));
+    assert.equal(fs.statSync(pendingPath).mode & 0o077,0);
+    assert.ok(!fs.readFileSync(pendingPath).includes(data));
+
+    receiverOnline=true;
+    const resend=await fetch(`${s.url}/path-c/resend/capture_test_001`,{method:"POST"});
+    assert.equal(resend.status,200);
+    assert.equal(captures,1,"resend must never recapture new bytes");
+    assert.equal(sentBodies.length,2);
+    assert.equal(sentBodies[1],sentBodies[0],"resend must transmit the exact original request bytes");
+    const result=await resend.json() as {bundle:EvidenceBundle;verification:{verified:boolean};recoveredFromOutage:boolean};
+    assert.equal(result.recoveredFromOutage,true);
+    assert.equal(result.verification.verified,true);
+    assert.equal(result.bundle.acknowledgement.body.restoredBytes,data.length);
+    assert.equal(result.bundle.source.body.inputHash,result.bundle.acknowledgement.body.restoredHash);
+    assert.equal(fs.existsSync(pendingPath),false,"pending compressed bytes are removed on completion");
+    assert.equal((await fetch(`${s.url}/path-c/resend/capture_test_001`,{method:"POST"})).status,409);
+
+    const fresh=express(); fresh.use(express.json()); mountPathC(fresh,sourceContext);
+    restarted=await listen(fresh);
+    const readback=await (await fetch(`${restarted.url}/path-c/evidence/capture_test_001`)).json() as any;
+    assert.equal(readback.verification.verified,true);
+    assert.deepEqual(readback.bundle,result.bundle);
+  } finally {await s.close();await r.close();await restarted?.close();f.cleanup();}
+});
+
+test("resend fails closed on tampered spool bytes, symlinks, and revoked admissions",async()=>{
+  const f=fixture();
+  let activeConfig: PathCConfig=f.config;
+  const app=express(); app.use(express.json());
+  mountPathC(app,{mode:"encoder",nodeId:"pi-one",privateKey:f.source.private,apiToken:"fixture-token",
+    config:()=>activeConfig,
+    capture:async()=>({bytes:Buffer.from("exact spool check ".repeat(80)),
+      capture:{sourceInterface:"fixture0",stop:"time-limit",fidelity:"UNQUALIFIED"}}),
+    send:async()=>{throw Error("offline");}});
+  const s=await listen(app);
+  try {
+    assert.equal((await fetch(`${s.url}/path-c/capture`,json({admission:f.admission}))).status,409);
+    const folder=path.join(f.config.stateDirectory,"source-capture_test_001");
+    const pendingPath=path.join(folder,"pending-compressed.bin");
+    const original=fs.readFileSync(pendingPath);
+
+    activeConfig={...f.config,activeAdmissionHashes:[]};
+    assert.equal((await fetch(`${s.url}/path-c/resend/capture_test_001`,{method:"POST"})).status,409);
+    activeConfig=f.config;
+
+    const tampered=Buffer.from(original); tampered[0]^=0xff;
+    fs.writeFileSync(pendingPath,tampered,{mode:0o600});
+    assert.equal((await fetch(`${s.url}/path-c/resend/capture_test_001`,{method:"POST"})).status,409);
+
+    const decoy=path.join(f.dir,"decoy.bin"); fs.writeFileSync(decoy,original,{mode:0o600});
+    fs.unlinkSync(pendingPath); fs.symlinkSync(decoy,pendingPath);
+    assert.equal((await fetch(`${s.url}/path-c/resend/capture_test_001`,{method:"POST"})).status,409);
+  } finally {await s.close();f.cleanup();}
+});

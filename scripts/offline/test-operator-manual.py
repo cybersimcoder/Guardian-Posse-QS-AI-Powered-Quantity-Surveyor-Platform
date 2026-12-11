@@ -55,6 +55,26 @@ class OperatorManualTests(unittest.TestCase):
                                     capture_output=True, timeout=5)
             self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("install.sh", coordinates)
+    def test_pi1_setup_plan_is_embedded_without_granting_execution_authority(self):
+        plan = (manual.ROOT / manual.PI1_NUCLEUS_PLAN).read_text()
+        self.assertEqual(self.text.count("### Pi 1 controlled setup plan — planning only"), 1)
+        self.assertNotIn("{{PI1_NUCLEUS_CONTROLLED_SETUP_PLAN}}", self.text)
+        for phrase in [
+            "All gates below remain pending", "IDENTITY_NOT_ESTABLISHED",
+            "New enrollment would be a scope change", "60 seconds",
+            "or 8 MiB, whichever occurs first", "two-minute terminal-freshness",
+            "not replayable compressed input", "Path C verification does not automatically establish PCM/CRTA",
+            "physical acceptance not run", "Do not replace global Node",
+            "The Mac is not a cutover target", "No executable installation or enrollment command",
+        ]:
+            self.assertIn(phrase, plan)
+        self.assertNotIn("```sh", plan)
+        self.assertIn("PI1_NUCLEUS_PLAN, DESKTOP", (HERE / "build-operator-manual.py").read_text())
+        html, contents = manual.render(self.text)
+        anchor = "pi-1-controlled-setup-plan-planning-only"
+        self.assertIn('href="#' + anchor + '"', html)
+        self.assertIn('id="' + anchor + '"', html)
+        self.assertTrue(any(row[1] == "appendix-pi-1-controlled-setup-plan" for row in contents))
 
     def test_air_monitoring_restart_and_cleanup_preserve_target_acceptance_boundary(self):
         for phrase in [

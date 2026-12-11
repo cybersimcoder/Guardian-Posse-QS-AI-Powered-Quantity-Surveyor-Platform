@@ -127,3 +127,18 @@ canonical signed handlers; never bypass enrollment/signature checks or
 publicize administrative enrollment, rotation, or evidence-read routes.
 Retired names in protocol compatibility identifiers are not permission to
 restore retired branding in user-facing product copy.
+
+## Same-input outage acceptance
+
+Classify recovery by the exact failure phase and recovered artifact. Reading
+retained receipts after an already completed transfer does not demonstrate
+recovery of an interrupted compressed transmission.
+
+**Why:** Physical acceptance requires the original input and its original
+governance bindings; substituting another capture or a different failure phase
+would change the claim being tested.
+
+**How to apply:** Agree the fault phase and original-byte custody before inducing
+an outage. Keep receipt reconciliation distinct from same-input retransmission.
+If the selected runtime cannot preserve the required bytes and immutable claims,
+stop for a separately reviewed recovery design rather than relaxing acceptance.

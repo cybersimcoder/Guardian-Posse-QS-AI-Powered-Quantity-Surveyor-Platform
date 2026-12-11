@@ -196,7 +196,8 @@ if (process.argv[2] === "init-telemetry-mirror") {
     receiverEnrollment: "NOT_VERIFIED", networkAccess: "NOT_RUN", serviceActivation: "NOT_RUN" }));
   process.exit(0);
 }
-if (process.argv.length > 2) throw Error("Unknown nucleus-field operation");
+const isPathCArgs = process.argv.length === 4 && process.argv[2] === "--path-c-config";
+if (process.argv.length > 2 && !isPathCArgs) throw Error("Unknown nucleus-field operation");
 
 // ── Load pre-built GCQ codebook if available ──────────────────────────────────
 let initialCodebook: import("../codec.js").CodebookEntry[] | undefined;
