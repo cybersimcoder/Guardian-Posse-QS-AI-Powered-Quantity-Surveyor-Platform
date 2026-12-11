@@ -198,6 +198,30 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
         </div>
       );
     }
+    if (import.meta.env.VITE_GP_AUTH_MODE === 'local') {
+      const localHref = typeof window !== 'undefined' && window.location.pathname.startsWith('/guardian-qs')
+        ? '/guardian-qs/local-account'
+        : '/local-account';
+      return (
+        <div className="min-h-[70vh] flex flex-col items-center justify-center gap-6 px-4 py-20">
+          <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+            <ShieldCheck className="w-8 h-8 text-primary" />
+          </div>
+          <div className="text-center space-y-2 max-w-sm">
+            <h2 className="text-xl font-bold tracking-tight">Local Hub sign-in required</h2>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Sign in with your local Hub account to open Evidence Collection offline. No internet or email code is required.
+            </p>
+          </div>
+          <a
+            href={localHref}
+            className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+          >
+            Open Local Hub Sign-In
+          </a>
+        </div>
+      );
+    }
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center gap-6 px-4 py-20">
         <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">

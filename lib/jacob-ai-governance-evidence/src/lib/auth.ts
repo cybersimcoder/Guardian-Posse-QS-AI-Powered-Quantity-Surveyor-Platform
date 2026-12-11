@@ -84,6 +84,11 @@ export function authRetryDelayMs(
 
 export function getToken(): string | null {
   try {
+    // In offline local Hub mode (no Clerk, no internet), use the local Hub
+    // platform_token instead of prompting for cloud Clerk / email-OTP MFA.
+    if (import.meta.env.VITE_GP_AUTH_MODE === 'local') {
+      return localStorage.getItem('platform_token');
+    }
     // gp_token belongs to the Jacob host. Importing or deleting it here
     // breaks the host's verified-session binding when switching tools.
     // Evidence establishes its own verified exchange; legacy users sign in again.

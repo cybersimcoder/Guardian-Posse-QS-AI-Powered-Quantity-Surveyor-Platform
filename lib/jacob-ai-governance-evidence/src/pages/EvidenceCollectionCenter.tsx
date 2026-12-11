@@ -82,7 +82,9 @@ type CuiDocument = {
 };
 
 function cuiTokenHeaders(): Record<string, string> {
-  const token = localStorage.getItem("gp_session_token") ?? localStorage.getItem("gp_token");
+  const token = (import.meta.env.VITE_GP_AUTH_MODE === "local" ? localStorage.getItem("platform_token") : null)
+    ?? localStorage.getItem("gp_session_token")
+    ?? localStorage.getItem("gp_token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 function cuiUrl(_path: string): string {
