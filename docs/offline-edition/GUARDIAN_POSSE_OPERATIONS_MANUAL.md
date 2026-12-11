@@ -1161,6 +1161,20 @@ acknowledgement or lost response is incomplete, not success. Do not silently
 recapture a different input under the same admission to make it pass.
 Preserve the working installation until this acceptance succeeds.
 
+If Pi 1's existing encoder service repeatedly exits because its configured
+`.nucleus/encoder-server.js` is missing, do not fabricate that launcher, rotate
+credentials or rerun the broad Pi installer. Use the
+[targeted encoder repair-candidate procedure](../../scripts/offline/PI1_NUCLEUS_ENCODER_REPAIR.md).
+It prepares the maintained field runtime without installing or starting it;
+exact-target release verification and cutover approval remain separate gates.
+
+If the shared configuration and checked encoder credential locations are also
+absent, use the embedded
+[Pi 1 controlled setup plan](#pi-1-controlled-setup-plan-planning-only).
+It separates scoped recovery from new enrollment and requires a supported
+same-input outage design before execution. Preparing the plan grants no
+installation, credential or capture authority.
+
 Integrated SpiderClaw is required and supervised under the Hub profile.
 Start with **WI-SC-01** below. It separates the integrated Mac path from a
 dedicated Linux collector and the Windows native service path.
@@ -5777,6 +5791,10 @@ the explicit unauthenticated/incomplete-evidence boundary. CM admission and
 terminal capture failures also enter the existing private warning spool only
 when that spool is separately qualified and enabled. Neither feature exports
 server keys, enables storage, proves full capture or authorizes replay.
+
+## Appendix — Pi 1 controlled setup plan
+
+{{PI1_NUCLEUS_CONTROLLED_SETUP_PLAN}}
 
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may
