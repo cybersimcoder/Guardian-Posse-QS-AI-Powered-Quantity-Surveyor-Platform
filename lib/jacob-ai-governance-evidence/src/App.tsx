@@ -72,8 +72,6 @@ import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-import { CloudLocalAccountGate } from "@workspace/api-client-react";
-
 const configuredClerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 const deviceOperator = isLocalOperatorAccessEnabled();
 const clerkPubKey = !deviceOperator && hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
@@ -197,6 +195,30 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
             className="rounded border border-border px-4 py-2 text-sm">Retry session</button>}
           <button onClick={() => window.dispatchEvent(new CustomEvent('gp-auth-signout-request'))}
             className="rounded border border-border px-4 py-2 text-sm">Sign out</button>
+        </div>
+      );
+    }
+    if (import.meta.env.VITE_GP_AUTH_MODE === 'local') {
+      const localHref = typeof window !== 'undefined' && window.location.pathname.startsWith('/guardian-qs')
+        ? '/guardian-qs/local-account'
+        : '/local-account';
+      return (
+        <div className="min-h-[70vh] flex flex-col items-center justify-center gap-6 px-4 py-20">
+          <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
+            <ShieldCheck className="w-8 h-8 text-primary" />
+          </div>
+          <div className="text-center space-y-2 max-w-sm">
+            <h2 className="text-xl font-bold tracking-tight">Local Hub sign-in required</h2>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Sign in with your local Hub account to open Evidence Collection offline. No internet or email code is required.
+            </p>
+          </div>
+          <a
+            href={localHref}
+            className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+          >
+            Open Local Hub Sign-In
+          </a>
         </div>
       );
     }
@@ -436,6 +458,28 @@ function LegacyClerkRedirect({ kind }: { kind: 'sign-in' | 'sign-up' }) {
 function ClerkUnavailablePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [, setLocation] = useLocation();
+  const isLocalHub = import.meta.env.VITE_GP_AUTH_MODE === 'local';
+  if (isLocalHub) {
+    const localHref = typeof window !== 'undefined' && window.location.pathname.startsWith('/guardian-qs')
+      ? '/guardian-qs/local-account'
+      : '/local-account';
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 py-20">
+        <div className="max-w-md space-y-3 text-center">
+          <h1 className="text-2xl font-bold">Use your local Hub account</h1>
+          <p role="status" className="text-sm leading-relaxed text-muted-foreground">
+            This Hub runs in offline local mode — email verification codes are not used here. Sign in with your local Hub account instead.
+          </p>
+        </div>
+        <a
+          href={localHref}
+          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+        >
+          Open Local Hub Sign-In
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 py-20">
       <div className="max-w-md space-y-3 text-center">
@@ -983,6 +1027,4 @@ function App() {
   );
 }
 
-export default function CloudReadyApp() {
-  return <CloudLocalAccountGate appName="AI Governance Evidence" queryClient={queryClient}><App /></CloudLocalAccountGate>;
-}
+export default App;

@@ -13,6 +13,7 @@ import { isOfflineMode } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 import { GpRelayTelemetry } from "@/components/GpRelayTelemetry";
 import { GovernedConnections } from "@/components/GovernedConnections";
+import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
 
 function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
   const [workspace, setWorkspace] = useState("telemetry");
@@ -81,8 +82,9 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
           </TabsContent>
           <TabsContent value="telemetry" forceMount hidden={workspace !== "telemetry"} className="space-y-4">
             <h2 className="text-lg font-semibold text-cyan-200">Telemetry &amp; retained observations</h2>
-            <p className="text-sm text-slate-400">Nucleus compression, local LSOA runtime and relay readbacks. Connection state alone does not verify a complete governance chain.</p>
+            <p className="text-sm text-slate-400">Nucleus compression, VeriGate operational evidence, local LSOA runtime and PCM relay readbacks. Connection state alone does not verify a complete governance chain.</p>
             <GpRelayTelemetry />
+            <VerigateOperationalEvidencePanel />
             {localAccount && <MacHubEvidencePanel />}
             <NativeBridgeResults />
             <NucleusOperatorTelemetry />

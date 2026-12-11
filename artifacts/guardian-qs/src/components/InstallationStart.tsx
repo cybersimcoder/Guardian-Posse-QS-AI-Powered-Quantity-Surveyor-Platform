@@ -1,6 +1,26 @@
 import { useState, type ReactNode } from "react";
+import { Download } from "lucide-react";
 import { hubInstallCommands, hubSourceRepository, hubSourceRepositoryUrl, hubPlatformGuidance } from "@/lib/hubInstallationCopy";
 import { ExistingMacUpgradePreparation } from "./ExistingMacUpgradePreparation";
+
+const PI_RELEASE_BASE =
+  "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/gpjacob-pi-v1.1.0";
+
+const PI_RELEASES: Record<"pi1" | "pi2", { label: string; url: string; signatureUrl: string; sha256: string; manifestUrl?: string }> = {
+  pi1: {
+    label: "Pi 1 Sovereign Bundle v1.1.0 (.tar.gz)",
+    url: `${PI_RELEASE_BASE}/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz`,
+    signatureUrl: `${PI_RELEASE_BASE}/GuardianPosse-Pi1-Sovereign-1.1.0-linux-arm64.tar.gz.asc`,
+    manifestUrl: `${PI_RELEASE_BASE}/GuardianPosse-Pi1-Sovereign-1.1.0.manifest.json`,
+    sha256: "7c8e6f2688682d2e76a89df688ef4ea73d5004e1b868825d5887b3255868514c",
+  },
+  pi2: {
+    label: "Pi 2 Pentest / HAK5 Bundle v1.1.0 (.tar.gz)",
+    url: `${PI_RELEASE_BASE}/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz`,
+    signatureUrl: `${PI_RELEASE_BASE}/GuardianPosse-Pi2-Pentest-1.1.0-linux-arm64.tar.gz.asc`,
+    sha256: "634abaa73c1ded823dd4876f1f0d8f53345d45208a1232a5209b74e421b1cae7",
+  },
+};
 
 type Platform = "macbook" | "desktop" | "windows" | "linux";
 export type MacInstallationMode = "existing" | "fresh";
@@ -125,10 +145,41 @@ function PlatformGuide({ platform }: { platform: "windows" | "linux" }) {
 function PiCard({ title, role, target, script, command }: {
   title: string; role: string; target: "pi1" | "pi2"; script: string; command: string;
 }) {
+  const [copiedSha, setCopiedSha] = useState(false);
+  const release = PI_RELEASES[target];
+  const copySha = async () => {
+    try {
+      await navigator.clipboard.writeText(release.sha256);
+      setCopiedSha(true);
+      setTimeout(() => setCopiedSha(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
   return (
     <div className="min-w-0 space-y-2 rounded-xl border border-slate-800 p-4" data-testid={`install-${target}`}>
       <h4 className="text-sm font-bold text-slate-100">{title}</h4>
       <p className="text-xs text-slate-400">{role}</p>
+      <div className="rounded-lg border border-emerald-400/35 bg-emerald-400/10 p-2.5 space-y-1.5">
+        <a
+          href={release.url}
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-300"
+          data-testid={`link-download-${target}`}
+        >
+          <Download className="size-3.5" /> Download {release.label}
+        </a>
+        <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-300">
+          <span className="truncate" title={release.sha256}>SHA-256: {release.sha256.slice(0, 16)}…</span>
+          <button type="button" className="shrink-0 text-emerald-300 underline" onClick={() => void copySha()}>
+            {copiedSha ? "Copied" : "Copy SHA-256"}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-3 text-[10px]">
+          <a href={release.signatureUrl} className="text-emerald-300 underline">Verify detached signature (.asc)</a>
+          <a href={`${PI_RELEASE_BASE}/GUARDIAN-POSSE-RELEASE-KEY.asc`} className="text-emerald-300 underline">Public GPG key</a>
+          {release.manifestUrl && <a href={release.manifestUrl} className="text-emerald-300 underline">Bundle manifest</a>}
+        </div>
+      </div>
       <p className="text-xs text-amber-200">Approved fresh target only, on the ARM64 Pi itself. Do not reinstall a working Pi or run this on the Mac.</p>
       <p className="break-all font-mono text-[11px] text-slate-400">{script}</p>
       {target === "pi1" && <p className="text-xs text-amber-200">Run from the root of the independently verified extracted SovereignPi bundle, containing MANIFEST.sha256 and its role inventory. The source file alone is not a bundle.</p>}

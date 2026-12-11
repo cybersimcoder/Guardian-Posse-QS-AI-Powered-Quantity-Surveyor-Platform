@@ -156,7 +156,9 @@ function useIsAdmin(): boolean | null {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   function probe() {
-    const token = localStorage.getItem('gp_session_token') ?? '';
+    const token = (import.meta.env.VITE_GP_AUTH_MODE === 'local' ? localStorage.getItem('platform_token') : null)
+      ?? localStorage.getItem('gp_session_token')
+      ?? '';
     if (!token) {
       setIsAdmin(false);
       return;
@@ -209,7 +211,7 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('gp_session_token') ?? ''}`,
+          Authorization: `Bearer ${(import.meta.env.VITE_GP_AUTH_MODE === 'local' ? localStorage.getItem('platform_token') : null) ?? localStorage.getItem('gp_session_token') ?? ''}`,
         },
         body: JSON.stringify({ note: note.trim(), author: author.trim(), percentComplete: pct }),
       });

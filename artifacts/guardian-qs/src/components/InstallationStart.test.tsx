@@ -13,10 +13,10 @@ const setup = (adv = vi.fn()) => {
 describe("InstallationStart", () => {
   it("shows online and offline Mac commands by default", () => {
     setup();
-    fireEvent.click(screen.getByRole("radio", { name: /Fresh Mac/ }));
     expect(screen.getByText(hubInstallCommands.freshOnline)).toBeTruthy();
     expect(screen.getByText(hubInstallCommands.prepareOffline)).toBeTruthy();
     expect(screen.getByText(hubInstallCommands.freshOffline)).toBeTruthy();
+    expect(screen.getByText(hubInstallCommands.migrateOnline)).toBeTruthy();
     expect(screen.getByTestId("install-live-source").textContent).toContain("protected master");
     expect(screen.getByText(/A new folder on a working Mac/)).toBeTruthy();
     expect(screen.getByText(/this page does not install anything/)).toBeTruthy();
@@ -97,7 +97,6 @@ describe("InstallationStart", () => {
     const writeText = vi.fn().mockRejectedValue(new Error("Not permitted"));
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     setup();
-    fireEvent.click(screen.getByRole("radio", { name: /Fresh Mac/ }));
     fireEvent.click(screen.getByRole("button", { name: `Copy command: ${hubInstallCommands.freshOnline}` }));
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("copy it manually"));
   });
