@@ -16,6 +16,7 @@ AUDIT_SIGNING = "docs/offline-edition/AUDIT_SIGNING_QUALIFICATION.md"
 CLOUD_REPORTING = "docs/offline-edition/CLOUD_REPORTING_DOMAIN_MIGRATION.md"
 PI2_CLOUD_PROBE = "scripts/pi-telemetry/pi2-cloud-origin-probe.mjs"
 PRESERVATION_PLAN = "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md"
+PI1_NUCLEUS_PLAN = "docs/offline-edition/PI1_NUCLEUS_CONTROLLED_SETUP_PLAN.md"
 DESKTOP = "docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md"
 BRAND = "lib/brand-tokens/src/nuclear-baseline.css"
 PI_BRAND = "scripts/offline/guardian-posse-pi-launcher.svg"
@@ -141,6 +142,11 @@ def assemble():
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
             (ROOT / PRESERVATION_PLAN).read_text(encoding="utf-8").replace(
                 "{{GPJACOB_EXISTING_MAC_PROFILE}}", mac_upgrade_preparation()), flags=re.M,
+        ),
+        "{{PI1_NUCLEUS_CONTROLLED_SETUP_PLAN}}": re.sub(
+            r"^(#{1,6}) (.*)$",
+            lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
+            (ROOT / PI1_NUCLEUS_PLAN).read_text(encoding="utf-8"), flags=re.M,
         ),
     }.items():
         if source.count(marker) != 1:
@@ -287,7 +293,7 @@ def build():
     yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text(encoding="utf-8"))[1]
     forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text(encoding="utf-8"))[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, GPJACOB_MAC_PROFILE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, PI1_NUCLEUS_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, GPJACOB_MAC_PROFILE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
               "scripts/offline/operator-entrypoints.mjs",
               "scripts/offline/windows-hub-control.mjs",
