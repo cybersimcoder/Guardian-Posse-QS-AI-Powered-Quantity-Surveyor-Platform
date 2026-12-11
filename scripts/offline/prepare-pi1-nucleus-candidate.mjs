@@ -13,7 +13,10 @@ const sdk = path.join(root, "lib/nucleus-sdk");
 const hash = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const check = (ok, reason) => { if (!ok) throw Error(reason); };
 const inside = (parent, file) => file.startsWith(parent + path.sep);
-const buildEnvKeys = new Set(["GP_PI1_CANDIDATE_ISOLATED", "HOME", "TMPDIR", "PATH", "LANG", "LC_ALL", "TZ"]);
+const buildEnvKeys = new Set([
+  "GP_PI1_CANDIDATE_ISOLATED", "HOME", "TMPDIR", "PATH", "LANG", "LC_ALL", "TZ",
+  ...(process.platform === "darwin" ? ["__CF_USER_TEXT_ENCODING"] : []),
+]);
 
 export function regular(file, max = 8 * 1024 * 1024) {
   const st = fs.lstatSync(file);
