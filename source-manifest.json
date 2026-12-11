@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "775fadf9fb9350828d814e947b48500d9fc98000",
+  "workspaceCommit": "e6faf6f898c6a88ca41b271663e8816e1ab56e46",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "025af1ed88a1c132a2e9004df5834d2bcbc69b1ae8d39ff09c9b59869621294d",
+  "inventorySha256": "57f30c810949fadaec5e99191bacac44a9385af28bc6067e7b1c034e835ec5ec",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -25319,8 +25319,8 @@
     {
       "path": "docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md",
       "mode": "100644",
-      "bytes": 368317,
-      "sha256": "60d077d6f944a5057fc93679375ae3f58156a66bef594604dcd24699d971dbff"
+      "bytes": 369233,
+      "sha256": "733f6762733b269a564a9dab2cd26b75f931326081480992bef323a77a13560c"
     },
     {
       "path": "docs/offline-edition/GUARDIAN_RELAY_API_CONTRACT.md",
@@ -25503,6 +25503,12 @@
       "sha256": "d5db21f7c8f0891ef7672ee76d369ea1751697774095be5fe6bb71e51190c13b"
     },
     {
+      "path": "docs/offline-edition/MAC_PATH_C_HTTPS_ROUTE_PLAN.md",
+      "mode": "100644",
+      "bytes": 4430,
+      "sha256": "477baf9f0f8103d014112642e006ac0d946f34751b4dc63e4d1c56845c13e42d"
+    },
+    {
       "path": "docs/offline-edition/MAC_PRESERVATION_FIRST_INSTALLATION_PLAN.md",
       "mode": "100644",
       "bytes": 18170,
@@ -25573,6 +25579,24 @@
       "mode": "100644",
       "bytes": 4603,
       "sha256": "f8da3cc1b8a562e5c209b95e3349c8c7a7785787b75709d39f984f31620a53e3"
+    },
+    {
+      "path": "docs/offline-edition/PI1_NUCLEUS_CONTROLLED_SETUP_PLAN.md",
+      "mode": "100644",
+      "bytes": 16519,
+      "sha256": "9c44b84f2147397ee07b07dc2a82510fd7e7fa79c7acabd9bb726a2928846132"
+    },
+    {
+      "path": "docs/offline-edition/PI1_NUCLEUS_ENCODER_CANDIDATE.json",
+      "mode": "100644",
+      "bytes": 3551,
+      "sha256": "635b0a5180aa4d56fe1e0f6e42781dd37758fd9a846d07ccbb31dece122893a4"
+    },
+    {
+      "path": "docs/offline-edition/PI1_NUCLEUS_NEW_ENROLLMENT_REQUEST.md",
+      "mode": "100644",
+      "bytes": 9007,
+      "sha256": "1a083e17ec215a48ae9543616434f23c220cedb8f79d5e71192510de15cc7c64"
     },
     {
       "path": "docs/offline-edition/PRODUCTION_CANDIDATE_GPRTOS_PREFLIGHT.md",
@@ -52625,8 +52649,8 @@
     {
       "path": "lib/nucleus-sdk/src/pathC.test.ts",
       "mode": "100644",
-      "bytes": 18665,
-      "sha256": "d6fa4125cb709e15f9d2f784cf35ba317e596dafa2275662731ae756c2b8d008"
+      "bytes": 23637,
+      "sha256": "8cf26a2cacfe7b3095a21c19f49f21a62e1e0f802869199ac4261665fbe1f412"
     },
     {
       "path": "lib/nucleus-sdk/src/pathCCapture.ts",
@@ -52643,8 +52667,8 @@
     {
       "path": "lib/nucleus-sdk/src/pathCRuntime.ts",
       "mode": "100644",
-      "bytes": 12290,
-      "sha256": "f528059bd785c764b3109742163da3bd51ae752ea1845f86f0ebe9177474c75d"
+      "bytes": 17079,
+      "sha256": "c1fbd80557c7dda6f92655340fd628098572a81448772f6324125ee0c1f606f3"
     },
     {
       "path": "lib/nucleus-sdk/src/precisionEvidence.ts",
@@ -55643,8 +55667,8 @@
     {
       "path": "scripts/offline/build-operator-manual.py",
       "mode": "100644",
-      "bytes": 28046,
-      "sha256": "2a248c24d401f211d9bd5334d7699e219d970b9c80df688941fad5a21a614c26"
+      "bytes": 28386,
+      "sha256": "d6676cd14cd14f4d17e05fc69ae65c440c7f41878fbf28fcda2a1e0700792a40"
     },
     {
       "path": "scripts/offline/build-pi-image.sh",
@@ -58317,6 +58341,12 @@
       "sha256": "8d838697f4db69da0adbbd3322a0ce27a7e63cc0cf73e57f6cfb5ad9cf3a6192"
     },
     {
+      "path": "scripts/offline/PI1_NUCLEUS_ENCODER_REPAIR.md",
+      "mode": "100644",
+      "bytes": 8641,
+      "sha256": "f6bda96485cf39464d49d336a81901317f9ed2f909f4004b6474eb85d49f6008"
+    },
+    {
       "path": "scripts/offline/prepare-catalog-postgres-fixture.sh",
       "mode": "100644",
       "bytes": 2981,
@@ -58387,6 +58417,18 @@
       "mode": "100644",
       "bytes": 2215,
       "sha256": "01ae474e45673fd72ebd21651b0042dc365f356188e193781601a9af5fecb562"
+    },
+    {
+      "path": "scripts/offline/prepare-pi1-nucleus-candidate.mjs",
+      "mode": "100644",
+      "bytes": 14560,
+      "sha256": "f8f9691065d7d46e1e9a664a08e2384241ac64535d61d9bfd188f0577d53d008"
+    },
+    {
+      "path": "scripts/offline/prepare-pi1-nucleus-candidate.test.mjs",
+      "mode": "100644",
+      "bytes": 8079,
+      "sha256": "b2706da3cd3907b63e42a786d831f4875392d0f1ee12060ba4b7e38ef2f0fc42"
     },
     {
       "path": "scripts/offline/prepare-windows-frontend.ps1",
@@ -58801,6 +58843,18 @@
       "mode": "100644",
       "bytes": 4958,
       "sha256": "f824d8431ffe75349488b8e9b900bebda0f17f3b19ad7452f7091c2292d44805"
+    },
+    {
+      "path": "scripts/offline/sign-pi1-nucleus-candidate.mjs",
+      "mode": "100644",
+      "bytes": 4864,
+      "sha256": "20707171bb6b584ea2bf8829bbe14eb5baac307b3ef762f65b45b2013ef30544"
+    },
+    {
+      "path": "scripts/offline/sign-pi1-nucleus-candidate.test.mjs",
+      "mode": "100644",
+      "bytes": 8193,
+      "sha256": "cb13d8a138a5800d11799e7c0f895a156a7d5ecf45d20e4857c907261c0dd74a"
     },
     {
       "path": "scripts/offline/simulate-partial-install.mjs",
@@ -60089,8 +60143,8 @@
     {
       "path": "scripts/offline/test-operator-manual.py",
       "mode": "100644",
-      "bytes": 42916,
-      "sha256": "e3f3e9a9b047e297286670b610aca3e2c6c866800480dcafa290a3966304e90a"
+      "bytes": 44309,
+      "sha256": "d5f75143e71ce03b3559d900833a0fb646e396e1737ed4c7702db8755d35d139"
     },
     {
       "path": "scripts/offline/test-operator-packaging.py",
@@ -60589,6 +60643,18 @@
       "mode": "100644",
       "bytes": 1974,
       "sha256": "3ab5dd3679ab7d0270ba6b5279f6d0aaed15c29115c443515b2b7012e5bf76b8"
+    },
+    {
+      "path": "scripts/offline/verify-pi1-nucleus-candidate.mjs",
+      "mode": "100644",
+      "bytes": 4295,
+      "sha256": "ccf6d4f3e72a8d675fcea314720f34cf0b78f69334093511fd93fb346e46f781"
+    },
+    {
+      "path": "scripts/offline/verify-pi1-nucleus-signature.mjs",
+      "mode": "100644",
+      "bytes": 3717,
+      "sha256": "8bee8b139713a0dd97b3e66ec2b4d916fa6d7bd020b82077eca54b081d036dd2"
     },
     {
       "path": "scripts/offline/watchdog.sh",
