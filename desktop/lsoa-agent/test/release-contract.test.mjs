@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import os from "node:os";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -140,7 +142,8 @@ test("tagged releases publish every declared target only after manifest hash ver
   assert.match(workflow, /merge-multiple: true/);
   assert.match(workflow, /release-artifacts\/GuardianPosse-LSOA-\*/);
   assert.match(workflow, /release-artifacts\/sovereign-package-manifest\.json/);
-  assert.match(workflow, /\$hash  GuardianPosse-LSOA-0\.1\.0-win-x64\.zip/);
+  assert.match(workflow, /Get-FileHash.*Algorithm SHA256/);
+  assert.match(workflow, /Set-Content "\$rel\/WINDOWS-SHA256SUMS.txt"/);
   assert.match(releaseHashCheck, /deliveryIntegrity/);
   assert.match(releaseHashCheck, /SHA-256 mismatch/);
 });
@@ -160,3 +163,68 @@ test("Linux CI release job signs tarballs and checksums with fail-closed GPG ver
   assert.match(linuxSignScript, /--verify/);
   assert.match(linuxSignScript, /Refusing unsigned Linux release/);
 });
+
+test("Windows release signs during packaging and verifies both setup and ZIP application", () => {
+  const windows = workflow.split("  windows-x64:\n")[1].split("\n  macos-arm64:")[0];
+  assert.match(windows, /--frozen-lockfile --config.node-linker=hoisted/);
+  assert.match(windows, /run dist:win:installer/);
+  assert.match(windows, /forceCodeSigning = \$true/);
+  for (const field of ["publisherName", "endpoint", "codeSigningAccountName", "certificateProfileName"]) {
+    assert.match(windows, new RegExp(`${field} = \\$env:AZURE_SIGNING_`));
+  }
+  assert.match(windows, /timestampRfc3161 = 'http:\/\/timestamp.acs.microsoft.com'/);
+  assert.match(windows, /Get-AuthenticodeSignature -LiteralPath/);
+  assert.match(windows, /\$sig.Status -ne 'Valid' -or -not \$sig.TimeStamperCertificate/);
+  assert.match(windows, /GetNameInfo.*SimpleName.*-cne \$env:EXPECTED_PUBLISHER/);
+  assert.match(windows, /Get-Item "\$rel\/GuardianPosse-LSOA-0.1.0-win-x64-setup.exe".*\$apps\[0\]/);
+  assert.match(windows, /\$sig.Status -ne 'NotSigned'/);
+  assert.match(windows, /'WIN_CSC_LINK', 'WIN_CSC_KEY_PASSWORD'/);
+  assert.match(windows, /Remove-Item "Env:\$name"/);
+  const registry = windows.split("- name: Verify registered Windows packages before tagged release")[1];
+  assert.match(registry, /if: startsWith\(github.ref, 'refs\/tags\/'\)/);
+  for (const suffix of [".zip", "-setup.exe"]) {
+    assert.ok(registry.includes(`--file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64${suffix}`));
+  }
+  assert.match(windows, /Source: \$env:GITHUB_SHA`nMode:/);
+  assert.match(workflow, /release-artifacts\/WINDOWS-SIGNING.txt/);
+});
+
+test("Windows signing mode refuses tags and incomplete credentials without contacting Azure",
+  { skip: process.platform !== "win32" ? "PowerShell mode fixtures run in Windows installer QA" : false }, () => {
+    const section = workflow.split("- name: Configure Windows signing mode")[1]
+      .split("- name: Build Windows installer and ZIP")[0];
+    const run = section.split("        run: |\n")[1].split("\n")
+      .map(line => line.startsWith("          ") ? line.slice(10) : line).join("\n");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lsoa-signing-mode-"));
+    const fixture = path.join(root, "mode.ps1");
+    const output = path.join(root, "env.txt");
+    fs.writeFileSync(fixture, run);
+    const base = {
+      ...process.env,
+      GITHUB_REF: "refs/heads/synthetic",
+      GITHUB_ENV: output,
+      ALLOW_UNSIGNED: "false",
+      AZURE_SIGNING_ENABLED: "false",
+      ...Object.fromEntries(["TENANT_ID", "CLIENT_ID", "CLIENT_SECRET", "SIGNING_ENDPOINT",
+        "SIGNING_ACCOUNT", "SIGNING_PROFILE", "SIGNING_PUBLISHER"].map(name => [`AZURE_${name}`, "synthetic"])),
+    };
+    function check(overrides, succeeds, mode) {
+      fs.rmSync(output, { force: true });
+      const result = spawnSync("pwsh", ["-NoProfile", "-NonInteractive", "-File", fixture],
+        { env: { ...base, ...overrides }, encoding: "utf8" });
+      assert.equal(result.status === 0, succeeds, result.stderr);
+      if (succeeds) assert.match(fs.readFileSync(output, "utf8"), new RegExp(`WINDOWS_SIGNING_MODE=${mode}`));
+      else assert.equal(fs.existsSync(output), false);
+    }
+    try {
+      check({}, false);
+      check({ ALLOW_UNSIGNED: "true" }, true, "unsigned-qa");
+      check({ ALLOW_UNSIGNED: "true", GITHUB_REF: "refs/tags/lsoa-v-fixture" }, false);
+      check({ AZURE_SIGNING_ENABLED: "true", AZURE_CLIENT_SECRET: "" }, false);
+      check({ AZURE_SIGNING_ENABLED: "true" }, true, "signed");
+      check({ ALLOW_UNSIGNED: "true", AZURE_SIGNING_ENABLED: "true",
+        GITHUB_REF: "refs/tags/lsoa-v-fixture" }, true, "signed");
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  });
