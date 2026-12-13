@@ -251,7 +251,8 @@ export default function PlatformLogin() {
           </svg>
         </div>
         <h1 className="font-serif text-2xl md:text-3xl font-bold text-foreground">{deploymentName}</h1>
-        <p className="text-sm text-muted-foreground mt-1">Shared Hub Sign-In Portal · Grid, Evidence &amp; QS</p>
+        <p className="text-sm text-muted-foreground mt-1">Sign in to your local Hub account</p>
+        <p className="text-xs text-muted-foreground/80 mt-0.5">Shared Hub Sign-In Portal · Grid, Evidence &amp; QS</p>
       </div>
 
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 border border-border bg-card px-6 py-7 rounded-lg">
