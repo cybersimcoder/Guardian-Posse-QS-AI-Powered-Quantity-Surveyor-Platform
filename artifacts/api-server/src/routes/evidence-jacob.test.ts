@@ -15,7 +15,7 @@ vi.mock("@workspace/db", () => ({
 vi.mock("@workspace/admin-emails", () => ({ isAdminEmail: () => false, isSuperAdminEmail: () => false }));
 
 const { createEvidenceJacobRouter, fingerprintJacobQuestion } = await import("./evidence-jacob.js");
-const { generateClerkExchangeToken } = await import("../middleware/security.js");
+const { generateClerkExchangeToken, generatePlatformToken } = await import("../middleware/security.js");
 
 afterAll(() => {
   if (previousSecret === undefined) delete process.env.SESSION_SECRET;
@@ -75,6 +75,59 @@ describe("POST /evidence/jacob/ask activity persistence", () => {
         createdAt: generatedAt,
       });
       expect(JSON.stringify(recorded[0])).not.toContain(question);
+    } finally {
+      await new Promise<void>(r => server.close(() => r()));
+    }
+  });
+
+  it("accepts an active local Hub account token and rejects a disabled local Hub account with 403", async () => {
+    const recorded: any[] = [];
+    const generatedAt = new Date("2026-12-11T12:00:00.000Z");
+    const app = express();
+    app.use(express.json());
+    app.use(createEvidenceJacobRouter({
+      draftAnswer: async () => ({
+        answer: "Local hub guidance.",
+        gather: ["Policy"],
+        examine: "Review policy.",
+        interview: "Interview lead.",
+        test: "Verify lockout.",
+        gaps: [],
+        sourceIds: ["l2-guide"],
+        notice: "AI preparation advice only.",
+        generatedAt,
+        assessmentDecision: false,
+        evidenceRead: false,
+        providerMode: "local",
+      }),
+      recordAnswer: async (entry) => { recorded.push(entry); },
+      lookupPlatformAccount: async (id) =>
+        id === "hub-active"
+          ? { active: true, email: "operator@hub.local" }
+          : { active: false, email: "disabled@hub.local" },
+    }));
+
+    const server = http.createServer(app);
+    await new Promise<void>(r => server.listen(0, "127.0.0.1", r));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const activeTok = generatePlatformToken("hub-active", "operator@hub.local", "Op", "operator");
+      const okRes = await fetch(`http://127.0.0.1:${port}/evidence/jacob/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${activeTok}` },
+        body: JSON.stringify({ track: "cmmc-l2", topicId: "scope", question: "How do we scope CMMC L2?", publicQuestionConfirmed: true }),
+      });
+      expect(okRes.status).toBe(200);
+      expect(recorded).toHaveLength(1);
+      expect(recorded[0].ownerEmail).toBe("operator@hub.local");
+
+      const disabledTok = generatePlatformToken("hub-disabled", "disabled@hub.local", "Old", "operator");
+      const deniedRes = await fetch(`http://127.0.0.1:${port}/evidence/jacob/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${disabledTok}` },
+        body: JSON.stringify({ track: "cmmc-l2", topicId: "scope", question: "How do we scope CMMC L2?", publicQuestionConfirmed: true }),
+      });
+      expect(deniedRes.status).toBe(403);
     } finally {
       await new Promise<void>(r => server.close(() => r()));
     }

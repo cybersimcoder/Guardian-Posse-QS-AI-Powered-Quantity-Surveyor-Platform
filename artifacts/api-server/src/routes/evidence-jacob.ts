@@ -1,9 +1,15 @@
 import { createHash } from "crypto";
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import { rateLimit } from "express-rate-limit";
+import { eq } from "drizzle-orm";
 import { AskEvidenceJacobBody } from "@workspace/api-zod";
-import { pool } from "@workspace/db";
-import { requireAuth, getUserEmail } from "../middleware/security.js";
+import { db, pool, platformUsersTable } from "@workspace/db";
+import {
+  requireAuth,
+  getUserEmail,
+  verifyPlatformToken,
+  localOperatorTokenRequestAllowed,
+} from "../middleware/security.js";
 import { draftEvidenceJacobAnswer, EvidenceJacobError } from "../services/evidenceJacob.js";
 
 export function fingerprintJacobQuestion(question: string): string {
@@ -42,22 +48,73 @@ export async function recordJacobEvidenceAnswerInDb(entry: JacobEvidenceRecordIn
 export interface EvidenceJacobRouterDeps {
   draftAnswer: typeof draftEvidenceJacobAnswer;
   recordAnswer: (entry: JacobEvidenceRecordInput) => Promise<void>;
+  lookupPlatformAccount?: (userId: string) => Promise<{ active: boolean; email: string } | null>;
+}
+
+async function defaultLookupPlatformAccount(userId: string): Promise<{ active: boolean; email: string } | null> {
+  const [row] = await db
+    .select({ active: platformUsersTable.active, email: platformUsersTable.email })
+    .from(platformUsersTable)
+    .where(eq(platformUsersTable.id, userId))
+    .limit(1);
+  return row ?? null;
+}
+
+function requireEvidenceJacobAuth(
+  lookupPlatformAccount: (userId: string) => Promise<{ active: boolean; email: string } | null>,
+) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const authHeader = req.headers["authorization"] as string | undefined;
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.slice(7);
+      const platform = verifyPlatformToken(token);
+      if (platform) {
+        if (!localOperatorTokenRequestAllowed(req, token)) {
+          res.status(403).json({ error: "local_operator_loopback_required" });
+          return;
+        }
+        if (platform.localOperator || platform.macOwner) {
+          (req as any).verifiedEmail = platform.email;
+          (req as any).verifiedIsAdmin = platform.macOwner === true;
+          next();
+          return;
+        }
+        try {
+          const account = await lookupPlatformAccount(platform.userId);
+          if (!account?.active || account.email.trim().toLowerCase() !== platform.email.trim().toLowerCase()) {
+            res.status(403).json({ error: "Your local Hub account is disabled or changed. Sign in again." });
+            return;
+          }
+          (req as any).verifiedEmail = account.email.trim().toLowerCase();
+          (req as any).verifiedIsAdmin = ["admin", "superAdmin"].includes(platform.role);
+          next();
+          return;
+        } catch {
+          res.status(503).json({ error: "Could not verify your local Hub account right now." });
+          return;
+        }
+      }
+    }
+    requireAuth(req, res, next);
+  };
 }
 
 export function createEvidenceJacobRouter(
   deps: EvidenceJacobRouterDeps = {
     draftAnswer: draftEvidenceJacobAnswer,
     recordAnswer: recordJacobEvidenceAnswerInDb,
+    lookupPlatformAccount: defaultLookupPlatformAccount,
   },
 ): Router {
   const router = Router();
+  const lookupAccount = deps.lookupPlatformAccount ?? defaultLookupPlatformAccount;
   router.post(
     "/evidence/jacob/ask",
-    requireAuth,
+    requireEvidenceJacobAuth(lookupAccount),
     rateLimit({ windowMs: 60_000, limit: 6, standardHeaders: "draft-7", legacyHeaders: false }),
     async (req, res): Promise<void> => {
       res.set("Cache-Control", "private, no-store");
-      const ownerEmail = getUserEmail(req);
+      const ownerEmail = ((req as any).verifiedEmail as string | undefined) ?? getUserEmail(req);
       if (!ownerEmail) {
         res.status(401).json({ error: "A signed-in account is required for AI questions." });
         return;

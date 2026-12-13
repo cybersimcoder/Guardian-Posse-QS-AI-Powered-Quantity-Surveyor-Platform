@@ -763,6 +763,14 @@ export function SignedOutWelcome({ onSignIn, onSignUp }: { onSignIn: () => void;
             <UserPlus className="w-4 h-4" aria-hidden="true" />
             Create account
           </button>
+          <a
+            href={`${import.meta.env.BASE_URL}platform-login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+            data-testid="link-hub-portal-signin"
+            className="gp-btn gp-btn-quiet w-full text-center"
+          >
+            <Lock className="w-4 h-4" aria-hidden="true" />
+            Sign in via Hub Portal (offline)
+          </a>
         </div>
         <p className="text-sm text-slate-400 flex items-center gap-1.5">
           <Lock className="w-3.5 h-3.5" aria-hidden="true" />
@@ -777,6 +785,52 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { openSignIn, openSignUp } = useClerk();
   const logged = useRef(false);
+  const [hubStatus, setHubStatus] = useState<"idle" | "checking" | "signed-in" | "signed-out">(() => {
+    try {
+      return localStorage.getItem("platform_token") ? "checking" : "signed-out";
+    } catch {
+      return "signed-out";
+    }
+  });
+
+  // Allow an active server-verified local Hub portal session to open Grid
+  // without requiring Clerk or an internet verification code.
+  useEffect(() => {
+    if (isSignedIn || isPublicPath()) return;
+    let active = true;
+    const verifyHubSession = () => {
+      let token: string | null = null;
+      try { token = localStorage.getItem("platform_token"); } catch { token = null; }
+      if (!token) {
+        if (active) setHubStatus("signed-out");
+        return;
+      }
+      if (active) setHubStatus("checking");
+      fetch(`${API_BASE}platform/me`, { cache: "no-store", headers: { Authorization: `Bearer ${token}` } })
+        .then(r => (r.ok ? r.json() : null))
+        .then(body => {
+          if (!active) return;
+          if (body?.user && typeof body.user === "object") {
+            setHubStatus("signed-in");
+          } else {
+            try {
+              localStorage.removeItem("platform_token");
+              localStorage.removeItem("platform_user");
+            } catch { /* ignore */ }
+            setHubStatus("signed-out");
+          }
+        })
+        .catch(() => {
+          if (active) setHubStatus("signed-out");
+        });
+    };
+    verifyHubSession();
+    window.addEventListener("gp-auth-changed", verifyHubSession);
+    return () => {
+      active = false;
+      window.removeEventListener("gp-auth-changed", verifyHubSession);
+    };
+  }, [isSignedIn]);
 
   // Log first access after sign-in (fire-and-forget, non-blocking)
   useEffect(() => {
@@ -800,8 +854,11 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
   // Explicit existing public routes — no auth required.
   if (isPublicPath()) return <>{children}</>;
 
+  // Verified local Hub session takes effect even if Clerk is still loading or offline.
+  if (hubStatus === "signed-in") return <>{children}</>;
+
   // Loading: show dark screen (no flash)
-  if (!isLoaded) {
+  if (!isLoaded || hubStatus === "checking") {
     return (
       <div className="gp-welcome fixed inset-0 flex items-center justify-center" role="status" aria-label="Loading">
         <div className="w-6 h-6 rounded-full border-2 border-cyan-400/30 border-t-cyan-300 animate-spin motion-reduce:animate-none" />

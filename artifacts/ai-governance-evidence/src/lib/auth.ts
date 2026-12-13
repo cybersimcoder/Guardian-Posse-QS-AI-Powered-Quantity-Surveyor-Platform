@@ -8,6 +8,7 @@ import { observeHandoff } from './sessionHandoffDiagnostics';
 
 const KEY = 'gp_session_token';
 const LEGACY_KEY = 'gp_token';
+const HUB_PORTAL_KEY = 'platform_token';
 
 export function hasClerkProviderConfig(publishableKey?: string | null): boolean {
   return Boolean(publishableKey?.trim());
@@ -93,8 +94,9 @@ export function getToken(): string | null {
     if (legacyToken) {
       localStorage.setItem(KEY, legacyToken);
       localStorage.removeItem(LEGACY_KEY);
+      return legacyToken;
     }
-    return legacyToken;
+    return localStorage.getItem(HUB_PORTAL_KEY);
   } catch { return null; }
 }
 
@@ -112,11 +114,17 @@ export function setToken(token: string): void {
 
 export function clearToken(options: { requestClerkSignOut?: boolean } = {}): void {
   try {
+    const existing = localStorage.getItem(KEY) ?? localStorage.getItem(HUB_PORTAL_KEY);
+    const isPlatformSession = existing ? decodeTokenPayload(existing)?.source === 'platform' : false;
     localStorage.removeItem(KEY);
     localStorage.removeItem(LEGACY_KEY);
+    if (isPlatformSession) {
+      localStorage.removeItem(HUB_PORTAL_KEY);
+      localStorage.removeItem('platform_user');
+    }
     observeHandoff('session-cleared');
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
-    if (options.requestClerkSignOut !== false) {
+    if (options.requestClerkSignOut !== false && !isPlatformSession) {
       window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));
     }
   } catch {

@@ -211,12 +211,21 @@ function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true
             Sign in to your Guardian Posse account to open this tool. Access remains limited to the projects and evidence you are authorized to see.
           </p>
         </div>
-        <button
-          onClick={() => clerkPubKey ? setLocation('/sign-in') : setModalOpen(true)}
-          className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-        >
-          Sign In
-        </button>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <a
+            href={`/guardianposse-grid/platform-login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+            data-testid="link-evidence-hub-portal"
+            className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+          >
+            Sign in via Hub Portal (offline)
+          </a>
+          <button
+            onClick={() => clerkPubKey ? setLocation('/sign-in') : setModalOpen(true)}
+            className="px-6 py-2.5 rounded-lg border border-border text-foreground font-semibold text-sm hover:bg-muted/40 transition-colors"
+          >
+            Sign In Online
+          </button>
+        </div>
         <SignInModal
           open={modalOpen}
           onClose={() => setModalOpen(false)}
@@ -436,20 +445,30 @@ function LegacyClerkRedirect({ kind }: { kind: 'sign-in' | 'sign-up' }) {
 function ClerkUnavailablePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [, setLocation] = useLocation();
+  const returnTo = encodeURIComponent(`${basePath || '/ai-governance-evidence'}/`);
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 py-20">
       <div className="max-w-md space-y-3 text-center">
-        <h1 className="text-2xl font-bold">Clerk sign-in is unavailable</h1>
+        <h1 className="text-2xl font-bold">Sign in with your Hub account</h1>
         <p role="alert" className="text-sm leading-relaxed text-muted-foreground">
-          Clerk authentication is not configured in this environment. You can still sign in with an email verification code.
+          Cloud Clerk sign-in is not configured in this environment. Use the shared Hub Sign-In Portal to log in offline without an emailed verification code.
         </p>
       </div>
-      <button
-        onClick={() => setModalOpen(true)}
-        className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
-      >
-        Continue with email
-      </button>
+      <div className="flex flex-col sm:flex-row items-center gap-3">
+        <a
+          href={`/guardianposse-grid/platform-login?returnTo=${returnTo}`}
+          data-testid="link-clerk-unavailable-hub-portal"
+          className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+        >
+          Sign in via Hub Portal (offline)
+        </a>
+        <button
+          onClick={() => setModalOpen(true)}
+          className="rounded-lg border border-border px-6 py-2.5 text-sm font-semibold text-foreground hover:bg-muted/40"
+        >
+          Email code (requires internet)
+        </button>
+      </div>
       <SignInModal open={modalOpen} onClose={() => setModalOpen(false)} clerkEnabled={false}
         onSignedIn={() => { setModalOpen(false); setLocation('/auth/complete', { replace: true }); }} />
     </div>

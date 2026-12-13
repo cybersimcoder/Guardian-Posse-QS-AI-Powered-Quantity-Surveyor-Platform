@@ -29,5 +29,7 @@ describe("Grid welcome presentation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
     expect(onSignUp).toHaveBeenCalledTimes(1);
     expect(onSignIn).toHaveBeenCalledTimes(1);
+    const hubLink = screen.getByTestId("link-hub-portal-signin");
+    expect(hubLink).toHaveAttribute("href", expect.stringContaining("platform-login?returnTo="));
   });
 });

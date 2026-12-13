@@ -300,6 +300,19 @@ export default function SignInModal({
               {/* Step: email */}
               {step === 'email' && (
                 <div className="space-y-4">
+                  <a
+                    href={`/guardianposse-grid/platform-login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+                    data-testid="button-hub-portal-signin"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded hover:opacity-90 transition-opacity"
+                  >
+                    <Shield className="w-4 h-4" />
+                    Sign in via Hub Portal (offline — no code)
+                  </a>
+                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 uppercase tracking-wider">
+                    <span className="h-px bg-border/70 flex-1" />
+                    or sign in online (requires internet)
+                    <span className="h-px bg-border/70 flex-1" />
+                  </div>
                   {clerkEnabled && (
                     <>
                       <button
@@ -311,7 +324,7 @@ export default function SignInModal({
                       </button>
                       <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 uppercase tracking-wider">
                         <span className="h-px bg-border/70 flex-1" />
-                        or continue with email
+                        or email verification code (internet)
                         <span className="h-px bg-border/70 flex-1" />
                       </div>
                     </>
