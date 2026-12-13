@@ -4,7 +4,18 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { FileOfflineEventQueueStore } from "./offlineEventQueue.js";
 import { TelemetryMirror, mirrorDestination, type MirrorIdentity, type TelemetryMirrorConfig } from "./telemetryMirror.js";
 
-type Metadata = { version: 1; destination: string; nodeId: string; credentialId: string; journalDirectory: string; maxEvents: number };
+type StartSequence = { heartbeat: number; receipt: number };
+type Metadata = { version: 1; destination: string; nodeId: string; credentialId: string; journalDirectory: string; maxEvents: number; startSequence?: StartSequence };
+
+function validStartSequence(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  if (keys.some(key => key !== "heartbeat" && key !== "receipt")) return false;
+  const seq = value as Record<string, unknown>;
+  return Number.isSafeInteger(seq.heartbeat) && (seq.heartbeat as number) >= 0 &&
+    Number.isSafeInteger(seq.receipt) && (seq.receipt as number) >= 0;
+}
 
 function privatePath(file: string, directory = false, maxBytes = 65536): void {
   const stat = lstatSync(file);
@@ -17,12 +28,13 @@ function privatePath(file: string, directory = false, maxBytes = 65536): void {
 function metadata(file: string, identity: MirrorIdentity): Metadata {
   privatePath(file);
   const value = JSON.parse(readFileSync(file, "utf8"));
-  const allowed = ["version", "destination", "nodeId", "credentialId", "journalDirectory", "maxEvents"];
+  const allowed = ["version", "destination", "nodeId", "credentialId", "journalDirectory", "maxEvents", "startSequence"];
   if (!value || Object.keys(value).some(key => !allowed.includes(key)) || value.version !== 1 ||
       value.nodeId !== identity.nodeId || value.credentialId !== identity.credentialId ||
       typeof value.journalDirectory !== "string" || !isAbsolute(value.journalDirectory) ||
       resolve(value.journalDirectory) !== value.journalDirectory ||
-      !Number.isSafeInteger(value.maxEvents ?? 1000) || (value.maxEvents ?? 1000) < 1 || (value.maxEvents ?? 1000) > 10000)
+      !Number.isSafeInteger(value.maxEvents ?? 1000) || (value.maxEvents ?? 1000) < 1 || (value.maxEvents ?? 1000) > 10000 ||
+      !validStartSequence(value.startSequence))
     throw Error("Mirror metadata must bind the existing node/credential to a new absolute journal directory");
   const parent = dirname(value.journalDirectory);
   privatePath(parent, true);
