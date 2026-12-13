@@ -15,6 +15,11 @@ if (rawPort && (Number.isNaN(port) || port <= 0)) {
 
 // BASE_PATH is injected by Replit at runtime; fall back to the artifact's registered path.
 const basePath = process.env.BASE_PATH ?? '/ai-governance-evidence/';
+const hubApiPort = process.env.HUB_API_PORT ?? '8080';
+if (!/^\d{1,5}$/.test(hubApiPort) || Number(hubApiPort) < 1 || Number(hubApiPort) > 65535) {
+  throw new Error('HUB_API_PORT must be a valid TCP port');
+}
+const hubApiTarget = `http://127.0.0.1:${hubApiPort}`;
 
 export default defineConfig({
   base: basePath,
@@ -58,13 +63,13 @@ export default defineConfig({
     proxy: {
       // Replit path-based routing: /api-server/api/* → API server
       '/api-server/api': {
-        target: 'http://localhost:8080',
+        target: hubApiTarget,
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-server/, ''),
       },
       // Local / offline: direct /api/* → API server
       '/api': {
-        target: 'http://localhost:8080',
+        target: hubApiTarget,
         changeOrigin: true,
       },
     },
@@ -76,5 +81,16 @@ export default defineConfig({
     port,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy: {
+      '/api-server/api': {
+        target: hubApiTarget,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-server/, ''),
+      },
+      '/api': {
+        target: hubApiTarget,
+        changeOrigin: true,
+      },
+    },
   },
 });
