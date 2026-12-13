@@ -2,7 +2,7 @@
 import { useId } from "react";
 import "./company-nav.css";
 import "./nucleus-dc.css";
-import { NucleusBusinessCase } from "./NucleusBusinessCase";
+import { NucleusBusinessCase } from "./NucleusBusinessCase.tsx";
 
 export const COMPANY_SECTIONS = [
   { label: "About", path: "/about" },
