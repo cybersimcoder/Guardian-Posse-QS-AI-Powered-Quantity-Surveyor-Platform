@@ -7,7 +7,7 @@ import net from "node:net";
 import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parse, execute, inspectAgents } from "../hub-lifecycle.mjs";
-import { sameProcess, isStartCommand, descendants, terminate, processTable } from "../lifecycle/processes.mjs";
+import { sameProcess, isStartCommand, descendants, terminate, processTable, parseProcessTable } from "../lifecycle/processes.mjs";
 import { acquireLock, readLock, releaseLock } from "../lifecycle/control.mjs";
 import { parseListeningPorts, parseListenerOwnership } from "../lifecycle/listeners.mjs";
 
@@ -262,4 +262,17 @@ test("shell entrypoints parse with native-compatible Bash and do not use destruc
     execFileSync("/bin/bash", ["-n", file]);
     if (name !== "start.sh") assert.doesNotMatch(fs.readFileSync(file, "utf8"), /killall|pkill|rm -rf|brew uninstall|Stop-Process/);
   }
+});
+
+test("parseProcessTable accepts macOS nobody processes with negative UID (-2)", () => {
+  const rows = parseProcessTable("73934     1    -2 Thu Dec  3 14:49:05 2026     Ss   /usr/libexec/dhcp6d\n");
+  assert.equal(rows.size, 1);
+  assert.deepEqual(rows.get(73934), {
+    pid: 73934,
+    ppid: 1,
+    uid: -2,
+    birth: "Thu Dec 3 14:49:05 2026",
+    state: "Ss",
+    executable: "/usr/libexec/dhcp6d",
+  });
 });
