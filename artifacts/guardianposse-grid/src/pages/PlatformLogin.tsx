@@ -207,18 +207,28 @@ export default function PlatformLogin() {
 
           <div className="space-y-2">
             <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Open Hub Apps</p>
-            <a href={`${basePrefix || "/guardianposse-grid"}/`} data-testid="hub-portal-open-grid"
-              className="block w-full text-center py-2.5 px-4 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-colors">
-              Open Guardian Posse Grid →
-            </a>
-            <a href="/ai-governance-evidence/" data-testid="hub-portal-open-evidence"
-              className="block w-full text-center py-2.5 px-4 border border-border bg-background text-sm font-semibold rounded hover:bg-muted/40 transition-colors">
-              Open Jacob Evidence →
-            </a>
-            <a href="/local-access" data-testid="hub-portal-open-qs"
-              className="block w-full text-center py-2.5 px-4 border border-border bg-background text-sm font-semibold rounded hover:bg-muted/40 transition-colors">
-              Open Guardian QS Hub →
-            </a>
+            {(() => {
+              const isMultiPortHub = typeof window !== "undefined" && window.location.port === "5176";
+              const host = typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}` : "";
+              const evidenceHref = isMultiPortHub ? `${host}:5179/ai-governance-evidence/` : "/ai-governance-evidence/";
+              const qsHref = isMultiPortHub ? `${host}:5173/local-access` : "/local-access";
+              return (
+                <>
+                  <a href={`${basePrefix || "/guardianposse-grid"}/`} data-testid="hub-portal-open-grid"
+                    className="block w-full text-center py-2.5 px-4 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-colors">
+                    Open Guardian Posse Grid →
+                  </a>
+                  <a href={evidenceHref} data-testid="hub-portal-open-evidence"
+                    className="block w-full text-center py-2.5 px-4 border border-border bg-background text-sm font-semibold rounded hover:bg-muted/40 transition-colors">
+                    Open Jacob Evidence →
+                  </a>
+                  <a href={qsHref} data-testid="hub-portal-open-qs"
+                    className="block w-full text-center py-2.5 px-4 border border-border bg-background text-sm font-semibold rounded hover:bg-muted/40 transition-colors">
+                    Open Guardian QS Hub →
+                  </a>
+                </>
+              );
+            })()}
             <a href={`${basePrefix || "/guardianposse-grid"}/user-management`}
               className="block w-full text-center py-2 px-4 text-xs text-muted-foreground hover:text-foreground underline">
               Manage Hub Users

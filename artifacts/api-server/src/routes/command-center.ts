@@ -43,6 +43,10 @@ export function activityIdentity(lookup: CommandCenterDeps["lookupPlatformAccoun
 
     const platform = verifyPlatformToken(token);
     if (platform) {
+      if (platform.localOperator || platform.macOwner) {
+        (req as any).activityEmail = normalize(platform.email);
+        next(); return;
+      }
       let account: PlatformAccount | null;
       try { account = await lookup(platform.userId); } catch {
         res.status(503).json({ error: "Your local account could not be checked right now." }); return;

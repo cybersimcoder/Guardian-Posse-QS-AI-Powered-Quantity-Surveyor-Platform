@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import express from "express";
 import http from "node:http";
 import { readFileSync } from "node:fs";
+import os from "node:os";
 import type { AddressInfo } from "node:net";
 import jwt from "jsonwebtoken";
 
@@ -13,7 +14,8 @@ vi.mock("@workspace/db", () => ({ db: {}, pool: { query: vi.fn() }, auditLogsTab
 vi.mock("@workspace/admin-emails", () => ({ isAdminEmail: () => false, isSuperAdminEmail: () => false }));
 
 const { createCommandCenterRouter } = await import("./command-center.js");
-const { generateClerkExchangeToken, generatePlatformToken, generateActionToken } = await import("../middleware/security.js");
+const { localOperatorUser } = await import("../lib/localOperatorAccess.js");
+const { generateClerkExchangeToken, generateLocalOperatorToken, generatePlatformToken, generateActionToken } = await import("../middleware/security.js");
 
 afterAll(() => {
   if (previousSecret === undefined) delete process.env.SESSION_SECRET;
@@ -69,6 +71,37 @@ describe("GET /command-center/activity identity", () => {
     const r = await call(token, { "u-1": { active: true, email: "local@example.com" } });
     expect(r.status).toBe(200);
     expect(r.buildFeed).toHaveBeenCalledWith("local@example.com");
+  });
+
+  it("serves a verified loopback local-operator Hub device token without requiring a platform_users row", async () => {
+    const prevEnv = {
+      GP_AUTH_MODE: process.env.GP_AUTH_MODE,
+      GP_LOCAL_OPERATOR_ACCESS: process.env.GP_LOCAL_OPERATOR_ACCESS,
+      REPL_ID: process.env.REPL_ID,
+      REPLIT_DEV_DOMAIN: process.env.REPLIT_DEV_DOMAIN,
+      REPLIT_DEPLOYMENT: process.env.REPLIT_DEPLOYMENT,
+    };
+    const platSpy = vi.spyOn(os, "platform").mockReturnValue("darwin");
+    const archSpy = vi.spyOn(os, "arch").mockReturnValue("arm64");
+    process.env.GP_AUTH_MODE = "local";
+    process.env.GP_LOCAL_OPERATOR_ACCESS = "loopback";
+    delete process.env.REPL_ID;
+    delete process.env.REPLIT_DEV_DOMAIN;
+    delete process.env.REPLIT_DEPLOYMENT;
+    try {
+      const user = localOperatorUser("ebd796a9-0972-4934-92bd-9147023692b0");
+      const token = generateLocalOperatorToken(user);
+      const r = await call(token, {});
+      expect(r.status).toBe(200);
+      expect(r.buildFeed).toHaveBeenCalledWith(user.email);
+    } finally {
+      platSpy.mockRestore();
+      archSpy.mockRestore();
+      for (const [k, v] of Object.entries(prevEnv)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
   });
 
   it("refuses a disabled local account or one whose email changed after sign-in", async () => {
