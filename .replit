@@ -126,6 +126,10 @@ args = "nucleus-file-workspace-db"
 task = "workflow.run"
 args = "mac-app-store-client"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "nucleus-service-promotion"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -360,6 +364,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'cd scripts/offline/macos-app && node mas-gate.mjs --source && node --test mas-client.test.mjs mas-client.behavior.test.cjs release-flow.test.mjs'"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "nucleus-service-promotion"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/qualification/with-validation-budget.sh -- bash -c 'node --test scripts/offline/nucleus-service-promotion/pi1-encoder-service.test.mjs scripts/offline/nucleus-service-promotion/mac-path-c-receiver-service.test.mjs'"
 
 [workflows.workflow.metadata]
 isValidation = true

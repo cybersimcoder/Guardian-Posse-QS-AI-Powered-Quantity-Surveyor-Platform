@@ -155,3 +155,4 @@
 - [Launcher recovery pins](launcher-recovery-pin-boundary.md) — retained target byte pins are historical authority boundaries, not freshness markers to regenerate for source edits.
 - [Command center activity boundary](command-center-activity-boundary.md) — Jacob home links existing actions in place; the log rewords stored rows only, and missing sources show "not connected".
 - [Mac App Store client boundary](mac-app-store-client-boundary.md) — client-only store build; one shared code, per-customer brand file; Apple steps owner-only; target is TestFlight/review.
+- [Managed Path C service promotion](managed-path-c-service-promotion.md) — tooling and tests are not host evidence; require operator receipts, no auto-rollback, never stop the isolated 7342 process.

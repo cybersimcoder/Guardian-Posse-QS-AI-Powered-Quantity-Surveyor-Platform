@@ -1,0 +1,26 @@
+{
+  "schema": "gp.mac-path-c-receiver.managed-service-config.v1",
+  "target": {
+    "hostname": "REPLACE_WITH_MAC_HOSTNAME",
+    "machineIdentitySha256": "REPLACE_WITH_SHA256_OF_IOPlatformUUID"
+  },
+  "label": "com.guardianposse.nucleus-path-c-receiver",
+  "plistPath": "/Users/REPLACE_USER/Library/LaunchAgents/com.guardianposse.nucleus-path-c-receiver.plist",
+  "nodeExecutable": "/REPLACE/absolute/path/to/node",
+  "runtime": {
+    "entry": "/REPLACE/accepted/receiver/runtime/bin/nucleus-field.js",
+    "entrySha256": "REPLACE_WITH_ACCEPTED_ENTRY_SHA256",
+    "nc2Path": "/REPLACE/accepted/receiver/runtime/nc2Binary.js",
+    "nc2Sha256": "REPLACE_WITH_ACCEPTED_NC2_RUNTIME_SHA256"
+  },
+  "workingDirectory": "/REPLACE/private/receiver/directory/containing/owner-only/.env",
+  "pathCPolicyFile": "/REPLACE/owner-only/receiver-path-c-policy.json",
+  "logDirectory": "/REPLACE/private/receiver/logs",
+  "port": 7342,
+  "gateway": {
+    "url": "https://REPLACE_APPROVED_MAC_HUB_HOST:8443/path-c/receive",
+    "caFile": "/REPLACE/approved-private-ca.pem"
+  },
+  "backupRoot": "/REPLACE/private/backup/root",
+  "stabilizationSeconds": 10
+}

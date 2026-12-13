@@ -1,0 +1,25 @@
+{
+  "schema": "gp.pi1-nucleus.managed-service-config.v1",
+  "target": {
+    "hostname": "REPLACE_WITH_PI1_HOSTNAME",
+    "machineIdentitySha256": "REPLACE_WITH_SHA256_OF_ETC_MACHINE_ID"
+  },
+  "serviceName": "gp-nucleus-encoder.service",
+  "unitPath": "/etc/systemd/system/gp-nucleus-encoder.service",
+  "expectedOriginalUnitSha256": "98fbff7301184fec01ee818e19f25a33321e20559b4cf86890df7d7fd9bea23c",
+  "serviceUser": "REPLACE_WITH_ORIGINAL_User_VALUE_OR_EMPTY",
+  "serviceGroup": "REPLACE_WITH_ORIGINAL_Group_VALUE_OR_EMPTY",
+  "nodeExecutable": "/REPLACE/absolute/path/to/node",
+  "candidate": {
+    "directory": "/REPLACE/accepted/signed/candidate/directory",
+    "manifestSha256": "REPLACE_WITH_FULL_3df5b846_MANIFEST_SHA256",
+    "signatureFile": "/REPLACE/candidate.sig",
+    "publisherPublicKeyFile": "/REPLACE/publisher-public-key.pem",
+    "publisherKeyId": "REPLACE_WITH_INDEPENDENTLY_PINNED_KEY_ID"
+  },
+  "environmentFile": "/REPLACE/owner-only/encoder.env",
+  "pathCPolicyFile": "/REPLACE/owner-only/path-c-policy.json",
+  "workingDirectory": "/REPLACE/private/working/directory",
+  "backupRoot": "/REPLACE/private/backup/root",
+  "stabilizationSeconds": 10
+}
