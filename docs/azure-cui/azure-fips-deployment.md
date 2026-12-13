@@ -54,8 +54,27 @@ sudo systemctl enable --now guardian-posse-azure-fips.service
 sudo systemctl status guardian-posse-azure-fips.service
 ```
 
-## 5. Post-Deploy Verification
+## 5. Azure Government (`AzureUSGovernment`) Provisioning
 
-Confirm the running enclave reports `fipsModeActive: true`, `cmvpValidated: false`,
-and the expected `pqc.providerId` via the enclave posture endpoint, then generate
-and externally anchor your first production PQCB v2 receipt on the FIPS host.
+Guardian Posse deploys into Azure Government under Microsoft's **contractor / solution-provider eligibility route** (never commercial Azure `*.azure.net` endpoints).
+
+1. **Dry-run the Azure Government provisioning plan** (replace `203.0.113.10/32` with your exact operator IP):
+   ```bash
+   bash scripts/azure-fips/provision-azure-gov-fips.sh \
+     --rg gp-enclave-gov-rg \
+     --location usgovvirginia \
+     --vm gp-enclave-fips-01 \
+     --kv gp-enclave-gov-kv01 \
+     --admin-cidr 203.0.113.10/32
+   ```
+   Review the printed `[DRY-RUN]` commands (isolated VNet, NSG with `DenyInternetOutbound`, Premium HSM-backed Key Vault on `*.vault.usgovcloudapi.net`, Ubuntu Pro 24.04 FIPS VM with System-Assigned Managed Identity), then re-run with `--apply` once approved.
+
+2. **Generate a persistent ML-DSA-65 PQCB keypair** (writes `chmod 0600`, never prints the secret key to stdout):
+   ```bash
+   node scripts/azure-fips/generate-pqcb-keys.mjs --out /etc/guardian-posse/pqcb-keys.env
+   ```
+
+3. **Post-Deploy Verification:**
+   Confirm the running enclave reports `fipsModeActive: true`, `cmvpValidated: false`,
+   and the expected `pqc.providerId` via the enclave posture endpoint, then generate
+   and externally anchor your first production PQCB v2 receipt on the Azure Government FIPS host.
