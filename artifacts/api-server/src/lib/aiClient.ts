@@ -2,7 +2,7 @@
  * Unified AI client with provider switching.
  *
  * Routes can call `chatJson()` or `chatText()` and pick a provider per call:
- *   "openai"     → GPT-5 via Replit AI Integrations (default)
+ *   "openai"     → gpt-6.2-sol via Replit AI Integrations (default)
  *   "grok"       → x-ai/grok-4.3 via OpenRouter (reasoning, long context)
  *   "grok-fast"  → x-ai/grok-4.3 via OpenRouter (separate "fast" SKU was
  *                  deprecated by xAI in May 2026 and consolidated into 4.3)
@@ -90,8 +90,8 @@ function cfg(provider: AiProvider): ProviderConfig {
       return {
         baseUrl: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1",
         apiKey:  process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? process.env.OPENAI_API_KEY ?? "",
-        model:   process.env.OPENAI_MODEL ?? "gpt-5",
-        label:   "gpt-5",
+        model:   process.env.OPENAI_MODEL ?? "gpt-6.2-sol",
+        label:   "gpt-6.2-sol",
       };
   }
 }
