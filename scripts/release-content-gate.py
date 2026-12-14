@@ -13,6 +13,7 @@ import posixpath
 import sys
 import tarfile
 import zipfile
+import zlib
 
 MAX_BYTES = 2 * 1024 * 1024 * 1024
 MAX_MEMBER_BYTES = 512 * 1024 * 1024
@@ -170,9 +171,11 @@ class Gate:
                     ["pdftotext", "-", "-"], input=data, capture_output=True,
                     timeout=30, check=True,
                 ).stdout
+            except FileNotFoundError:
+                text = self._extract_pdf_text_fallback(name, data)
             except (OSError, subprocess.SubprocessError):
                 self.fail(name, "pdf-inspection-unavailable")
-            if RETIRED.search(text):
+            if RETIRED.search(text) or RETIRED.search(text.replace(b"\x00", b"")):
                 self.fail(name, "retired-document")
         elif normalized.endswith(".asar"):
             try:
@@ -202,6 +205,45 @@ class Gate:
                 self.fail(name, "asar-header")
         elif re.search(r"\.(?:zip|tar|tgz|gz|xz|bz2|zst|br|pdf|doc|docx|xlsx|pptx|7z|rar|dmg|iso)$", name, re.I):
             self.fail(name, "uninspectable-container")
+
+    def _extract_pdf_text_fallback(self, name, data):
+        """Fail-closed pure-Python PDF inspector used only when pdftotext is absent."""
+        if b"%%EOF" not in data or re.search(rb"/Encrypt\b", data):
+            self.fail(name, "pdf-inspection-unavailable")
+        allowed_filters = {b"/FlateDecode"}
+        for match in re.finditer(rb"/Filter\s*(\[[^\]]*\]|/[A-Za-z0-9]+)", data):
+            filters = re.findall(rb"/[A-Za-z0-9]+", match.group(1))
+            if not filters or any(flt not in allowed_filters for flt in filters):
+                self.fail(name, "pdf-inspection-unavailable")
+        chunks = [data]
+        stream_re = re.compile(rb"(<<.*?>>)\s*stream\r?\n(.*?)\r?\n?endstream", re.S)
+        budget = min(MAX_MEMBER_BYTES, MAX_BYTES - self.bytes)
+        expanded_total = 0
+        for match in stream_re.finditer(data):
+            header, raw = match.group(1), match.group(2)
+            if b"/FlateDecode" in header:
+                try:
+                    decomp = zlib.decompressobj()
+                    body = decomp.decompress(raw, max(1, budget - expanded_total) + 1)
+                    if decomp.unconsumed_tail:
+                        self.fail(name, "inspection-budget")
+                    body += decomp.flush()
+                except zlib.error:
+                    self.fail(name, "pdf-inspection-unavailable")
+            else:
+                body = raw
+            expanded_total += len(body)
+            if expanded_total > budget:
+                self.fail(name, "inspection-budget")
+            chunks.append(body)
+            for hex_match in re.finditer(rb"<([0-9A-Fa-f\s]{4,})>", body):
+                hex_digits = re.sub(rb"\s+", b"", hex_match.group(1))
+                if len(hex_digits) % 2 == 0:
+                    try:
+                        chunks.append(bytes.fromhex(hex_digits.decode("ascii")))
+                    except ValueError:
+                        pass
+        return b"\n".join(chunks)
 
     def scan(self, target):
         target = pathlib.Path(target)

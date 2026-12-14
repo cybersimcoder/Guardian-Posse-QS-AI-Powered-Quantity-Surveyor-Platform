@@ -126,6 +126,25 @@ class ContentGateTests(unittest.TestCase):
             self.assertNotIn(b"PRIVATE_FIXTURE_CONTENT", result.stderr)
             self.assertNotIn(b"safe.txt", result.stderr)
 
+    def test_pdf_fallback_when_pdftotext_missing_is_fail_closed(self):
+        import unittest.mock as mock
+        import zlib
+
+        def make_flate_pdf(stream_bytes, extra_header=b""):
+            compressed = zlib.compress(stream_bytes)
+            return (
+                b"%PDF-1.4\n1 0 obj\n<< /Filter /FlateDecode " + extra_header +
+                b"/Length " + str(len(compressed)).encode() + b" >>\nstream\n" +
+                compressed + b"\nendstream\nendobj\n%%EOF\n"
+            )
+
+        with mock.patch.object(gate.subprocess, "run", side_effect=FileNotFoundError):
+            gate.Gate().inspect("clean.pdf", make_flate_pdf(b"BT (Nucleus CMMC mapping) Tj ET"))
+            self.blocked("retired.pdf", make_flate_pdf(b"BT (NeurPac architecture) Tj ET"))
+            self.blocked("encrypted.pdf", make_flate_pdf(b"BT (Nucleus) Tj ET", b"/Encrypt 2 0 R "))
+            self.blocked("unsupported.pdf", b"%PDF-1.4\n<< /Filter /LZWDecode >>\nstream\nabc\nendstream\n%%EOF\n")
+            self.blocked("corrupt.pdf", b"%PDF-1.4\n<< /Filter /FlateDecode >>\nstream\nnot-zlib\nendstream\n%%EOF\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "fc5321176fabbddf71054b461a3ac0920e46ee46",
+  "workspaceCommit": "578de63b47b3791d9e60658992abceaf1b6c0be2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "5bd656ed12a37b03966291d953d1c0d427965ca76312410f42db12e870fb7ace",
+  "inventorySha256": "4eb76584c055b008c122c9dd2a220de348330105682b511051d3c743ebfb0843",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -53867,8 +53867,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 11076,
-      "sha256": "2a9a1acea091eb0dab7270c07620f0eca5b48eeab45d12383c5efe56e22e8ae4"
+      "bytes": 11394,
+      "sha256": "8616e6959f9132fe4035f28b7a80845e450ee4f7b4dfdceaf8ffdba2a04f7b2a"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -61643,8 +61643,8 @@
     {
       "path": "scripts/release-content-gate.py",
       "mode": "100644",
-      "bytes": 14319,
-      "sha256": "02f2bb8d9a3494321b7bfedfeab966277a92a4f3cd74f7ea1d9a2790f40acc40"
+      "bytes": 16453,
+      "sha256": "704079c3c0a3c04cf0f3a9f4a5d6074f655603d955c3b9903beba9e3142ba46a"
     },
     {
       "path": "scripts/render-guardian-social-card.mjs",
@@ -62417,8 +62417,8 @@
     {
       "path": "scripts/test-release-content-gate.py",
       "mode": "100644",
-      "bytes": 6310,
-      "sha256": "39cf4d284e78c53132aeb72b21ccbe236081a3ae7548d8814dd80880e26b790f"
+      "bytes": 7423,
+      "sha256": "aede31a25f0799b75201e194b500703c0c6e8ea9bb40ffb902841c9345887ea4"
     },
     {
       "path": "scripts/test-security-dependency-policy.mjs",
@@ -62747,8 +62747,8 @@
     {
       "path": "scripts/vercel/build-static-site.mjs",
       "mode": "100644",
-      "bytes": 28196,
-      "sha256": "afc675c1af192e69b4d4256651ad939511c095af95da17d18456644b09ebb438"
+      "bytes": 28355,
+      "sha256": "f0933ac851e4c7ceb214f026685b58c2a33a3bbb3f8e2a7aca58bc73bd333c31"
     },
     {
       "path": "scripts/vercel/build-static-site.test.mjs",
