@@ -69,6 +69,9 @@ export function shouldPublish(relative, service, policy = readPublicationPolicy(
   if (parts[0] === "assets" && parts.length > 1) {
     return policy.assetExtensions.includes(path.posix.extname(relative));
   }
+  if (service === "guardian-qs" && parts.length === 2 && parts[0] === "jacob-icons") {
+    return [".png", ".ico"].includes(path.posix.extname(relative));
+  }
   if (parts.length !== 1) return false;
   return policy.rootFiles.includes(relative) ||
     (service === policy.blogImageOwner && new RegExp(policy.blogImagePattern).test(relative));

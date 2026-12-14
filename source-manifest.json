@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "b39b411622010efe7ce6170c5ec6f4893db7ac18",
+  "workspaceCommit": "578de63b47b3791d9e60658992abceaf1b6c0be2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "956546b05861110a031d3e9853204cf4cab511cb9700f5c49094bed3296f2a2f",
+  "inventorySha256": "4eb76584c055b008c122c9dd2a220de348330105682b511051d3c743ebfb0843",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -62747,8 +62747,8 @@
     {
       "path": "scripts/vercel/build-static-site.mjs",
       "mode": "100644",
-      "bytes": 28196,
-      "sha256": "afc675c1af192e69b4d4256651ad939511c095af95da17d18456644b09ebb438"
+      "bytes": 28355,
+      "sha256": "f0933ac851e4c7ceb214f026685b58c2a33a3bbb3f8e2a7aca58bc73bd333c31"
     },
     {
       "path": "scripts/vercel/build-static-site.test.mjs",
