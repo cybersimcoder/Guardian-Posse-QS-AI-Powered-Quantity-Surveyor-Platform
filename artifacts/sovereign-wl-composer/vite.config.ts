@@ -33,6 +33,12 @@ if (!basePath) {
   );
 }
 
+const hubApiPort = process.env.HUB_API_PORT ?? '8080';
+if (!/^[0-9]+$/.test(hubApiPort) || Number(hubApiPort) < 1 || Number(hubApiPort) > 65535) {
+  throw new Error('HUB_API_PORT must be a valid TCP port');
+}
+const hubApiTarget = `http://127.0.0.1:${hubApiPort}`;
+
 export default defineConfig(async ({ command }) => ({
   base: basePath,
   publicDir: pilot || documents ? false : undefined,
@@ -112,5 +118,11 @@ export default defineConfig(async ({ command }) => ({
     port,
     host: '0.0.0.0',
     allowedHosts: true,
+    proxy: {
+      '/api': {
+        target: hubApiTarget,
+        changeOrigin: true,
+      },
+    },
   },
 }));

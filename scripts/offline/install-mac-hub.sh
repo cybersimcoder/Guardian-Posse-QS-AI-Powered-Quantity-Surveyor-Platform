@@ -65,6 +65,8 @@
 
 set -euo pipefail
 export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
+_SCRIPT_DIR_INIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$_SCRIPT_DIR_INIT/lib/ensure-node22-path.sh" ] && source "$_SCRIPT_DIR_INIT/lib/ensure-node22-path.sh"
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
 PORT_OVERRIDE=""
@@ -1649,6 +1651,9 @@ else
 fi
 
 # ── Done ──────────────────────────────────────────────────────────────────────
+if [ -f "$REPO_ROOT/scripts/offline/post-install-check.sh" ]; then
+  HUB_PORT="$HUB_PORT" bash "$REPO_ROOT/scripts/offline/post-install-check.sh" "$ENV_FILE" || true
+fi
 sep
 echo
 echo -e "${BLD}${GRN}  ✓  Mac Hub ready.${RST}"

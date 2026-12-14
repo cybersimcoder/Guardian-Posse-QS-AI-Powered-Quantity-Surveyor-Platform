@@ -29,6 +29,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+[ -f "$REPO_ROOT/scripts/offline/lib/ensure-node22-path.sh" ] && source "$REPO_ROOT/scripts/offline/lib/ensure-node22-path.sh"
 ENV_FILE="$REPO_ROOT/.env.offline"
 PIN_ENV_MODE="auto"
 

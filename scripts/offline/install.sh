@@ -38,6 +38,8 @@
 
 set -euo pipefail
 export PATH="${PATH:-}:/usr/bin:/bin:/usr/sbin:/sbin"
+_SCRIPT_DIR_INIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$_SCRIPT_DIR_INIT/lib/ensure-node22-path.sh" ] && source "$_SCRIPT_DIR_INIT/lib/ensure-node22-path.sh"
 
 # FULL_HUB_DISPATCH_BEGIN
 # Fresh Mac defaults to the full Hub. Preserve existing generic repair behavior.

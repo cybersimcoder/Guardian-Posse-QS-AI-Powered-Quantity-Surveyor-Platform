@@ -10,6 +10,11 @@ const port = rawPort && !Number.isNaN(Number(rawPort)) && Number(rawPort) > 0
   : 3000;
 
 const basePath = process.env.BASE_PATH ?? "/kojie-tools/";
+const hubApiPort = process.env.HUB_API_PORT ?? "8080";
+if (!/^[0-9]+$/.test(hubApiPort) || Number(hubApiPort) < 1 || Number(hubApiPort) > 65535) {
+  throw new Error("HUB_API_PORT must be a valid TCP port");
+}
+const hubApiTarget = `http://127.0.0.1:${hubApiPort}`;
 
 export default defineConfig({
   base: basePath,
@@ -67,5 +72,16 @@ export default defineConfig({
     port,
     host: "0.0.0.0",
     allowedHosts: true,
+    proxy: {
+      "/api-server/api": {
+        target: hubApiTarget,
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api-server/, ""),
+      },
+      "/api": {
+        target: hubApiTarget,
+        changeOrigin: true,
+      },
+    },
   },
 });

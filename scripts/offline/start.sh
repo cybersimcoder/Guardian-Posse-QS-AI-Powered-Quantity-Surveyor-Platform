@@ -40,6 +40,7 @@ for arg in "$@"; do
 done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+[ -f "$REPO_ROOT/scripts/offline/lib/ensure-node22-path.sh" ] && source "$REPO_ROOT/scripts/offline/lib/ensure-node22-path.sh"
 # Interrupted migration is not a fresh installation. Block even supervised
 # diagnostic startup before loading secrets or provisioning any identity.
 if [ -L "$REPO_ROOT/.mac-hub-migration" ] ||
