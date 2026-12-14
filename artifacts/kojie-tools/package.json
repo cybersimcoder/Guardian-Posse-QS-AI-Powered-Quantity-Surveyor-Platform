@@ -108,7 +108,7 @@
     "@workspace/nucleus-pcm": "workspace:*",
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",
-    "i18next": "^26.0.8",
+    "i18next": "^26.3.4",
     "jspdf": "^4.2.1",
     "pdfjs-dist": "^5.4.296",
     "posthog-js": "^1.404.0",

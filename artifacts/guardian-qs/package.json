@@ -83,7 +83,7 @@
     "date-fns": "^3.6.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "catalog:",
-    "i18next": "^26.0.8",
+    "i18next": "^26.3.4",
     "idb": "^8.0.3",
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.1",
