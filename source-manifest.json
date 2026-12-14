@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7616b712780ff2040cbee7b977605e2e256d8a87",
+  "workspaceCommit": "3163199bd83853e16f01dbda5e73382b1da49144",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "57f30c810949fadaec5e99191bacac44a9385af28bc6067e7b1c034e835ec5ec",
+  "inventorySha256": "7bc930409e322bf3ded985d773302dd5650d8e3af277c08b3dd7d3c8f7d45231",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1391,14 +1391,14 @@
     {
       "path": "artifacts/api-server/src/lib/cryptoAttest.test.ts",
       "mode": "100644",
-      "bytes": 1944,
-      "sha256": "1d3a55599017f0260770063be2ba16d0db445a9a05f39ec30da008181bfa04b7"
+      "bytes": 2341,
+      "sha256": "e8ffaa21da2d1676273cd2fc081a489d366dbbee92201f1592c26efe33751ee2"
     },
     {
       "path": "artifacts/api-server/src/lib/cryptoAttest.ts",
       "mode": "100644",
-      "bytes": 4174,
-      "sha256": "03de3ee7eebe3f0814d73c442954af3b2582f1a517d0e8bacc29c244e0f3e06b"
+      "bytes": 4449,
+      "sha256": "4a2b868ac814390c109c5ddbff6b4b7092c8667f77f9a3897adf29c8ff8917b0"
     },
     {
       "path": "artifacts/api-server/src/lib/dbConnector.smoke.test.ts",
@@ -2111,14 +2111,14 @@
     {
       "path": "artifacts/api-server/src/lib/pqcCrypto.test.ts",
       "mode": "100644",
-      "bytes": 3039,
-      "sha256": "c4961de751ff8d78e190a2efa0b5a9599ede00cc712f6e30b1825b2a75f44ccb"
+      "bytes": 5876,
+      "sha256": "37197239ab4e8fcc4531e8032f400f172a727744b5955117e9cccdf38a7a1576"
     },
     {
       "path": "artifacts/api-server/src/lib/pqcCrypto.ts",
       "mode": "100644",
-      "bytes": 3921,
-      "sha256": "c4444812eab60e1245cf80a3c24839d199959031fe57723e526fb97f3de7260b"
+      "bytes": 13269,
+      "sha256": "085001c33281246a5d692500232eb041fdca2c030c490ce8a3279362a99e9572"
     },
     {
       "path": "artifacts/api-server/src/lib/predictionEngine.smoke.test.ts",
@@ -12629,8 +12629,8 @@
     {
       "path": "artifacts/api-server/src/services/pqcComplianceBundle.ts",
       "mode": "100644",
-      "bytes": 22964,
-      "sha256": "daf9b5dd949fe9f50e9d15145f9aa3e690f5833d41cae8e2f9435e9fbf467542"
+      "bytes": 23102,
+      "sha256": "f162e26cffc4fefee1af24d492aabe498a8d10faece7b402e55e4cc7daba740e"
     },
     {
       "path": "artifacts/api-server/src/services/pqcComplianceBundleAnchor.test.ts",
@@ -12713,8 +12713,8 @@
     {
       "path": "artifacts/api-server/src/services/qsrReceipt.ts",
       "mode": "100644",
-      "bytes": 5815,
-      "sha256": "eb6abb58d0ae030d61fb908058b8842bf994dc52f3984c8ca69151a2a6383404"
+      "bytes": 5826,
+      "sha256": "77ef972c9222ebb65de56e15764213c9f6da6603753f194f827c99514e62cefb"
     },
     {
       "path": "artifacts/api-server/src/services/radiologicalDemo.test.ts",
@@ -13043,8 +13043,8 @@
     {
       "path": "artifacts/api-server/src/services/rtosPqcKem.ts",
       "mode": "100644",
-      "bytes": 5468,
-      "sha256": "d5cd8aefb8fdbd1c441260ce962117d0922031fbea8c179568d2a65da7c7a7c4"
+      "bytes": 5487,
+      "sha256": "c7483cbce7295a843c1bb28485bf268879643598414902b6f823c853f9a2c363"
     },
     {
       "path": "artifacts/api-server/src/services/rtosTaskCrta.smoke.test.ts",
@@ -24677,8 +24677,8 @@
     {
       "path": "desktop/lsoa-agent/src-renderer/app.js",
       "mode": "100644",
-      "bytes": 58409,
-      "sha256": "ee0bd557d14424c4d695387613f8c4d4e8bf49a3a6ab4c8cdb6522583f594948"
+      "bytes": 58926,
+      "sha256": "bd601daacb49f7ed45335f679425b88950078643d1bb8fee533b4079e2b10553"
     },
     {
       "path": "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
@@ -25079,8 +25079,8 @@
     {
       "path": "desktop/lsoa-agent/test/release-contract.test.mjs",
       "mode": "100644",
-      "bytes": 8680,
-      "sha256": "8ffbccb2de5e35955d815fbe16afc5449847a1d73fd15edbda4f0b2068fdae65"
+      "bytes": 12579,
+      "sha256": "8ad2dc01b787c6920541c6103988a648ca85612a9e143e8d89a98b874079f965"
     },
     {
       "path": "desktop/lsoa-agent/test/remote-observer-renderer.test.mjs",
@@ -25139,8 +25139,8 @@
     {
       "path": "desktop/lsoa-agent/test/skill-key-reseal.test.mjs",
       "mode": "100644",
-      "bytes": 1520,
-      "sha256": "5d9a070a743ee8e150c8549dc3290a24bc7c08fd7dafdb3bcad1c07ede591557"
+      "bytes": 1788,
+      "sha256": "bf8ebbc94a430f1c93a4ed500385c84f7b3bb98d56fe6a0c6a15f3a1a8879b14"
     },
     {
       "path": "desktop/lsoa-agent/test/source-review-manifest.test.mjs",
@@ -25415,8 +25415,8 @@
     {
       "path": "docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md",
       "mode": "100644",
-      "bytes": 7296,
-      "sha256": "56517307d03c974478e3a67a95a86203c2dd7e9d43b6db5810ff593b49d52a8a"
+      "bytes": 10383,
+      "sha256": "79f0b846f7d2f63c49345b60f66c15c58774968c74d5a8b31ea9fb21c4114068"
     },
     {
       "path": "docs/offline-edition/MAC_ACCEPTANCE_SOURCE_PREPARATION.md",
@@ -52541,8 +52541,8 @@
     {
       "path": "lib/nucleus-sdk/src/bin/nucleus-field.ts",
       "mode": "100644",
-      "bytes": 15802,
-      "sha256": "2fd605f90615070895c271909e2efcd7f787dc6737af5a9c97d5fff39c991aa8"
+      "bytes": 15906,
+      "sha256": "0dbe7f8f60fb5b55a33391d3c5304327e2774e4b542e53ad2685f316c5c71374"
     },
     {
       "path": "lib/nucleus-sdk/src/codebookBuilder.test.ts",
@@ -53867,8 +53867,8 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 11076,
-      "sha256": "2a9a1acea091eb0dab7270c07620f0eca5b48eeab45d12383c5efe56e22e8ae4"
+      "bytes": 11394,
+      "sha256": "8616e6959f9132fe4035f28b7a80845e450ee4f7b4dfdceaf8ffdba2a04f7b2a"
     },
     {
       "path": "pnpm-lock.yaml",
@@ -53899,6 +53899,36 @@
       "mode": "100755",
       "bytes": 6641,
       "sha256": "4fc1032eff4f16f133a2b96c2f75b1618a3b77ae96a2365554a98fef788a70ba"
+    },
+    {
+      "path": "scripts/azure-fips/azure-gov-cloud-config.mjs",
+      "mode": "100644",
+      "bytes": 3508,
+      "sha256": "d185359670880ee94906e8710d9c9b826a69ad583b744523298db4c736713a87"
+    },
+    {
+      "path": "scripts/azure-fips/generate-pqcb-keys.mjs",
+      "mode": "100644",
+      "bytes": 3672,
+      "sha256": "d72687cdccb434dcbf46de48ac9640db14c07e12df578ed854ec294607c88368"
+    },
+    {
+      "path": "scripts/azure-fips/provision-azure-gov-fips.sh",
+      "mode": "100644",
+      "bytes": 4968,
+      "sha256": "31cd857445be6bc2202ad6b550cecf7f494366bfc4ed7438252b33a071a31e5b"
+    },
+    {
+      "path": "scripts/azure-fips/test-azure-fips-host.mjs",
+      "mode": "100644",
+      "bytes": 5210,
+      "sha256": "0c8127023247e85fff26a4d3cb26eda8305afcf5c3309fd24921bff3f8a37921"
+    },
+    {
+      "path": "scripts/azure-fips/verify-azure-fips-host.mjs",
+      "mode": "100644",
+      "bytes": 7322,
+      "sha256": "6e4ea8ad651c00f29463829308527f3127ccea0be5bcd7ca4819faaea8af6927"
     },
     {
       "path": "scripts/benchmark-video-quality.py",
@@ -58421,8 +58451,8 @@
     {
       "path": "scripts/offline/prepare-pi1-nucleus-candidate.mjs",
       "mode": "100644",
-      "bytes": 14560,
-      "sha256": "f8f9691065d7d46e1e9a664a08e2384241ac64535d61d9bfd188f0577d53d008"
+      "bytes": 14638,
+      "sha256": "32648ad3c43474eae4ba320357be60b1da8367b56507e445dcf2a55e3b938f88"
     },
     {
       "path": "scripts/offline/prepare-pi1-nucleus-candidate.test.mjs",
@@ -61643,8 +61673,8 @@
     {
       "path": "scripts/release-content-gate.py",
       "mode": "100644",
-      "bytes": 14319,
-      "sha256": "02f2bb8d9a3494321b7bfedfeab966277a92a4f3cd74f7ea1d9a2790f40acc40"
+      "bytes": 16453,
+      "sha256": "704079c3c0a3c04cf0f3a9f4a5d6074f655603d955c3b9903beba9e3142ba46a"
     },
     {
       "path": "scripts/render-guardian-social-card.mjs",
@@ -62417,8 +62447,8 @@
     {
       "path": "scripts/test-release-content-gate.py",
       "mode": "100644",
-      "bytes": 6310,
-      "sha256": "39cf4d284e78c53132aeb72b21ccbe236081a3ae7548d8814dd80880e26b790f"
+      "bytes": 7423,
+      "sha256": "aede31a25f0799b75201e194b500703c0c6e8ea9bb40ffb902841c9345887ea4"
     },
     {
       "path": "scripts/test-security-dependency-policy.mjs",
@@ -62747,8 +62777,8 @@
     {
       "path": "scripts/vercel/build-static-site.mjs",
       "mode": "100644",
-      "bytes": 28196,
-      "sha256": "afc675c1af192e69b4d4256651ad939511c095af95da17d18456644b09ebb438"
+      "bytes": 28355,
+      "sha256": "f0933ac851e4c7ceb214f026685b58c2a33a3bbb3f8e2a7aca58bc73bd333c31"
     },
     {
       "path": "scripts/vercel/build-static-site.test.mjs",
