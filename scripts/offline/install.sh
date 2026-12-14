@@ -808,6 +808,16 @@ node "$REPO_ROOT/scripts/offline/provision-nucleus-chain-key.cjs" "$ENV_FILE"
 if [ "$PLATFORM" = mac ]; then
   node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
 fi
+# Build and pin the deterministic v2 GCQ codebook (16 centroids → 4-bit codewords)
+# unless an existing codebook artifact and valid 64-char approved digest are already pinned.
+_EXISTING_CB_PATH="$(grep -E '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d '"' || true)"
+_EXISTING_CB_DIGEST="$(grep -E '^NUCLEUS_CODEBOOK_APPROVED_DIGEST=' "$ENV_FILE" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d '"' || true)"
+if [ -n "$_EXISTING_CB_PATH" ] && [ -f "$_EXISTING_CB_PATH" ] && [[ "$_EXISTING_CB_DIGEST" =~ ^[a-f0-9]{64}$ ]]; then
+  info "Preserving existing pinned Nucleus codebook ($_EXISTING_CB_PATH)"
+elif [ -f "$REPO_ROOT/scripts/offline/build-codebook.sh" ]; then
+  info "Building and pinning deterministic v2 Nucleus GCQ codebook (4-bit codewords)..."
+  bash "$REPO_ROOT/scripts/offline/build-codebook.sh" --pin-env --env-file "$ENV_FILE"
+fi
 echo
 
 bold "6. Applying database schema"

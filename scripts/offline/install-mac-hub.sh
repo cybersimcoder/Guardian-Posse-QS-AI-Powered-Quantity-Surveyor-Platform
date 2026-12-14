@@ -969,6 +969,24 @@ else
     die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 fi
 
+# Build and pin the deterministic v2 GCQ codebook (16 centroids → 4-bit codewords)
+# unless a migrated/existing codebook artifact and 64-char approved digest are already pinned.
+_EXISTING_CB_PATH="$(grep -E '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d '"' || true)"
+_EXISTING_CB_DIGEST="$(grep -E '^NUCLEUS_CODEBOOK_APPROVED_DIGEST=' "$ENV_FILE" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d '"' || true)"
+if [ -n "$_EXISTING_CB_PATH" ] && [ -f "$_EXISTING_CB_PATH" ] && [[ "$_EXISTING_CB_DIGEST" =~ ^[a-f0-9]{64}$ ]]; then
+  info "Preserving existing pinned Nucleus codebook ($_EXISTING_CB_PATH)"
+elif [ -f "$REPO_ROOT/scripts/offline/build-codebook.sh" ]; then
+  info "Building and pinning deterministic v2 Nucleus GCQ codebook (4-bit codewords)..."
+  if [ "$(id -un)" = "$REAL_USER" ]; then
+    bash "$REPO_ROOT/scripts/offline/build-codebook.sh" --pin-env --env-file "$ENV_FILE" ||
+      die "Nucleus GCQ codebook build/pin failed."
+  else
+    sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+      bash "$REPO_ROOT/scripts/offline/build-codebook.sh" --pin-env --env-file "$ENV_FILE" ||
+      die "Nucleus GCQ codebook build/pin failed."
+  fi
+fi
+
 step "6b. Applying database schema"
 set -a
 # shellcheck disable=SC1090

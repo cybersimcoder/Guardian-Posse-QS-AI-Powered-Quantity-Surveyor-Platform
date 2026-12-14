@@ -29,6 +29,19 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ENV_FILE="$REPO_ROOT/.env.offline"
+PIN_ENV_MODE="auto"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --pin-env)    PIN_ENV_MODE="require"; shift ;;
+    --no-pin-env) PIN_ENV_MODE="never"; shift ;;
+    --env-file)   ENV_FILE="${2:-}"; [ -n "$ENV_FILE" ] || { echo "ERROR: --env-file requires a path" >&2; exit 1; }; shift 2 ;;
+    --env-file=*) ENV_FILE="${1#*=}"; [ -n "$ENV_FILE" ] || { echo "ERROR: --env-file requires a path" >&2; exit 1; }; shift ;;
+    *)            echo "ERROR: unknown option '$1'" >&2; exit 1 ;;
+  esac
+done
+
 cd "$REPO_ROOT"
 
 OUTPUT_DIR="$REPO_ROOT/.nucleus"
@@ -85,8 +98,40 @@ fi
 echo "✓ Self-check passed: $ENTRY_COUNT entries in $OUTPUT_FILE"
 echo "✓ Artifact digest: $ARTIFACT_DIGEST"
 echo
+
+pin_codebook_env() {
+  local target_env="$1"
+  local tmp_env="${target_env}.codebook.tmp.$$"
+  if [ -f "$target_env" ]; then
+    if [ ! -w "$target_env" ]; then
+      echo "ERROR: $target_env is not writable; cannot pin NUCLEUS_CODEBOOK_APPROVED_DIGEST." >&2
+      return 1
+    fi
+    grep -vE '^(NUCLEUS_CODEBOOK_PATH|NUCLEUS_CODEBOOK_APPROVED_DIGEST)=' "$target_env" > "$tmp_env" || true
+  else
+    : > "$tmp_env"
+  fi
+  printf 'NUCLEUS_CODEBOOK_PATH=%s\nNUCLEUS_CODEBOOK_APPROVED_DIGEST=%s\n' \
+    "$OUTPUT_FILE" "$ARTIFACT_DIGEST" >> "$tmp_env"
+  chmod 600 "$tmp_env"
+  mv "$tmp_env" "$target_env"
+}
+
+if [ "$PIN_ENV_MODE" = "require" ]; then
+  pin_codebook_env "$ENV_FILE"
+  echo "✓ Pinned NUCLEUS_CODEBOOK_PATH and NUCLEUS_CODEBOOK_APPROVED_DIGEST in $ENV_FILE"
+elif [ "$PIN_ENV_MODE" = "auto" ] && [ -f "$ENV_FILE" ] && [ -w "$ENV_FILE" ]; then
+  pin_codebook_env "$ENV_FILE"
+  echo "✓ Pinned NUCLEUS_CODEBOOK_PATH and NUCLEUS_CODEBOOK_APPROVED_DIGEST in $ENV_FILE"
+elif [ "$PIN_ENV_MODE" != "never" ]; then
+  echo "Pin both variables in $ENV_FILE before starting the Hub (fail-closed digest check):"
+  echo "  NUCLEUS_CODEBOOK_PATH=$OUTPUT_FILE"
+  echo "  NUCLEUS_CODEBOOK_APPROVED_DIGEST=$ARTIFACT_DIGEST"
+fi
+echo
 echo "The Nucleus encoder and decoder field servers will load this codebook"
-echo "automatically on next startup (via NUCLEUS_CODEBOOK_PATH env var)."
+echo "automatically on next startup when both NUCLEUS_CODEBOOK_PATH and"
+echo "NUCLEUS_CODEBOOK_APPROVED_DIGEST are set."
 echo
 echo "Next step:"
 echo "  bash scripts/offline/start.sh"
