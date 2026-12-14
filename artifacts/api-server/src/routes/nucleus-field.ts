@@ -1,8 +1,14 @@
 /** Nucleus Field node-authenticity and receipt-integrity evidence API. */
 import * as crypto from "node:crypto";
-import { Router, type Request, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
-import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import {
+  localOperatorTokenRequestAllowed,
+  requireAdmin,
+  requireAuth,
+  requireSuperAdmin,
+  verifyPlatformToken,
+} from "../middleware/security.js";
 import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 import { requirePiTelemetryOwner } from "./pi-telemetry.js";
 
@@ -357,10 +363,60 @@ async function receipt(req: Request, res: Response): Promise<Response | void> {
   }
 }
 
-router.post("/nucleus/field/enroll", requireAuth, requireAdmin, (req, res) => enroll(req, res));
+/**
+ * Accepts either a standard admin session (Clerk-exchanged, legacy, or macOwner)
+ * OR an active, DB-verified local Hub platform admin/superAdmin account so
+ * offline Mac Hubs without Clerk can enroll/rotate/revoke local Nucleus nodes.
+ */
+async function requireNucleusAdmin(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const authHeader = req.headers["authorization"] as string | undefined;
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (token) {
+    const platform = verifyPlatformToken(token);
+    if (platform) {
+      if (!localOperatorTokenRequestAllowed(req, token)) {
+        res.status(403).json({ error: "local_operator_loopback_required" });
+        return;
+      }
+      if (platform.macOwner === true) {
+        (req as any).verifiedEmail = platform.email;
+        (req as any).verifiedIsAdmin = true;
+        next();
+        return;
+      }
+      if (platform.localOperator === true || !["admin", "superAdmin"].includes(platform.role)) {
+        res.status(403).json({ error: "Admin access required." });
+        return;
+      }
+      try {
+        const result = await pool.query(
+          "SELECT email, role, is_active FROM platform_users WHERE id = $1 LIMIT 1",
+          [platform.userId],
+        );
+        const row = result.rows[0] as { email?: string; role?: string; is_active?: boolean } | undefined;
+        const emailMatch = typeof row?.email === "string"
+          && row.email.trim().toLowerCase() === platform.email.trim().toLowerCase();
+        if (!row?.is_active || !emailMatch || !["admin", "superAdmin"].includes(String(row.role))) {
+          res.status(403).json({ error: "platform_account_changed", message: "Local admin account disabled or changed. Sign in again." });
+          return;
+        }
+        (req as any).verifiedEmail = row.email!.trim().toLowerCase();
+        (req as any).verifiedIsAdmin = true;
+        next();
+        return;
+      } catch {
+        res.status(503).json({ error: "Could not verify local admin account right now." });
+        return;
+      }
+    }
+  }
+  requireAuth(req, res, () => requireAdmin(req, res, next));
+}
+
+router.post("/nucleus/field/enroll", requireNucleusAdmin, (req, res) => enroll(req, res));
 // Explicit operator enrollment of an existing Mac key. No client-supplied owner,
 // key generation, rotation, Pi authority, or hardware-attestation claim.
-router.post("/nucleus/field/enroll-mine", requireAuth, requireAdmin, requirePiTelemetryOwner, async (req, res) => {
+router.post("/nucleus/field/enroll-mine", requireNucleusAdmin, requirePiTelemetryOwner, async (req, res) => {
   const raw = req.body as Row;
   if (!hasOnlyFields(raw, ["version", "nodeId", "nodeLabel", "mode", "credentialId", "publicKeyPem", "fingerprint"])
     || raw.version !== 1 || !SHA256_HEX.test(text(raw.fingerprint))
@@ -378,8 +434,8 @@ router.post("/nucleus/field/enroll-mine", requireAuth, requireAdmin, requirePiTe
     credentialId: raw.credentialId, publicKey: key.pem, platform: "operator-enrolled-mac" };
   return enroll(req, res, ownerId);
 });
-router.post("/nucleus/field/rotate", requireAuth, requireAdmin, rotate);
-router.post("/nucleus/field/revoke", requireAuth, requireAdmin, revoke);
+router.post("/nucleus/field/rotate", requireNucleusAdmin, rotate);
+router.post("/nucleus/field/revoke", requireNucleusAdmin, revoke);
 router.post("/nucleus/field/heartbeat", heartbeat);
 router.post("/nucleus/field/receipt", receipt);
 // Installed legacy publishers must reach the SAME signed-event handlers.
