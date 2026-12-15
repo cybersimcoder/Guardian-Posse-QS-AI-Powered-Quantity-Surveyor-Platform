@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, getStoredToken } from "@/lib/api";
 import { ReceiptDestinationsPanel } from "@/components/ReceiptDestinationsPanel";
 
 const BG     = "#070711";
@@ -174,7 +174,7 @@ export default function WhiteLabelGovernance() {
     setLoadingOrders(true);
     setOrdersError(null);
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/wlg/change-orders`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
@@ -193,7 +193,7 @@ export default function WhiteLabelGovernance() {
     if (!isAdmin) return;
     setAcksLoading(true);
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/sco/agreement-acks`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
@@ -211,7 +211,7 @@ export default function WhiteLabelGovernance() {
   const loadMine = useCallback(async () => {
     if (!userEmail || isAdmin) return;
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/wlg/change-order-status`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
@@ -233,7 +233,7 @@ export default function WhiteLabelGovernance() {
     setCoSubmitting(true);
     setCoError(null);
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/wlg/change-order`, {
         method: "POST",
         headers: {
@@ -270,7 +270,7 @@ export default function WhiteLabelGovernance() {
   async function advanceStage(id: number, stage: "patch_issued" | "verified" | "archived") {
     setAdvanceStates(s => ({ ...s, [id]: "advancing" }));
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/wlg/advance-co-stage`, {
         method: "POST",
         headers: {
@@ -302,7 +302,7 @@ export default function WhiteLabelGovernance() {
   async function actOnOrder(id: number, action: "approve" | "deny") {
     setRowStates(s => ({ ...s, [id]: action === "approve" ? "approving" : "denying" }));
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/wlg/change-order-approve`, {
         method: "POST",
         headers: {

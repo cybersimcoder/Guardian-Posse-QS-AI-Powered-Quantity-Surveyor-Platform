@@ -31,7 +31,7 @@ import { useAuth, isOfflineMode } from "@/lib/authContext";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { getApiBase, apiHeaders, getStoredToken } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
 import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
 import { HubDemoProfileNote } from "@/components/HubDemoProfileNote";
@@ -1390,7 +1390,7 @@ export default function KojieHub() {
   const triggerRecertify = useCallback(async (nodeId: string) => {
     setRecertLoading(prev => ({ ...prev, [nodeId]: true }));
     try {
-      const token = typeof localStorage !== "undefined" ? (localStorage.getItem("gp_token") ?? "") : "";
+      const token = getStoredToken() ?? "";
       const authHeaders: HeadersInit = token
         ? { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
         : { "Content-Type": "application/json" };

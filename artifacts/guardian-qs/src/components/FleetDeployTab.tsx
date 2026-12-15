@@ -12,6 +12,7 @@ import {
   Copy, Check, Zap, Settings, BookOpen, Network as NetworkIcon,
 } from "lucide-react";
 import { openPrintReport } from "@/lib/print-report";
+import { getStoredToken } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -391,7 +392,7 @@ export default function FleetDeployTab({ userEmail, API }: FleetDeployTabProps) 
   }, [API]);
 
   const authHeaders = (): Record<string, string> => {
-    const token = typeof localStorage !== "undefined" ? localStorage.getItem("gp_token") : null;
+    const token = getStoredToken();
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
 

@@ -5,7 +5,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, getStoredToken } from "@/lib/api";
 import {
   Package, Clock, CheckCircle2, XCircle, RefreshCw, AlertTriangle, Inbox,
 } from "lucide-react";
@@ -48,7 +48,7 @@ export default function SscAccessAdmin() {
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/ssc/bundle-access-requests`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         credentials: "include",
@@ -69,7 +69,7 @@ export default function SscAccessAdmin() {
   async function act(id: number, action: "approve" | "deny") {
     setRowStates(s => ({ ...s, [id]: action === "approve" ? "approving" : "denying" }));
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/ssc/bundle-access-approve`, {
         method: "POST",
         headers: {
