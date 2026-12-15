@@ -5,6 +5,19 @@ description: Preserve the integrated Layer 1–7 product vision while requiring 
 
 The user requires a connected Layer 1–7 vision across white-label delivery, SpiderClaw Networking, MINT, PCM RTOS, Nucleus/codebook and VeriGate. Cross-component failure visibility, team accountability and internal adherence to the CMMC standards the product supports are release goals.
 
+The public entry journey should prioritize a quick path to Jacob Desktop,
+the operator's Hub, Sovereign Pi 1 and Pen Testing Pi 2, rather than lead with
+external CMMC service-provider positioning.
+
+**Why:** The user explicitly requested this installation-first journey and an
+architecture illustration that reflects the system's actual PQC, VPN and own
+CMMC posture, rather than the older aspirational network poster.
+
+**How to apply:** Keep desktop installation, Hub connection, independent Pi
+enrollment and action authorization distinct. Do not describe prerequisite
+bootstrap scripts as native app installers or show designed security features
+as live deployment evidence.
+
 **Why:** Isolated component status cannot demonstrate that the whole system works together or that failures reach accountable people.
 
 **How to apply:** Map conceptual layers to actual interfaces, enforcement points and test evidence. Do not infer physical-layer enforcement from a compressor or turn a product-layer diagram into an OSI implementation claim. Track independent sender and receiver verification, correlated failures, recovery and alert acknowledgement.

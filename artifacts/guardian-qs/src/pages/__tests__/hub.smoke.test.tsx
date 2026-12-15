@@ -198,19 +198,29 @@ describe("Hub homepage — smoke", () => {
     expect(screen.getByTestId("landing-brand-alliance")).toBeTruthy();
   });
 
-  it("introduces the CMMC external service provider in the hero without replacing project entry", () => {
+  it("offers Jacob setup and honestly labelled prerequisite downloads without replacing project entry", () => {
     render(<HubHarness />);
     const hero = screen.getByTestId("landing-hero");
     const esp = within(hero).getByRole("complementary");
-    expect(within(esp).getByRole("heading", { name: "Your external service provider for CMMC" })).toBeTruthy();
-    expect(within(esp).getByText("Your team + Guardian Posse")).toBeTruthy();
-    expect(within(esp).getByText("Shared responsibility")).toBeTruthy();
-    expect(within(esp).getByText("Assessment preparation")).toBeTruthy();
-    expect(within(esp).getByTestId("img-esp-jacob").querySelector("img")?.alt).toMatch(/evidence-review assistant/);
-    expect(within(esp).getByTestId("text-esp-jacob").textContent).toContain("Approved inputs. Human-reviewed findings.");
+    expect(within(esp).getByRole("heading", { name: "Install Jacob Desktop" })).toBeTruthy();
+    expect(within(esp).getByText("Jacob Desktop")).toBeTruthy();
+    expect(within(esp).getByText("Guardian Hub")).toBeTruthy();
+    expect(within(esp).getByText("Pi 1 & Pi 2")).toBeTruthy();
+    expect(within(esp).getByTestId("img-esp-jacob").querySelector("img")?.alt).toMatch(/desktop agent/);
+    expect(within(esp).getByTestId("text-esp-jacob").textContent).toContain("not live device status");
     expect(esp.querySelector("svg[aria-hidden='true']")).toBeTruthy();
-    expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Assessment and certification remain independent.");
-    const contact = within(esp).getByRole("link", { name: /Discuss your CMMC scope/ });
+    expect(within(esp).getByText(/they do not install Jacob/)).toBeTruthy();
+    expect(within(esp).getByRole("link", { name: "Set up Jacob Desktop" }).getAttribute("href")).toBe("/lsoa-desktop-agent/#install");
+    for (const [name, url, file] of [
+      ["macOS / Linux prep (.sh)", "/api/lsoa/install.sh", "lsoa-install.sh"],
+      ["Windows prep (.ps1)", "/api/lsoa/install.ps1", "lsoa-install.ps1"],
+    ]) {
+      const download = within(esp).getByRole("link", { name });
+      expect(download.getAttribute("href")).toBe(url);
+      expect(download.getAttribute("download")).toBe(file);
+    }
+    expect(within(esp).getByTestId("text-esp-scope").textContent).toContain("Pi enrollment and assessment authorization are separate");
+    const contact = within(esp).getByRole("link", { name: /Discuss CMMC scope/ });
     expect(contact.getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
     expect(contact.getAttribute("rel")).toBe("noopener noreferrer");
     expect(within(hero).getByTestId("hero-start-project")).toBeTruthy();

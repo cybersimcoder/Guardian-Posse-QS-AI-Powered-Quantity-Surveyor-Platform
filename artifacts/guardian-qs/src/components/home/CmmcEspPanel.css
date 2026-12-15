@@ -60,10 +60,16 @@
 .qs-esp-stroke { fill: none; stroke: #cfd8d1; stroke-width: 2; stroke-linecap: round; }
 .qs-esp-shield { fill: rgba(245, 209, 108, .18); stroke: var(--qs-esp-gold); stroke-width: 1.6; stroke-linejoin: round; }
 .qs-esp-check { fill: none; stroke: var(--qs-esp-gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.qs-esp-link { fill: none; stroke: rgba(245, 209, 108, .55); stroke-width: 1.6; stroke-dasharray: 4 4; }
+.qs-esp-link { fill: none; stroke: rgba(245, 209, 108, .65); stroke-width: 1.7; stroke-dasharray: 4 4; }
+.qs-esp-link-teal { fill: none; stroke: rgba(94, 234, 212, .65); stroke-width: 1.7; stroke-dasharray: 4 4; }
 .qs-esp-shared { fill: rgba(16, 40, 34, .9); stroke: var(--qs-esp-gold); stroke-width: 1.5; filter: drop-shadow(0 0 6px rgba(245, 209, 108, .22)); }
+.qs-esp-screen { fill: rgba(6, 16, 14, .85); stroke: rgba(245, 209, 108, .55); stroke-width: 1.2; }
 .qs-esp-divider { stroke: rgba(245, 209, 108, .5); stroke-width: 1; }
-.qs-esp-arrowhead { fill: none; stroke: var(--qs-esp-gold); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.qs-esp-arrowhead { fill: none; stroke: var(--qs-esp-gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.qs-esp-arrowhead-teal { fill: none; stroke: #5eead4; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.qs-esp-svg-badge { fill: #fbe7a6; font: 700 10px/1 ui-monospace, "Space Mono", monospace; letter-spacing: .08em; }
+.qs-esp-svg-badge-teal { fill: #7fe3d2; font: 700 10px/1 ui-monospace, "Space Mono", monospace; letter-spacing: .08em; }
+.qs-esp-svg-sub { fill: #b9c6bd; font: 600 8px/1 ui-monospace, "Space Mono", monospace; letter-spacing: .06em; }
 .qs-esp-folder { fill: rgba(225, 231, 223, .07); stroke: rgba(225, 231, 223, .55); stroke-width: 1.5; stroke-linejoin: round; }
 .qs-esp-steps {
   display: grid;
@@ -98,6 +104,13 @@
 .qs-esp-cta:hover { background: color-mix(in srgb, var(--qs-esp-gold) 24%, #0f1d1a); color: #fff6da; }
 .qs-esp-cta:focus-visible { outline: 2px solid var(--qs-esp-gold); outline-offset: 3px; }
 .qs-esp-cta-icon { width: 1rem; height: 1rem; }
+.qs-esp-download-note { margin: .65rem 0; font-size: .76rem; line-height: 1.5; color: var(--qs-esp-soft); }
+.qs-esp-subactions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.qs-esp-subcta { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; border: 1px solid rgba(185, 198, 189, .25); border-radius: .4rem; padding: .45rem .6rem; color: #a6eee1; font-size: .74rem; text-decoration: none; }
+.qs-esp-subcta:hover { background: rgba(94, 234, 212, .1); }
+.qs-esp-subcta:focus-visible, .qs-esp-scope-link:focus-visible { outline: 2px solid var(--qs-esp-gold); outline-offset: 3px; }
+.qs-esp-subicon { width: .9rem; height: .9rem; flex-shrink: 0; }
+.qs-esp-scope-link { color: #fbe7a6; text-decoration: underline; text-underline-offset: 3px; }
 .qs-esp-scope {
   margin: .75rem 0 0;
   padding-top: .65rem;

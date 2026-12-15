@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import { LandingJacob } from "./LandingJacob";
 import "./CmmcEspPanel.css";
 
@@ -9,78 +9,131 @@ interface CmmcEspPanelProps {
 export function CmmcEspPanel({ contactHref }: CmmcEspPanelProps) {
   return (
     <aside className="qs-esp" aria-labelledby="qs-esp-title" data-testid="panel-cmmc-esp">
-      <p className="qs-esp-kicker">CMMC service partner</p>
+      <p className="qs-esp-kicker">Start with Jacob Desktop</p>
       <h2 id="qs-esp-title" className="qs-esp-title" data-testid="text-esp-title">
-        Your external service provider for CMMC
+        Install Jacob Desktop
       </h2>
-      <p className="qs-esp-copy">Clear responsibilities. Organized evidence. Human-led readiness.</p>
+      <p className="qs-esp-copy">
+        Local AI on your desktop. Connect your Hub, then review approved Pi 1 governance and Pi 2 security evidence.
+      </p>
 
       <figure className="qs-esp-figure">
         <div className="qs-esp-stage">
-        <svg viewBox="0 0 372 150" className="qs-esp-svg" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="qs-esp-gold" x1="0" x2="1">
-              <stop offset="0" stopColor="#f5d16c" stopOpacity=".25" />
-              <stop offset="1" stopColor="#f5d16c" stopOpacity=".9" />
-            </linearGradient>
-          </defs>
-          {/* Your team */}
-          <circle cx="48" cy="48" r="30" className="qs-esp-node" />
-          <circle cx="40" cy="42" r="6" className="qs-esp-ink" />
-          <circle cx="56" cy="42" r="6" className="qs-esp-ink" />
-          <path d="M29 62c3-8 19-8 19 0M48 62c3-8 19-8 19 0" className="qs-esp-stroke" />
-          {/* Guardian Posse */}
-          <circle cx="48" cy="112" r="30" className="qs-esp-node qs-esp-node-gold" />
-          <path d="M48 96l12 5v9c0 8-6 13-12 15-6-2-12-7-12-15v-9z" className="qs-esp-shield" />
-          <path d="M43 111l4 4 7-8" className="qs-esp-check" />
-          {/* converge */}
-          <path d="M78 52 C110 56 112 78 140 80 M78 108 C110 104 112 82 140 80" className="qs-esp-link" />
-          {/* shared responsibility */}
-          <rect x="140" y="58" width="76" height="44" rx="8" className="qs-esp-shared" />
-          <line x1="178" y1="64" x2="178" y2="96" className="qs-esp-divider" />
-          <rect x="150" y="70" width="20" height="4" rx="2" className="qs-esp-ink" />
-          <rect x="150" y="80" width="14" height="4" rx="2" className="qs-esp-ink" />
-          <rect x="186" y="70" width="20" height="4" rx="2" className="qs-esp-goldfill" />
-          <rect x="186" y="80" width="14" height="4" rx="2" className="qs-esp-goldfill" />
-          {/* arrow */}
-          <path d="M218 80 H246" stroke="url(#qs-esp-gold)" strokeWidth="2.5" fill="none" />
-          <path d="M242 74 l7 6 -7 6" className="qs-esp-arrowhead" />
-          {/* prep folder */}
-          <path d="M256 60h18l6 6h22v40h-46z" className="qs-esp-folder" />
-          <rect x="264" y="76" width="30" height="3" rx="1.5" className="qs-esp-ink" />
-          <rect x="264" y="84" width="24" height="3" rx="1.5" className="qs-esp-ink" />
-          <rect x="264" y="92" width="18" height="3" rx="1.5" className="qs-esp-ink" />
-          {/* Jacob reviewing the prepared evidence */}
-          <rect x="250" y="54" width="58" height="58" rx="6" className="qs-esp-review" />
-          <path d="M340 50 L306 72" className="qs-esp-sight" />
-          <path d="M340 50 L306 98" className="qs-esp-sight" />
-        </svg>
-        <div className="qs-esp-jacob">
-          <LandingJacob size={64} alt="Jacob, the Guardian Posse evidence-review assistant, in yellow-and-navy workwear, gesturing toward the prepared evidence folder" data-testid="img-esp-jacob" />
-        </div>
+          <svg viewBox="0 0 372 156" className="qs-esp-svg" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="qs-esp-gold" x1="0" x2="1">
+                <stop offset="0" stopColor="#f5d16c" stopOpacity=".35" />
+                <stop offset="1" stopColor="#f5d16c" stopOpacity=".95" />
+              </linearGradient>
+              <linearGradient id="qs-esp-teal" x1="0" x2="1">
+                <stop offset="0" stopColor="#5eead4" stopOpacity=".45" />
+                <stop offset="1" stopColor="#5eead4" stopOpacity=".95" />
+              </linearGradient>
+            </defs>
+
+            {/* Jacob Desktop node (left) */}
+            <rect x="10" y="42" width="76" height="62" rx="10" className="qs-esp-node qs-esp-node-gold" />
+            <rect x="25" y="54" width="46" height="28" rx="4" className="qs-esp-screen" />
+            <path d="M19 88h58" className="qs-esp-check" />
+            <text x="48" y="72" textAnchor="middle" className="qs-esp-svg-badge">JACOB</text>
+
+            {/* Bidirectional link: Jacob <-> Hub */}
+            <path d="M88 73 H124" stroke="url(#qs-esp-gold)" strokeWidth="2.2" fill="none" />
+            <path d="M120 68 l6 5 -6 5" className="qs-esp-arrowhead" />
+            <path d="M92 68 l-6 5 6 5" className="qs-esp-arrowhead" />
+
+            {/* Guardian Hub node (center) */}
+            <rect x="128" y="34" width="84" height="78" rx="10" className="qs-esp-shared" />
+            <rect x="142" y="47" width="56" height="10" rx="3" className="qs-esp-goldfill" />
+            <rect x="142" y="63" width="44" height="6" rx="2" className="qs-esp-ink" />
+            <rect x="142" y="74" width="52" height="6" rx="2" className="qs-esp-ink" />
+            <text x="170" y="99" textAnchor="middle" className="qs-esp-svg-sub">HUB · PCM</text>
+
+            {/* Independent, bidirectional Hub connections; not live status. */}
+            <path d="M212 62 C226 62 226 42 242 42" className="qs-esp-link" />
+            <path d="M212 84 C226 84 226 106 242 106" className="qs-esp-link-teal" />
+            <path d="M238 38 l5 4 -5 4" className="qs-esp-arrowhead" />
+            <path d="M238 102 l5 4 -5 4" className="qs-esp-arrowhead-teal" />
+            <path d="M218 58 l-5 4 5 4" className="qs-esp-arrowhead" />
+            <path d="M218 80 l-5 4 5 4" className="qs-esp-arrowhead-teal" />
+
+            {/* Pi 1: Governance (top right) */}
+            <rect x="245" y="18" width="66" height="48" rx="8" className="qs-esp-node qs-esp-node-gold" />
+            <text x="278" y="39" textAnchor="middle" className="qs-esp-svg-badge">PI 1</text>
+            <text x="278" y="54" textAnchor="middle" className="qs-esp-svg-sub">GOV · NC2</text>
+
+            {/* Pi 2: Security (bottom right) */}
+            <rect x="245" y="82" width="66" height="48" rx="8" className="qs-esp-review" />
+            <text x="278" y="103" textAnchor="middle" className="qs-esp-svg-badge-teal">PI 2</text>
+            <text x="278" y="118" textAnchor="middle" className="qs-esp-svg-sub">SECURITY</text>
+
+            {/* Sightlines from Jacob mascot */}
+            <path d="M338 66 L312 46" className="qs-esp-sight" />
+            <path d="M338 66 L312 102" className="qs-esp-sight" />
+          </svg>
+          <div className="qs-esp-jacob">
+            <LandingJacob
+              size={64}
+              alt="Jacob, the Guardian Posse desktop agent, in yellow-and-navy workwear alongside the Hub, Pi 1, and Pi 2 governance diagram"
+              data-testid="img-esp-jacob"
+            />
+          </div>
         </div>
         <figcaption className="qs-esp-steps">
-          <span>Your team + Guardian Posse</span>
-          <span>Shared responsibility</span>
-          <span>Assessment preparation</span>
+          <span>Jacob Desktop</span>
+          <span>Guardian Hub</span>
+          <span>Pi 1 &amp; Pi 2</span>
         </figcaption>
         <p className="qs-esp-jacob-note" data-testid="text-esp-jacob">
-          <span className="qs-esp-jacob-label">Jacob · Evidence-review assistance</span>
-          <span>Approved inputs. Human-reviewed findings.</span>
+          <span className="qs-esp-jacob-label">Your model · Your Hub · Your approval</span>
+          <span>Illustrated connections, not live device status.</span>
         </p>
       </figure>
 
       <a
-        href={contactHref}
-        target="_blank"
-        rel="noopener noreferrer"
+        href="/lsoa-desktop-agent/#install"
         className="qs-esp-cta"
-        data-testid="link-esp-contact"
+        data-testid="link-jacob-install-guide"
       >
-        Discuss your CMMC scope <ArrowUpRight aria-hidden="true" className="qs-esp-cta-icon" />
+        Set up Jacob Desktop
+        <ArrowUpRight aria-hidden="true" className="qs-esp-cta-icon" />
       </a>
+
+      <p className="qs-esp-download-note">
+        Native app: use your administrator’s approved release. Public downloads below prepare prerequisites only; they do not install Jacob.
+      </p>
+      <div className="qs-esp-subactions">
+        <a
+          href="/api/lsoa/install.sh"
+          download="lsoa-install.sh"
+          className="qs-esp-subcta"
+          data-testid="link-jacob-install-unix"
+        >
+          <Download aria-hidden="true" className="qs-esp-subicon" />
+          macOS / Linux prep (.sh)
+        </a>
+        <a
+          href="/api/lsoa/install.ps1"
+          download="lsoa-install.ps1"
+          className="qs-esp-subcta"
+          data-testid="link-jacob-install-win"
+        >
+          <Download aria-hidden="true" className="qs-esp-subicon" />
+          Windows prep (.ps1)
+        </a>
+      </div>
+
       <p className="qs-esp-scope" data-testid="text-esp-scope">
-        Your scope and responsibilities are agreed in writing. Assessment and certification remain independent.
+        Connect in Jacob’s Hub Connection panel with explicit approval. Pi enrollment and assessment authorization are separate.{" "}
+        <a
+          href={contactHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="qs-esp-scope-link"
+          data-testid="link-esp-contact"
+        >
+          Discuss CMMC scope
+        </a>
       </p>
     </aside>
   );
