@@ -141,9 +141,15 @@ export function SoftwareFlowGraphic() {
           </div>
         </div>
 
-        <nav aria-label="Operational links" className="mt-6 flex flex-wrap gap-3" data-testid="flow-operational-links">
-          <a href="/kojie" data-testid="link-guardian-posse-hub" className="rounded-lg bg-cyan-300 px-4 py-2 text-sm font-bold text-[#07182b] hover:opacity-90">Guardian Posse Hub</a>
+        <p className="mt-6 text-sm text-cyan-100/80" data-testid="text-grid-quick-reference">
+          <strong className="text-[#f5d16c]">Guardian Posse Grid</strong> is the operator workspace for enrolling Pi 1 &amp; Pi 2, reviewing signed Nucleus telemetry, and inspecting governance receipts.
+        </p>
+
+        <nav aria-label="Operational links" className="mt-3 flex flex-wrap gap-3" data-testid="flow-operational-links">
+          <a href="/guardianposse-grid/" data-testid="link-operator-workspace-grid" className="rounded-lg bg-[#f5d16c] px-4 py-2 text-sm font-bold text-[#07182b] hover:opacity-90">Operator Workspace (Grid)</a>
           <a href="/guardianposse-grid/pi-fleet" data-testid="link-add-a-pi" className="rounded-lg border border-cyan-300/60 px-4 py-2 text-sm font-bold text-cyan-200 hover:bg-cyan-300/10">Add a Pi</a>
+          <a href="/guardianposse-grid/nucleus-telemetry" data-testid="link-nucleus-telemetry" className="rounded-lg border border-cyan-300/60 px-4 py-2 text-sm font-bold text-cyan-200 hover:bg-cyan-300/10">Nucleus Telemetry</a>
+          <a href="/kojie" data-testid="link-guardian-posse-hub" className="rounded-lg bg-cyan-300 px-4 py-2 text-sm font-bold text-[#07182b] hover:opacity-90">Guardian Posse Hub</a>
           <a href="/guardian-posse-governance-architecture.svg" download data-testid="link-download-architecture-svg" className="inline-flex items-center gap-2 rounded-lg border border-[#f5d16c]/60 px-4 py-2 text-sm font-bold text-[#f5d16c] hover:bg-[#f5d16c]/10">
             <Download className="h-4 w-4" aria-hidden="true" /> Download architecture SVG
           </a>

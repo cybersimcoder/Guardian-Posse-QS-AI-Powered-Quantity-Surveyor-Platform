@@ -406,7 +406,7 @@ export default function SpiderClawProduct() {
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </a>
                 <Link
-                  href="/guardianposse-grid/contact"
+                  href="/contact"
                   className="group flex min-h-14 py-2 w-full sm:w-auto items-center justify-center gap-3 border rounded-md border-white/20 bg-white/4 px-5 text-[13px] font-bold uppercase tracking-widest text-white transition-all hover:border-emerald-500/50 hover:bg-white/8"
                 >
                    Plan Your Deployment

@@ -128,12 +128,26 @@ export const DESTINATION_GROUPS: DestinationGroup[] = [
         opens: "The installation walkthrough with verification and recovery steps.",
       },
       {
+        label: "Guardian Posse Grid (Operator Workspace)",
+        href: "/guardianposse-grid/",
+        kind: "workspace",
+        purpose: "Operator workspace for Pi enrollment, signed Nucleus telemetry, and receipt verification.",
+        opens: "Guardian Posse Grid home.",
+      },
+      {
         label: "Add a Pi",
         href: "/guardianposse-grid/pi-fleet",
         kind: "setup",
         signIn: true,
         purpose: "Open fleet setup to enroll a Raspberry Pi and review node status.",
         opens: "The Pi fleet page in Guardian Posse Grid. Sign-in is required.",
+      },
+      {
+        label: "Nucleus Telemetry",
+        href: "/guardianposse-grid/nucleus-telemetry",
+        kind: "workspace",
+        purpose: "Inspect signed Nucleus codec heartbeats, compression receipts, and chain heads.",
+        opens: "The Nucleus telemetry view in Guardian Posse Grid.",
       },
       {
         label: "Edge Control Center",

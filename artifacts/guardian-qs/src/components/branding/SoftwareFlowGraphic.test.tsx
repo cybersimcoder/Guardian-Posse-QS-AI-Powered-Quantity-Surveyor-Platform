@@ -10,7 +10,9 @@ describe("SoftwareFlowGraphic", () => {
     const edgeControl = screen.getByRole("link", { name: "Edge Control Center" });
     expect(edgeControl.getAttribute("href")).toBe("/sovereign-hub");
     expect(screen.getByTestId("software-flow-graphic").contains(edgeControl)).toBe(true);
+    expect(screen.getByTestId("link-operator-workspace-grid").getAttribute("href")).toBe("/guardianposse-grid/");
     expect(screen.getByTestId("link-add-a-pi").getAttribute("href")).toBe("/guardianposse-grid/pi-fleet");
+    expect(screen.getByTestId("link-nucleus-telemetry").getAttribute("href")).toBe("/guardianposse-grid/nucleus-telemetry");
     expect(screen.getByTestId("link-guardian-posse-hub").getAttribute("href")).toBe("/kojie");
     expect(screen.getByTestId("flow-link-edge").getAttribute("href")).toBe("/sovereign-hub");
     expect(screen.getByTestId("flow-link-evidence").getAttribute("href")).toBe("/ai-governance-evidence/");

@@ -109,6 +109,8 @@ describe("SpiderClaw Standalone product page", () => {
       expect(summary.closest("details")).not.toHaveAttribute("open");
     }
     expect(screen.getByText("Local diagnostics. Clear evidence. Operator-led control.").closest("details")).toBeNull();
-    expect(screen.getByRole("link", { name: "Plan Your Deployment" }).closest("details")).toBeNull();
+    const planLink = screen.getByRole("link", { name: "Plan Your Deployment" });
+    expect(planLink.closest("details")).toBeNull();
+    expect(planLink.getAttribute("href")).toBe("/contact");
   });
 });
