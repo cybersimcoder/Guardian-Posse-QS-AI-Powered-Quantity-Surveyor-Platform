@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "578de63b47b3791d9e60658992abceaf1b6c0be2",
+  "workspaceCommit": "3163199bd83853e16f01dbda5e73382b1da49144",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "4eb76584c055b008c122c9dd2a220de348330105682b511051d3c743ebfb0843",
+  "inventorySha256": "7bc930409e322bf3ded985d773302dd5650d8e3af277c08b3dd7d3c8f7d45231",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1391,14 +1391,14 @@
     {
       "path": "artifacts/api-server/src/lib/cryptoAttest.test.ts",
       "mode": "100644",
-      "bytes": 1944,
-      "sha256": "1d3a55599017f0260770063be2ba16d0db445a9a05f39ec30da008181bfa04b7"
+      "bytes": 2341,
+      "sha256": "e8ffaa21da2d1676273cd2fc081a489d366dbbee92201f1592c26efe33751ee2"
     },
     {
       "path": "artifacts/api-server/src/lib/cryptoAttest.ts",
       "mode": "100644",
-      "bytes": 4174,
-      "sha256": "03de3ee7eebe3f0814d73c442954af3b2582f1a517d0e8bacc29c244e0f3e06b"
+      "bytes": 4449,
+      "sha256": "4a2b868ac814390c109c5ddbff6b4b7092c8667f77f9a3897adf29c8ff8917b0"
     },
     {
       "path": "artifacts/api-server/src/lib/dbConnector.smoke.test.ts",
@@ -2111,14 +2111,14 @@
     {
       "path": "artifacts/api-server/src/lib/pqcCrypto.test.ts",
       "mode": "100644",
-      "bytes": 3039,
-      "sha256": "c4961de751ff8d78e190a2efa0b5a9599ede00cc712f6e30b1825b2a75f44ccb"
+      "bytes": 5876,
+      "sha256": "37197239ab4e8fcc4531e8032f400f172a727744b5955117e9cccdf38a7a1576"
     },
     {
       "path": "artifacts/api-server/src/lib/pqcCrypto.ts",
       "mode": "100644",
-      "bytes": 3921,
-      "sha256": "c4444812eab60e1245cf80a3c24839d199959031fe57723e526fb97f3de7260b"
+      "bytes": 13269,
+      "sha256": "085001c33281246a5d692500232eb041fdca2c030c490ce8a3279362a99e9572"
     },
     {
       "path": "artifacts/api-server/src/lib/predictionEngine.smoke.test.ts",
@@ -12629,8 +12629,8 @@
     {
       "path": "artifacts/api-server/src/services/pqcComplianceBundle.ts",
       "mode": "100644",
-      "bytes": 22964,
-      "sha256": "daf9b5dd949fe9f50e9d15145f9aa3e690f5833d41cae8e2f9435e9fbf467542"
+      "bytes": 23102,
+      "sha256": "f162e26cffc4fefee1af24d492aabe498a8d10faece7b402e55e4cc7daba740e"
     },
     {
       "path": "artifacts/api-server/src/services/pqcComplianceBundleAnchor.test.ts",
@@ -12713,8 +12713,8 @@
     {
       "path": "artifacts/api-server/src/services/qsrReceipt.ts",
       "mode": "100644",
-      "bytes": 5815,
-      "sha256": "eb6abb58d0ae030d61fb908058b8842bf994dc52f3984c8ca69151a2a6383404"
+      "bytes": 5826,
+      "sha256": "77ef972c9222ebb65de56e15764213c9f6da6603753f194f827c99514e62cefb"
     },
     {
       "path": "artifacts/api-server/src/services/radiologicalDemo.test.ts",
@@ -13043,8 +13043,8 @@
     {
       "path": "artifacts/api-server/src/services/rtosPqcKem.ts",
       "mode": "100644",
-      "bytes": 5468,
-      "sha256": "d5cd8aefb8fdbd1c441260ce962117d0922031fbea8c179568d2a65da7c7a7c4"
+      "bytes": 5487,
+      "sha256": "c7483cbce7295a843c1bb28485bf268879643598414902b6f823c853f9a2c363"
     },
     {
       "path": "artifacts/api-server/src/services/rtosTaskCrta.smoke.test.ts",
@@ -53899,6 +53899,36 @@
       "mode": "100755",
       "bytes": 6641,
       "sha256": "4fc1032eff4f16f133a2b96c2f75b1618a3b77ae96a2365554a98fef788a70ba"
+    },
+    {
+      "path": "scripts/azure-fips/azure-gov-cloud-config.mjs",
+      "mode": "100644",
+      "bytes": 3508,
+      "sha256": "d185359670880ee94906e8710d9c9b826a69ad583b744523298db4c736713a87"
+    },
+    {
+      "path": "scripts/azure-fips/generate-pqcb-keys.mjs",
+      "mode": "100644",
+      "bytes": 3672,
+      "sha256": "d72687cdccb434dcbf46de48ac9640db14c07e12df578ed854ec294607c88368"
+    },
+    {
+      "path": "scripts/azure-fips/provision-azure-gov-fips.sh",
+      "mode": "100644",
+      "bytes": 4968,
+      "sha256": "31cd857445be6bc2202ad6b550cecf7f494366bfc4ed7438252b33a071a31e5b"
+    },
+    {
+      "path": "scripts/azure-fips/test-azure-fips-host.mjs",
+      "mode": "100644",
+      "bytes": 5210,
+      "sha256": "0c8127023247e85fff26a4d3cb26eda8305afcf5c3309fd24921bff3f8a37921"
+    },
+    {
+      "path": "scripts/azure-fips/verify-azure-fips-host.mjs",
+      "mode": "100644",
+      "bytes": 7322,
+      "sha256": "6e4ea8ad651c00f29463829308527f3127ccea0be5bcd7ca4819faaea8af6927"
     },
     {
       "path": "scripts/benchmark-video-quality.py",
