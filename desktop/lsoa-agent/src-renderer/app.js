@@ -70,9 +70,14 @@ $("local-model-approve").addEventListener("click", async () => {
   message.textContent = "Waiting for native approval…";
   try {
     const receipt = await lsoaAgent.selectLocalModel(candidate.name, candidate.digest);
+    lastSealedKeyMismatchError = "";
+    updateResealKeyButton("");
     message.textContent = `Selection recorded · action ${receipt.actionId}. Verify its receipt in the Local Machine Governor.`;
   } catch (error) {
-    message.textContent = cleanError(error) || "No model selection was confirmed. Review the governor ledger.";
+    const errText = cleanError(error) || "No model selection was confirmed. Review the governor ledger.";
+    if (isSealedKeyMismatch(errText)) lastSealedKeyMismatchError = errText;
+    updateResealKeyButton(errText);
+    message.textContent = errText;
   } finally {
     modelSelectionBusy = false;
     await Promise.all([refresh(), refreshGovernance()]);
@@ -476,7 +481,7 @@ async function refresh() {
       ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
-    updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || ""));
+    updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || lastSealedKeyMismatchError));
     $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
       ? status.receiptRecovery.detail
       : status.evidenceValid
@@ -593,6 +598,8 @@ async function exportEvidence() {
   }
 }
 
+let lastSealedKeyMismatchError = "";
+
 function isSealedKeyMismatch(text) {
   return /OS_SEALED_KEY_MISMATCH|safeStorage\.decryptString/i.test(String(text || ""));
 }
@@ -609,6 +616,7 @@ async function resealKeychainKey() {
   message.className = "form-message";
   try {
     const res = await lsoaAgent.resealSkillKey();
+    lastSealedKeyMismatchError = "";
     updateResealKeyButton("");
     const backupNote = res?.backupName ? ` (old key backed up as ${res.backupName})` : "";
     message.textContent = `Keychain key re-sealed${backupNote}.`;
@@ -634,11 +642,16 @@ async function connectHub() {
     await lsoaAgent.saveHubConfig({ hubUrl: url, enabled: true });
     hubSetupDraft = false;
     const result = await lsoaAgent.connectHub();
+    lastSealedKeyMismatchError = "";
+    updateResealKeyButton("");
     message.textContent = `Connected · session ${result.sessionIdHint}`;
     message.className = "form-message success";
     await refresh();
   } catch (error) {
-    message.textContent = cleanError(error) || "Hub connection failed.";
+    const errText = cleanError(error) || "Hub connection failed.";
+    if (isSealedKeyMismatch(errText)) lastSealedKeyMismatchError = errText;
+    updateResealKeyButton(errText);
+    message.textContent = errText;
     message.className = "form-message error";
   }
 }

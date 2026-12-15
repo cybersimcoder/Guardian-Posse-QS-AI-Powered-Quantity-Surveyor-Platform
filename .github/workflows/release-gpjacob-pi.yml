@@ -28,6 +28,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Install PDF inspection tools for release-content-gate
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils
+          command -v pdftotext
+
       - name: Build Pi 1 Sovereign bundle (API + web apps + installer)
         env:
           PORT: "21380"
