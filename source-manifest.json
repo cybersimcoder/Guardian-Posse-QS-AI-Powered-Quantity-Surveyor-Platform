@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "727a2b22ac3bdf423f4b68200496ee7bd8b200d0",
+  "workspaceCommit": "02995b91b090fed17e042cdaff6c05443a5519ee",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "25c015d229afc5333d03d22e08e3aa46a097ac9dcddb811b8d7b5fc4d9f6ea54",
+  "inventorySha256": "d7b1edcb506b29771acf2f6759fa42e572952f4f70aabb69aa27fd30a340c1b8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17339,8 +17339,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hub-tool-navigation.test.ts",
       "mode": "100644",
-      "bytes": 3691,
-      "sha256": "ef2b6a6ed2b575679d1cf756a4706a6e5e6364e32f47601be037fc5e065f6bbb"
+      "bytes": 3694,
+      "sha256": "ba60e77b7ba04557afdf2a3719f025a7e0b6c6d9728fd34553a9d3968395795d"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hubAgentEvidenceClient.test.ts",
@@ -44763,6 +44763,18 @@
       "sha256": "7fa0770987a137e05b70051ec5c997288d7b3bfdd2e3ae4c9e017413b0dc9644"
     },
     {
+      "path": "lib/jacob-kojie-tools/src/components/Pi2PresencePanel.test.tsx",
+      "mode": "100644",
+      "bytes": 10652,
+      "sha256": "693426d4aa6d279fc6571110dd2bee9403e336aa73c49f011e81d2656411d0d8"
+    },
+    {
+      "path": "lib/jacob-kojie-tools/src/components/Pi2PresencePanel.tsx",
+      "mode": "100644",
+      "bytes": 10754,
+      "sha256": "4fa990363622201a96c831679b26251ae4816a66b806f14c7cb11255dcd6fe59"
+    },
+    {
       "path": "lib/jacob-kojie-tools/src/components/Pi2ReadinessPanel.tsx",
       "mode": "100644",
       "bytes": 51172,
@@ -45403,6 +45415,18 @@
       "mode": "100644",
       "bytes": 11229,
       "sha256": "10ef2d36054d881ed3a85ce4c9f8d8e96358519f9a7daa3c4ad0f69a43ea13da"
+    },
+    {
+      "path": "lib/jacob-kojie-tools/src/lib/piFleetPresence.test.ts",
+      "mode": "100644",
+      "bytes": 3616,
+      "sha256": "384b82c599b9894a678a9a3edf2f9813f167c6824fb0e286c44cb2c02de067a7"
+    },
+    {
+      "path": "lib/jacob-kojie-tools/src/lib/piFleetPresence.ts",
+      "mode": "100644",
+      "bytes": 4913,
+      "sha256": "7d5b27b305d924d05f19649c1831ecb81cf647877af8a5723da4a52834883acf"
     },
     {
       "path": "lib/jacob-kojie-tools/src/lib/platform.ts",
@@ -50411,8 +50435,8 @@
     {
       "path": "lib/jacob-shell/src/generated/routes.json",
       "mode": "100644",
-      "bytes": 176970,
-      "sha256": "1dbfa17a6b79ada172965253834c86a32a31378fef451fce0f63e6c213374880"
+      "bytes": 176974,
+      "sha256": "9fd5d0c4122090383e3887bad8bf26ee3f76efe38fd8e360877b599e4721b0e8"
     },
     {
       "path": "lib/jacob-shell/src/index.ts",
