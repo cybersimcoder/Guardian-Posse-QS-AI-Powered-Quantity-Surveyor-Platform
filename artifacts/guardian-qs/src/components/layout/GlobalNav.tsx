@@ -236,6 +236,9 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
       label: "④ Collect & Export Evidence",
       items: [
         { name: "Evidence Collection Center", path: "/evidence-collection-center",  icon: ClipboardList },
+        { name: "CyberDocs Upload",           path: "/cyber-doc-upload",           icon: ClipboardList },
+        { name: "Manual Evidence Upload",     path: "/ai-governance-evidence/cmmc-l2#manual-evidence", icon: ClipboardList },
+        { name: "Manual POA&M Entry",         path: "/ai-governance-evidence/nuclear-compliance?tab=pilots", icon: ClipboardList },
         { name: "Hub Logs",                   path: "/log-agg?view=native",          icon: ClipboardList },
         { name: "SIEM Receipt Bridge",        path: "/siem-bridge",                 icon: Zap },
       ],

@@ -22,7 +22,7 @@ import {
 
 const router: IRouter = Router();
 
-router.use(requireAuth, requireAdmin);
+router.use("/admin/settings", requireAuth, requireAdmin);
 
 const MIN_TIMEOUT_MS = 1_000;
 const MAX_TIMEOUT_MS = 30 * 60_000; // 30 minutes — generous ceiling for slow local hardware

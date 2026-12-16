@@ -46,6 +46,9 @@ export function JacobHubIdentity({
           <Link href="/kojie" className="jacob-hub-id__link" aria-current={current === "hub" ? "page" : undefined} data-testid="link-jacob-hub">
             Hub
           </Link>
+          <Link href="/jacob" className="jacob-hub-id__link" data-testid="link-jacob-entry">
+            Jacob entry
+          </Link>
           <Link href="/lsoa-dashboard" className="jacob-hub-id__link" aria-current={current === "monitor" ? "page" : undefined} data-testid="link-jacob-monitor">
             Desktop Agent Monitor
           </Link>

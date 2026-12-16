@@ -16,12 +16,13 @@
  */
 
 import { Router } from "express";
-import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { randomUUID } from "node:crypto";
+import { governedAiFetch, inferenceProject, sendAdapterInferenceError } from "../services/governedAiTransport.js";
 import { db } from "@workspace/db";
 import { siteBriefTable, knowledgeBankTable, auditLogsTable } from "@workspace/db/schema";
-import { desc, or, eq, isNull } from "drizzle-orm";
+import { desc, or, eq, and, sql } from "drizzle-orm";
 import { sanitizeAiInput, PromptInjectionError } from "../lib/promptSanitizer.js";
-import { getUserEmail } from "../middleware/security.js";
+import { getUserEmail, requireAuth } from "../middleware/security.js";
 import { makeInferenceObservation, observeAuditPersistence, observeInferenceAttempt } from "../services/inferenceObservation.js";
 import {
   resolveOpenAICompatEndpoint,
@@ -126,7 +127,7 @@ Return ONLY this JSON structure:
 `.trim();
 
 // ─── Route ─────────────────────────────────────────────────────────────────────
-router.post("/document-assist", async (req, res) => {
+router.post("/document-assist", requireAuth, async (req, res) => {
   const {
     documentType,
     sectionId,
@@ -147,6 +148,13 @@ router.post("/document-assist", async (req, res) => {
 
   // ── Input sanitization & prompt injection defense ───────────────────────────
   const userEmail = getUserEmail(req);
+  // Validate authority BEFORE reading either the brief or document snippets.
+  try {
+    if (projectId != null) await inferenceProject(req, projectId);
+  } catch (error) {
+    if (sendAdapterInferenceError(error, res)) return;
+    res.status(503).json({ error: "Project access could not be confirmed." }); return;
+  }
   const ipAddress = ((req.headers["x-forwarded-for"] as string) ?? "").split(",")[0].trim()
     || req.socket?.remoteAddress || null;
 
@@ -182,30 +190,37 @@ router.post("/document-assist", async (req, res) => {
   // ── Pull site intelligence ──────────────────────────────────────────────────
   let siteCtx = "";
   let kbCtx   = "";
+  const sourceRefs = ["current-section", "regulatory-guidance"];
   try {
-    const pidFilter = projectId != null && !isNaN(projectId)
-      ? eq(siteBriefTable.projectId, projectId)
-      : isNull(siteBriefTable.projectId);
+    // No ownerless/global brief fallback. Knowledge Bank rows must have both
+    // the authenticated uploader and explicit project provenance.
+    if (projectId != null) {
+    const pidFilter = eq(siteBriefTable.projectId, projectId);
 
     const [[brief], kbEntries] = await Promise.all([
       db.select().from(siteBriefTable).where(pidFilter)
         .orderBy(desc(siteBriefTable.updatedAt)).limit(1),
       db.select({
+        id:            knowledgeBankTable.id,
         title:         knowledgeBankTable.filename,
         category:      knowledgeBankTable.documentCategory,
         extractedText: knowledgeBankTable.extractedText,
         keyFindings:   knowledgeBankTable.keyFindings,
       }).from(knowledgeBankTable)
-        .where(or(
+        .where(and(
+          eq(knowledgeBankTable.uploadedBy, userEmail!),
+          sql`${knowledgeBankTable.context}->>'projectId' = ${String(projectId)}`,
+          or(
           eq(knowledgeBankTable.documentCategory, "nuclear"),
           eq(knowledgeBankTable.documentCategory, "radiation-survey"),
           eq(knowledgeBankTable.documentCategory, "compliance"),
-        ))
+        )))
         .orderBy(desc(knowledgeBankTable.id))
         .limit(4),
     ]);
 
     if (brief) {
+      sourceRefs.push(`site-brief:${brief.id}`);
       const parts: string[] = [];
       if (brief.facilityName)             parts.push(`Facility name: ${brief.facilityName}`);
       if (brief.licenseeName)             parts.push(`Licensee: ${brief.licenseeName}`);
@@ -242,6 +257,7 @@ router.post("/document-assist", async (req, res) => {
     }
 
     if (kbEntries.length > 0) {
+      sourceRefs.push(...kbEntries.map(e => `knowledge-bank:${e.id}`));
       const snippets = kbEntries.map(e => {
         const text = (e.extractedText ?? "").slice(0, 600);
         const findings = Array.isArray(e.keyFindings) ? (e.keyFindings as string[]).slice(0, 3).join("; ") : "";
@@ -249,8 +265,10 @@ router.post("/document-assist", async (req, res) => {
       }).join("\n\n");
       kbCtx = `\nKNOWLEDGE BANK (from uploaded project documents — prioritize these values over generic text):\n${snippets}\n`;
     }
+    }
   } catch (err) {
-    console.error("[DocumentAssist] Context pull error:", err);
+    req.log?.error("Document assist source loading failed");
+    res.status(503).json({ error: "Document sources could not be loaded." }); return;
   }
 
   // ── Regulatory guidance for this specific section ───────────────────────────
@@ -301,12 +319,19 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
     const requestUrl = `${endpoint.baseUrl}/chat/completions`;
     const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
     let requestBody = JSON.stringify(body);
+    const runId = randomUUID();
+    const attempt = (serialized: string, number: number) => governedAiFetch({
+      req, projectId, operation: `project/document-assist/${safeDocType}/${safeSectionId}`,
+      sourceRefs,
+      url: requestUrl, headers, body: serialized, timeoutMs,
+      provider: endpoint.isLocal ? "local" : "openai", runId, attempt: number,
+      validate: text => {
+        const parsed = extractJsonObject(text) as { draft?: unknown } | null;
+        if (!parsed || typeof parsed.draft !== "string") throw Error("Invalid document draft");
+      },
+    });
 
-    let aiRes = await fetchWithTimeout(requestUrl, {
-      method: "POST",
-      headers,
-      body: requestBody,
-    }, timeoutMs);
+    let aiRes = await attempt(requestBody, 1);
     const attempts = [observeInferenceAttempt(requestBody, aiRes.status)];
 
     // Some local OpenAI-compat servers (older llama.cpp builds, some LM
@@ -324,21 +349,16 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
         aiRes.status < 500 && /response_format|json_object|json mode/i.test(firstErr);
       if (looksLikeJsonModeRejection) {
         requestBody = JSON.stringify(withoutJsonMode(body));
-        aiRes = await fetchWithTimeout(requestUrl, {
-          method: "POST",
-          headers,
-          body: requestBody,
-        }, timeoutMs);
+        aiRes = await attempt(requestBody, 2);
         attempts.push(observeInferenceAttempt(requestBody, aiRes.status));
       } else {
-        console.error(`[DocumentAssist] AI endpoint error (local=${endpoint.isLocal}):`, firstErr);
+        req.log?.warn({ status: aiRes.status }, "Document assist provider failed");
         return res.status(502).json({ error: "AI service error" });
       }
     }
 
     if (!aiRes.ok) {
-      const err = await aiRes.text();
-      console.error(`[DocumentAssist] AI endpoint error (local=${endpoint.isLocal}):`, err);
+      req.log?.warn({ status: aiRes.status }, "Document assist provider failed");
       return res.status(502).json({ error: "AI service error" });
     }
 
@@ -349,11 +369,11 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
     try {
       parsedRaw = extractJsonObject(content);
     } catch (err) {
-      console.error(`[DocumentAssist] Model response was not valid/recoverable JSON (local=${endpoint.isLocal}):`, err);
+      req.log?.warn("Document assist returned invalid JSON");
       return res.status(502).json({ error: "AI service returned an unparseable response" });
     }
     if (typeof parsedRaw !== "object" || parsedRaw === null || typeof (parsedRaw as any).draft !== "string") {
-      console.error(`[DocumentAssist] Model response JSON is missing a valid "draft" string (local=${endpoint.isLocal}):`, content.slice(0, 300));
+      req.log?.warn("Document assist returned an invalid draft");
       return res.status(502).json({ error: "AI service returned an unexpected response shape" });
     }
     const parsed = parsedRaw as {
@@ -390,8 +410,9 @@ Draft the "${safeFieldLabel}" section for this ${safeDocType} submittal. Use the
     // Reserved evidence is constructed by the server, never adopted from model JSON.
     return res.json({ ...parsed, inferenceEvidence: { ...inferenceObservation, auditPersistence } });
   } catch (err: unknown) {
+    if (sendAdapterInferenceError(err, res)) return;
     const msg = err instanceof Error ? err.message : String(err);
-    console.error("[DocumentAssist] Error:", msg);
+    req.log?.error("Document assist failed");
     if (msg.includes("timeout") || msg.includes("timed out") || msg.includes("aborted")) {
       // timeoutMs is computed once above (before the try block) from the
       // same AI_LOCAL_TIMEOUT_MS override used for the actual request, so

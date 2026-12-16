@@ -1,0 +1,121 @@
+Treat this as a critical-priority continuation of our Nucleus checks and corrections.
+
+GOAL
+Make my existing Apple Silicon Guardian Posse Hub operational as a governed, lossless compression workstation with a trained, versioned codebook. Prepare it for an explicitly authorized data-center ingest → compression → transport/storage → decode → exact-restoration pilot.
+
+Do the implementation and verification, not just a conceptual plan. Complete all independently possible work. Where physical execution or authorization is required, give me one bounded Mac Terminal step at a time and use its result before advancing.
+
+CURRENT VERIFIED CONTEXT
+- Working installation: ~/GuardianPosseHub.
+- Operator-observed API: Node PID 2701, listening on port 18080, working directory ~/GuardianPosseHub/artifacts/api-server.
+- nginx owns port 8080. Do not replace or move it.
+- Nucleus encoder: 127.0.0.1:7340, PID 2742.
+- Nucleus decoder: 127.0.0.1:7341, PID 2743.
+- Both field services returned healthy role-specific responses, but codebookArtifactDigest was null. No approved active codebook binding has been demonstrated.
+- Revalidate process identities before any change; these PIDs are observations, not permanent identifiers.
+- The Mac NC2 restoration test stopped at HTTP 500. The subsequent error identified missing Clerk credentials before codec execution.
+- A narrow workspace repair now supports verified local-platform authentication for the two codec POST endpoints when Clerk is absent, rejects anonymous/invalid sessions, and preserves hosted Clerk behavior.
+- Explicit NC2 decode dispatch was also corrected so it does not require service activation or forward NC2 data to the separate GCQ field-server contract.
+- Those source changes passed 53 focused tests and the API type check. They have NOT been installed or verified on the Mac.
+- The current workspace codec restored the same 1,919-byte test payload exactly after encoding to 211 bytes. This was source-only evidence, not a Mac measurement.
+- The “Operational Bounded Agents” screenshot shows Awaiting Evidence. Do not change those badges merely because a codebook exists.
+
+SCOPE AND SAFETY
+Finish Hub work first. Do not probe, modify or restart Pi 1.
+Preserve the working installation, nginx, other applications, existing accounts, keys, codebooks, journals and database.
+No broad Git pull, forced Git changes, credential copying, database migration, global authentication bypass or wholesale reinstall.
+Do not push to GitHub without new explicit approval.
+Explain the impact and recovery procedure before any live-file replacement, API restart, codebook activation or network-routing change.
+Never request credentials in chat. Use the existing local login and supported secure credential flows.
+Do not treat checksum matching as an independently trusted release signature.
+
+1. FINISH THE MAC AUTHENTICATED NC2 BASELINE
+Inspect the actual installed source and execution path. Stage a narrow, reviewed repair that preserves Mac-local changes, with recoverable backups and exact file hashes.
+Apply and restart only the identified API after scoped operator approval.
+Using my existing local Hub account, demonstrate:
+- authenticated encode and decode;
+- anonymous and invalid-session denial;
+- byte-for-byte restoration with matching SHA-256 hashes;
+- correct NC2 dispatch while field-service activation remains unchanged.
+Retain sanitized results. Do not rerun an anonymous test and interpret 401 as a codec failure.
+
+2. AUDIT THE EXISTING CODEBOOK IMPLEMENTATION
+Inspect and reuse the existing builder, SDK, codec formats, registry, acceptance and activation mechanisms. Start with scripts/offline/build-codebook.sh and lib/nucleus-sdk/src/codebookBuilder.ts, verifying current paths and behavior.
+
+Distinguish:
+- NC2 lossless compression;
+- GCQ centroid/codeword processing;
+- the lossless Codebook Full format;
+- artifact signing, acceptance and production-promotion gates.
+
+Do not claim that centroid approximation is exact restoration. Do not claim the nominal codeword ratio is a delivered-byte saving when original bytes, residuals, receipts or other side data are also transmitted.
+Identify any incomplete production gates. Do not override evaluation-only restrictions to satisfy this request.
+
+3. TRAIN A REAL CANDIDATE SAFELY
+Identify representative, owner-approved data and the concrete workload before training. Ask only for decisions that genuinely affect the design.
+Keep training and held-out evaluation data separate.
+Process samples locally with approved access, retention and deletion rules. Do not upload customer data or put samples in public assets.
+Create a versioned candidate in a separate private location; do not overwrite the current codebook.
+Record the builder version, parameters, input provenance, reproducibility information, candidate digest and approval basis.
+A deterministic synthetic baseline is useful for testing but is not a customer-trained production codebook.
+
+4. MEASURE WHETHER THE CODEBOOK HELPS
+On the actual Mac, compare identical held-out inputs using:
+A. uncompressed transfer/storage;
+B. the working NC2 baseline;
+C. the codebook-enabled lossless candidate.
+
+Test representative data, small inputs, unfamiliar data, already-compressed data, malformed streams and artifact mismatches.
+Require exact restoration for every accepted input.
+Measure:
+- total delivered bytes, including envelopes, residuals, receipts and codebook distribution;
+- encode/decode throughput and latency;
+- CPU, memory and sustained stability;
+- training and distribution costs and their amortization.
+
+Agree on workload-specific acceptance thresholds before promotion.
+Do not promise speed improvements or universal compression ratios.
+If the candidate does not beat NC2 for a workload, retain NC2 for that workload and report the result honestly.
+
+5. BIND AND ACTIVATE THE EXACT ARTIFACT
+Use the existing governed lifecycle and independently trusted approval/signing requirements.
+Bind the encoder and decoder to the same approved artifact digest and compatible format/version.
+Test mismatch rejection, revocation, crash recovery and rollback to the previous working configuration.
+Do not generate or rotate authority keys merely to make acceptance pass.
+Preserve independent encoder/decoder identities and receipt continuity.
+Keep evaluation, operational acceptance and external certification clearly separate.
+
+6. BUILD THE AUTHORIZED DATA-CENTER PIPELINE
+Plugging the Hub into a LAN does not automatically compress traffic.
+Define an actual supported ingest integration and a compatible receiving decoder.
+
+Implement the bounded flow:
+approved ingest → framed lossless encoding → versioned authenticated envelope → approved storage/transport → compatible decoder → exact restoration → receiver-bound acknowledgement.
+
+Start with an isolated pilot. Do not intercept traffic, change switches, introduce a transparent proxy or insert the Hub into a production network without explicit scope and approval.
+Distinguish same-Mac loopback testing from a real remote receiver and data-center deployment.
+
+Compression and codebooks are NOT encryption.
+Where confidentiality is required, use reviewed authenticated transport and/or authenticated encryption, with separate key custody. Do not inspect encrypted customer traffic by default or promise useful compression of ciphertext.
+
+7. PROVIDE OPERATOR VISIBILITY AND REPRODUCIBLE DELIVERY
+In the existing local Hub operator view, show:
+- candidate and active artifact identities and lifecycle states;
+- selected profile and actual encoder/decoder bindings;
+- measured payload and delivered-byte savings, separately;
+- throughput, latency and resource use;
+- restoration verification, receipt acceptance, freshness and failures.
+
+Populate values from actual native observations. Keep unsupported fields unavailable and unrelated agents Awaiting Evidence.
+Consolidate proven changes into the existing Mac Hub and white-label installer/download paths. Do not leave the solution as conversation-only commands.
+
+DONE MEANS
+A checksum-identified, approved candidate has actually trained; the Mac has passed authenticated lossless restoration and measured acceptance; both codec endpoints use the correct approved artifact; rollback has been tested; and an explicitly scoped ingest/output pilot works with retained evidence.
+
+Report separately:
+- source implementation;
+- Mac-local qualification;
+- remote-receiver/data-center qualification;
+- production promotion and signed release readiness.
+
+If an authority, corpus, receiver or production gate is unavailable, name the exact blocker and deliver the bounded working portion. Never substitute a synthetic result, forced green badge or unverified signature for the missing acceptance.

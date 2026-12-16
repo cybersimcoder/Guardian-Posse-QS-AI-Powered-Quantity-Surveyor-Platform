@@ -6,7 +6,9 @@ import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import { validMacOwnerClaims } from "../lib/macOwnerAccess.js";
 import { beginApiOperation, retainApiOperation, deliverApiOperation } from "../services/apiOperationJournal.js";
 import { recordApiOperation } from "../services/apiOperationEvidence.js";
+import { apiAuditJournalEnabled } from "../services/auditCaptureConfig.js";
 import { observeAuditCapture } from "../services/auditCollectionHealth.js";
+import { auditFailureDiagnostics } from "../services/auditFailureDiagnostics.js";
 import jwt from "jsonwebtoken";
 import { validLocalOperatorClaims, isLocalOperatorRequest } from "../lib/localOperatorAccess.js";
 
@@ -259,6 +261,13 @@ export function requireActionToken(action: string) {
 
 const PLATFORM_TOKEN_EXPIRY = "7d";
 
+const platformUserSessionEpoch = new Map<string, number>();
+
+/** Immediately invalidates all previously issued platform JWTs for userId in this process. */
+export function revokePlatformUserSessions(userId: string): void {
+  platformUserSessionEpoch.set(userId, (platformUserSessionEpoch.get(userId) ?? 0) + 1);
+}
+
 export function generatePlatformToken(
   userId: string,
   email: string,
@@ -266,8 +275,9 @@ export function generatePlatformToken(
   role: string,
 ): string {
   if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  const pv = platformUserSessionEpoch.get(userId) ?? 0;
   return jwt.sign(
-    { sub: userId, email, name, role, source: "platform" },
+    { sub: userId, email, name, role, source: "platform", pv },
     JWT_SECRET,
     { expiresIn: PLATFORM_TOKEN_EXPIRY },
   );
@@ -339,6 +349,9 @@ export function verifyPlatformToken(
     if (p.macOwner !== undefined && !validMacOwnerClaims(p)) return null;
     if (p.localOperator !== undefined && !validLocalOperatorClaims(p)) return null;
     if (!p.sub || !p.email || !p.role) return null;
+    const requiredEpoch = platformUserSessionEpoch.get(p.sub as string) ?? 0;
+    const tokenEpoch = typeof p.pv === "number" ? p.pv : 0;
+    if (tokenEpoch < requiredEpoch) return null;
     return {
       userId: p.sub as string,
       email: p.email as string,
@@ -470,9 +483,9 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   observeAuditCapture("started");
   const requestId = randomUUID();
   res.setHeader?.("X-GP-Audit-Correlation-ID", requestId);
-  const warn = (phase: "capacity" | "admission" | "terminal" | "delivery-pending" | "non-durable-delivery") => {
+  const warn = (phase: "capacity" | "admission" | "terminal" | "delivery-pending" | "non-durable-delivery", error?: unknown) => {
     observeAuditCapture(phase, requestId);
-    const warning = { component: "audit-evidence", phase, requestId };
+    const warning = { component: "audit-evidence", phase, requestId, ...auditFailureDiagnostics(error) };
     if (req.log) req.log.error(warning, "API audit capture is not confirmed; review the request journal");
     else process.emitWarning(JSON.stringify({ ...warning, collectionConfirmed: false }), { code: "GP_AUDIT_COLLECTION_FAILED" });
   };
@@ -482,9 +495,9 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
   const ip = req.socket?.remoteAddress || null;
   const observation = { requestId, method: req.method, path, ipAddress: ip,
     userAgent: null, startedAt: new Date(start) };
-  const journalEnabled = process.env.GP_API_AUDIT_JOURNAL_ENABLED === "1";
+  const journalEnabled = apiAuditJournalEnabled();
   const admitted = journalEnabled
-    ? beginApiOperation(observation).catch(() => { warn("admission"); })
+    ? beginApiOperation(observation).catch(error => { warn("admission", error); })
     : Promise.resolve();
   let observed = false;
   const terminal = (completion: "completed" | "interrupted") => {
@@ -502,11 +515,11 @@ export function auditMiddleware(req: Request, res: Response, next: NextFunction)
       actor: getApiAuditActor(req, userEmail) };
     void admitted.then(async () => {
       if (!journalEnabled) {
-        try { await recordApiOperation(input); } catch { warn("non-durable-delivery"); }
+        try { await recordApiOperation(input); } catch (error) { warn("non-durable-delivery", error); }
         return;
       }
-      try { await retainApiOperation(input); } catch { warn("terminal"); return; }
-      try { await deliverApiOperation(requestId); } catch { warn("delivery-pending"); }
+      try { await retainApiOperation(input); } catch (error) { warn("terminal", error); return; }
+      try { await deliverApiOperation(requestId); } catch (error) { warn("delivery-pending", error); }
     }).finally(() => { auditRequestsInFlight--; });
 
     if (res.statusCode >= 400) {

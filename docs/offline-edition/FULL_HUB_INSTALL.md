@@ -98,6 +98,18 @@ Require `SOURCE_PIN_VERIFIED` with the approved full commit. Review the actual
 exit/output before proceeding; a retained folder alone is not success. The
 command uses a separate Bash process and does not set `-e`/`-u` in interactive
 zsh. It downloads the complete Git checkout, not a standalone installer.
+
+### First-user local Hub administrator setup
+
+Fresh GPJacob Reporting Hub installations start with zero local accounts and no
+default password. After startup, open `/local-account` on the Hub (offline, no
+Clerk or internet required) to create the first local `superAdmin` account
+(name, email, and strong 12+ character password with an uppercase letter and
+number). Once created, first-user setup locks permanently (`HTTP 409`) so
+upgrades and repeat visits cannot overwrite existing accounts. Invite additional
+local users (`viewer`, `operator`, `admin`) from `/admin` using one-time offline
+invitation tokens. Local Hub accounts stay deployment-scoped and never inherit
+cloud Clerk records by email matching.
 No services, databases, models, device identities or gateway settings are changed.
 GitHub source provenance is not an independently trusted native release signature.
 
@@ -186,10 +198,10 @@ to bypass that distinction. Explicit repair is not migration authorization.
 **Full proof verification is required.** Complete **WI-FORMAL-01** in
 [the operator manual](GUARDIAN_POSSE_OPERATIONS_MANUAL.md) before the production
 baseline commands below. `--production-baseline` requires the Isabelle gate
-even without an explicit proof flag. Pre-stage verified native Isabelle2024,
-set `ISABELLE_BIN` to its actual executable, and retain successful four-session
+even without an explicit proof flag. A verified native Isabelle2024 executable must
+already be available (pre-staged), with `ISABELLE_BIN` set to its actual executable, and retain successful four-session
 kernel and SMT results. `--with-isabelle` makes that requirement visible; it
-does not download the toolchain. Source-only audits, SMT-only results and
+does not download the toolchain. Source-only audits (`install-isabelle-harness.sh --skip-proofs --offline`), SMT-only results and
 skipped sessions cannot substitute for it, including in strict-offline mode.
 
 These are **mutating installation commands**, not dry runs. Online installation

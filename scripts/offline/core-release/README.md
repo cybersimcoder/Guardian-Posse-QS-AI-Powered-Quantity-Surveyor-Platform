@@ -14,6 +14,15 @@ release media to sign.
 
 ## Packaging paths
 
+The coordinated customer entry is **Jacob**, using the existing Hub shell, not
+one new Mac app per web product. Follow the same canonical operations manual's
+**QS-08** for the unified workflow and release checklist. Existing standalone
+native Jacob and Pi installations remain separate until explicitly migrated.
+The source inventory/compatibility contract is checked with
+`pnpm check:jacob-release`; its successful result is expressly not release
+acceptance. Source tests: `pnpm test:jacob-release` and the nested-code fixtures
+in `tests/test_jacob_nested_code.py`.
+
 [PACKAGING.md](PACKAGING.md) defines the pinned-input builders:
 `build_mac_hub_pkg.py` and `build_pi_fleet_kit.py`. They produce candidates only,
 preserve existing identities, and never install, sign, notarize or publish.

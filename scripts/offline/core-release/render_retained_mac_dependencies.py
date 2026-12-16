@@ -11,7 +11,7 @@ import re
 from review_mac_app_stage import validate_expected
 
 HERE = Path(__file__).resolve().parent
-MODULES = ("packaging_inputs", "build_mac_hub_pkg", "mac_app_inputs",
+MODULES = ("packaging_inputs", "build_mac_hub_pkg", "desktop_payload", "jacob_runtime", "mac_app_inputs",
            "review_mac_app_stage", "stage_mac_hub_app", "review_retained_mac_dependencies")
 MARKER = "GP_RETAINED_DEPENDENCY_READ_ONLY"
 

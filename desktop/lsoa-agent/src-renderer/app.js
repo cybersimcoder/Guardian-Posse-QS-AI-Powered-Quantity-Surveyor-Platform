@@ -20,6 +20,23 @@ let busy = false;
 let modelSelectionBusy = false;
 let modelCandidates = [];
 let refreshSequence = 0;
+let hubSetupDraft = false;
+
+async function applyHubSetupRequest() {
+  if (typeof lsoaAgent.takeHubSetup !== "function") return;
+  try {
+    const hubUrl = await lsoaAgent.takeHubSetup();
+    if (typeof hubUrl !== "string" || !hubUrl) return;
+    hubSetupDraft = true;
+    $("hub-url").value = hubUrl;
+    $("hub-message").textContent = "Requested Hub address only — not connected. Review this address and press Connect to approve. No settings or credentials have changed.";
+    $("hub-message").className = "form-message";
+    $("hub-url").scrollIntoView({ block: "center" });
+    $("hub-url").focus();
+  } catch {
+    $("hub-message").textContent = "The Hub setup request could not be read. Enter your confirmed Hub API address manually.";
+  }
+}
 
 function showCandidate() {
   const candidate = modelCandidates.find(item => item.name === $("local-model-picker").value);
@@ -53,9 +70,14 @@ $("local-model-approve").addEventListener("click", async () => {
   message.textContent = "Waiting for native approval…";
   try {
     const receipt = await lsoaAgent.selectLocalModel(candidate.name, candidate.digest);
+    lastSealedKeyMismatchError = "";
+    updateResealKeyButton("");
     message.textContent = `Selection recorded · action ${receipt.actionId}. Verify its receipt in the Local Machine Governor.`;
   } catch (error) {
-    message.textContent = cleanError(error) || "No model selection was confirmed. Review the governor ledger.";
+    const errText = cleanError(error) || "No model selection was confirmed. Review the governor ledger.";
+    if (isSealedKeyMismatch(errText)) lastSealedKeyMismatchError = errText;
+    updateResealKeyButton(errText);
+    message.textContent = errText;
   } finally {
     modelSelectionBusy = false;
     await Promise.all([refresh(), refreshGovernance()]);
@@ -432,8 +454,9 @@ async function refresh() {
     $("config-session").textContent = config.sessionIdHint;
     $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
     $("model-chip").textContent = config.approvedModel ? `${modelName} · approval configured` : modelName;
-    if (document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
+    if (!hubSetupDraft && document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
     globalThis.hubDashboard?.applyConfig(config);
+    globalThis.hubPreflight?.applyConfig(config);
     applyHubConfig(config);
     hubOptedIn = config.hubEnabled === true;
     $("overwatch-peer-refresh").disabled = !hubOptedIn;
@@ -448,6 +471,8 @@ async function refresh() {
     $("ollama-detail").textContent = status.ollama.reachable
       ? (status.ollama.error || `${status.ollama.models.length} local model${status.ollama.models.length === 1 ? "" : "s"} detected · ${status.ollama.endpoint}`)
       : (status.ollama.error || "Start Ollama, then refresh.");
+    const setupBtn = $("local-model-setup");
+    if (setupBtn) setupBtn.hidden = Boolean(status.ollama.reachable && Array.isArray(status.ollama.models) && status.ollama.models.length > 0);
     renderLocalModels(config, status.ollama);
 
     setDot("hub-dot", status.hubConnected);
@@ -456,7 +481,12 @@ async function refresh() {
       ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
-    $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
+    updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || lastSealedKeyMismatchError));
+    $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
+      ? status.receiptRecovery.detail
+      : status.evidenceValid
+        ? (status.receiptRecovery?.detail || "Local chain verifies cleanly.")
+        : "Chain needs review.";
   } catch (error) {
     if (sequence !== refreshSequence) return;
     setDot("ollama-dot", false);
@@ -568,6 +598,40 @@ async function exportEvidence() {
   }
 }
 
+let lastSealedKeyMismatchError = "";
+
+function isSealedKeyMismatch(text) {
+  return /OS_SEALED_KEY_MISMATCH|safeStorage\.decryptString/i.test(String(text || ""));
+}
+
+function updateResealKeyButton(errorText) {
+  const btn = $("hub-reseal-key");
+  if (!btn) return;
+  btn.hidden = !isSealedKeyMismatch(errorText);
+}
+
+async function resealKeychainKey() {
+  const message = $("hub-message");
+  message.textContent = "Awaiting confirmation to back up and re-seal Keychain key…";
+  message.className = "form-message";
+  try {
+    const res = await lsoaAgent.resealSkillKey();
+    lastSealedKeyMismatchError = "";
+    updateResealKeyButton("");
+    const backupNote = res?.backupName ? ` (old key backed up as ${res.backupName})` : "";
+    message.textContent = `Keychain key re-sealed${backupNote}.`;
+    message.className = "form-message success";
+    if ($("hub-url").value.trim()) {
+      await connectHub();
+    } else {
+      await refresh();
+    }
+  } catch (error) {
+    message.textContent = cleanError(error) || "Keychain re-seal cancelled.";
+    message.className = "form-message error";
+  }
+}
+
 async function connectHub() {
   invalidateHubBoundOverwatchState("Hub settings are being updated; previous peer parity and manual observations were invalidated.");
   const message = $("hub-message");
@@ -576,12 +640,18 @@ async function connectHub() {
   message.className = "form-message";
   try {
     await lsoaAgent.saveHubConfig({ hubUrl: url, enabled: true });
+    hubSetupDraft = false;
     const result = await lsoaAgent.connectHub();
+    lastSealedKeyMismatchError = "";
+    updateResealKeyButton("");
     message.textContent = `Connected · session ${result.sessionIdHint}`;
     message.className = "form-message success";
     await refresh();
   } catch (error) {
-    message.textContent = cleanError(error) || "Hub connection failed.";
+    const errText = cleanError(error) || "Hub connection failed.";
+    if (isSealedKeyMismatch(errText)) lastSealedKeyMismatchError = errText;
+    updateResealKeyButton(errText);
+    message.textContent = errText;
     message.className = "form-message error";
   }
 }
@@ -601,9 +671,14 @@ async function disconnectHub() {
 }
 
 let trainingActionBusy = false;
+let trainingActionError = "";
 async function refreshTraining() {
   try {
     const status = await lsoaAgent.getTrainingStatus();
+    const assessmentPack = status.requiredAssessmentPack;
+    $("training-assessment-pack").textContent = assessmentPack
+      ? `Required assessment pack ${assessmentPack.version}: ${assessmentPack.safeguards} Level 1 safeguards, ${assessmentPack.nistMappings} NIST mappings, ${assessmentPack.objectives} objective statements; ${assessmentPack.modules.length} lessons including deeper AI governance. Preparation only. Still required: ${assessmentPack.blockers.join("; ")}. No Level 1 assessment POA&Ms.`
+      : "Required assessment pack unavailable. Assessment specialization is not qualified; other tools are unchanged.";
     for (const kind of ["plan", "model", "corpus", "approval", "evaluation", "key"]) {
       $(`training-${kind}`).textContent = status.selected?.[kind] || "Not selected";
     }
@@ -618,8 +693,8 @@ async function refreshTraining() {
     const metrics = status.progress?.iteration !== undefined
       ? ` · iteration ${status.progress.iteration}${status.progress.loss !== undefined ? ` · loss ${status.progress.loss}` : ""}`
       : status.progress?.loss !== undefined ? ` · loss ${status.progress.loss}` : "";
-    $("training-message").textContent = `${status.message || ""}${metrics}`;
-    $("training-message").className = `form-message ${status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
+    $("training-message").textContent = trainingActionError || `${status.message || ""}${metrics}`;
+    $("training-message").className = `form-message ${trainingActionError || status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
     $("training-receipt").textContent = status.receiptPath
       ? `Candidate receipt saved locally: ${status.receiptPath}. Import it into the matching Hub preparation for independent verification.`
       : "";
@@ -639,6 +714,7 @@ async function refreshTraining() {
 async function trainingAction(action) {
   if (trainingActionBusy) return;
   trainingActionBusy = true;
+  trainingActionError = "";
   try {
     if (action === "start") {
       $("training-message").textContent = "Checking approved inputs before local training…";
@@ -649,7 +725,8 @@ async function trainingAction(action) {
       await lsoaAgent.selectTrainingInput(action);
     }
   } catch (error) {
-    $("training-message").textContent = cleanError(error) || "Training action was blocked.";
+    trainingActionError = cleanError(error) || "Training action was blocked.";
+    $("training-message").textContent = trainingActionError;
     $("training-message").className = "form-message error";
   } finally {
     trainingActionBusy = false;
@@ -665,6 +742,21 @@ $("verify-btn").addEventListener("click", verify);
 $("export-btn").addEventListener("click", exportEvidence);
 $("hub-connect").addEventListener("click", connectHub);
 $("hub-disconnect").addEventListener("click", disconnectHub);
+$("hub-reseal-key")?.addEventListener("click", resealKeychainKey);
+$("local-model-setup")?.addEventListener("click", async () => {
+  const detail = $("ollama-detail");
+  try {
+    const res = await lsoaAgent.setupLocalDependencies();
+    if (!detail) return;
+    if (res?.launched) {
+      detail.textContent = "Setup opened in Terminal. When it finishes pulling qwen2.5:7b, click Refresh.";
+    } else if (res?.command) {
+      detail.textContent = `Run in terminal: ${res.command}`;
+    }
+  } catch (error) {
+    if (detail) detail.textContent = cleanError(error) || "Could not launch dependency setup.";
+  }
+});
 $("overwatch-scan").addEventListener("click", scanOverwatch);
 $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWatch(true));
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));
@@ -681,7 +773,8 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
   });
 });
 
-refresh();
+void refresh().then(applyHubSetupRequest);
+lsoaAgent.onHubSetup?.(() => { void applyHubSetupRequest(); });
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
 setInterval(() => void refreshTraining(), 2_000);
 void refreshTraining();

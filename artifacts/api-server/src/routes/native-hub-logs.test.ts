@@ -2,8 +2,13 @@ import express from "express";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-const { read, runtime } = vi.hoisted(() => ({ read: vi.fn(), runtime: { enabled: true } }));
+const { read, inventory, audit, runtime } = vi.hoisted(() => ({
+  read: vi.fn(), inventory: vi.fn(), audit: vi.fn(), runtime: { enabled: true },
+}));
 vi.mock("../services/nativeHubLogs.js", () => ({ readNativeHubLogs: read }));
+vi.mock("../services/localNetworkInventory.js", () => ({ readLocalNetworkInventory: inventory }));
+vi.mock("../lib/spiderclawIdentity.js", () => ({ spiderclawInferenceActor: () => "hub-operator:synthetic" }));
+vi.mock("../lib/inferenceAudit.js", () => ({ logInference: audit }));
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: any, res: any, next: any) => {
     if (!req.headers.authorization) { res.status(401).end(); return; }
@@ -30,11 +35,39 @@ beforeAll(async () => {
 afterAll(async () => { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); });
 beforeEach(() => {
   runtime.enabled = true; read.mockReset();
+  inventory.mockReset().mockResolvedValue({ capturedAt: "2026-12-05T12:00:00Z", platform: "darwin",
+    scope: "local-hub", collectionDurationMs: 2, interfaces: [], vlans: [], routes: [], sources: [], truncated: false });
+  audit.mockReset().mockResolvedValue({ status: "RECORDED" });
   read.mockResolvedValue({ directory: "/fixture/.nucleus/logs", files: [], selectedFile: "api-server.log",
     content: "", fileAvailable: false, truncated: false, checkedAt: "2026-11-11T12:00:00Z", limitation: "Read-only observation." });
 });
 const request = (query = "", headers: Record<string, string> = { Authorization: "Bearer installation-fixture" }) =>
   fetch(base + query, { headers });
+const networkRequest = (headers: Record<string, string> = { Authorization: "Bearer installation-fixture" }, query = "") =>
+  fetch(base.replace("/hub-logs", "/network-inventory") + query, { headers });
+describe("local network inventory authority", () => {
+  it("reads and fingerprints the installed operator's local inventory without invoking a model", async () => {
+    const response = await networkRequest();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect((await response.json()).scope).toBe("local-hub");
+    expect(inventory).toHaveBeenCalledOnce();
+    expect(audit).toHaveBeenCalledWith(expect.objectContaining({ sourceKind: "tool",
+      userLabel: "hub-operator:synthetic", route: "sc-jill/networking/inventory" }));
+  });
+  it("refuses cloud, non-operator and cross-site requests before reading interfaces", async () => {
+    runtime.enabled = false;
+    expect((await networkRequest()).status).toBe(403);
+    runtime.enabled = true;
+    expect((await networkRequest({ Authorization: "Bearer unqualified-fixture" })).status).toBe(403);
+    expect((await networkRequest({ Authorization: "Bearer installation-fixture", Origin: "https://external.example.test" })).status).toBe(403);
+    expect(inventory).not.toHaveBeenCalled();
+  });
+  it("accepts no shell arguments or remote target", async () => {
+    expect((await networkRequest(undefined, "?command=whoami")).status).toBe(400);
+    expect(inventory).not.toHaveBeenCalled();
+  });
+});
 describe("native log access stays on the Hub computer", () => {
   it("requires a verified session and refuses ordinary non-admin sessions before file access", async () => {
     expect((await request("", {})).status).toBe(401);

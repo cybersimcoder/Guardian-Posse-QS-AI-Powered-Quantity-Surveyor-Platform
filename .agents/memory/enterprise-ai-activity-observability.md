@@ -3,6 +3,12 @@ name: Enterprise AI activity observability
 description: Trust boundary for provider-neutral enterprise AI action logging and claims about external vendor behavior.
 ---
 
+The platform's purpose is governance and compliance. Prioritize usable cloud models across Jacob and calculators, especially missing-model surfaces, with detailed inference execution tracking.
+
+**Why:** The user explicitly emphasized that inference must be tracked “to every detail.”
+
+**How to apply:** Capture observable authorization, model/configuration identity, provider identifiers, attempts, timing, usage, fingerprints and outcomes. Preserve the existing sensitive-content custody boundary below.
+
 Enterprise AI governance records only actions observed through a controlled gateway/internal adapter or explicitly reported through signed vendor webhooks and audit exports. Closed-vendor internal reasoning, hidden retrieval, and undisclosed downstream tools remain not observable.
 
 **Why:** A complete-looking timeline can overstate control when an external SaaS does not expose every internal action. Exact UTC timestamps and cryptographic commitments prove recorded events, not omitted vendor activity.

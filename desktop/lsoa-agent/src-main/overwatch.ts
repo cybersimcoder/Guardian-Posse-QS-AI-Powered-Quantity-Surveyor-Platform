@@ -82,6 +82,7 @@ type ConflictAssessment = {
 };
 
 type CyberOverwatchApi = {
+  checkConfiguredHub: typeof import("@workspace/cyber-overwatch").checkConfiguredHub;
   CATALOG: unknown;
   checksumCatalog(catalog: unknown): string;
   verifyCatalogIntegrity(catalog?: unknown): boolean;
@@ -169,6 +170,10 @@ const OBSERVATION_STATUSES = new Set<ObservationStatus>([
 
 function loadApi(): CyberOverwatchApi {
   return require("./cyber-overwatch.cjs") as CyberOverwatchApi;
+}
+
+export function checkConfiguredHub(apiBase: string) {
+  return loadApi().checkConfiguredHub(apiBase);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

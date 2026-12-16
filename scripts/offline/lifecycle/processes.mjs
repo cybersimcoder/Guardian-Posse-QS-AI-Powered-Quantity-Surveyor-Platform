@@ -9,9 +9,11 @@ export function parseProcessTable(text) {
   const rows = new Map();
   for (const line of text.trim().split("\n")) {
     if (!line.trim()) continue;
-    const m = line.match(/^\s*(\d+)\s+(\d+)\s+(-?\d+)\s+(\S+\s+\S+\s+\d+\s+\d+:\d+:\d+\s+\d+)\s+(\S+)\s+(.+)$/);
+    // macOS system daemons running as nobody (e.g. /usr/libexec/dhcp6d) report UID -2,
+    // and exiting/zombie entries may have an empty comm column.
+    const m = line.match(/^\s*(\d+)\s+(\d+)\s+(-?\d+)\s+(\S+\s+\S+\s+\d+\s+\d+:\d+:\d+\s+\d+)\s+(\S+)(?:\s+(.*))?$/);
     if (!m) throw Error("PROCESS_TABLE_UNRECOGNIZED");
-    const row = { pid: +m[1], ppid: +m[2], uid: +m[3], birth: m[4].replace(/\s+/g, " "), state: m[5], executable: m[6] };
+    const row = { pid: +m[1], ppid: +m[2], uid: +m[3], birth: m[4].replace(/\s+/g, " "), state: m[5], executable: (m[6] || "").trim() };
     rows.set(row.pid, row);
   }
   return rows;

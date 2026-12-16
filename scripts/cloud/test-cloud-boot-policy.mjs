@@ -36,7 +36,7 @@ test("both HTTP and WebSocket mutable relays are guarded and the compiler pins t
   const app = fs.readFileSync(new URL("../../artifacts/api-server/src/app.ts", import.meta.url), "utf8");
   const compiler = fs.readFileSync(new URL("../../artifacts/api-server/build.ts", import.meta.url), "utf8");
   assert.match(index, /if \(!CLOUD_PILOT_BUILD && process\.env\.SOVEREIGN_RUNTIME_LANE/);
-  assert.match(index, /runAutomaticBootWork\(\(\) => \{ void runStartupTasks\(\)/);
+  assert.match(index, /runAutomaticBootWork\(\(\) => \{ (?:void runStartupTasks\(\)|backgroundNow\(runStartupTasks\))/);
   assert.match(app, /if \(CLOUD_PILOT_BUILD \|\| process\.env\.SOVEREIGN_RUNTIME_LANE/);
   assert.match(compiler, /"__GP_CLOUD_PILOT__": process\.argv\.includes\("--cloud-pilot"\)/);
 });
@@ -145,7 +145,10 @@ test("recovered aliased initializers and promise callbacks execute only in norma
       ensureHnsTables: callback("hns"), ensureSchema: callback("zeb"),
       otwTableReady: Promise.resolve(), runOtwSweep: callback("otw"),
       setInterval: () => { calls.push("timer"); return 1; },
+      backgroundInterval: () => { calls.push("timer"); return 1; },
+      backgroundNow: fn => { void fn(); },
       setTimeout: () => { calls.push("snapshot-timer"); return 1; },
+      backgroundTimeout: () => { calls.push("snapshot-timer"); return 1; },
       atsTableReady: Promise.resolve(), cpmTableReady: Promise.resolve(),
       staTableReady: Promise.resolve(), scmTableReady: Promise.resolve(),
       socTableReady: Promise.resolve(), stcTableReady: Promise.resolve(),

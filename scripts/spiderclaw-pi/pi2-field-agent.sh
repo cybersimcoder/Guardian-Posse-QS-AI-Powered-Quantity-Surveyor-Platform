@@ -4,6 +4,7 @@
 # It generates an Ed25519 key locally, consumes an operator-issued one-time
 # enrollment token, and then sends only signed receipts.
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 fail() {
   echo "SovereignPi PI2 installer: $*" >&2
@@ -317,4 +318,9 @@ EOF
 
 systemctl daemon-reload
 systemctl enable --now sovereignpi-pi2.service
-echo "PI2 field agent is installed. Check status with: systemctl status sovereignpi-pi2"
+DESKTOP_SHORTCUT_OUTCOME="$(bash "$SCRIPT_DIR/install-desktop-shortcut.sh" pi2 \
+  "${GP_DESKTOP_APP_URL:-}" "/var/lib/sovereignpi-pi2/desktop-shortcut-outcomes")" || {
+    echo "Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME; installation stopped." >&2
+    exit 1
+  }
+echo "PI2 field agent is installed. Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME (files only; GUI health not measured). Check status with: systemctl status sovereignpi-pi2"

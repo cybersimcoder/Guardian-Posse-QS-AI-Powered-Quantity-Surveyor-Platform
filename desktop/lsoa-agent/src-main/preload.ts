@@ -7,7 +7,12 @@ const lsoaAgent = {
   signOutPis: () => ipcRenderer.invoke("agent:pis:sign-out"),
   createPiSetupCode: () => ipcRenderer.invoke("agent:pis:setup-code"),
   pairSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:pair-reader"),
+  pairRemoteSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:pair-remote-reader"),
+  revokeRemoteSpiderClawReaders: () => ipcRenderer.invoke("agent:spiderclaw:revoke-remote-readers"),
   unpairSpiderClawReader: () => ipcRenderer.invoke("agent:spiderclaw:unpair-reader"),
+  prepareSpiderClawRecovery: (input: { api: string; hubId: string; initialIssuance?: string }) => ipcRenderer.invoke("agent:spiderclaw:recovery-prepare", input),
+  getSpiderClawRecovery: () => ipcRenderer.invoke("agent:spiderclaw:recovery-status"),
+  finishSpiderClawRecovery: () => ipcRenderer.invoke("agent:spiderclaw:recovery-finish"),
   readLatestSpiderClawObservation: () => ipcRenderer.invoke("agent:overwatch:spiderclaw-latest"),
   getConnectors: () => ipcRenderer.invoke("agent:connector:status"),
   configureConnector: (kind: "zapier" | "mcp", url: string, tool?: string, args?: string) =>
@@ -56,8 +61,17 @@ const lsoaAgent = {
   saveHubConfig: (payload: { hubUrl: string; enabled: boolean }) =>
     ipcRenderer.invoke("agent:hub:config", payload),
   connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
+  takeHubSetup: () => ipcRenderer.invoke("agent:hub:pending-setup"),
+  onHubSetup: (callback: () => void) => {
+    const listener = () => callback();
+    ipcRenderer.on("agent:hub:setup-requested", listener);
+    return () => ipcRenderer.removeListener("agent:hub:setup-requested", listener);
+  },
+  resealSkillKey: () => ipcRenderer.invoke("agent:skill-key:reseal"),
+  setupLocalDependencies: () => ipcRenderer.invoke("agent:deps:setup"),
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
   openHubDashboard: (url: string) => ipcRenderer.invoke("agent:hub:open-dashboard", url),
+  runHubPreflight: (hubUrl: string) => ipcRenderer.invoke("agent:hub:preflight", hubUrl),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
     ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
   getOverwatchCatalog: () => ipcRenderer.invoke("agent:overwatch:catalog"),

@@ -11,12 +11,17 @@
     "moduleResolution": "bundler",
     "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@workspace/jacob-shell": ["../../lib/jacob-shell/src/index.ts"],
+      "@workspace/jacob-shell/*": ["../../lib/jacob-shell/src/*"]
     }
   },
   "references": [
     {
       "path": "../../lib/api-client-react"
+    },
+    {
+      "path": "../../lib/jacob-shell"
     }
   ]
 }

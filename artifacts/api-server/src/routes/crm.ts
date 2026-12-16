@@ -273,11 +273,20 @@ crmRouter.patch("/contacts/:id", async (req, res) => {
 
 crmRouter.delete("/contacts/:id", async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
-    await db.transaction(async tx => {
-      const [deleted] = await tx.delete(crmContacts).where(eq(crmContacts.id, id)).returning({ id: crmContacts.id });
-      if (deleted) await appendAuditLogInTransaction(tx, "contact.deleted", "contact", id, {}, getUserEmail(req) ?? "unknown");
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      res.status(400).json({ error: "Invalid contact ID." });
+      return;
+    }
+    const deleted = await db.transaction(async tx => {
+      const [row] = await tx.delete(crmContacts).where(eq(crmContacts.id, id)).returning({ id: crmContacts.id });
+      if (row) await appendAuditLogInTransaction(tx, "contact.deleted", "contact", id, {}, getUserEmail(req) ?? "unknown");
+      return row ?? null;
     });
+    if (!deleted) {
+      res.status(404).json({ error: "Contact not found." });
+      return;
+    }
     res.status(204).send();
   } catch (err) {
     const pgError = err as { code?: string; cause?: { code?: string } } | null;

@@ -12,9 +12,13 @@ interface AuthContextValue {
   authSource?: "clerk" | "platform";
   localHub?: LocalHubSession;
   userEmail: string;
+  /** Verified SDK session reference for cache partitioning, never a bearer token. */
+  apiSessionIdentity?: string;
   userId?: string;
   signOut: () => void;
   openBillingPortal?: () => void;
+  /** Clerk-owned profile UI only; never grants local or application permissions. */
+  openAccountSettings?: () => void;
   /** true after the selected session authority finishes its initial check */
   isLoaded: boolean;
   /** true only after the selected authentication authority verifies the user */
@@ -48,7 +52,7 @@ export const AuthContext = createContext<AuthContextValue>({
 
 // ── Online inner component — only ever rendered when ClerkProvider is present ─
 function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
-  const { signOut: clerkSignOut, openSignIn } = useClerk();
+  const { signOut: clerkSignOut, openSignIn, openUserProfile } = useClerk();
   const { getToken: getClerkToken, sessionId, userId: sessionUserId, isLoaded: sessionLoaded } = useClerkAuth();
   const providerToken = useRef(getClerkToken); providerToken.current = getClerkToken;
   const { user, isLoaded: userLoaded } = useUser();
@@ -115,6 +119,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const token = await exchangeApiSession({
         identity: requestedIdentity, getIdentity: () => currentIdentity.current,
+        expectedUserId: sessionUserId!, expectedSessionId: sessionId!,
         getToken: () => providerToken.current(), url: `${getApiBase()}/api/auth/clerk-exchange`,
       });
       if (currentIdentity.current !== requestedIdentity) return null;
@@ -138,7 +143,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
     const clearFlight = () => { if (flight.current?.promise === promise) flight.current = null; };
     void promise.then(clearFlight, clearFlight);
     return promise;
-  }, [identity]);
+  }, [identity, sessionUserId, sessionId]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -157,7 +162,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }, [getApiToken, isLoaded, identity, isSignedIn]);
 
   return (
-      <AuthContext.Provider value={{ authSource: "clerk", userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, apiSessionError, getApiToken,
+      <AuthContext.Provider value={{ authSource: "clerk", apiSessionIdentity: identity ?? undefined, userEmail: email, userId: user?.id, signOut, openBillingPortal, openAccountSettings: isSignedIn ? () => { openUserProfile(); } : undefined, isLoaded, isSignedIn, apiSessionStatus, apiSessionError, getApiToken,
         reconnectApiSession: async () => { cached.current = null; await getApiToken(); },
         requestSignIn: () => { void openSignIn(); },
         invalidateApiSession: (reason = "session_expired") => {

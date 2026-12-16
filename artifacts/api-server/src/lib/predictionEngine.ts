@@ -358,7 +358,7 @@ async function riskCrystallizationAgent(projectId: number, scheduleDrafts: Draft
 // Optional LLM polish — turn deterministic facts into reviewer-grade rationale.
 // Best-effort: every draft ships even if the LLM call fails or is unavailable.
 // ─────────────────────────────────────────────────────────────────────────────
-async function polishWithLLM(draft: DraftSignal): Promise<{ rationale: string; predictedImpact: string }> {
+async function polishWithLLM(draft: DraftSignal, projectId: number): Promise<{ rationale: string; predictedImpact: string }> {
   const fallbackRationale = `Heuristic finding from the ${draft.agentName} agent. ${draft.signal} Severity assessed as ${draft.severity} based on the magnitude of the underlying metric; confidence ${draft.confidence} reflects the completeness of the supporting data.`;
   const fallbackImpact = draft.predictedImpact;
   const localDefault = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local";
@@ -382,7 +382,9 @@ async function polishWithLLM(draft: DraftSignal): Promise<{ rationale: string; p
       // 45 s total budget → ~22 s primary, ~22 s fallback, leaving headroom
       // under the 55 s edge-proxy cutoff. Polish failures are non-fatal
       // (we return the heuristic fallback) so the budget is safe to widen.
-      { jsonMode: true, temperature: 0.2, maxTokens: 400, timeoutMs: 45_000 },
+      { jsonMode: true, temperature: 0.2, maxTokens: 400, timeoutMs: 45_000,
+        projectId, operation: `project/prediction-polish/${draft.agentName}`,
+        sourceRefs: ["deterministic-prediction-signal"] },
     );
     const j = result.json;
     if (j && typeof j.rationale === "string" && typeof j.predicted_impact === "string") {
@@ -422,7 +424,7 @@ export async function runPredictionEngine(args: {
     const BATCH = 4;
     for (let i = 0; i < allDrafts.length; i += BATCH) {
       const slice = allDrafts.slice(i, i + BATCH);
-      const results = await Promise.all(slice.map(d => polishWithLLM(d).then(p => ({ d, p }))));
+      const results = await Promise.all(slice.map(d => polishWithLLM(d, projectId).then(p => ({ d, p }))));
       for (const { d, p } of results) {
         polished.push({ ...d, rationale: p.rationale, predictedImpact: p.predictedImpact });
       }

@@ -500,4 +500,12 @@ router.get("/evidence", async (req, res): Promise<void> => {
   }
   catch (error) { req.log.error(error, "guardian evidence export failed"); res.status(503).json({ ok: false, error: "evidence unavailable" }); }
 });
+
+export function createGuardianGovernorRouter(hosted?: { manifestDigest: string; fingerprint: string }) {
+  if (hosted !== undefined && (!hosted.manifestDigest || !hosted.fingerprint)) {
+    throw new Error("hosted_governor_codec_binding_invalid");
+  }
+  return router;
+}
+
 export default router;

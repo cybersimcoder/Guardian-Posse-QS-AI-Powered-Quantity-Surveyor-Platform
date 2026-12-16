@@ -141,8 +141,17 @@ test("exact pin, clean source and Mac case collisions are enforced", t => {
   fs.writeFileSync(path.join(f.source, "untracked"), "x");
   assert.throws(f.snapshot, /not clean/);
   fs.unlinkSync(path.join(f.source, "untracked"));
-  fs.writeFileSync(path.join(f.source, "Case"), "a"); fs.writeFileSync(path.join(f.source, "case"), "b");
-  f.git("add", "."); f.git("commit", "-qm", "Synthetic collision");
+  // Materialize identical bytes so the fixture is also clean on case-insensitive
+  // APFS. Add both names explicitly to Git's index rather than assuming the
+  // filesystem can create two distinct files.
+  fs.writeFileSync(path.join(f.source, "Case"), "a");
+  fs.writeFileSync(path.join(f.source, "case"), "a");
+  f.git("-c", "core.ignorecase=false", "add", "--", "Case");
+  const blob = f.git("rev-parse", ":Case");
+  f.git("update-index", "--add", "--cacheinfo", "100644", blob, "case");
+  f.git("commit", "-qm", "Synthetic collision");
+  const names = f.git("ls-tree", "--name-only", "HEAD").split("\n");
+  assert.ok(names.includes("Case") && names.includes("case"));
   assert.throws(() => inspectSource(f.source, f.git("rev-parse", "HEAD"), f.home), /collision/);
 });
 test("hidden index flags and working Hub destinations are refused", t => {
@@ -218,8 +227,11 @@ test("child environment has private HOME/cache, no credentials, and no inherited
     DATABASE_URL: "synthetic", SSH_AUTH_SOCK: "synthetic", ADMIN_KEY: "synthetic",
     VITE_CLERK_PUBLISHABLE_KEY: "synthetic", NODE_OPTIONS: "synthetic", BASE_PATH: "/wrong/",
     COREPACK_HOME: "/explicit/tool/cache" });
-  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "VITE_CLERK_PUBLISHABLE_KEY", "NODE_OPTIONS"])
+  for (const k of ["DATABASE_URL", "SSH_AUTH_SOCK", "ADMIN_KEY", "NODE_OPTIONS"])
     assert.equal(k in e, false);
+  assert.equal(e.VITE_CLERK_PUBLISHABLE_KEY, "");
+  assert.equal(e.VITE_GP_AUTH_MODE, "local");
+  assert.equal(e.VITE_GP_LOCAL_OPERATOR_ACCESS, "loopback");
   assert.equal(e.HOME, "/synthetic/stage/build-home");
   assert.equal(e.LC_ALL, "C"); assert.equal(e.LANG, "C");
   assert.equal(e.COREPACK_HOME, "/explicit/tool/cache"); assert.equal(e.COREPACK_ENABLE_NETWORK, "0");
@@ -293,8 +305,37 @@ test("a temporary-path refusal retains a failure receipt before any package exec
   assert.equal(receipt.productionReady, false);
   assert.equal(f.git("status", "--porcelain"), "");
 });
+test("private short compiler temporary sibling is recorded, not inherited, and retained", t => {
+  const f = fixture(t), calls = [];
+  const r = build({ snapshot: f.snapshot(), home: f.home, pnpm: process.execPath, run: syntheticRunner(calls) });
+  assert.equal(path.dirname(r.buildTemporaryDirectory), fs.realpathSync(f.home));
+  assert.equal(fs.statSync(r.buildTemporaryDirectory).mode & 0o777, 0o700);
+  assert.equal(r.temporaryDirectoryPolicy, "PRIVATE_SHORT_SIBLING_RETAINED");
+  assert.ok(calls.every(c => c.env.TMPDIR === r.buildTemporaryDirectory));
+  const socket = path.join(r.buildTemporaryDirectory, "tsx-4294967295/2147483647.pipe");
+  assert.ok(Buffer.byteLength(socket, "utf8") < 104);
+  const receipt = JSON.parse(fs.readFileSync(path.join(r.stage, "build-receipt.json")));
+  assert.equal(receipt.buildTemporaryDirectory, r.buildTemporaryDirectory);
+});
+test("long UTF-8 and linked temporary parents refuse without allocating a sibling", t => {
+  const f = fixture(t), long = path.join(f.home, "é".repeat(50));
+  fs.mkdirSync(long, { mode: 0o700 });
+  const before = fs.readdirSync(long);
+  assert.throws(() => createBuildTemporaryDirectory(long), /too long/);
+  assert.deepEqual(fs.readdirSync(long), before);
+  const link = path.join(f.root, "linked-home"); fs.symlinkSync(f.home, link);
+  assert.throws(() => createBuildTemporaryDirectory(link), /operator directory/);
+  fs.chmodSync(f.home, 0o777);
+  assert.throws(() => createBuildTemporaryDirectory(f.home), /writable/);
+  fs.chmodSync(f.home, 0o700);
+});
 function fullFrontendFixture(t) {
-  const apps = products(path.resolve(__dirname, "../.."));
+  // Exercise retained multi-frontend source independently of today's delivery mode.
+  const apps = ["guardian-qs", ...require("../jacob/module-ids.json")].map(dir => ({
+    dir, name: `@workspace/${dir}`, basePath: dir === "guardian-qs" ? "/" :
+      dir === "kojie-talent-scout" ? "/talent-scout/" : `/${dir}/`,
+    output: `artifacts/${dir}/dist/public`,
+  }));
   const extra = Object.fromEntries(apps.flatMap(app => [
     [`artifacts/${app.dir}/package.json`, JSON.stringify({ name: app.name, scripts: { build: "vite build" } })],
     [`artifacts/${app.dir}/vite.config.ts`, "// synthetic twelve-frontend fixture\n"],

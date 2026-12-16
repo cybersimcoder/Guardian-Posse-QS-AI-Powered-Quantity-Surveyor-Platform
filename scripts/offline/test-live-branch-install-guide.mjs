@@ -10,6 +10,21 @@ const guide = readFileSync(new URL("../../docs/offline-edition/FULL_HUB_INSTALL.
 const staging = guide.match(/<<'GP_STAGE'\n([\s\S]*?)\nGP_STAGE/)[1];
 const pin = "0f0c1cd52597b0d27df80d766fea77fe081e540c";
 
+test("baseline guidance distinguishes required kernel verification from source-only evaluation", () => {
+  const operator = readFileSync(new URL("../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md", import.meta.url), "utf8");
+  const mac = readFileSync(new URL("./install-mac-hub.sh", import.meta.url), "utf8");
+  for (const text of [guide, operator]) {
+    assert.match(text, /--production-baseline/);
+    assert.match(text, /--with-isabelle/);
+    assert.match(text, /WI-FORMAL-01/);
+    assert.match(text, /production.*(?:requires|enforces)|production-baseline` profile enforces/);
+    assert.match(text, /pre-staged|already be available/);
+  }
+  assert.match(guide, /install-isabelle-harness\.sh --skip-proofs --offline/);
+  assert.match(mac, /--with-isabelle\s+Require pre-staged Isabelle2024 kernel \+ SMT verification/);
+  assert.match(mac, /if \[ "\$PRODUCTION_BASELINE" = 1 \]; then[\s\S]*?WITH_ISABELLE=1\nfi/);
+});
+
 function fixture(t, scenario = "success") {
   const root = mkdtempSync(join(tmpdir(), "gp-live-guide-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));

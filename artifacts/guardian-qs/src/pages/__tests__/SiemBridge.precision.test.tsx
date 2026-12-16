@@ -2,7 +2,17 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+const transport = vi.hoisted(() => ({ mode: "clerk" as "clerk" | "local" }));
+vi.mock("@/lib/hub-auth-mode", () => ({
+  hubAuth: { get local() { return transport.mode === "local"; }, error: null },
+}));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock("@/lib/authContext", () => ({
+  useAuth: () => ({
+    isSignedIn: true, apiSessionStatus: "ready", authSource: transport.mode,
+    userId: "fixture-operator", getApiToken: async () => "test-browser-session",
+  }),
+}));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => ({
     data: queryKey[0] === "siem-targets" ? { targets: [{
@@ -25,6 +35,8 @@ import SiemBridge from "../SiemBridge";
 afterEach(() => {
   cleanup();
   localStorage.removeItem("gp_token");
+  localStorage.removeItem("platform_token");
+  transport.mode = "clerk";
   vi.unstubAllGlobals();
 });
 
@@ -36,8 +48,10 @@ describe("SIEM precision and export controls", () => {
     expect(screen.getByText(/No audit observations returned/)).toBeTruthy();
     expect(screen.getByText(/This adapter does not verify mathematical results/)).toBeTruthy();
   });
-  it("authenticates pushes, limits single mode to one event, masks and clears intake credentials", async () => {
-    localStorage.setItem("gp_token", "test-browser-session");
+  it.each(["clerk", "local"] as const)("authenticates %s pushes, limits single mode to one event, masks and clears intake credentials", async mode => {
+    transport.mode = mode;
+    localStorage.setItem(mode === "local" ? "platform_token" : "gp_token", "test-browser-session");
+    localStorage.setItem(mode === "local" ? "gp_token" : "platform_token", "wrong-authority-session");
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       success: true, note: "HTTP request accepted; storage unverified",
     }), { status: 200 }));

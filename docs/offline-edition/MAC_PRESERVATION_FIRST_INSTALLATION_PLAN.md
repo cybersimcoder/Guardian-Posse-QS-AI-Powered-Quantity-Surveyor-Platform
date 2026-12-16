@@ -10,13 +10,26 @@ of this plan only. No Mac installation, launch, stop, restart, configuration rea
 database access, backup, restore, permission change, cutover or cleanup follows
 from this document. There are deliberately no executable commands here.
 
+## GPJacob existing-Mac upgrade preparation
+
+The current selected target is the existing Mac Hub. GPJacob Hub + Desktop is
+the intended main installed product, using the existing full-Hub installation
+engine and the unified Jacob/Jill frontend. This preparation profile is shared
+with the online installation guide; it does not grant native execution authority.
+
+{{GPJACOB_EXISTING_MAC_PROFILE}}
+
+The historical observations and receipt pins below remain unchanged. They
+describe their original source and target, not acceptance of a new GPJacob build.
+
 ## 1. Objective and protected baseline
 
 The proposed work is an **existing-Hub migration**, not a fresh installation.
 An empty proposed destination on a working Mac does not make it a fresh Mac.
 Move from the verified compilation candidate toward a separately accepted native
 installation without overwriting the working checkout or disturbing unrelated
-products. All eleven active frontends remain in the current acceptance scope.
+products. All eleven web modules retain their capability acceptance scope;
+the GPJacob delivery profile builds one unified frontend, not eleven customer apps.
 The historical twelve-frontend/fifteen-target receipt below is preserved, not
 rewritten after the BFS Guide's deletion. Compilation is not application acceptance.
 

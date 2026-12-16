@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import express from "express";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import router from "./landing-telemetry.js";
+
+vi.mock("../services/landingTelemetryStore.js", () => ({
+  loadPublicTelemetryWindow: async () => [],
+  loadPublicResponseMetadata: async (events: unknown[]) => events,
+}));
 
 describe("anonymous public landing projection", () => {
   async function request(path: string, method = "GET") {

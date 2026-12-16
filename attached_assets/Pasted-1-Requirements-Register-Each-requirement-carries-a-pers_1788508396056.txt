@@ -1,0 +1,929 @@
+1. Requirements Register
+Each requirement carries a persistent identifier for use in test cases, verification records, and subcontract
+deliverable descriptions. The compliance driver column names the authority detailed in Part II.
+ID Requirement Description Compliance driver (see Part II)
+FR-01 Reality capture ingestion Import Leica BLK2GO, BLK2FLY, and BLK ARC/Spot data
+including point clouds, imagery, trajectory, timestamps, scan
+metadata, and control information. Support E57, LAS/LAZ,
+COPC, imagery, and related metadata.
+
+NQA-1 Subpart 2.7 (acquired data
+control); 36 CFR 1236
+
+FR-02 Registration and
+georeferencing
+
+Align multiple scans, verify registration quality, apply project
+coordinate systems, maintain survey control, and preserve
+transformation history so every object is spatially defensible.
+Must align to real-world coordinates.
+
+FGDC-STD-007 (NSSDA); ASPRS
+Positional Accuracy Standards
+
+FR-03 3D point-cloud
+visualization
+
+Display very large point clouds efficiently; navigate rooms and
+facilities in 3D; color by RGB, intensity, elevation, classification,
+or confidence; isolate floors, rooms, systems, and work areas.
+Multiple terrain views. LAS tooling performs building
+classification; reality mapping generates DSMs, DTMs, true
+orthos, meshes, and high-fidelity point clouds.
+
+29 U.S.C. 794d / 36 CFR 1194
+(accessibility of the interface)
+
+FR-04 Photorealistic digital twin Combine LiDAR with panoramic and photogrammetric imagery
+so users can move through the facility and switch between
+point-cloud, mesh, image, and hybrid views.
+
+10 CFR 1017 (marking of derived
+visual products)
+
+FR-05 CAD and BIM integration Import and combine CAD and BIM documents; build or extend
+existing facility models using renders from historic document
+scans.
+
+48 CFR 52.227-14 (rights in
+ingested government data)
+
+FR-06 Facility hierarchy and
+spatial organization
+
+Organize data as Site → Facility → Building → Floor →
+Room/Area → Object/Debris Item. Every identified feature
+carries a persistent unique identifier.
+
+DOE O 430.1C (FIMS alignment);
+DOE O 243.1B
+
+FR-07 Object segmentation and
+extraction
+
+Separate individual debris items, equipment, piping, structural
+components, furniture, containers, and other physical objects
+from the surrounding point cloud, combining automated
+segmentation with manual correction. Hazardous items and
+configurations are automatically identified, labeled, and
+analyzed for critical response, including heat-map generation
+by required action.
+
+10 CFR 851 App. A (incorporating
+29 CFR 1910 and 1926); 29 CFR
+1910.1200
+
+FR-08 Geometry and primitive
+recognition
+
+Detect planes, cylinders, pipes, boxes, spheres, irregular
+meshes, structural members, walls, floors, and other geometry
+to improve measurement accuracy and object classification.
+
+NQA-1 Subpart 2.7 (algorithm
+verification)
+
+FR-09 Measurement Calculate length, width, height, diameter, area, surface area,
+3D distance, elevation, bounding dimensions, and object
+orientation directly from spatial evidence.
+
+NQA-1 Part I Req. 11; ASPRS
+accuracy reporting
+
+FR-10 Volume calculation Compute individual-object and debris-pile volume using mesh
+integration, voxelization, convex or concave hulls, primitive
+geometry, or surface-to-reference calculation. The method
+used is recorded with each result.
+
+10 CFR 830.122 (design and
+calculation control)
+
+FR-11 Material identification
+and classification
+
+Assign materials — carbon steel, stainless steel, copper,
+aluminum, concrete, wood, insulation, plastic, drywall, soil,
+mixed debris — using operator selection, visual evidence, AI
+assistance, and controlled material libraries.
+
+OMB AI policy (confirm current);
+29 CFR 1910.1200
+
+FR-12 Source-object
+classification
+
+Identify the origin of debris — pipe, valve, duct, structural
+steel, table, chair, cabinet, equipment, conduit, cable tray,
+concrete slab, wall section — distinct from material
+classification.
+
+DOE O 435.1 (waste stream
+traceability)
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 3 of 3
+FR-13 Debris inventory Create a database record for every identified item containing
+unique ID, geometry, volume, material, source type, location,
+photographs, scan references, confidence, status, and
+disposition.
+
+44 U.S.C. 3301; 36 CFR 1236; DOE
+O 243.1B
+
+FR-14 Photo and evidence
+linkage
+
+Automatically associate photographs and panoramas with each
+item and visually highlight the corresponding object in the
+image. Selecting an item anywhere opens the same evidence
+set.
+
+NQA-1 Part I Req. 17 (records)
+
+FR-15 Mass and density
+estimation
+
+Convert measured volume to estimated mass using controlled
+material-density values, retaining the original geometric
+measurement separately from assumptions.
+
+10 CFR 830.122; 49 CFR 173 (if
+feeding shipment)
+
+FR-16 Void-space and packing
+characterization
+
+Distinguish solid material volume from bulk or debris volume
+and estimate void fraction, packing factor, and irregularity
+where appropriate.
+
+DOE O 435.1; waste acceptance
+criteria
+FR-17 Change detection Compare scans over time to determine what was removed,
+added, relocated, or reduced in volume, enabling pre-work
+versus post-work verification.
+
+10 CFR 830.122 (inspection and
+test)
+
+FR-18 QA/QC and validation Flag incomplete records, questionable measurements,
+registration issues, classification conflicts, impossible densities
+or volumes, missing photographs, and other data-quality
+problems before release.
+
+DOE O 414.1E; NQA-1 Part I Req.
+10 and 15
+
+FR-19 Provenance and audit
+trail
+
+Every derived value traceable to the original scan or image,
+processing operation, calculation method, software and model
+version, operator action, reviewer, and approval event.
+
+10 CFR 830.122; NQA-1 Subpart
+2.7; 36 CFR 1236
+
+FR-20 Reporting and controlled
+release
+
+Generate room-level, facility-level, material-level, debris-level,
+and evidence reports from the same controlled dataset used
+for analysis.
+
+10 CFR 1017; DOE O 471.3; DOE O
+471.7
+FR-21 Living dashboard A dashboard whose first priority is fast and accurate results,
+increasing analysis efficiency across the workflow.
+
+36 CFR 1194 / WCAG 2.1 AA
+
+FR-22 Brand identity Coordination with B&amp;A logo design and color scheme for
+attractive and uniquely identifiable deliverables. Secondary to
+performance.
+
+—
+
+FR-23 Segmented and secured
+deliverables
+
+Ability to restrict a client&#39;s view of the 3D model to a specific
+location within the mapped digital twin, or to grant full access
+across the network, with role-based enforcement.
+
+10 CFR 1017; DOE O 471.7; NIST SP
+800-53 (AC family)
+
+2. Minimum Viable Workflow
+Leica scan and imagery → registration → georeferencing → 3D digital twin → object segmentation → debris
+and material identification → measurement → volume → density and mass → GMI Studio → evidence-linked
+report.
+Every arrow in this chain is a point at which provenance must be captured under FR-19. A workflow that produces the right number
+without recording how it was produced does not meet the defensibility objective.
+3. Highest-Value Capabilities
+The functions that convert a point cloud into an actionable D&amp;D digital twin, and therefore the functions on
+which verification effort should concentrate:
+• Accurate 3D reconstruction
+• Object-level segmentation
+• Defensible measurement
+• Material and debris classification
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 4 of 3
+• Evidence linkage
+• Volume and mass calculation
+• Complete provenance
+4. Dashboard and Delivery Control
+The dashboard is a living analytical surface. Its first priority is fast and accurate results; efficiency of analysis
+governs every design tradeoff. Coordination with B&amp;A logo design and color scheme, producing attractive
+and uniquely identifiable deliverables, is a secondary priority and is not permitted to compromise the first.
+Deliverables must be segmentable and securable. The system must be able to restrict a client’s view of the
+3D virtual model to a specific location within the mapped digital twin, or to grant full access to other clients
+across the network. This is a security control before it is a convenience feature: at a DOE site the same
+capability is what keeps facility geometry from reaching a viewer not authorized for it.
+5. ArcGIS Pro Functional Crosswalk
+Capability-by-capability mapping of the ArcGIS Pro role to the recommended engine or component, with
+build priority. OOS denotes out of scope.
+# Capability ArcGIS Pro role Recommended engine / component Priority
+1 Project/workspace
+management
+
+APRX projects, maps, scenes,
+layouts
+
+Native GMI + PostgreSQL/PostGIS P0
+
+2 Coordinate reference
+systems
+
+CRS, datum, projection,
+transformations
+
+PROJ + GDAL P0
+3 Survey/project control Spatial reference and control PROJ/PostGIS + survey-control module P0
+4 Vector GIS Points, lines, polygons QGIS + GDAL/OGR + PostGIS P0
+5 Raster GIS Raster visualization/processing GDAL + QGIS P1
+6 2D facility mapping Map visualization and GIS layers QGIS libraries/PostGIS/custom UI P0
+7 3D scenes 3D geographic visualization Open3D + Cesium/Qt/VTK-class renderer P0
+8 LiDAR ingestion LAS/LAZ/LAS datasets PDAL + COPC + E57 libraries P0
+9 Leica native acquisition Not native ArcGIS acquisition Cyclone REGISTER 360 PLUS → E57 P0
+10 Point-cloud indexing LAS pyramids / optimized access COPC/PDAL P0
+11 Point-cloud visualization RGB, intensity, classification,
+
+elevation
+
+QGIS/PDAL/Open3D P0
+12 Point-cloud filtering Class, return, bounds, attributes PDAL P0
+13 Point-cloud clipping Spatial extraction PDAL/QGIS P0
+14 Point-cloud reprojection CRS transformation PDAL/PROJ P0
+15 Point-cloud thinning Reduce density PDAL P1
+16 Point-cloud tiling Spatial partitioning PDAL/COPC P0
+17 Point-cloud classification Ground/buildings/etc. PDAL + ML/Open3D P1
+18 Registration Alignment of scans Cyclone + Open3D/CloudCompare P0
+19 ICP registration verification Alignment QA Open3D/CloudCompare P0
+20 Cloud-to-cloud comparison Change analysis CloudCompare/Open3D P0
+21 Cloud-to-mesh comparison As-built/model comparison CloudCompare/Open3D P0
+22 Point-cloud segmentation Object isolation Open3D/PCL/ML P0
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 5 of 3
+23 Primitive fitting Planes, cylinders, spheres Open3D/PCL/CloudCompare P0
+24 Photogrammetry Images → geometry COLMAP/OpenMVG/OpenMVS or Leica workflow P0/P1
+25 Reality mapping Dense clouds, mesh, DSM, ortho Leica + OpenMVS/Open3D/GDAL P1
+26 Image/panorama integration Imagery linked spatially E57 metadata + image database P0
+27 Feature photographs Attachments/pop-ups Native GMI P0
+28 Object highlighting in images Limited/general imagery tools CV segmentation/masks P0
+29 CAD ingestion DWG/DXF/DGN GDAL/OGR + conversion libraries P1
+30 BIM ingestion Revit/BIM integration IFC/OpenBIM stack P1
+31 Facility hierarchy Buildings/floors/indoors PostGIS + GMI schema P0
+32 Indoor mapping Floor-aware mapping PostGIS/custom UI P1
+33 Geometry editing GIS feature editing QGIS geometry engine/GEOS P0
+34 Attribute editing Tables/fields/domains PostgreSQL/PostGIS P0
+35 Attribute rules Automated
+validation/calculation
+
+Native rule engine + SQL/Python P0
+36 Topology Spatial integrity rules PostGIS/GEOS P0
+37 Feature relationships Relationship classes PostgreSQL relational model P0
+38 Spatial queries Intersects/within/contains/near PostGIS/GEOS P0
+39 Buffer/overlay Buffer, intersect, union, erase PostGIS/GEOS/QGIS P0
+40 Spatial joins Spatial attribute relationships PostGIS P0
+41 Distance analysis Proximity/geodesic calculations PostGIS/PROJ P0
+42 Measurement Distance, area, XYZ Open3D/GEOS/PostGIS P0
+43 3D measurement True XYZ distance Open3D P0
+44 Surface area 3D geometry surface Open3D/CGAL-class geometry P0
+45 Volume Surface/mesh volume Open3D/CGAL/voxel engine P0
+46 Cut/fill Surface comparison GDAL/Open3D P1
+47 Debris pile volume Generic volume analysis Custom volumetric engine P0
+48 Object-level volume Generic 3D geometry Mesh/voxel/alpha-shape algorithms P0
+49 Material classification General classification ML + controlled material library P0
+50 Source-item classification Not a D&amp;D-specific capability ML + ontology P0
+51 Hazard recognition General imagery/AI CV/ML + rules P0
+52 Regulatory mapping Not native GIS function Controlled OSHA/DOE regulatory DB P0
+53 GeoAI Object/pixel classification PyTorch/ONNX/OpenCV/Open3D P1
+54 Object detection Imagery/deep learning CV models P0/P1
+55 Semantic segmentation Image classification CV models P1
+56 Change detection Raster/image/3D change Open3D/GDAL/CloudCompare P0
+57 Before/after facility
+comparison
+
+Generic change workflow Cloud-to-cloud + object DB P0
+58 Terrain/DEM Elevation surfaces GDAL/PDAL P2
+59 Slope/aspect Terrain analysis GDAL/QGIS P2
+60 Viewshed 3D visibility GDAL/custom P2
+61 Network analysis Routing/logistics pgRouting/OR-Tools P0
+62 Vehicle routing Network Analyst OR-Tools + pgRouting P0
+63 Container optimization Not generic ArcGIS function OR-Tools/custom optimization P0
+64 Waste routing Generic routing PostGIS/pgRouting P0
+65 Compaction modeling Not ArcGIS core GMI calculation engine P0
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 6 of 3
+66 Compactor PSI scenarios Not ArcGIS core Controlled GMI models P0
+67 Monte Carlo uncertainty General statistical tools only NumPy/SciPy/custom P0
+68 P05/P50/P95 Not GIS-specific GMI simulation engine P0
+69 Statistical analysis Spatial statistics SciPy/Statsmodels/PySAL P1
+70 Charts Analytical charts Native chart library P1
+71 Data engineering Clean/transform/inspect Pandas/Polars/PostgreSQL P0
+72 CSV import/export Data exchange GDAL/Pandas P0
+73 GeoJSON Data exchange GDAL/PostGIS P0
+74 Shapefile Legacy exchange GDAL/OGR P1
+75 GeoPackage Portable GIS GDAL/SQLite P0
+76 E57 Reality-capture exchange libE57/E57 ecosystem P0
+77 LAS/LAZ Point-cloud exchange PDAL P0
+78 COPC Cloud-native point cloud PDAL/COPC P0
+79 TIFF/COG Raster exchange GDAL P1
+80 KML/KMZ GIS exchange GDAL P2
+81 Metadata Dataset metadata Native schema/STAC-like metadata P0
+82 Provenance Processing history Append-only provenance ledger P0
+83 Immutable source evidence Limited analogous packaging Content-addressed storage/hash P0
+84 Chain of custody Not generic ArcGIS focus Cryptographic hashes + signatures P0
+85 User signatures Workflow-dependent Native digital approvals P0
+86 QA/QC Data Reviewer/topology Rules + V&amp;V framework P0
+87 Calculation verification General GP history Controlled test/reference datasets P0
+88 Validation evidence Generic GIS validation V&amp;V records P0
+89 Audit trail Enterprise tracking Append-only database logs P0
+90 Role-based access Enterprise security RBAC P0
+91 Offline operation Offline maps/workflows Local DB/object cache P0
+92 Synchronization ArcGIS sync GMI conflict/version engine P0
+93 Versioning Geodatabase versions Event/version architecture P1
+94 Workflow automation ModelBuilder DAG/workflow orchestration P1
+95 Python automation ArcPy Python P1
+96 Notebook analytics ArcGIS notebooks Jupyter P2
+97 SDK/add-ins ArcGIS Pro SDK Python/C++/REST P1
+98 Map layouts Cartographic publishing QGIS/report engine P1
+99 Reports ArcGIS reports Native GMI reporting P0
+100 PDF release Map/report PDF export PDF generation pipeline P0
+101 Web maps/services ArcGIS Enterprise/Online OGC/PostGIS/API stack P2
+102 Collaborative GIS Portal ecosystem API/backend P2
+103 Parcel fabric Land records — OOS
+104 Aviation charting Aviation GIS — OOS
+105 Maritime/bathymetry Marine GIS — OOS
+106 Business Analyst Demographics/market analysis — OOS
+107 Territory design Sales territories — OOS
+Note on items 49 through 55 and item 51 in particular. Machine-learning classification and automated hazard recognition are the
+capabilities most exposed to both the software quality requirements in Part II Section 7 and the federal AI policy flagged in Section 15.
+Plan for training data provenance records and a documented validation set from the outset; retrofitting that evidence is not practical.
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 7 of 3
+Part II — Regulatory and Statutory Baseline
+
+6. Threshold Classification Questions
+The applicability of everything that follows is governed less by what the software does than by how it is
+classified. Resolve these three questions in writing with SOCCo before pricing or committing to a technical
+approach.
+1. Deliverable or internal tool? If B&amp;A delivers only products — maps, datasets, inventories, reports — and
+GMI Studio remains an internal production tool, most delivery-level software obligations do not attach. If the
+software itself is delivered or installed, the full regime applies. This is the single largest cost lever and it is a
+scope decision that can be shaped during the pitch.
+2. Safety software or not? The historical DOE categories are safety system software, safety and hazard
+analysis software, and safety management databases. A digital twin that generates hazard heat maps and
+feeds waste characterization sits closer to the second and third categories than a conventional mapping tool
+does. Do not assume geospatial tooling is automatically outside the boundary.
+3. Where does it execute? B&amp;A systems only, SOCCo-furnished equipment, or connected to the site
+network. The third triggers an authorization path an order of magnitude more expensive than the first two.
+FR-23 network access control makes this question unavoidable.
+7. Software Quality Assurance
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+10 CFR 830.120 – .122 Nuclear Safety Management
+— Quality Assurance
+Requirements
+
+QA program treating software as an item and a
+process; graded approach documented and justified.
+
+Work at or for a
+DOE nuclear
+facility, or affecting
+nuclear safety
+
+DOE O 414.1E Quality Assurance SQA obligations as flowed through SOCCo&#39;s
+Contractor Requirements Document; QAPD
+describing software controls.
+
+Prime contract List
+B flowdown
+
+DOE G 414.1-4 Safety Software Guide for
+Use with 10 CFR 830 Subpart
+A
+
+Safety software categories and grading levels
+(A/B/C); the ten software lifecycle work activities.
+
+Guidance, but
+often invoked
+contractually
+
+ASME NQA-1, Subpart 2.7 QA Requirements for
+Computer Software for
+Nuclear Facility Applications
+
+Full lifecycle controls, V&amp;V, configuration
+management, error notification. Directly governs FR-
+08 through FR-19.
+
+If grading pulls GMI
+Studio up to safety
+software
+
+ASME NQA-1 Part I, Req. 3
+and Req. 11
+
+Design Control; Test Control Design verification and documented test control for
+
+software products.
+
+Same as above
+
+ASME NQA-1 Part I, Req. 17 Quality Assurance Records Retention and retrievability of the evidence set
+
+behind FR-13, FR-14, and FR-19.
+
+Same as above
+
+IEEE 1012 System, Software, and
+Hardware Verification and
+Validation
+
+V&amp;V plan, defined independence level, retained test
+evidence.
+
+Commonly
+referenced as the
+V&amp;V basis under
+NQA-1
+
+DOE O 226.1B Implementation of DOE
+Oversight Policy
+
+Prime access to SQA records, code baselines, and
+test evidence during surveillance.
+
+Likely
+
+10 CFR 820 Procedural Rules for DOE
+Nuclear Activities
+
+Reporting of software defects constituting a nuclear
+safety noncompliance, through the prime.
+
+Conditional
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 8 of 3
+If the SQA flowdown attaches, expect the ten software lifecycle work activities DOE has historically required: project management and
+quality planning; risk management; configuration management; procurement and supplier management; requirements identification
+and management; design and implementation; software safety; verification and validation; problem reporting and corrective action;
+and personnel training. Two obligations apply whether or not the full set attaches: error notification to users and the prime when a
+defect could affect prior results, and documented acceptance of otherwise-acquired software — which, given the crosswalk in Part I
+Section 5, means PDAL, GDAL, PROJ, Open3D, PostGIS, GEOS, QGIS libraries, and every model dependency.
+8. Data Rights and Intellectual Property
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+48 CFR 27.4 Rights in Data and Copyrights Governs the default allocation of rights in delivered
+
+data and software.
+
+All deliverables
+
+48 CFR 52.227-14 (Alternates
+II–IV)
+
+Rights in Data — General Restrictions must be asserted, listed, and marked
+BEFORE delivery. They cannot be reclaimed
+afterward.
+
+Noncommercial
+software or data
+delivered
+
+48 CFR 12.212 and 52.227-19 Commercial Computer
+Software; Commercial
+Computer Software License
+
+Permits delivery of GMI Studio under B&amp;A&#39;s own
+commercial license rather than as government-
+rights deliverable data.
+
+The position to
+pursue
+
+48 CFR 927.4; DEAR 952.227-
+series
+
+DOE rights in data clauses DOE-specific variations layered on the FAR clauses. DOE prime
+flowdown
+
+35 U.S.C. 200–212; 37 CFR
+401; 48 CFR 52.227-11
+
+Bayh-Dole Act; Patent Rights
+— Retention by the
+Contractor
+
+Subject invention disclosure and election of title. If the work yields a
+patentable
+invention
+
+B&amp;A Operating Agreement,
+Art. 9
+
+Background versus Company
+Intellectual Property
+
+Written background IP schedule executed before
+any deliverable incorporates GMI Studio.
+
+Yes
+
+Highest-stakes domain. Noncommercial software delivered without an asserted restriction defaults toward broad government rights,
+and restrictions must be identified and marked before delivery. The move worth making is to position GMI Studio as commercial
+computer software licensed on B&amp;A terms rather than as noncommercial deliverable data. Maintain an open-source license inventory
+and screen for copyleft contamination — several components named in the crosswalk carry reciprocal licenses.
+9. Software Supply Chain and Cybersecurity
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+Executive Order 14028 Improving the Nation&#39;s
+Cybersecurity
+
+Origin of the federal secure software development
+framework.
+
+Background
+
+OMB Memorandum M-26-05
+(Jan. 23, 2026)
+
+Adopting a Risk-based
+Approach to Software and
+Hardware Security
+
+Rescinds M-22-18 and M-23-16 and relieves
+agencies of the CISA Common Form self-attestation
+requirement. Agencies now set risk-based
+validation.
+
+Current governing
+memorandum.
+Confirm SOCCo&#39;s
+substitute.
+
+NIST SP 800-218 Secure Software
+Development Framework
+(SSDF)
+
+Secure development practices. Remains the
+reference set notwithstanding the rescission above.
+
+Likely imposed
+contractually
+
+NIST SP 800-161r1 Cybersecurity Supply Chain
+Risk Management Practices
+
+Component provenance and SBOM. Material given
+the open-source depth of the stack in Part I, Section
+5.
+
+Likely
+
+44 U.S.C. 3551 et seq. (FISMA) Federal Information Security
+Modernization Act
+
+Authorization to operate for any system on the
+federal or site boundary.
+
+If GMI Studio runs
+on the site network
+
+NIST SP 800-37r2; NIST SP
+800-53r5
+
+Risk Management
+Framework; Security and
+Privacy Controls
+
+Control baseline and authorization package. The AC
+control family governs FR-23.
+
+Same as above
+
+NIST SP 800-171r3 Protecting CUI in Nonfederal
+Systems and Organizations
+
+System Security Plan, POA&amp;M, assessment score. Only if CUI resides
+on B&amp;A systems
+
+DOE O 205.1C Department of Energy
+Cybersecurity Program
+
+Site cyber program compliance, user access
+agreements, annual training.
+
+Access to site IT
+systems
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 9 of 3
+44 U.S.C. 3607–3616 FedRAMP Authorization Act FedRAMP authorization. Only if delivered as
+SaaS to
+government users
+
+Pub. L. 115-232 § 889; 48 CFR
+52.204-25
+
+Prohibition on Certain
+Telecommunications and
+Video Surveillance Services
+or Equipment
+
+Representation and screening of bundled
+components, including scanner and UAS hardware.
+Yes
+
+The government-wide Common Form mandate was rescinded in January 2026, but NIST SP 800-218 remains the reference practice set
+and SOCCo may impose SSDF-aligned terms contractually. Do not assume the rescission relieves B&amp;A of the obligation — ask what
+SOCCo requires.
+10. Information Marking and Handling Within the Application
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+10 CFR 1017 Identification and Protection
+of Unclassified Controlled
+Nuclear Information
+
+Banner and portion marking on screens, exports,
+and printed output; access control; audit logging.
+Directly governs FR-20 and FR-23.
+
+Yes — facility
+geometry at PORTS
+
+DOE O 471.3 Identifying and Protecting
+Official Use Only Information
+
+OUO marking generated by the application, not
+applied by hand afterward.
+
+Likely
+
+DOE O 471.7; 32 CFR 2002 Controlled Unclassified
+Information
+
+CUI marking, dissemination controls, destruction. Likely
+
+5 U.S.C. 552a; E-Gov Act §
+208; DOE O 206.1
+
+Privacy Act; Privacy Impact
+Assessment; DOE Privacy
+Program
+
+Privacy Impact Assessment if imagery or panoramas
+capture identifiable personnel.
+
+Conditional — FR-
+04 and FR-14 make
+this plausible
+Under 10 CFR 1017 the marking obligation follows the information. If the software generates the product, the software must mark the
+product. Build banner and portion marking, role-based access control, and export logging into the application rather than relying on
+downstream manual review.
+11. Worker Safety and Hazard Logic
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+10 CFR 851; Appendix A Worker Safety and Health
+
+Program
+
+Incorporates the OSHA standards by reference for
+DOE contractor work. This, not direct OSHA
+enforcement, is the operative authority at PORTS.
+
+Yes — governs FR-
+07 hazard logic
+
+29 CFR 1910; 29 CFR 1926 OSHA General Industry and
+Construction Standards
+
+Substantive hazard criteria behind automated
+hazard identification and heat-map generation.
+
+Via 10 CFR 851
+Appendix A
+
+29 CFR 1910.1200 Hazard Communication
+Standard
+
+Classification and labeling logic behind the
+controlled material library.
+
+Likely
+29 CFR 1926 Subpart T Demolition Engineering survey and hazard criteria specific to
+
+D&amp;D sequencing.
+
+Conditional
+
+10 CFR 835 Occupational Radiation
+Protection
+
+Radiological classification and posting logic where
+debris items carry contamination attributes.
+
+Conditional
+
+DOE O 435.1 Radioactive Waste
+Management
+
+Waste stream traceability behind FR-12, FR-15, and
+FR-16.
+
+Conditional
+
+49 CFR 171–180 Hazardous Materials
+Regulations
+
+Mass, density, and container-loading outputs
+feeding shipment documentation.
+
+Only if outputs
+feed transport
+papers
+A correction worth carrying into the specification. At a DOE site, OSHA standards apply to contractor work through 10 CFR 851 and its
+Appendix A rather than through direct OSHA enforcement. Automated hazard identification under FR-07 should therefore be validated
+against the 851-incorporated standard set, and the controlled regulatory database in crosswalk item 52 should be built on that basis.
+12. Accessibility
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 10 of 3
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+29 U.S.C. 794d Section 508, Rehabilitation
+
+Act of 1973
+
+Accessibility of ICT developed, procured, or used by
+a federal agency.
+
+Yes, for the
+dashboard and any
+UI
+
+36 CFR Part 1194 Revised Section 508
+Standards
+
+Incorporates WCAG 2.1 Level AA by reference. Yes
+
+48 CFR Subpart 39.2 Information and
+Communication Technology
+
+Contractual mechanism; Accessibility Conformance
+Report (VPAT) expected at delivery.
+
+Yes
+Frequently missed and consistently enforced. Interactive 3D and map interfaces fail routinely on keyboard navigation, color-only
+symbology, and dynamic content. FR-03 colors objects by classification and confidence, and FR-07 conveys hazard severity through a
+heat map — both are color-dependent encodings that require a non-color equivalent. Address this at design time; retrofitting is
+expensive.
+13. Records and Archival Format
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+44 U.S.C. 3301 et seq. Federal Records Act Debris inventory records, metadata, and evidence
+
+sets constitute federal records.
+
+Yes
+
+36 CFR Part 1236 Electronic Records
+Management
+
+Export to NARA-acceptable formats; no proprietary
+lock-in; metadata preservation.
+
+Yes
+
+DOE O 243.1B Records Management
+Program
+
+Turnover plan, retention schedule mapping,
+prescribed deliverable formats.
+
+Yes
+
+14. Geospatial Standards the Software Must Satisfy
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+43 U.S.C. 2801–2811 (Pub. L.
+115-254, Title VII)
+
+Geospatial Data Act of 2018 Covered geospatial data produced to FGDC-
+
+endorsed standards.
+
+Likely
+
+OMB Circular A-16; E.O.
+12906
+
+Coordination of Geographic
+Information; NSDI
+
+Data theme alignment and metadata discipline. Likely
+
+FGDC-STD-001-1998; ISO
+19115-1 / 19139
+
+CSDGM; Geographic
+Information — Metadata
+
+Metadata record generated automatically with
+every output.
+
+Yes
+
+FGDC-STD-007 (NSSDA);
+ASPRS Positional Accuracy
+Standards
+
+Geospatial Positioning
+Accuracy Standards
+
+Positional accuracy statement emitted as a product
+artifact.
+
+Yes
+
+OGC standards (WMS, WFS,
+WMTS, OGC API,
+GeoPackage)
+
+Open Geospatial Consortium
+interoperability standards
+
+Service and format interoperability where required
+by task order.
+
+Conditional
+
+DOE O 430.1C Real Property Asset
+Management
+
+FIMS-compatible outputs from the facility hierarchy. Conditional
+Coordinate reference handling under FR-02 must be tied to the PORTS site control network, with a plan for National Spatial Reference
+System modernization.
+15. Verify Before Relying On These
+Citation / Reference Title What it requires of B&amp;A software Applicability trigger
+OMB AI memoranda (M-24-
+10 superseded; confirm
+current)
+
+Federal policy on AI use and
+acquisition
+
+Use case inventory, training data provenance, risk
+categorization. Reaches FR-07, FR-11, FR-12, and
+crosswalk items 49–55.
+
+Yes — the
+specification is AI-
+dependent
+
+B&amp;A Geospatial Intelligence, LLC | GIS Software Requirements and Regulatory Baseline
+
+Banks and AMO Geospatial Intelligence LLC Page 11 of 3
+15 CFR Parts 730–774 (EAR);
+ECCN 5D002
+
+Export Administration
+Regulations — encryption
+software
+
+Self-classification and any applicable license
+exception.
+
+If B&amp;A ships its
+own cryptography
+(see FR-19 hashing
+and signatures)

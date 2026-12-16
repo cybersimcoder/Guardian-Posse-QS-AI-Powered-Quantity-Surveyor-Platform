@@ -49,12 +49,15 @@ const allowlist = [
 // Packages that must always be treated as external (resolved at runtime).
 // Native drivers remain external; the pure-JavaScript pg driver is bundled so
 // the shared API does not depend on a pnpm workspace symlink in production.
-// @aws-sdk/client-s3 is an optional runtime require inside unzipper's S3 helper.
+// @aws-sdk/client-s3 is an optional runtime require inside unzipper@0.12.5.
 const alwaysExternal = ["@aws-sdk/client-s3"];
 
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
   const workspaceRoot = path.resolve(__dirname, "../..");
+  execFileSync(process.execPath, ["scripts/generate-pi-desktop-assets.mjs"], {
+    cwd: workspaceRoot, stdio: "inherit",
+  });
   // Do not ship a stale declared-source fingerprint.
   execFileSync(process.execPath, ["scripts/qualification/defense-case-manifest.mjs", "--check"], {
     cwd: workspaceRoot, stdio: "inherit",
@@ -132,6 +135,7 @@ async function buildAll() {
     entryPoints: {
       index: path.resolve(__dirname, "src/index.ts"),
       aiEscapeSimulationWorker: path.resolve(__dirname, "src/services/aiEscapeSimulationWorker.ts"),
+      approveObserverRecovery: path.resolve(__dirname, "src/cli/approveObserverRecovery.ts"),
     },
     platform: "node",
     bundle: true,
@@ -157,7 +161,7 @@ async function buildAll() {
       "__GP_CLOUD_PILOT__": process.argv.includes("--cloud-pilot") ? "true" : "false",
     },
     minify: true,
-    external: [...externals, ...alwaysExternal],
+    external: ["@aws-sdk/client-s3", ...externals, ...alwaysExternal],
     logLevel: "info",
   });
   // An ignored build artifact, signed inside the API payload when assembled.

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { BusinessCaseContract, PricingTierInput } from "./nucleusBusinessCase";
+import type { BusinessCaseContract, PricingTierInput } from "./nucleusBusinessCaseModel";
 
 export function emptyContract(): BusinessCaseContract {
   return {

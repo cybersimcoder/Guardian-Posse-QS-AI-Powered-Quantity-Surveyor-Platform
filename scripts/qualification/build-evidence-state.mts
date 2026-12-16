@@ -17,7 +17,10 @@ try {
   if (!binding || binding !== sourceSbomInputDigest(root)) throw new Error("Source SBOM inputs changed");
   execFileSync(process.execPath, [path.join(root, "scripts/generate-sovereign-package-integrity.mjs"), "--check"],
     { cwd: root, stdio: "pipe" });
-} catch {
-  if (!process.argv.includes("--quiet")) console.error("Validation build evidence is missing or stale; prepare matching builds first.");
+} catch (error) {
+  if (!process.argv.includes("--quiet")) {
+    const detail = error instanceof Error ? error.message : "Unknown readiness error";
+    console.error(`Validation build evidence is missing or stale; prepare matching builds first. ${detail}`);
+  }
   process.exit(10);
 }

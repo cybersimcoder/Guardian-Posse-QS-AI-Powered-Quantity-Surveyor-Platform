@@ -96,6 +96,11 @@ if ! security find-identity -v -p codesigning 2>/dev/null | grep -q "$CERT_IDENT
   die "No '$CERT_IDENTITY' certificate found in Keychain Access.\nSee the Prerequisites section at the top of this script."
 fi
 ok "Signing certificate found"
+# electron-builder selects the certificate type itself and rejects a CSC_NAME that keeps the "Developer ID Application:" prefix.
+export CSC_NAME="$(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/^'"$CERT_IDENTITY"': //')"
+[ -n "$CSC_NAME" ] || die "Could not read the Developer ID Application identity name from the Keychain."
+export APPLE_TEAM_ID
+ok "CSC_NAME='$CSC_NAME'"
 
 # ── Step 0: Validate the committed iconset ───────────────────────────────────
 bold "0. Validating committed Apple iconset"
@@ -164,15 +169,6 @@ else
 fi
 echo
 
-# ── Step 3: Set APPLE_TEAM_ID in electron-builder config ─────────────────────
-bold "3. Injecting Team ID into build config"
-# electron-builder reads CSC_NAME / APPLE_TEAM_ID from the environment;
-# we export them so the builder picks them up without editing the JSON.
-export CSC_NAME="$CERT_IDENTITY: $(security find-identity -v -p codesigning | grep "$CERT_IDENTITY" | head -1 | awk -F'"' '{print $2}' | sed 's/'"$CERT_IDENTITY"': //')"
-export APPLE_TEAM_ID
-ok "CSC_NAME='$CSC_NAME'"
-echo
-
 # ── Step 4: Build the signed Apple Silicon .app and .dmg
 bold "4. Building .app and .dmg (electron-builder)"
 info "This bundles the entire repo into the app's extraResources — may take several minutes."
@@ -196,7 +192,7 @@ echo
 NEW_APP_PATHS=()
 while IFS= read -r app_path; do
   NEW_APP_PATHS+=("$app_path")
-done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -print)
+done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -prune -print)
 [ "${#NEW_APP_PATHS[@]}" -eq 1 ] \
   || die "Expected exactly one app bundle created by this build; found ${#NEW_APP_PATHS[@]}."
 APP_PATH="${NEW_APP_PATHS[0]}"
@@ -254,10 +250,15 @@ else
   bold "5. Notarizing with Apple (this can take 2–10 minutes)"
   info "Submitting $DMG_PATH …"
 
-  xcrun notarytool submit "$DMG_PATH" \
+  NOTARY_OUTPUT="$(xcrun notarytool submit "$DMG_PATH" \
     --keychain-profile "$NOTARY_KEYCHAIN_PROFILE" \
     --wait \
-    --timeout 600
+    --timeout 600 2>&1)" || { printf '%s\n' "$NOTARY_OUTPUT"; die "Notarization submission failed."; }
+  printf '%s\n' "$NOTARY_OUTPUT"
+  NOTARY_ID="$(printf '%s\n' "$NOTARY_OUTPUT" | awk '/^ *id:/ {print $2; exit}')"
+  NOTARY_STATUS="$(printf '%s\n' "$NOTARY_OUTPUT" | awk '/^ *status:/ {print $2}' | tail -1)"
+  [ "$NOTARY_STATUS" = "Accepted" ] \
+    || die "Notarization status is '${NOTARY_STATUS:-unknown}', not Accepted. Run: xcrun notarytool log ${NOTARY_ID:-<id>} --keychain-profile $NOTARY_KEYCHAIN_PROFILE"
 
   ok "Notarization approved"
   echo

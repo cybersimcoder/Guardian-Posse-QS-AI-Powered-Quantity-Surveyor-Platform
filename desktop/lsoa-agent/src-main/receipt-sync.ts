@@ -113,13 +113,16 @@ export async function relayQueuedReceipts<T extends RelayReceiptRecord>(
   records: T[],
   send: (envelope: ReceiptRelayEnvelope) => Promise<{ accepted: boolean; actionId: string; sessionId: string; chainHash: string }>,
   persist: (records: T[]) => Promise<void>,
+  authority?: { signal: AbortSignal; assertCurrent: () => void },
 ): Promise<void> {
   let attempted = 0;
   for (const record of records) {
     if (record.relayStatus !== "queued" || !record.relayEnvelope) continue;
+    if (authority?.signal.aborted) break;
     if (attempted >= MAX_RECEIPTS_PER_RELAY_ATTEMPT) break;
     attempted += 1;
     try {
+      authority?.assertCurrent();
       const ack = await send(record.relayEnvelope);
       if (!ack.accepted || ack.actionId !== record.relayEnvelope.actionId
         || ack.sessionId !== record.relayEnvelope.sessionId || ack.chainHash !== record.relayEnvelope.chainHash) {
@@ -132,6 +135,9 @@ export async function relayQueuedReceipts<T extends RelayReceiptRecord>(
       // Preserve queued status and the original immutable envelope.
       record.relayError = "Receipt relay is waiting for Hub acknowledgement";
       await persist(records);
+      // Preserve ordering and stop on denial/unknown delivery. Never send later
+      // chain entries (or hammer a rejected credential) after a failed send.
+      break;
     }
   }
 }

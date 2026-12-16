@@ -80,6 +80,9 @@ test("runner uses a private socket and verifies target identity before writes", 
   assert.ok(calls.every(call => call.sessionSecret === "ephemeral-test-session-secret-not-for-production"));
   assert.ok(calls[1].args.includes("push-force"));
   assert.ok(calls.at(-1).args.includes("fixture.test.ts"));
+  assert.ok(calls.at(-1).args.includes("--maxWorkers=1"));
+  assert.ok(calls.at(-1).args.includes("--no-file-parallelism"));
+  assert.ok(calls.at(-1).args.some(arg => arg.endsWith("/scripts/release-progress-reporter.mjs")));
   assert.equal(fs.existsSync(start.args[start.args.indexOf("-D") + 1]), false);
 });
 

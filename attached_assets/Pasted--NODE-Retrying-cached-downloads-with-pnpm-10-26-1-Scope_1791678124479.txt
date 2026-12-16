@@ -1,0 +1,238 @@
+}
+NODE
+Retrying cached downloads with pnpm 10.26.1
+Scope: all 37 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1478
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1478, reused 817, downloaded 0, added 420
+Progress: resolved 1478, reused 817, downloaded 3, added 688
+Progress: resolved 1478, reused 817, downloaded 4, added 821
+Progress: resolved 1478, reused 817, downloaded 5, added 822
+Progress: resolved 1478, reused 817, downloaded 6, added 823
+Progress: resolved 1478, reused 817, downloaded 7, added 823
+Progress: resolved 1478, reused 817, downloaded 11, added 828
+Progress: resolved 1478, reused 817, downloaded 16, added 833
+Progress: resolved 1478, reused 817, downloaded 18, added 835
+Progress: resolved 1478, reused 817, downloaded 19, added 835
+Progress: resolved 1478, reused 817, downloaded 19, added 836
+Progress: resolved 1478, reused 817, downloaded 20, added 836
+Progress: resolved 1478, reused 817, downloaded 20, added 837
+Progress: resolved 1478, reused 817, downloaded 21, added 837
+Progress: resolved 1478, reused 817, downloaded 22, added 839
+Progress: resolved 1478, reused 817, downloaded 23, added 839
+Progress: resolved 1478, reused 817, downloaded 23, added 840
+Progress: resolved 1478, reused 817, downloaded 24, added 840
+Progress: resolved 1478, reused 817, downloaded 27, added 844
+Progress: resolved 1478, reused 817, downloaded 28, added 845
+Progress: resolved 1478, reused 817, downloaded 29, added 846
+Progress: resolved 1478, reused 817, downloaded 30, added 846
+Progress: resolved 1478, reused 817, downloaded 31, added 848
+Progress: resolved 1478, reused 817, downloaded 32, added 848
+Progress: resolved 1478, reused 817, downloaded 32, added 849
+Progress: resolved 1478, reused 817, downloaded 34, added 850
+Progress: resolved 1478, reused 817, downloaded 36, added 853
+Progress: resolved 1478, reused 817, downloaded 39, added 856
+Progress: resolved 1478, reused 817, downloaded 40, added 857
+Progress: resolved 1478, reused 817, downloaded 41, added 857
+Progress: resolved 1478, reused 817, downloaded 43, added 860
+Progress: resolved 1478, reused 817, downloaded 44, added 860
+Progress: resolved 1478, reused 817, downloaded 45, added 862
+Progress: resolved 1478, reused 817, downloaded 46, added 862
+Progress: resolved 1478, reused 817, downloaded 46, added 863
+Progress: resolved 1478, reused 817, downloaded 47, added 863
+Progress: resolved 1478, reused 817, downloaded 47, added 864
+Progress: resolved 1478, reused 817, downloaded 48, added 864
+Progress: resolved 1478, reused 817, downloaded 49, added 866
+Progress: resolved 1478, reused 817, downloaded 50, added 867
+Progress: resolved 1478, reused 817, downloaded 52, added 869
+Progress: resolved 1478, reused 817, downloaded 53, added 869
+Progress: resolved 1478, reused 817, downloaded 53, added 870
+Progress: resolved 1478, reused 817, downloaded 56, added 873
+Progress: resolved 1478, reused 817, downloaded 57, added 873
+Progress: resolved 1478, reused 817, downloaded 57, added 874
+Progress: resolved 1478, reused 817, downloaded 58, added 875
+Progress: resolved 1478, reused 817, downloaded 59, added 875
+Progress: resolved 1478, reused 817, downloaded 59, added 876
+Progress: resolved 1478, reused 817, downloaded 60, added 877
+Progress: resolved 1478, reused 817, downloaded 61, added 878
+Progress: resolved 1478, reused 817, downloaded 62, added 878
+Progress: resolved 1478, reused 817, downloaded 62, added 879
+Progress: resolved 1478, reused 817, downloaded 63, added 879
+Progress: resolved 1478, reused 817, downloaded 68, added 885
+Progress: resolved 1478, reused 817, downloaded 71, added 888
+Progress: resolved 1478, reused 817, downloaded 72, added 889
+Progress: resolved 1478, reused 817, downloaded 73, added 889
+Progress: resolved 1478, reused 817, downloaded 80, added 897
+Progress: resolved 1478, reused 817, downloaded 84, added 901
+Progress: resolved 1478, reused 817, downloaded 85, added 901
+Progress: resolved 1478, reused 817, downloaded 86, added 903
+Progress: resolved 1478, reused 817, downloaded 87, added 904
+Progress: resolved 1478, reused 817, downloaded 89, added 906
+Progress: resolved 1478, reused 817, downloaded 91, added 908
+Progress: resolved 1478, reused 817, downloaded 92, added 909
+Progress: resolved 1478, reused 817, downloaded 95, added 912
+Progress: resolved 1478, reused 817, downloaded 96, added 913
+Progress: resolved 1478, reused 817, downloaded 99, added 916
+Progress: resolved 1478, reused 817, downloaded 105, added 922
+Progress: resolved 1478, reused 817, downloaded 116, added 933
+Progress: resolved 1478, reused 817, downloaded 133, added 950
+Progress: resolved 1478, reused 817, downloaded 136, added 953
+Progress: resolved 1478, reused 817, downloaded 138, added 955
+Progress: resolved 1478, reused 817, downloaded 144, added 961
+Progress: resolved 1478, reused 817, downloaded 146, added 963
+Progress: resolved 1478, reused 817, downloaded 147, added 963
+Progress: resolved 1478, reused 817, downloaded 147, added 964
+ WARN  Tarball download average speed 23 KiB/s (size 2838 KiB) is below 50 KiB/s: https://registry.npmjs.org/pdfkit/-/pdfkit-0.18.0.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 148, added 964
+Progress: resolved 1478, reused 817, downloaded 148, added 965
+Progress: resolved 1478, reused 817, downloaded 149, added 965
+Progress: resolved 1478, reused 817, downloaded 152, added 969
+Progress: resolved 1478, reused 817, downloaded 154, added 971
+Progress: resolved 1478, reused 817, downloaded 155, added 971
+Progress: resolved 1478, reused 817, downloaded 156, added 973
+Progress: resolved 1478, reused 817, downloaded 157, added 973
+Progress: resolved 1478, reused 817, downloaded 158, added 975
+Progress: resolved 1478, reused 817, downloaded 159, added 975
+Progress: resolved 1478, reused 817, downloaded 159, added 976
+Progress: resolved 1478, reused 817, downloaded 160, added 976
+Progress: resolved 1478, reused 817, downloaded 164, added 981
+Progress: resolved 1478, reused 817, downloaded 170, added 987
+Progress: resolved 1478, reused 817, downloaded 176, added 993
+Progress: resolved 1478, reused 817, downloaded 181, added 998
+Progress: resolved 1478, reused 817, downloaded 186, added 1003
+Progress: resolved 1478, reused 817, downloaded 190, added 1007
+Progress: resolved 1478, reused 817, downloaded 192, added 1009
+Progress: resolved 1478, reused 817, downloaded 193, added 1009
+Progress: resolved 1478, reused 817, downloaded 197, added 1014
+Progress: resolved 1478, reused 817, downloaded 199, added 1016
+Progress: resolved 1478, reused 817, downloaded 200, added 1016
+ WARN  Tarball download average speed 5 KiB/s (size 48 KiB) is below 50 KiB/s: https://registry.npmjs.org/@uppy/components/-/components-1.2.0.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 201, added 1018
+Progress: resolved 1478, reused 817, downloaded 202, added 1018
+Progress: resolved 1478, reused 817, downloaded 205, added 1022
+Progress: resolved 1478, reused 817, downloaded 209, added 1026
+Progress: resolved 1478, reused 817, downloaded 211, added 1028
+Progress: resolved 1478, reused 817, downloaded 214, added 1031
+Progress: resolved 1478, reused 817, downloaded 216, added 1033
+Progress: resolved 1478, reused 817, downloaded 217, added 1034
+Progress: resolved 1478, reused 817, downloaded 218, added 1034
+ WARN  Tarball download average speed 15 KiB/s (size 381 KiB) is below 50 KiB/s: https://registry.npmjs.org/exifr/-/exifr-7.1.3.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 224, added 1041
+Progress: resolved 1478, reused 817, downloaded 228, added 1045
+Progress: resolved 1478, reused 817, downloaded 230, added 1047
+Progress: resolved 1478, reused 817, downloaded 233, added 1050
+ WARN  Tarball download average speed 23 KiB/s (size 69 KiB) is below 50 KiB/s: https://registry.npmjs.org/ky/-/ky-1.14.3.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 236, added 1053
+Progress: resolved 1478, reused 817, downloaded 237, added 1053
+Progress: resolved 1478, reused 817, downloaded 238, added 1055
+Progress: resolved 1478, reused 817, downloaded 242, added 1059
+ WARN  Tarball download average speed 14 KiB/s (size 14 KiB) is below 50 KiB/s: https://registry.npmjs.org/rdf-canonize/-/rdf-canonize-3.4.0.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 243, added 1059
+Progress: resolved 1478, reused 817, downloaded 243, added 1060
+Progress: resolved 1478, reused 817, downloaded 244, added 1060
+Progress: resolved 1478, reused 817, downloaded 247, added 1064
+Progress: resolved 1478, reused 817, downloaded 250, added 1067
+Progress: resolved 1478, reused 817, downloaded 252, added 1069
+ WARN  Tarball download average speed 27 KiB/s (size 228 KiB) is below 50 KiB/s: https://registry.npmjs.org/d3/-/d3-7.9.0.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 257, added 1074
+Progress: resolved 1478, reused 817, downloaded 267, added 1084
+Progress: resolved 1478, reused 817, downloaded 270, added 1087
+ WARN  Tarball download average speed 20 KiB/s (size 56 KiB) is below 50 KiB/s: https://registry.npmjs.org/svg-pathdata/-/svg-pathdata-6.0.3.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 271, added 1087
+Progress: resolved 1478, reused 817, downloaded 271, added 1088
+Progress: resolved 1478, reused 817, downloaded 272, added 1089
+Progress: resolved 1478, reused 817, downloaded 274, added 1091
+ WARN  Tarball download average speed 44 KiB/s (size 89 KiB) is below 50 KiB/s: https://registry.npmjs.org/css-line-break/-/css-line-break-2.1.0.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 279, added 1096
+Progress: resolved 1478, reused 817, downloaded 286, added 1103
+Progress: resolved 1478, reused 817, downloaded 289, added 1106
+Progress: resolved 1478, reused 817, downloaded 290, added 1107
+Progress: resolved 1478, reused 817, downloaded 294, added 1111
+Progress: resolved 1478, reused 817, downloaded 310, added 1127
+Progress: resolved 1478, reused 817, downloaded 324, added 1141
+Progress: resolved 1478, reused 817, downloaded 332, added 1149
+Progress: resolved 1478, reused 817, downloaded 338, added 1155
+Progress: resolved 1478, reused 817, downloaded 347, added 1164
+Progress: resolved 1478, reused 817, downloaded 367, added 1182
+Progress: resolved 1478, reused 817, downloaded 375, added 1192
+Progress: resolved 1478, reused 817, downloaded 383, added 1200
+Progress: resolved 1478, reused 817, downloaded 384, added 1200
+Progress: resolved 1478, reused 817, downloaded 396, added 1213
+Progress: resolved 1478, reused 817, downloaded 406, added 1223
+Progress: resolved 1478, reused 817, downloaded 415, added 1232
+Progress: resolved 1478, reused 817, downloaded 424, added 1241
+Progress: resolved 1478, reused 817, downloaded 433, added 1250
+Progress: resolved 1478, reused 817, downloaded 438, added 1255
+Progress: resolved 1478, reused 817, downloaded 440, added 1257
+Progress: resolved 1478, reused 817, downloaded 441, added 1257
+Progress: resolved 1478, reused 817, downloaded 441, added 1258
+Progress: resolved 1478, reused 817, downloaded 442, added 1258
+Progress: resolved 1478, reused 817, downloaded 442, added 1259
+ WARN  Tarball download average speed 23 KiB/s (size 192 KiB) is below 50 KiB/s: https://registry.npmjs.org/@gerrit0/mini-shiki/-/mini-shiki-3.23.0.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 443, added 1259
+Progress: resolved 1478, reused 817, downloaded 447, added 1264
+Progress: resolved 1478, reused 817, downloaded 449, added 1266
+Progress: resolved 1478, reused 817, downloaded 453, added 1270
+Progress: resolved 1478, reused 817, downloaded 459, added 1276
+Progress: resolved 1478, reused 817, downloaded 464, added 1281
+Progress: resolved 1478, reused 817, downloaded 483, added 1300
+Progress: resolved 1478, reused 817, downloaded 486, added 1303
+Progress: resolved 1478, reused 817, downloaded 487, added 1304
+Progress: resolved 1478, reused 817, downloaded 488, added 1304
+Progress: resolved 1478, reused 817, downloaded 488, added 1305
+Progress: resolved 1478, reused 817, downloaded 489, added 1305
+Progress: resolved 1478, reused 817, downloaded 490, added 1307
+Progress: resolved 1478, reused 817, downloaded 491, added 1307
+Progress: resolved 1478, reused 817, downloaded 491, added 1308
+Progress: resolved 1478, reused 817, downloaded 492, added 1308
+ WARN  Tarball download average speed 26 KiB/s (size 1279 KiB) is below 50 KiB/s: https://registry.npmjs.org/app-builder-lib/-/app-builder-lib-26.15.3.tgz (GET)
+Progress: resolved 1478, reused 817, downloaded 495, added 1312
+Progress: resolved 1478, reused 817, downloaded 500, added 1317
+Progress: resolved 1478, reused 817, downloaded 501, added 1317
+Progress: resolved 1478, reused 817, downloaded 502, added 1319
+Progress: resolved 1478, reused 817, downloaded 504, added 1321
+Progress: resolved 1478, reused 817, downloaded 506, added 1323
+Progress: resolved 1478, reused 817, downloaded 507, added 1323
+Progress: resolved 1478, reused 817, downloaded 513, added 1330
+Progress: resolved 1478, reused 817, downloaded 519, added 1335
+Progress: resolved 1478, reused 817, downloaded 536, added 1353
+Progress: resolved 1478, reused 817, downloaded 549, added 1366
+Progress: resolved 1478, reused 817, downloaded 553, added 1370
+Progress: resolved 1478, reused 817, downloaded 557, added 1374
+Progress: resolved 1478, reused 817, downloaded 564, added 1381
+Progress: resolved 1478, reused 817, downloaded 571, added 1388
+Progress: resolved 1478, reused 817, downloaded 590, added 1407
+Progress: resolved 1478, reused 817, downloaded 604, added 1421
+Progress: resolved 1478, reused 817, downloaded 614, added 1431
+Progress: resolved 1478, reused 817, downloaded 621, added 1438
+Progress: resolved 1478, reused 817, downloaded 625, added 1442
+Progress: resolved 1478, reused 817, downloaded 635, added 1452
+Progress: resolved 1478, reused 817, downloaded 640, added 1457
+Progress: resolved 1478, reused 817, downloaded 642, added 1459
+Progress: resolved 1478, reused 817, downloaded 645, added 1462
+Progress: resolved 1478, reused 817, downloaded 646, added 1463
+Progress: resolved 1478, reused 817, downloaded 651, added 1468
+Progress: resolved 1478, reused 817, downloaded 657, added 1474
+Progress: resolved 1478, reused 817, downloaded 658, added 1475
+Progress: resolved 1478, reused 817, downloaded 659, added 1475
+Progress: resolved 1478, reused 817, downloaded 659, added 1476
+Progress: resolved 1478, reused 817, downloaded 660, added 1476
+Progress: resolved 1478, reused 817, downloaded 660, added 1477
+Progress: resolved 1478, reused 817, downloaded 661, added 1477
+Progress: resolved 1478, reused 817, downloaded 661, added 1478, done
+ WARN  Failed to create bin at /Users/kojie/GuardianPosseHub-isolated-build.P9N64Y/source/artifacts/api-server/node_modules/.bin/nucleus-field. ENOENT: no such file or directory, open '/Users/kojie/GuardianPosseHub-isolated-build.P9N64Y/source/lib/nucleus-sdk/dist/bin/nucleus-field.js'
+
+dependencies:
++ @types/pdfkit 0.17.6
++ pdfkit 0.18.0
++ stripe 20.4.1
++ stripe-replit-sync 1.0.0
+
+devDependencies:
++ prettier 3.8.1
++ typescript 5.9.3
+
+Done in 7m 5.8s using pnpm v10.26.1
+DEPENDENCY_RETRY_COMPLETE — compilation has not resumed.

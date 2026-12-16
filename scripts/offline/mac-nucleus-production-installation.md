@@ -16,6 +16,17 @@ to a cloud worker.
 
 ## Maintained source propagation
 
+**Unified Jacob candidate:** new isolated Mac builds select one frontend with ten
+integrated tool modules, not a listener/build per tool. SDK, API, Nucleus,
+required SpiderClaw and the governance monitor remain separately inventoried.
+Use [QS-08a in the operations manual](../../docs/offline-edition/GUARDIAN_POSSE_OPERATIONS_MANUAL.md#qs-08a-updated-unified-mac-package-preparation)
+and WI-SIGN-04 for preparation, fresh source/output receipts and local-loopback
+profile checks. The wider Sovereign qualification build below still exercises
+reference products; it is not the native package's frontend count. Preserve
+older exact-byte receipts, source pins, working installations and recovery
+authority. Neither source adaptation nor a passing fixture establishes actual
+Mac execution, complete native dependencies, signing or operational acceptance.
+
 - `install-mac-hub.sh` selects or provisions scoped Node 22+ and pnpm 10.26.1 online, disables
   workspace hooks early, freezes both online/offline dependency installation,
   forbids blanket dependency-hook approval, checks native esbuild and runs the
@@ -171,6 +182,10 @@ gates below are independently accepted.
    authenticated loopback native-host route must use actual field services.
    Embedded-mode refusal is a boundary to investigate, not a reason to switch
    to a synthetic payload and declare success.
+    For API-only lifecycle preparation, see `api-component/README.md`.
+    Its controller is opt-in and cannot adopt the running legacy API.
+    Installing the initial controller and changing source/compiled launch lanes
+    require separate native qualification and transition authorization.
 7. Witness repeated real samples with input/restored SHA-256 correspondence,
    exact bytes, verified codec chain and actual encoder/decoder receipt
    references. Report raw, codeword, full application-payload and transport

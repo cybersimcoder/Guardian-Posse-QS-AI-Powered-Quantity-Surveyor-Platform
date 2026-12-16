@@ -438,14 +438,32 @@ router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => 
 // issue a short-lived API JWT. The authenticated Clerk subject is read from
 // the verified request; client-supplied user IDs are never trusted.
 router.post('/auth/clerk-exchange', async (req, res) => {
-  const clerkUserId = getAuth(req).userId;
-  if (!clerkUserId) return res.status(401).json({ error: 'clerk_session_required' });
+  res.setHeader('Cache-Control', 'no-store');
+  const decorated = getAuth(req);
+  const authorization = req.get('authorization');
+  if (!decorated.userId || !authorization || !/^Bearer [A-Za-z0-9._~-]{1,16384}$/.test(authorization))
+    return res.status(401).json({ error: 'clerk_session_required' });
   try {
+    // Same-origin cookies may be needed by the preview gateway. They are never
+    // sufficient exchange authority: verify the supplied bearer independently
+    // in a cookie-free request through the configured Clerk SDK client.
+    const bearer = (await clerkClient.authenticateRequest(
+      new Request(`${req.protocol}://${req.get('host')}${req.originalUrl}`, {
+        method: 'POST', headers: { Authorization: authorization },
+      }), { acceptsToken: 'session_token' },
+    )).toAuth();
+    if (!bearer || !bearer.userId || !bearer.sessionId)
+      return res.status(401).json({ error: 'clerk_session_required' });
+    if (bearer.userId !== decorated.userId ||
+        ('sessionId' in decorated && decorated.sessionId && bearer.sessionId !== decorated.sessionId))
+      return res.status(403).json({ error: 'clerk_identity_mismatch' });
+    const clerkUserId = bearer.userId;
     const user = await clerkClient.users.getUser(clerkUserId);
+    if (user.id !== clerkUserId) return res.status(403).json({ error: 'clerk_identity_mismatch' });
     const { email, isAdmin } = resolveClerkEmailIdentity(user);
     if (!email) return res.status(403).json({ error: 'verified_email_required' });
     const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
-    return res.json({ token, email, isAdmin });
+    return res.json({ token, email, isAdmin, clerkUserId, clerkSessionId: bearer.sessionId });
   } catch (err: any) {
     // The request subject was already verified by Clerk middleware. A failed
     // user lookup is not proof that this browser credential is invalid.

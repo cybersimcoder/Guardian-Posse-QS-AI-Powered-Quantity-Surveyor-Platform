@@ -1,0 +1,116 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+  "buildCommand": "node scripts/vercel/build-static-site.mjs --build",
+  "outputDirectory": "dist/vercel-static/public",
+  "routes": [
+    {
+      "src": "^/(?:(?:guardianposse-grid|ai-governance-evidence|forward-plan-engine|sovereign-wl-composer|guardian-crm|verified-legal-ai|kojie-tools|talent-scout|lsoa-desktop-agent|autospec)/)?(?:api|api-server)(?:/.*)?$",
+      "status": 503
+    },
+    {
+      "src": "^/(?:(?:guardianposse-grid|ai-governance-evidence|forward-plan-engine|sovereign-wl-composer|guardian-crm|verified-legal-ai|kojie-tools|talent-scout|lsoa-desktop-agent|autospec)/)?(?:\\.env[^/]*|\\.git|src|scripts|lib|formal|node_modules|downloads|field-toolkit|packets|testbed|oscal|bridge|maintenance|package\\.json|pnpm-lock\\.yaml|source-manifest\\.json|vercel\\.json)(?:/.*)?$",
+      "status": 404
+    },
+    {
+      "src": "^/.*(?:%2[eEfF]|%5[cC]|%25|%00|\\\\).*$",
+      "status": 404
+    },
+    {
+      "src": "^/guardianposse-grid$",
+      "dest": "/guardianposse-grid/index.html"
+    },
+    {
+      "src": "^/ai-governance-evidence$",
+      "dest": "/ai-governance-evidence/index.html"
+    },
+    {
+      "src": "^/forward-plan-engine$",
+      "dest": "/forward-plan-engine/index.html"
+    },
+    {
+      "src": "^/sovereign-wl-composer$",
+      "dest": "/sovereign-wl-composer/index.html"
+    },
+    {
+      "src": "^/guardian-crm$",
+      "dest": "/guardian-crm/index.html"
+    },
+    {
+      "src": "^/verified-legal-ai$",
+      "dest": "/verified-legal-ai/index.html"
+    },
+    {
+      "src": "^/kojie-tools$",
+      "dest": "/kojie-tools/index.html"
+    },
+    {
+      "src": "^/talent-scout$",
+      "dest": "/talent-scout/index.html"
+    },
+    {
+      "src": "^/lsoa-desktop-agent$",
+      "dest": "/lsoa-desktop-agent/index.html"
+    },
+    {
+      "src": "^/autospec$",
+      "dest": "/autospec/index.html"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/(?:(?:guardianposse-grid|ai-governance-evidence|forward-plan-engine|sovereign-wl-composer|guardian-crm|verified-legal-ai|kojie-tools|talent-scout|lsoa-desktop-agent|autospec)/)?assets(?:/.*)?$",
+      "status": 404
+    },
+    {
+      "src": "^/.*\\.[^/]+$",
+      "status": 404
+    },
+    {
+      "src": "^/guardianposse-grid(?:/.*)?$",
+      "dest": "/guardianposse-grid/index.html"
+    },
+    {
+      "src": "^/ai-governance-evidence(?:/.*)?$",
+      "dest": "/ai-governance-evidence/index.html"
+    },
+    {
+      "src": "^/forward-plan-engine(?:/.*)?$",
+      "dest": "/forward-plan-engine/index.html"
+    },
+    {
+      "src": "^/sovereign-wl-composer(?:/.*)?$",
+      "dest": "/sovereign-wl-composer/index.html"
+    },
+    {
+      "src": "^/guardian-crm(?:/.*)?$",
+      "dest": "/guardian-crm/index.html"
+    },
+    {
+      "src": "^/verified-legal-ai(?:/.*)?$",
+      "dest": "/verified-legal-ai/index.html"
+    },
+    {
+      "src": "^/kojie-tools(?:/.*)?$",
+      "dest": "/kojie-tools/index.html"
+    },
+    {
+      "src": "^/talent-scout(?:/.*)?$",
+      "dest": "/talent-scout/index.html"
+    },
+    {
+      "src": "^/lsoa-desktop-agent(?:/.*)?$",
+      "dest": "/lsoa-desktop-agent/index.html"
+    },
+    {
+      "src": "^/autospec(?:/.*)?$",
+      "dest": "/autospec/index.html"
+    },
+    {
+      "src": "^/(.*)$",
+      "dest": "/index.html"
+    }
+  ]
+}

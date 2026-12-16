@@ -19,6 +19,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import https from "node:https";
 import { buildEnclaveRouter } from "./routes.js";
+import { requireQualifiedCuiAdmission } from "./cuiAdmission.js";
 import { getEgressStats } from "./egressGuard.js";
 import { enclaveInfo } from "./config.js";
 import { runMonitor } from "./monitor.js";
@@ -45,6 +46,10 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
+// Deny unqualified controlled payloads before decoding them into application memory.
+app.use("/api/cui-exchange", requireQualifiedCuiAdmission);
+app.use("/api-server/api/cui-exchange", requireQualifiedCuiAdmission);
+app.use("/cui-exchange", requireQualifiedCuiAdmission);
 app.use(express.json({ limit: "2mb" }));
 app.use(
   rateLimit({

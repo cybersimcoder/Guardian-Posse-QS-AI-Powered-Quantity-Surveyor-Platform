@@ -1,0 +1,58 @@
+.jcb-hero { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: start; padding: 1.25rem 1.5rem; border-radius: 1rem; border: 1px solid var(--jx-line);
+  background: radial-gradient(36rem 18rem at 95% 0%, hsl(47 91% 65% / .1), transparent 60%), var(--jx-navy); }
+.jcb-hero__mark { width: 3.5rem; height: 3.5rem; border-radius: .75rem; }
+.jcb-back { position: absolute; top: 1rem; right: 1rem; }
+.jcb-flow { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; padding: 0; margin: .8rem 0 0; }
+.jcb-flow li { font-size: .75rem; padding: .25rem .65rem; border-radius: 999px; border: 1px solid hsl(151 53% 66% / .28); color: var(--jx-dim); }
+.jcb-flow li span, .jcb-mono { font-family: 'Space Mono', monospace; }
+.jcb-flow li span { margin-right: .35rem; color: var(--jx-amber); }
+.jcb-deny { display: flex; gap: .9rem; padding: 1rem 1.25rem; border-radius: 1rem; border: 1px solid hsl(8 100% 74% / .45); background: hsl(8 60% 30% / .18); }
+.jcb-deny h2 { margin: 0 0 .2rem; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase; color: var(--jx-red); }
+.jcb-deny p { margin: 0; color: var(--jx-ink); }
+.jcb-grid { display: grid; grid-template-columns: 17rem 1fr; gap: 1rem; align-items: start; }
+.jcb-main { display: grid; gap: 1rem; min-width: 0; }
+.jcb-hand { display: grid; gap: .35rem; margin-top: 1rem; }
+.jcb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; justify-content: space-between; padding: .6rem 1rem; border-radius: .75rem; border: 1px solid var(--jx-line); background: var(--jx-navy-2); }
+.jcb-pill { font-size: .72rem; padding: .1rem .55rem; border-radius: 999px; border: 1px solid var(--jx-line); color: var(--jx-amber); text-transform: uppercase; letter-spacing: .05em; }
+.jcb-pill--collected { color: var(--jx-mint); border-color: hsl(151 53% 66% / .4); }
+.jcb-pill--blocked { color: var(--jx-red); border-color: hsl(8 100% 74% / .4); }
+.jcb-notice { margin: 0; padding: .55rem .9rem; border-radius: .6rem; border-left: 3px solid var(--jx-mint); background: hsl(151 53% 66% / .08); }
+.jcb-notice--err { border-color: var(--jx-red); background: hsl(8 100% 74% / .1); }
+.jcb-notice--warn { border-color: var(--jx-amber); background: hsl(47 91% 65% / .09); }
+.jcb-step > header { display: flex; gap: .85rem; align-items: flex-start; margin-bottom: .75rem; }
+.jcb-step h2 { margin: 0; font-size: 1.15rem; }
+.jcb-step p { margin: .1rem 0 0; }
+.jcb-n { font-family: 'Space Mono', monospace; color: var(--jx-navy); background: var(--jx-amber); border-radius: .4rem; padding: .1rem .45rem; font-weight: 700; }
+.jcb-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin: .6rem 0; }
+.jcb-form label { display: grid; gap: .2rem; font-size: .8rem; color: var(--jx-dim); }
+.jcb-form select { min-height: 2.4rem; min-width: 10rem; padding: .3rem .55rem; border-radius: .5rem; border: 1px solid var(--jx-line); background: var(--jx-navy); color: var(--jx-ink); font: inherit; font-size: .9rem; }
+.jcb-step select:focus-visible, .jcb-step input:focus-visible, .jcb-step button:focus-visible, .jcb-hist summary:focus-visible { outline: 2px solid var(--jx-amber); outline-offset: 2px; }
+.jcb-sources { border: 1px solid var(--jx-line); border-radius: .75rem; padding: .6rem .9rem; display: grid; gap: .5rem; margin: 0 0 .6rem; }
+.jcb-sources legend { font-size: .8rem; color: var(--jx-dim); padding: 0 .3rem; }
+.jcb-sources label { display: flex; gap: .6rem; align-items: flex-start; }
+.jcb-sources label.is-off { opacity: .6; }
+.jcb-sources em { display: block; font-style: normal; font-size: .82rem; color: var(--jx-dim); }
+.jcb-sources input, .jcb-ack input { width: 1.1rem; height: 1.1rem; margin-top: .2rem; accent-color: var(--jx-amber); }
+.jcb-ack { display: flex; gap: .55rem; align-items: flex-start; margin: .4rem 0 .6rem; font-size: .9rem; }
+.jcb-tag { display: inline-block; margin: 0 0 .4rem; font-size: .82rem; padding: .2rem .6rem; border-radius: .45rem; background: hsl(151 53% 66% / .1); color: var(--jx-mint); }
+.jcb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.jcb-rows, .jcb-colls, .jcb-missing { list-style: none; padding: 0; margin: 0 0 .5rem; display: grid; gap: .45rem; }
+.jcb-rows li { display: flex; justify-content: space-between; gap: .5rem; padding: .5rem .7rem; border: 1px solid var(--jx-line); border-radius: .6rem; font-size: .9rem; }
+.jcb-row-act { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; }
+.jcb-colls li { padding: .75rem .9rem; border: 1px solid var(--jx-line); border-radius: .75rem; background: var(--jx-navy-2); }
+.jcb-colls li[data-state="blocked"] { border-style: dashed; }
+.jcb-coll-head { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+.jcb-obs { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .4rem; margin: .5rem 0; }
+.jcb-obs div { padding: .35rem .55rem; border-radius: .5rem; background: hsl(151 21% 27% / .25); }
+.jcb-obs dt { font-size: .72rem; color: var(--jx-dim); text-transform: uppercase; letter-spacing: .05em; }
+.jcb-obs dd { margin: 0; font-size: .88rem; }
+.jcb-export { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.jcb-hist summary { cursor: pointer; font-weight: 600; }
+.jcb-basis a { color: var(--jx-amber); }
+.jcb-missing li { font-size: .85rem; color: var(--jx-dim); padding-left: .8rem; border-left: 2px solid var(--jx-amber); }
+.jx-cmmc-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.1rem; border-radius: .9rem; border: 1px solid hsl(47 91% 65% / .4); background: hsl(47 91% 65% / .07); color: var(--jx-ink); text-decoration: none; }
+.jx-cmmc-cta:hover { border-color: var(--jx-amber); }
+.jx-cmmc-cta:focus-visible { outline: 2px solid var(--jx-amber); outline-offset: 3px; }
+.jx-cmmc-cta strong { color: var(--jx-amber); }
+@media (max-width: 900px) { .jcb-grid, .jcb-cols { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .jcb-hero { grid-template-columns: 1fr; } .jcb-back { position: static; justify-self: start; } .jcb-form select { min-width: 0; width: 100%; } .jcb-form label { flex: 1 1 100%; } }

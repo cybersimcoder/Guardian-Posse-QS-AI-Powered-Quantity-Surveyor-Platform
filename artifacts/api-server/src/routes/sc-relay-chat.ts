@@ -6,13 +6,17 @@
 import { Router, type Response } from "express";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { logInference } from "../lib/inferenceAudit.js";
+import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
+import { ensureSpiderclawSchema } from "../lib/spiderclawSchema.js";
+import { authorizeSpiderclawInference } from "../lib/spiderclawInferencePolicy.js";
+import { requireAuth } from "../middleware/security.js";
 
 const router = Router();
+router.use("/relay-chat", requireAuth);
 
-let tablesReady = false;
 async function ready() {
-  if (tablesReady) return;
-  await pool.query(`
+  await ensureSpiderclawSchema("relay-chat-v1", `
     CREATE TABLE IF NOT EXISTS sc_relay_messages (
       id SERIAL PRIMARY KEY,
       role TEXT NOT NULL,
@@ -21,7 +25,6 @@ async function ready() {
       created_at TIMESTAMPTZ DEFAULT NOW()
     );
   `);
-  tablesReady = true;
 }
 
 // ── SSE broadcast registry ─────────────────────────────────────────────────────
@@ -66,6 +69,8 @@ router.get("/relay-chat/messages", async (_req, res) => {
 
 // POST /api/spiderclaw/relay-chat/send
 router.post("/relay-chat/send", async (req, res) => {
+  const actor = spiderclawInferenceActor(req);
+  if (!actor) return void res.status(401).json({ error: "Verified API-session principal required" });
   try {
     await ready();
     const { content, user_label = "User" } = req.body as { content?: string; user_label?: string };
@@ -93,23 +98,45 @@ router.post("/relay-chat/send", async (req, res) => {
     );
     const messages = (history as { role: string; content: string }[]).reverse().map((r: { role: string; content: string }) => ({ role: r.role as "user" | "assistant", content: r.content }));
 
+    const modelStarted = Date.now();
+    const modelRequest = {
+      model: ep.model,
+      messages: [
+        { role: "system", content: "You are a helpful assistant in a local multi-user chat. Be concise and clear." },
+        ...messages,
+      ],
+      max_tokens: 600,
+    };
+    let authorizationRequestId: string | undefined;
+    let providerStarted = false, providerCompleted = false;
     try {
+      authorizationRequestId = await authorizeSpiderclawInference({
+        actor, route: "sc-relay-chat/send", requestBody: JSON.stringify(modelRequest),
+        provider: ep.isLocal ? "local" : "configured-hosted",
+      });
+      providerStarted = true;
       const aiRes = await fetch(`${ep.baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-        body: JSON.stringify({
-          model: ep.model,
-          messages: [
-            { role: "system", content: "You are a helpful assistant in a local multi-user chat. Be concise and clear." },
-            ...messages,
-          ],
-          max_tokens: 600,
-        }),
+        body: JSON.stringify(modelRequest),
         signal: AbortSignal.timeout(90_000),
       });
 
-      const aiData = await aiRes.json() as { choices?: { message?: { content?: string } }[] };
-      const aiContent = aiData.choices?.[0]?.message?.content ?? "(no response)";
+      if (!aiRes.ok) throw new Error("Configured chat model request failed");
+      const aiData = await aiRes.json() as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } };
+      const aiContent = aiData.choices?.[0]?.message?.content;
+      if (typeof aiContent !== "string" || !aiContent.trim()) throw new Error("Configured chat model returned no answer");
+      providerCompleted = true;
+      const inferenceAudit = await logInference({
+        userLabel: actor, model: ep.model, route: "sc-relay-chat/send",
+        prompt: JSON.stringify(modelRequest), response: aiContent, sourceKind: "model",
+        durationMs: Date.now() - modelStarted, tokenCount: aiData.usage?.total_tokens ?? 0,
+        authorizationRequestId,
+      });
+      if (inferenceAudit.status !== "RECORDED") {
+        broadcast("inference-audit", { status: "AUDIT_RETENTION_UNAVAILABLE", inferenceAudit });
+        return;
+      }
 
       const { rows: [aiMsg] } = await pool.query<{ id: number; created_at: string }>(
         `INSERT INTO sc_relay_messages (role, user_label, content) VALUES ('assistant','Nucleus AI',$1) RETURNING id, created_at`,
@@ -122,11 +149,24 @@ router.post("/relay-chat/send", async (req, res) => {
         user_label: "Nucleus AI",
         content: aiContent,
         created_at: aiMsg.created_at,
+        inferenceAudit,
       });
     } catch (e) {
+      const inferenceAudit = providerStarted && !providerCompleted ? await logInference({
+        userLabel: actor, model: ep.model, route: "sc-relay-chat/send",
+        prompt: JSON.stringify(modelRequest), response: "MODEL_REQUEST_FAILED",
+        sourceKind: "model", outcome: "failed", durationMs: Date.now() - modelStarted,
+        authorizationRequestId,
+      }) : null;
+      broadcast("inference-audit", { status: providerCompleted ? "CHAT_RETENTION_UNAVAILABLE" :
+        providerStarted ? "MODEL_REQUEST_FAILED" : "MODEL_NOT_CALLED", inferenceAudit });
       console.error("[relay-chat] AI error:", (e as Error).message);
     }
   } catch (e) {
+    if (res.headersSent) {
+      broadcast("inference-audit", { status: "CHAT_STORAGE_UNAVAILABLE" });
+      return;
+    }
     res.status(500).json({ error: (e as Error).message });
   }
 });

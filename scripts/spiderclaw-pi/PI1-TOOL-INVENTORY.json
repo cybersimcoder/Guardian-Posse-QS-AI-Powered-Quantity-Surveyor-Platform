@@ -11,6 +11,27 @@
   },
   "includedRequired": [
     {
+      "id": "pi-desktop-install-step",
+      "bundlePath": "standalone/scripts/install-desktop-shortcut.sh",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "creates the assigned desktop user's shortcut during installation; not GUI readiness"
+    },
+    {
+      "id": "pi-desktop-launcher",
+      "bundlePath": "standalone/scripts/install-pi-desktop-launcher.py",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "unprivileged browser entry; preserves existing identity and permissions"
+    },
+    {
+      "id": "pi-desktop-icon",
+      "bundlePath": "standalone/scripts/guardian-posse-pi-launcher.svg",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "desktop icon artwork only"
+    },
+    {
       "id": "pi1-verigate-local-verifier",
       "bundlePath": "api-server/dist/pi1-governance/verigate.mjs",
       "kind": "file",

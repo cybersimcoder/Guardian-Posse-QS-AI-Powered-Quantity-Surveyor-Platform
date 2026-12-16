@@ -12,7 +12,7 @@ const DESTINATIONS = [
   ["VeriGate receipt bridge", "verigate-sovereign-bridge"],
   ["VeriGate admission preparation", "verigate-admission"],
 ];
-export function receiptGuiLinks({ guiPort, guiBasePath = "/", composerStarted = false }) {
+export function receiptGuiLinks({ guiPort, guiBasePath = "/", composerStarted = false, unified = false }) {
   const port = Number(guiPort);
   if (!/^\d+$/.test(String(guiPort)) || !Number.isInteger(port) || port < 1 || port > 65535)
     throw new Error("Invalid Guardian GUI port.");
@@ -23,7 +23,7 @@ export function receiptGuiLinks({ guiPort, guiBasePath = "/", composerStarted = 
     links: DESTINATIONS.map(([title, suffix]) => ({
       title, url: `http://127.0.0.1:${port}${guiBasePath}${suffix}`,
     })),
-    whiteLabel: composerStarted
+    whiteLabel: unified ? `http://127.0.0.1:${port}/sovereign-wl-composer/setup` : composerStarted
       ? "http://127.0.0.1:5182/sovereign-wl-composer/setup"
       : null,
   };
@@ -43,9 +43,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     if (process.argv.length < 3 || process.argv.length > 5) throw new Error("Usage: receipt-gui-links.mjs GUI_PORT [GUI_BASE_PATH] [composer-started|composer-unavailable]");
     const mode = process.argv[4] ?? "composer-unavailable";
-    if (!["composer-started", "composer-unavailable"].includes(mode)) throw new Error("Invalid Composer launch mode.");
+    if (!["composer-started", "composer-unavailable", "composer-unified"].includes(mode)) throw new Error("Invalid Composer launch mode.");
     console.log(renderReceiptGuiLinks(receiptGuiLinks({
       guiPort: process.argv[2], guiBasePath: process.argv[3] ?? "/", composerStarted: mode === "composer-started",
+      unified: mode === "composer-unified",
     })));
   } catch (error) { console.error(error.message); process.exitCode = 2; }
 }

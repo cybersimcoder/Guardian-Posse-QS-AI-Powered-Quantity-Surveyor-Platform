@@ -1,0 +1,89 @@
+NODE
+{
+  "status": "NATIVE_BUILD_FAILED",
+  "node": "26.10.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "failure": "STOP: compiler/package-manager step failed; inspect its private log"
+}
+
+FAILED STEP: frozen-dependency-install
+ WARN  GET https://registry.npmjs.org/lodash/-/lodash-4.18.0.tgz error (ECONNRESET). Will retry in 10 seconds. 2 retries left.
+Progress: resolved 1478, reused 0, downloaded 551, added 550
+Progress: resolved 1478, reused 0, downloaded 554, added 554
+Progress: resolved 1478, reused 0, downloaded 555, added 555
+ WARN  GET https://registry.npmjs.org/parse5/-/parse5-7.3.0.tgz error (ECONNRESET). Will retry in 1 minute. 1 retries left.
+ WARN  GET https://registry.npmjs.org/rrweb-cssom/-/rrweb-cssom-0.7.1.tgz error (ECONNRESET). Will retry in 1 minute. 1 retries left.
+ WARN  GET https://registry.npmjs.org/ws/-/ws-8.21.0.tgz error (ECONNRESET). Will retry in 1 minute. 1 retries left.
+Progress: resolved 1478, reused 0, downloaded 559, added 559
+Progress: resolved 1478, reused 0, downloaded 562, added 562
+ WARN  GET https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.31.1.tgz error (ECONNRESET). Will retry in 1 minute. 1 retries left.
+ WARN  GET https://registry.npmjs.org/input-otp/-/input-otp-1.4.2.tgz error (ECONNRESET). Will retry in 1 minute. 1 retries left.
+ WARN  GET https://registry.npmjs.org/@tabby_ai/hijri-converter/-/hijri-converter-1.0.5.tgz error (ECONNRESET). Will retry in 1 minute. 1 retries left.
+Progress: resolved 1478, reused 0, downloaded 565, added 565
+Progress: resolved 1478, reused 0, downloaded 569, added 569
+ WARN  Tarball download average speed 29 KiB/s (size 556 KiB) is below 50 KiB/s: https://registry.npmjs.org/rollup/-/rollup-4.60.1.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 574, added 574
+Progress: resolved 1478, reused 0, downloaded 585, added 585
+ WARN  Tarball download average speed 34 KiB/s (size 773 KiB) is below 50 KiB/s: https://registry.npmjs.org/@rollup/rollup-darwin-arm64/-/rollup-darwin-arm64-4.60.1.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 592, added 592
+Progress: resolved 1478, reused 0, downloaded 597, added 597
+Progress: resolved 1478, reused 0, downloaded 599, added 599
+Progress: resolved 1478, reused 0, downloaded 605, added 605
+ WARN  Tarball download average speed 7 KiB/s (size 185 KiB) is below 50 KiB/s: https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.3.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 611, added 611
+Progress: resolved 1478, reused 0, downloaded 613, added 613
+Progress: resolved 1478, reused 0, downloaded 618, added 618
+ WARN  Tarball download average speed 42 KiB/s (size 1215 KiB) is below 50 KiB/s: https://registry.npmjs.org/@tailwindcss/oxide-darwin-arm64/-/oxide-darwin-arm64-4.2.1.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 627, added 627
+Progress: resolved 1478, reused 0, downloaded 634, added 633
+Progress: resolved 1478, reused 0, downloaded 637, added 637
+Progress: resolved 1478, reused 0, downloaded 641, added 641
+Progress: resolved 1478, reused 0, downloaded 642, added 642
+Progress: resolved 1478, reused 0, downloaded 647, added 647
+ WARN  Tarball download average speed 40 KiB/s (size 99 KiB) is below 50 KiB/s: https://registry.npmjs.org/path-scurry/-/path-scurry-1.11.1.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 654, added 654
+Progress: resolved 1478, reused 0, downloaded 660, added 660
+Progress: resolved 1478, reused 0, downloaded 661, added 660
+Progress: resolved 1478, reused 0, downloaded 664, added 664
+Progress: resolved 1478, reused 0, downloaded 666, added 666
+Progress: resolved 1478, reused 0, downloaded 667, added 666
+ WARN  Tarball download average speed 16 KiB/s (size 1168 KiB) is below 50 KiB/s: https://registry.npmjs.org/framer-motion/-/framer-motion-12.35.1.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 672, added 672
+Progress: resolved 1478, reused 0, downloaded 683, added 683
+Progress: resolved 1478, reused 0, downloaded 697, added 697
+ WARN  Tarball download average speed 4 KiB/s (size 26 KiB) is below 50 KiB/s: https://registry.npmjs.org/long/-/long-5.3.2.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 703, added 703
+Progress: resolved 1478, reused 0, downloaded 712, added 712
+Progress: resolved 1478, reused 0, downloaded 719, added 719
+Progress: resolved 1478, reused 0, downloaded 732, added 732
+Progress: resolved 1478, reused 0, downloaded 745, added 745
+ WARN  Tarball download average speed 43 KiB/s (size 1145 KiB) is below 50 KiB/s: https://registry.npmjs.org/fontkit/-/fontkit-2.0.4.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 757, added 757
+Progress: resolved 1478, reused 0, downloaded 766, added 766
+ WARN  Tarball download average speed 12 KiB/s (size 27 KiB) is below 50 KiB/s: https://registry.npmjs.org/semver/-/semver-7.7.4.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 776, added 775
+Progress: resolved 1478, reused 0, downloaded 778, added 778
+Progress: resolved 1478, reused 0, downloaded 783, added 783
+Progress: resolved 1478, reused 0, downloaded 787, added 787
+Progress: resolved 1478, reused 0, downloaded 800, added 800
+Progress: resolved 1478, reused 0, downloaded 810, added 810
+Progress: resolved 1478, reused 0, downloaded 811, added 811
+Progress: resolved 1478, reused 0, downloaded 812, added 811
+Progress: resolved 1478, reused 0, downloaded 812, added 812
+ WARN  Tarball download average speed 5 KiB/s (size 38 KiB) is below 50 KiB/s: https://registry.npmjs.org/@vitest/mocker/-/mocker-3.2.6.tgz (GET)
+Progress: resolved 1478, reused 0, downloaded 814, added 814
+ WARN  Tarball download average speed 2 KiB/s (size 15 KiB) is below 50 KiB/s: https://registry.npmjs.org/open/-/open-10.2.0.tgz (GET)
+ WARN  GET https://registry.npmjs.org/bundle-name/-/bundle-name-4.1.0.tgz error (ETIMEDOUT). Will retry in 10 seconds. 2 retries left.
+ WARN  GET https://registry.npmjs.org/define-lazy-prop/-/define-lazy-prop-3.0.0.tgz error (ETIMEDOUT). Will retry in 10 seconds. 2 retries left.
+ ETIMEDOUT  request to https://registry.npmjs.org/loupe/-/loupe-3.2.1.tgz failed, reason: read ETIMEDOUT
+
+FetchError: request to https://registry.npmjs.org/loupe/-/loupe-3.2.1.tgz failed, reason: read ETIMEDOUT
+    at ClientRequest.<anonymous> (/Users/kojie/guardian-pnpm-10.26.1.fEJeMS/node_modules/pnpm/dist/pnpm.cjs:42057:18)
+    at ClientRequest.emit (node:events:514:20)
+    at emitErrorEvent (node:_http_client:114:11)
+    at TLSSocket.socketErrorListener (node:_http_client:776:5)
+    at TLSSocket.emit (node:events:526:24)
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)

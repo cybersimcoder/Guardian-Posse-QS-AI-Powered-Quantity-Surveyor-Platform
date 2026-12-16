@@ -1,4 +1,4 @@
-import { createElement as h, useEffect, useId, useState } from "react";
+import { createElement as h, useEffect, useId, useRef, useState } from "react";
 import { authenticateLocalAccount, establishLocalAccount, localAccountSetupStatus,
   changeLocalAccountPassword, type LocalOperatorUser } from "./local-operator";
 
@@ -14,6 +14,7 @@ export function LocalAccountRecovery({ apiUrl, onVerified }: {
   const [error, setError] = useState<string | null>(null);
   const [setupComplete, setSetupComplete] = useState<boolean | null>(null);
   const [mode, setMode] = useState<"login" | "setup" | "accept-invite" | "password">("login");
+  const userPickedMode = useRef(false);
   const [name, setName] = useState("");
   const [invite, setInvite] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -21,8 +22,11 @@ export function LocalAccountRecovery({ apiUrl, onVerified }: {
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    void localAccountSetupStatus(apiUrl).then(value => { if (active) setSetupComplete(value); })
-      .catch(() => { if (active) setSetupComplete(null); });
+    void localAccountSetupStatus(apiUrl).then(value => {
+      if (!active) return;
+      setSetupComplete(value);
+      if (value === false && !userPickedMode.current) setMode("setup");
+    }).catch(() => { if (active) setSetupComplete(null); });
     return () => { active = false; };
   }, [apiUrl]);
   async function submit(handoff: boolean) {
@@ -60,13 +64,13 @@ export function LocalAccountRecovery({ apiUrl, onVerified }: {
   const fieldStyle = { display: "block", width: "100%", padding: 8, color: "#172033", background: "#fff", border: "1px solid #8492a6", borderRadius: 4 };
   return h("section", { "aria-label": "Recover local administrator access",
     style: { maxWidth: 560, margin: "16px auto", padding: 20, textAlign: "left", fontFamily: "system-ui", border: "1px solid #8492a6", borderRadius: 8 } },
-    h("h2", null, "Verify your existing local account"),
+    h("h2", null, mode === "setup" ? "Set up the first local Hub administrator" : "Verify your existing local account"),
     h("p", null, "Local accounts and hosted sign-in are separate. Existing-account sign-in retains your server-verified role, including admin or superAdmin. Installation access does not grant a human administrator role."),
     h("nav", { "aria-label": "Local account actions", style: { display: "flex", flexWrap: "wrap", gap: 12 } },
       ...([["login", "Sign in"], ...(setupComplete === false ? [["setup", "Create first administrator"]] : []),
         ["accept-invite", "Create invited account"], ["password", "Change password"]] as const).map(([action, title]) =>
         h("button", { key: action, type: "button", disabled: busy, "aria-pressed": mode === action,
-          onClick: () => { setMode(action as typeof mode); setPassword(""); setNewPassword(""); setConfirmation(""); setError(null); setMessage(null); } }, title))),
+          onClick: () => { userPickedMode.current = true; setMode(action as typeof mode); setPassword(""); setNewPassword(""); setConfirmation(""); setError(null); setMessage(null); } }, title))),
     setupComplete === null && h("p", null, "Account setup status is unavailable. Administrator creation stays disabled; existing-account sign-in is still available."),
     h("button", { type: "button", disabled: busy, onClick: async () => {
       setBusy(true);

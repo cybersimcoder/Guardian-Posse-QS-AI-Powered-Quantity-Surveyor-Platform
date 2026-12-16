@@ -1617,19 +1617,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardian-qs:Hub",
-      "name": "Hub",
-      "path": "/",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "Hub",
-      "source": "artifacts/guardian-qs/src/pages/hub.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": false,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:HubGovernance",
       "name": "Hub Governance",
       "path": "/hub-governance",
@@ -2778,19 +2765,6 @@
       "requiresContext": false
     },
     {
-      "id": "guardianposse-grid:OnPremDeploy",
-      "name": "On Prem Deploy — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/on-prem-deploy",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "OnPremDeploy",
-      "source": "artifacts/guardianposse-grid/src/pages/OnPremDeploy.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
       "id": "guardian-qs:OperationalRiskManagement",
       "name": "Operational Risk Management",
       "path": "/orm-dashboard",
@@ -3536,19 +3510,6 @@
       "routeTemplates": [],
       "component": "SecureLawInfrastructure",
       "source": "artifacts/verified-legal-ai/src/pages/SecureLawInfrastructure.tsx",
-      "category": "domain",
-      "evidenceBasis": "source-reference",
-      "external": true,
-      "requiresContext": false
-    },
-    {
-      "id": "guardianposse-grid:SecureMeetLanding",
-      "name": "Secure Meet Landing — Guardian Posse PCM^RTOS",
-      "path": "/guardianposse-grid/secure-meet/start",
-      "aliases": [],
-      "routeTemplates": [],
-      "component": "SecureMeetLanding",
-      "source": "artifacts/guardianposse-grid/src/pages/SecureMeet/Landing.tsx",
       "category": "domain",
       "evidenceBasis": "source-reference",
       "external": true,
@@ -4367,14 +4328,13 @@
       "requiresContext": false
     }
   ],
-  "excludedDynamicRoutes": 6,
-  "contextRouteTemplates": 8,
+  "excludedDynamicRoutes": 5,
+  "contextRouteTemplates": 7,
   "unresolvedSourceReferences": [
     "/ai-governance-evidence/score/:token",
     "/forward-plan-engine/projects/:id/ai-governer",
     "/forward-plan-engine/projects/:id/export",
     "/forward-plan-engine/projects/:id/spend-forensics",
-    "/guardianposse-grid/secure-meet/room/:roomId",
     "/score/:token"
   ]
 }

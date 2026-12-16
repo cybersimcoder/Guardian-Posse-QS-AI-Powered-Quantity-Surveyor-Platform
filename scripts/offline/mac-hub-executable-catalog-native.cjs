@@ -161,49 +161,49 @@ function privateRead(file) {
     fp("pg-database", v.cluster + ":" + v.oid + ":" + database) === "485c2077f9ff3fc26ac3e1dfbb37814eaa2d18d94fe4b7e4b0b741676fad13c8" && m.bound === true);
   stage = "CATALOG_SHAPES";
   function summarize(v) {
-    const check = ok => { if (!ok) throw new Error("EXECUTABLE_CATALOG_SHAPE_UNRECOGNIZED"); };
-    const count = n => Number.isSafeInteger(n) && n >= 0;
-    const kinds = ["DEFAULT", "GENERATED_COLUMN", "INDEX_EXPRESSION_OR_PREDICATE",
-      "CHECK_CONSTRAINT", "TRIGGER_WHEN", "VIEW_OR_RULE", "ROW_SECURITY_POLICY"];
-    const typeKinds = ["ENUM", "DOMAIN", "RANGE", "MULTIRANGE", "COMPOSITE", "BASE", "OTHER"];
-    const counts = ["customRoutines", "definerRoutines", "configuredRoutines", "nonPlpgsqlRoutines",
-      "eventTriggers", "foreignServers", "untrustedProceduralLanguages"];
-    const edgeCounts = ["objects", "routineEdges", "nonCatalogRoutineEdges", "operatorEdges", "nonCatalogOperatorEdges"];
-    const publicNames = ["plpgsql", "pgcrypto", "uuid-ossp", "vector", "pg_stat_statements", "pg_trgm", "citext",
-      "hstore", "btree_gin", "btree_gist", "pg_cron", "postgres_fdw", "file_fdw", "dblink", "http", "plpython3u",
-      "plperl", "plperlu", "plv8", "postgis", "postgis_topology", "timescaledb", "pg_partman"];
-    check(v && counts.every(k => count(v[k])));
-    check(["definerRoutines", "configuredRoutines", "nonPlpgsqlRoutines"].every(k => v[k] <= v.customRoutines));
-    check(Array.isArray(v.extensions) && v.extensions.length <= 1000 &&
-      v.extensions.every(e => e && typeof e.name === "string" && e.name.length > 0 && e.name.length <= 63 &&
-        typeof e.version === "string" && e.version.length <= 127 && typeof e.available === "boolean") &&
-      new Set(v.extensions.map(e => e.name)).size === v.extensions.length);
-    check(Array.isArray(v.types) && v.types.length <= typeKinds.length &&
-      v.types.every(t => typeKinds.includes(t.kind) && count(t.count)) &&
-      new Set(v.types.map(t => t.kind)).size === v.types.length);
-    check(Array.isArray(v.expressions) && v.expressions.length === kinds.length &&
-      v.expressions.every(e => kinds.includes(e.kind) && edgeCounts.every(k => count(e[k])) &&
-        e.nonCatalogRoutineEdges <= e.routineEdges && e.nonCatalogOperatorEdges <= e.operatorEdges) &&
-      new Set(v.expressions.map(e => e.kind)).size === kinds.length);
-    return {
-      publicExtensions: v.extensions.filter(e => publicNames.includes(e.name)).map(e => ({
-        identifier: e.name,
-        numericVersion: /^\d+(?:\.\d+){0,3}$/.test(e.version) ? e.version : "OTHER_PRIVATE_VERSION",
-        installedVersionListedAsAvailable: e.available,
-      })),
-      unknownExtensionCount: v.extensions.filter(e => !publicNames.includes(e.name)).length,
-      extensionPackageProvenance: "NOT_VERIFIED_BY_CATALOG",
-      nonExtensionTypeCounts: v.types.map(t => ({ kind: t.kind, count: t.count })),
-      expressionDependencyCounts: v.expressions.map(e => Object.fromEntries(
-        ["kind", ...edgeCounts].map(k => [k, e[k]]))),
-      routineAndOtherCounts: Object.fromEntries(counts.map(k => [k, v[k]])),
-      dependencyCoverage: "DIRECT_CATALOG_EDGES_ONLY_PINNED_BUILTINS_INDIRECT_AND_TYPE_EFFECTS_NOT_COMPLETE",
-      applicationRecordsRead: false, storedExpressionsExecuted: false, expressionsDeparsed: false,
-      privateNamesDefinitionsVersionsAndDigestsReturned: false,
-      archiveToLiveIdentityComparison: "NOT_PERFORMED",
-      executableSchemaReview: "INCOMPLETE_METADATA_ONLY", restoreAuthorized: false, acceptedRecovery: "NOT_VERIFIED",
-    };
-  }
+  const check = ok => { if (!ok) throw new Error("EXECUTABLE_CATALOG_SHAPE_UNRECOGNIZED"); };
+  const count = n => Number.isSafeInteger(n) && n >= 0;
+  const kinds = ["DEFAULT","GENERATED_COLUMN","INDEX_EXPRESSION_OR_PREDICATE",
+    "CHECK_CONSTRAINT","TRIGGER_WHEN","VIEW_OR_RULE","ROW_SECURITY_POLICY"];
+  const typeKinds = ["ENUM","DOMAIN","RANGE","MULTIRANGE","COMPOSITE","BASE","OTHER"];
+  const counts = ["customRoutines","definerRoutines","configuredRoutines","nonPlpgsqlRoutines",
+    "eventTriggers","foreignServers","untrustedProceduralLanguages"];
+  const edgeCounts = ["objects","routineEdges","nonCatalogRoutineEdges","operatorEdges","nonCatalogOperatorEdges"];
+  const publicNames = ["plpgsql","pgcrypto","uuid-ossp","vector","pg_stat_statements","pg_trgm","citext",
+    "hstore","btree_gin","btree_gist","pg_cron","postgres_fdw","file_fdw","dblink","http","plpython3u",
+    "plperl","plperlu","plv8","postgis","postgis_topology","timescaledb","pg_partman"];
+  check(v && counts.every(k => count(v[k])));
+  check(["definerRoutines","configuredRoutines","nonPlpgsqlRoutines"].every(k => v[k] <= v.customRoutines));
+  check(Array.isArray(v.extensions) && v.extensions.length <= 1000 &&
+    v.extensions.every(e => e && typeof e.name === "string" && e.name.length > 0 && e.name.length <= 63 &&
+      typeof e.version === "string" && e.version.length <= 127 && typeof e.available === "boolean") &&
+    new Set(v.extensions.map(e => e.name)).size === v.extensions.length);
+  check(Array.isArray(v.types) && v.types.length <= typeKinds.length &&
+    v.types.every(t => typeKinds.includes(t.kind) && count(t.count)) &&
+    new Set(v.types.map(t => t.kind)).size === v.types.length);
+  check(Array.isArray(v.expressions) && v.expressions.length === kinds.length &&
+    v.expressions.every(e => kinds.includes(e.kind) && edgeCounts.every(k => count(e[k])) &&
+      e.nonCatalogRoutineEdges <= e.routineEdges && e.nonCatalogOperatorEdges <= e.operatorEdges) &&
+    new Set(v.expressions.map(e => e.kind)).size === kinds.length);
+  return {
+    publicExtensions: v.extensions.filter(e => publicNames.includes(e.name)).map(e => ({
+      identifier: e.name,
+      numericVersion: /^\d+(?:\.\d+){0,3}$/.test(e.version) ? e.version : "OTHER_PRIVATE_VERSION",
+      installedVersionListedAsAvailable: e.available,
+    })),
+    unknownExtensionCount: v.extensions.filter(e => !publicNames.includes(e.name)).length,
+    extensionPackageProvenance: "NOT_VERIFIED_BY_CATALOG",
+    nonExtensionTypeCounts: v.types.map(t => ({ kind: t.kind, count: t.count })),
+    expressionDependencyCounts: v.expressions.map(e => Object.fromEntries(
+      ["kind",...edgeCounts].map(k => [k,e[k]]))),
+    routineAndOtherCounts: Object.fromEntries(counts.map(k => [k,v[k]])),
+    dependencyCoverage: "DIRECT_CATALOG_EDGES_ONLY_PINNED_BUILTINS_INDIRECT_AND_TYPE_EFFECTS_NOT_COMPLETE",
+    applicationRecordsRead: false, storedExpressionsExecuted: false, expressionsDeparsed: false,
+    privateNamesDefinitionsVersionsAndDigestsReturned: false,
+    archiveToLiveIdentityComparison: "NOT_PERFORMED",
+    executableSchemaReview: "INCOMPLETE_METADATA_ONLY", restoreAuthorized: false, acceptedRecovery: "NOT_VERIFIED",
+  };
+}
   const review = summarize(m.review);
   console.log(JSON.stringify({
     status: "BOUND_EXECUTABLE_CATALOG_METADATA_OBSERVED", sourceFingerprintsMatch: true,

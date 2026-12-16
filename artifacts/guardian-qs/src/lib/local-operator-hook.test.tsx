@@ -10,14 +10,27 @@ afterEach(() => { cleanup(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("QS local hook in login-free mode", () => {
   it("recovers an expired token by renewing, never falling to sign-in", async () => {
     localStorage.setItem("platform_token", "expired");
-    vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
       if (String(url).endsWith("/local-operator")) return json({ token: "fresh", user, loginFree: true, scope: "hub-computer-only" });
-      return (init.headers as Record<string, string>).Authorization === "Bearer fresh" ? json({ user }) : json({}, 401);
+      if (String(url).endsWith("/platform/setup-status")) return json({ setupComplete: true });
+      return (init?.headers as Record<string, string> | undefined)?.Authorization === "Bearer fresh" ? json({ user }) : json({}, 401);
     }));
     const { result } = renderHook(() => useLocalHubSession());
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(result.current.user?.role).toBe("operator");
     expect(result.current.setupComplete).toBe(true);
+  });
+
+  it("reports setupComplete=false in operator mode when zero local users exist", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/local-operator")) return json({ token: "fresh", user, loginFree: true, scope: "hub-computer-only" });
+      if (String(url).endsWith("/platform/setup-status")) return json({ setupComplete: false });
+      return (init?.headers as Record<string, string> | undefined)?.Authorization === "Bearer fresh" ? json({ user }) : json({}, 401);
+    }));
+    const { result } = renderHook(() => useLocalHubSession());
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.user?.role).toBe("operator");
+    expect(result.current.setupComplete).toBe(false);
   });
 
   it("on renewal failure shows an error with no sign-in/setup state", async () => {

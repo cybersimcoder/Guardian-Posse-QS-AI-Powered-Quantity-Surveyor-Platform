@@ -19,6 +19,7 @@ describe("full Hub cross-application links", () => {
       expect(resolveHubUrl(prefix + "-other/")).toBe(prefix + "-other/");
     }
     expect(resolveHubUrl("/hub-governance")).toBe("/hub-governance");
+    expect(resolveHubUrl("/bfs-recruiter-guide-reference/")).toBe("/bfs-recruiter-guide-reference/");
     expect(resolveHubUrl("https://external.example.test/path")).toBe("https://external.example.test/path");
   });
   it("preserves all hosted artifact paths", () => {

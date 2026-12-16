@@ -16,9 +16,39 @@ spec.loader.exec_module(manual)
 
 
 class OperatorManualTests(unittest.TestCase):
+    def test_pi1_setup_plan_is_embedded_without_granting_execution_authority(self):
+        plan = (manual.ROOT / manual.PI1_NUCLEUS_PLAN).read_text(encoding="utf-8")
+        self.assertEqual(self.text.count("### Pi 1 controlled setup plan — planning only"), 1)
+        self.assertNotIn("{{PI1_NUCLEUS_CONTROLLED_SETUP_PLAN}}", self.text)
+        for phrase in [
+            "All gates below remain pending", "IDENTITY_NOT_ESTABLISHED",
+            "New enrollment would be a scope change", "60 seconds",
+            "or 8 MiB, whichever occurs first", "two-minute terminal-freshness",
+            "not replayable compressed input", "Path C verification does not automatically establish PCM/CRTA",
+            "physical acceptance not run", "Do not replace global Node",
+            "The Mac is not a cutover target", "No executable installation or enrollment command",
+        ]:
+            self.assertIn(phrase, plan)
+        self.assertNotIn("```sh", plan)
+        self.assertIn("PI1_NUCLEUS_PLAN, DESKTOP", (HERE / "build-operator-manual.py").read_text(encoding="utf-8"))
+        html, contents = manual.render(self.text)
+        anchor = "pi-1-controlled-setup-plan-planning-only"
+        self.assertIn('href="#' + anchor + '"', html)
+        self.assertIn('id="' + anchor + '"', html)
+        self.assertTrue(any(row[1] == "appendix-pi-1-controlled-setup-plan" for row in contents))
+
+    def test_jacob_entry_never_substitutes_source_metadata_for_release_acceptance(self):
+        for phrase in [
+            "QS-08. One Jacob entry and coordinated release",
+            "eleven web modules", "not eleven",
+            "The current\n   contract admits no qualified pairs",
+            "Existing native Jacob/Pi state",
+        ]:
+            self.assertIn(phrase, self.text)
+
     def test_documentation_reconciliation_keeps_source_dependent_holds_explicit(self):
         for phrase in [
-            "Revision:** 2.2", "I-00. Choose the rehearsal",
+            "Revision:** 2.3", "I-00. Choose the rehearsal",
             "60a768db45ab794bd3255773e6b65c9b1ef7c76b",
             "documentation comparison baseline", "source reconciliation holds",
             "workspace dispatcher has not been reconciled",
@@ -295,6 +325,19 @@ class OperatorManualTests(unittest.TestCase):
     def test_print_styles_keep_short_command_blocks_on_one_page(self):
         self.assertIn("@media print{pre{break-inside:avoid}}",
                       (HERE / "build-operator-manual.py").read_text())
+
+    def test_professional_layout_keeps_document_status_and_portable_navigation(self):
+        builder = (HERE / "build-operator-manual.py").read_text()
+        for phrase in [
+            'class="cover-title"', 'class="cover-meta"', 'class="cover-note"',
+            "Controlled procedure · target acceptance not performed",
+            "All prerequisites, hold points and stop conditions remain in force",
+            "PDF bookmarks and text search", "min-height:8.45in",
+            'counter(page) " of " counter(pages)', "pre.long-code{break-inside:auto",
+        ]:
+            self.assertIn(phrase, builder)
+        self.assertNotIn("@import", builder)
+        self.assertNotIn("fonts.googleapis.com", builder)
 
     def test_indented_command_fences_render_as_exact_preformatted_code(self):
         text, _ = manual.render("3. Run only after approval.\n\n   ```sh\n   node tool.mjs --approve\n   ```\n\n4. Retain the report.")

@@ -28,6 +28,7 @@ import { getUserEmail, isAdmin, requireAdmin, requireAuth } from "../middleware/
 import { isEnclaveOffline } from "../enclave/config.js";
 import { getEgressStats } from "../enclave/egressGuard.js";
 import { isCuiTlsConfigured } from "../enclave/tlsConfig.js";
+import { requireQualifiedCuiAdmission } from "../enclave/cuiAdmission.js";
 import { emitGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
 
 export const CUI_POLICY_VERSION = "cui-policy-v1.0";
@@ -562,12 +563,26 @@ cuiExchangeRouter.use((req, res, next) => {
   try { assertEnclaveProcess(); assertSecureTransport(req); next(); }
   catch (error) { const e = error as { status?: number }; res.status(e.status ?? 503).json(redactError(error)); }
 });
+cuiExchangeRouter.use(requireQualifiedCuiAdmission);
+// Process isolation and a verified TLS peer are necessary, not complete CUI
+// qualification. No approved organizational/validated-crypto admission record
+// exists yet. Do not introduce an environment flag as a substitute. The test
+// harness exercises custody internals only; it never admits installed CUI.
+cuiExchangeRouter.use((req, res, next) => {
+  if (process.env.NODE_ENV === "test" && process.env.CUI_TEST_ENCLAVE === "true") { next(); return; }
+  // Even filenames, counts and ciphertext digests require a release decision.
+  // Expose no existing custody records before organizational qualification.
+  res.json({ ok: true, admission: { cuiTransferAllowed: false,
+    organizationalApproval: "not-established", validatedCrypto: "not-verified" },
+    claims: { certification: false, automaticCompliance: false, hostedAiFallback: false } });
+});
 
 cuiExchangeRouter.get("/cui-exchange/status", (req, res) => {
   try {
     const ledger = loadLedger();
     res.json({
       ok: true, enclave: true, policyVersion: CUI_POLICY_VERSION,
+      admission: { cuiTransferAllowed: false, organizationalApproval: "not-established", validatedCrypto: "not-verified" },
       crypto: { atRest: "AES-256-GCM", keyCustody: "enclave-local-KEK", fipsRequired: (process.env.CUI_REQUIRE_FIPS ?? "").toLowerCase() === "true", fipsActive: Boolean(crypto.getFips()) },
       codec: { id: "nucleus-embedded-nc2", version: "2", fingerprint: GOVERNED_NC2_CODEC_FINGERPRINT, mode: "lossless", isEncryption: false },
       lifecycle: LIFECYCLE, counts: {

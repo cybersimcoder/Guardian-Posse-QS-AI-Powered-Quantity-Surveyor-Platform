@@ -81,3 +81,17 @@ test("normal macOS package commands cannot bypass the controlled release script"
   assert.equal(packageJson.scripts["build:dmg"], "bash ../build-macos-app.sh");
   assert.match(packageJson.scripts["build:all"], /controlled release workflows/);
 });
+test("bundle exclusions never drop a file the installer's source inventory requires", async () => {
+  const config = JSON.parse(fs.readFileSync(new URL("./electron-builder.json", import.meta.url), "utf8"));
+  const filter = config.extraResources.find(r => r.to === "app").filter;
+  const manifest = JSON.parse(fs.readFileSync(new URL("../../../source-manifest.json", import.meta.url), "utf8"));
+  const excluded = filter.filter(f => f.startsWith("!")).map(f => f.slice(1));
+  const matches = (pattern, file) => {
+    const body = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*\//g, "@@DIR@@").replace(/\*\*/g, "@@ANY@@").replace(/\*/g, "[^/]*")
+      .replace(/@@DIR@@/g, "(?:.*/)?").replace(/@@ANY@@/g, ".*");
+    return new RegExp(`^${body}$`).test(file);
+  };
+  const dropped = manifest.files.map(f => f.path).filter(p => excluded.some(x => matches(x, p)));
+  assert.deepEqual(dropped, []);
+});

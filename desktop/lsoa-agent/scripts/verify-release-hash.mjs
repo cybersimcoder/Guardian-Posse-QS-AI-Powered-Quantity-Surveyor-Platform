@@ -18,9 +18,11 @@ if (!filePath || !platform || !architecture) {
 }
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const component = manifest.components.find((entry) => entry.id === "lsoa");
-const artifact = component?.deliveryIntegrity?.artifacts?.find(
+const relativeFile = path.normalize(path.relative(process.cwd(), filePath));
+const candidates = component?.deliveryIntegrity?.artifacts?.filter(
   (entry) => entry.platform === platform && entry.architecture === architecture,
-);
+) ?? [];
+const artifact = candidates.find((entry) => path.normalize(entry.path) === relativeFile) ?? candidates[0];
 if (!artifact) throw new Error(`No LSOA manifest artifact exists for ${platform}/${architecture}`);
 if (path.normalize(artifact.path) !== path.normalize(path.relative(process.cwd(), filePath))) {
   throw new Error(`Manifest path ${artifact.path} does not match built file ${path.relative(process.cwd(), filePath)}`);

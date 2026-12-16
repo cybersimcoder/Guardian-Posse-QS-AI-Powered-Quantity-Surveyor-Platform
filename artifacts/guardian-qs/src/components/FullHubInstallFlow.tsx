@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getApiBase } from "@/lib/api";
 import { FullHubOperationsGuide } from "./FullHubOperationsGuide";
 import { InstallationStart } from "./InstallationStart";
+import type { MacInstallationMode } from "./InstallationStart";
 import { useLocation } from "wouter";
 import "./FullHubInstallPage.css";
 import { hubInstallCommands, hubSourceRepository } from "@/lib/hubInstallationCopy";
@@ -16,7 +17,7 @@ type Delivery = {
   files: { name: string; bytes: number; sha256: string }[];
 };
 
-export function FullHubInstallFlow({ apiBase }: { apiBase: string }) {
+export function FullHubInstallFlow({ apiBase, mode = "existing" }: { apiBase: string; mode?: MacInstallationMode }) {
   const endpoint = `${apiBase}/api/kojie/full-hub`;
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [error, setError] = useState(false);
@@ -118,8 +119,10 @@ bash scripts/offline/install.sh --full-hub --help`}</pre>
           <p>A matching checksum is not an independent release signature or whole-source verification.</p>
         </li>
         <li>After source/recovery approval, choose the applicable command in the starting section.
-          For a fresh online Mac only:
-          <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.freshOnline}</pre>
+          {mode === "fresh" ? <>For a fresh online Mac only:
+            <pre className="mt-1 overflow-x-auto rounded bg-slate-950 p-2">{hubInstallCommands.freshOnline}</pre>
+          </> : <p>For this existing Mac, follow the GPJacob preparation checklist and the manual's
+            existing-Mac procedure. Installation and cutover are separate approved steps.</p>}
           <p>An existing Hub must instead use the separately approved migration path. Use the approved port/network/model options.
             Do not overwrite an occupied gateway or runtime. A successful installer is not physical acceptance.</p>
         </li>
@@ -146,7 +149,7 @@ export function FullHubInstallPage() {
         <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="h-12 w-12 shrink-0 object-contain" />
         <div className="min-w-0">
           <p className="fhi-eyebrow">Guardian Posse · PCM nuclear operations</p>
-          <h1 className="gp-forest-display text-3xl font-semibold text-[hsl(150_30%_95%)]">Full Hub installation</h1>
+          <h1 className="gp-forest-display text-3xl font-semibold text-[hsl(150_30%_95%)]">GPJacob Hub + Desktop</h1>
         </div>
       </header>
       <p className="text-sm text-slate-400">KojieHub-linked applications and existing Pis.
@@ -154,7 +157,7 @@ export function FullHubInstallPage() {
       <div className="fhi-body p-4 sm:p-6">
         <InstallationStart
           onOpenAdvanced={() => setLocation("/kojie?workspace=pi-scripts")}
-          macFlow={<FullHubInstallFlow apiBase={getApiBase()} />}
+          macFlow={mode => <FullHubInstallFlow apiBase={getApiBase()} mode={mode} />}
         />
       </div>
     </div>

@@ -40,6 +40,7 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer, type WebSocket } from "ws";
+import { registerWebSocketUpgrade, webSocketUpgradePath } from "../lib/websocketUpgradeRouter.js";
 import { db } from "@workspace/db";
 import { recruiterCallsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
@@ -203,18 +204,12 @@ export function attachMediaStreamServer(server: import("node:http").Server): Web
     });
   });
 
-  server.on("upgrade", (req, socket, head) => {
+  const unregister = registerWebSocketUpgrade(server,
+    req => webSocketUpgradePath(req.url).startsWith(STREAM_PATH + "/"),
+    (req, socket, head) => {
     if ((socket as typeof socket & { __sovereignRelayed?: boolean }).__sovereignRelayed) return;
-    // Only handle our stream path. We are currently the SOLE upgrade
-    // handler on this server, so anything that isn't ours must be
-    // actively closed — otherwise an unmatched upgrade attempt (port
-    // scanner, misconfigured client, future WS route added without
-    // updating this dispatch) sits open until socket timeout and
-    // accumulates as FD pressure.
-    //
-    // If a second WS route is ever added, replace this `else` with a
-    // small dispatch table that calls each registered handler in turn
-    // and only rejects if none of them claim the path.
+    // Shared dispatch claims the stream path exclusively and closes unmatched
+    // upgrades once. Keep the existing stream token and session checks below.
     const rawUrl = req.url || "";
     const parsedPath = (() => {
       try { return new URL(rawUrl, "wss://stream.local").pathname.replace(/^\/api-server/, ""); }
@@ -304,6 +299,8 @@ export function attachMediaStreamServer(server: import("node:http").Server): Web
     });
   });
 
+  const attached = wss;
+  attached.once("close", () => { unregister(); if (wss === attached) wss = null; });
   console.log(`[voice/stream] Media Streams WS server attached at ${STREAM_PATH}/:callId`);
   return wss;
 }

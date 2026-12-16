@@ -17,6 +17,7 @@ export function makeFrontendTree(root) {
     "artifacts/kojie-tools/package.json", "artifacts/kojie-tools/tsconfig.json",
     "lib/synthetic.txt", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
     "tsconfig.base.json", "scripts/lib/pi-web-build-provenance.mjs", "scripts/lib/file-digest.mjs",
+    "scripts/jacob/catalogue.mjs",
   ]) write(file, "synthetic input\n");
   const qs = path.join(root, "artifacts/guardian-qs");
   fs.mkdirSync(path.join(qs, "public"), { recursive: true });

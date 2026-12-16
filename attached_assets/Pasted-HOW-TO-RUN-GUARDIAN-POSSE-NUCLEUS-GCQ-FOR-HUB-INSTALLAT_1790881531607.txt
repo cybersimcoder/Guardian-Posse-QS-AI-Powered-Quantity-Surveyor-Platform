@@ -1,0 +1,436 @@
+HOW TO RUN GUARDIAN POSSE	
+
+NUCLEUS GCQ FOR HUB INSTALLATION
+
+RUN THIS CHECK FIRST		
+
+uname -m
+sw_vers -productVersion
+node -v
+pnpm -v
+test -f scripts/offline/install-mac-hub.sh && echo "Hub repo found" || echo "Hub repo not found here"
+for port in 7340 7341; do
+  printf "Nucleus port %s: " "$port"
+  curl -s -o /dev/null -w '%{http_code}\n' --max-time 2 \
+    "http://127.0.0.1:$port/health" || true
+done
+
+NEXT CHECK
+
+for item in \
+  ".env.offline:Hub configuration" \
+  ".nucleus/codebook.json:Codebook file" \
+  ".nucleus/credentials/encoder/credential-state.json:Encoder identity" \
+  ".nucleus/credentials/decoder/credential-state.json:Decoder identity" \
+  "node_modules:Installed dependencies"
+do
+  path=${item%%:*}
+  label=${item#*:}
+  if [ -e "$path" ]; then echo "$label: present"; else echo "$label: absent"; fi
+done
+
+if [ -f "$HOME/Library/LaunchAgents/com.guardianposse.hub.plist" ]; then
+  echo "Hub background service: configured"
+else
+  echo "Hub background service: not configured"
+fi
+
+NEXT CHECK 
+
+plist="$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+wd=$(plutil -extract WorkingDirectory raw -o - "$plist" 2>/dev/null || true)
+case "$wd" in
+  "$PWD") echo "Service path: this repository" ;;
+  "$HOME/Downloads/"*) echo "Service path: another Downloads copy" ;;
+  "") echo "Service path: unavailable" ;;
+  *) echo "Service path: elsewhere" ;;
+esac
+
+for role in encoder decoder; do
+  if [ -d ".nucleus/credentials/$role" ]; then
+    echo "$role identity directory: present (do not change it)"
+  else
+    echo "$role identity directory: absent"
+  fi
+done
+
+if grep -q 'Operation not permitted' /tmp/guardianposse-hub-err.log 2>/dev/null; then
+  echo "Service error: macOS denied file access"
+elif grep -q 'NOT_READY' /tmp/guardianposse-hub-err.log /tmp/guardianposse-hub.log 2>/dev/null; then
+  echo "Service error: readiness check failed"
+elif [ -f /tmp/guardianposse-hub-err.log ]; then
+  echo "Service error: other or not identified"
+else
+  echo "Service error: no stderr log"
+fi
+
+NEXT CHECK TO ENSURE THE ENCODER/DECODER ARE PRESENT
+
+plist="$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+target=$(/usr/bin/plutil -extract ProgramArguments.1 raw -o - "$plist" 2>/dev/null || true)
+
+case "$target" in
+  */scripts/offline/start.sh)
+    service_repo="${target%/scripts/offline/start.sh}"
+    ;;
+  *)
+    echo "Service command: unexpected format; stop here"
+    ;;
+esac
+
+if [ -n "${service_repo:-}" ]; then
+  for name in service current; do
+    if [ "$name" = service ]; then repo="$service_repo"; else repo="$PWD"; fi
+    if [ -f "$repo/scripts/offline/start.sh" ]; then
+      echo "$name copy: repository present"
+    else
+      echo "$name copy: repository missing"
+    fi
+    for entry in \
+      ".env.offline:Hub configuration" \
+      ".nucleus/codebook.json:Codebook" \
+      ".nucleus/credentials/encoder/credential-state.json:Encoder identity" \
+      ".nucleus/credentials/decoder/credential-state.json:Decoder identity"
+    do
+      file=${entry%%:*}
+      label=${entry#*:}
+      if [ -f "$repo/$file" ]; then
+        echo "$name copy — $label: present"
+      else
+        echo "$name copy — $label: absent"
+      fi
+    done
+  done
+fi
+
+LAST CHECK, FROM THE REPOSITORY, **THIS INSTALLS THE FULL REPO	
+
+plist="$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+target=$(/usr/bin/plutil -extract ProgramArguments.1 raw -o - "$plist")
+case "$target" in
+  "$HOME/Downloads/"*/scripts/offline/start.sh) ;;
+  *) echo "Unexpected service path — stop here"; return 1 ;;
+esac
+
+service_repo="${target%/scripts/offline/start.sh}"
+dest="$HOME/GuardianPosseHub"
+
+if [ -e "$dest" ] || [ -L "$dest" ]; then
+  echo "Destination already exists — stop here; nothing copied"
+else
+  /bin/launchctl bootout "gui/$(/usr/bin/id -u)" "$plist" &&
+  /usr/bin/ditto "$service_repo" "$dest" &&
+  /usr/bin/cmp -s "$service_repo/.env.offline" "$dest/.env.offline" &&
+  echo "Hub copy verified; old copies retained; autostart unloaded"
+fi
+
+READY/NOT READY AFTER INSTALL
+
+cd "$HOME/GuardianPosseHub" || return 1
+node <<'NODE'
+const fs = require('node:fs');
+const r = JSON.parse(fs.readFileSync(
+  '.guardian-posse/installation-readiness.json', 'utf8'));
+console.log('Receipt status:', r.status);
+for (const [name, check] of Object.entries(r.readiness || {})) {
+  console.log(`${name}: ${check.ready ? 'ready' : 'NOT READY'}`);
+}
+for (const dep of r.dependencies || []) {
+  if (dep.required && !dep.present) console.log(`${dep.name}: dependency missing`);
+}
+NODE
+
+
+To run LSOA
+
+LSOA: pnpm --filter @workspace/lsoa-agent run dev
+
+If you want the generated GCQ codebook loaded by the Hub field services, run from the repository root after installation:
+
+bash scripts/offline/build-codebook.sh
+export NUCLEUS_CODEBOOK_APPROVED_DIGEST="$(
+  node -p "require('./.nucleus/codebook.json').artifactDigest"
+)"
+bash scripts/offline/start.sh
+
+
+
+1. Full platform on a local computer
+The offline installer sets up the local dependencies, database, and model runtime. Run it once, then use the start command for subsequent launches.
+
+bash scripts/offline/install.sh
+bash scripts/offline/start.sh
+
+Windows — Administrator PowerShell for installation
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1
+
+Mac Hub for the Pi mesh, after reviewing its network settings:
+
+bash scripts/offline/install-mac-hub.sh
+bash scripts/offline/start.sh
+
+Windows Hub promotion, after the base Windows installation:
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\start-windows-hub.ps1
+
+2. Run the repository for local development
+Install workspace dependencies first:
+
+pnpm install
+
+Run the API in one terminal. This assumes the offline installer has created .env.offline:
+set -a
+source .env.offline
+set +a
+PORT=8080 pnpm --filter @workspace/api-server run dev
+
+Run the desired web product in another terminal:
+
+pnpm --filter @workspace/guardian-qs run dev
+pnpm --filter @workspace/ai-governance-evidence run dev
+pnpm --filter @workspace/atombeam-grid run dev
+pnpm --filter @workspace/forward-plan-engine run dev
+pnpm --filter @workspace/guardian-crm run dev
+pnpm --filter @workspace/kojie-talent-scout run dev
+pnpm --filter @workspace/kojie-tools run dev
+pnpm --filter @workspace/lsoa-desktop-agent run dev
+pnpm --filter @workspace/sovereign-wl-composer run dev
+pnpm --filter @workspace/verified-legal-ai run dev
+
+NOTE: Each dev command is a separate process; do not paste the entire block into one terminal expecting all products to remain running. The lsoa-desktop-agent command above serves its public web page, not the native Mac app.
+
+Build or check the workspace:
+
+pnpm run typecheck
+pnpm run build
+
+3. Native LSOA desktop app
+Developer launch from source
+
+pnpm --filter @workspace/lsoa-agent run build
+pnpm --filter @workspace/lsoa-agent run dev
+
+Create the Apple Silicon package on a Mac
+
+pnpm --filter @workspace/lsoa-agent run dist:mac
+
+Install an already-built native release from the repository’s expected release-media location
+
+bash scripts/offline/install-lsoa-macos.sh
+bash scripts/offline/install-lsoa-macos.sh --verify-install
+
+I’ll inventory the commands from the repository rather than rely on memory, then group them into local development, offline/customer installs, and product-specific setup. I’ll mark commands that need a prebuilt package, a secret, or a particular machine so the process document is safe to copy.
+
+
+
+
+
+
+
+10 actions
+I found several different install paths: source-tree development, the full offline Hub, native desktop packages, and standalone customer bundles. I’m checking the exact platform flags and release prerequisites now, then I’ll give you a copyable list without mixing developer commands with customer installers.
+
+
+
+
+
+
+
+6 actions
+Yes. Below is a copyable command inventory from the current repository. Run source-tree commands from the repository root. Replace REPLACE_... values before running a command. Keep customer installation commands separate from development commands in your process document: many customer installers require a prepared release archive, checksum, signature, or independently approved key.
+1. Full platform on a local computer
+The offline installer sets up the local dependencies, database, and model runtime. Run it once, then use the start command for subsequent launches.
+
+macOS or Linux
+CORE_ONLY=1 bash scripts/offline/start.sh
+CORE_ONLY=1 OFFLINE_NO_BROWSER=1 bash scripts/offline/start.sh --no-open
+
+Keep that terminal open. If it prints NOT_READY or Shutting down, the Hub is no longer running; send me the failed check names using the command from my previous message. If it stays running, open http://127.0.0.1:5173/ manually.
+
+bash scripts/offline/install.sh
+bash scripts/offline/start.sh
+
+
+Windows — Administrator PowerShell for installation
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1
+
+Mac Hub for the Pi mesh, after reviewing its network settings:
+bash scripts/offline/install-mac-hub.sh
+bash scripts/offline/start.sh
+
+Windows Hub promotion, after the base Windows installation:
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\install-windows-hub.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\start-windows-hub.ps1
+
+Sources: INSTALL-LOCAL.md, INSTALL-RASPBERRY-PI.md, scripts/offline/install-mac-hub.sh, and scripts/offline/install-windows-hub.ps1.
+2. Run the repository for local development
+Install workspace dependencies first:
+pnpm install
+
+Run the API in one terminal. This assumes the offline installer has created .env.offline:
+set -a
+source .env.offline
+set +a
+PORT=8080 pnpm --filter @workspace/api-server run dev
+
+Run the desired web product in another terminal:
+pnpm --filter @workspace/guardian-qs run dev
+pnpm --filter @workspace/ai-governance-evidence run dev
+pnpm --filter @workspace/atombeam-grid run dev
+pnpm --filter @workspace/forward-plan-engine run dev
+pnpm --filter @workspace/guardian-crm run dev
+pnpm --filter @workspace/kojie-talent-scout run dev
+pnpm --filter @workspace/kojie-tools run dev
+pnpm --filter @workspace/lsoa-desktop-agent run dev
+pnpm --filter @workspace/sovereign-wl-composer run dev
+pnpm --filter @workspace/verified-legal-ai run dev
+
+Each dev command is a separate process; do not paste the entire block into one terminal expecting all products to remain running. The lsoa-desktop-agent command above serves its public web page, not the native Mac app.
+Build or check the workspace:
+pnpm run typecheck
+pnpm run build
+
+Sources: root package.json, the product package.json files, and INSTALL-LOCAL.md.
+3. Native LSOA desktop app
+Developer launch from source
+pnpm --filter @workspace/lsoa-agent run build
+pnpm --filter @workspace/lsoa-agent run dev
+
+For the gui after starting the LSOA Gui
+In LSOA’s Guardian Hub field, enter the API URL, not the browser dashboard URL:
+
+http://127.0.0.1:8080/api
+
+
+Create the Apple Silicon package on a Mac
+pnpm --filter @workspace/lsoa-agent run dist:mac
+
+Install an already-built native release from the repository’s expected release-media location
+bash scripts/offline/install-lsoa-macos.sh
+bash scripts/offline/install-lsoa-macos.sh --verify-install
+
+Linux and Windows native installers are separate:
+
+bash scripts/offline/install-lsoa-linux.sh
+bash scripts/offline/install-lsoa-linux.sh --verify-install
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\install-lsoa-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\offline\install-lsoa-windows.ps1 -VerifyInstall
+
+Important: dist:mac alone does not establish a signed/notarized customer release. Mac adapter training also requires an Apple Silicon Mac, locally installed Node/Python/MLX-LM, approved training files, an enrolled signing key, and a ready plan authenticated with the configured Hub. Sources: desktop/lsoa-agent/README.md and the three install-lsoa-* scripts.
+
+4. Standalone customer product packages
+These commands consume prepared product release media, not a Vite development build.
+
+Verified Legal AI and Kojie Talent Scout — Linux
+
+sudo bash scripts/product-packages/install-product-linux.sh verified-legal-ai
+sudo bash scripts/product-packages/install-product-linux.sh kojie-talent-scout
+
+Apple Silicon macOS
+
+bash scripts/product-packages/install-product-macos.sh verified-legal-ai
+bash scripts/product-packages/install-product-macos.sh kojie-talent-scout
+
+Windows x86-64 — Administrator PowerShell
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\product-packages\install-product-windows.ps1 -Product verified-legal-ai
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\product-packages\install-product-windows.ps1 -Product kojie-talent-scout
+
+5. Other dedicated Linux product installers
+These default commands assume each product’s archive and checksum are staged in the location expected by its installer. They are not interchangeable with the full-platform installer.
+
+sudo bash scripts/offline/install-calculator-runtime.sh
+sudo bash scripts/offline/install-kojie-tools-calculator-library.sh
+sudo bash scripts/offline/install-forward-plan-engine.sh
+sudo bash scripts/offline/install-spiderclaw.sh
+sudo bash scripts/offline/install-quadradisic-governor.sh --env-file /secure/operator/quadradisic.env
+
+The Forward Plan Engine depends on the Calculator Runtime. The Calculator Runtime, Forward Plan Engine, SpiderClaw, and Quadradisic dedicated archives have checksum/manifest checks but should not be described as publisher-signed merely because installation succeeds. Quadradisic additionally needs its protected operator configuration. Sources: the corresponding scripts/offline/install-*.sh files and docs/offline-deployment/SOVEREIGN-PACKAGE.md.
+
+Signed GP-RTOS / PCM proof package — Linux, with a prepared archive and independently approved trust key:
+
+sudo bash scripts/offline/install-gp-rtos-proof-package.sh \
+  --archive /path/to/gp-rtos-package.tar.gz \
+  --signature /path/to/gp-rtos-package.tar.gz.sig \
+  --trust-key /secure/publisher-public-key.pem \
+  --expected-key-id REPLACE_WITH_APPROVED_KEY_ID \
+  --acknowledge-limitations
+
+Its successful status is POSIX proof readiness, not native RTOS certification.
+
+Signed VeriGate Edge evaluation runtime — Linux
+
+bash scripts/offline/install-verigate-edge-evaluation-runtime.sh \
+  --archive /path/to/verigate-edge-evaluation-runtime.tar.gz \
+  --signature /path/to/verigate-edge-evaluation-runtime.tar.gz.sig \
+  --trust-key /secure/publisher-public-key.pem \
+  --expected-key-id REPLACE_WITH_APPROVED_KEY_ID \
+  --acknowledge-limitations
+
+6. Sovereign package and verified-stack installers
+The Sovereign installer supports a plan-only step before any installation. Component and regulation-pack IDs must come from the package manifest; secret references are used rather than secret values:
+
+bash scripts/offline/install-sovereign-package.sh \
+  --mode offline \
+  --component REPLACE_WITH_MANIFEST_COMPONENT_ID \
+  --regulation-pack REPLACE_WITH_MANIFEST_PACK_ID \
+  --secret-ref REPLACE_WITH_NAME=REPLACE_WITH_VAULT_REFERENCE \
+  --non-interactive \
+  --plan-only
+
+For a staged installation, replace --plan-only with --skip-start. An installer completing does not by itself prove every selected component is active.
+The separately signed verified-stack path requires the bundle, checksum, manifest, signature, and preapproved public key:
+
+bash scripts/offline/install-verified-stack.sh \
+  --bundle /path/to/verified-stack.tar.gz \
+  --sha256 /path/to/verified-stack.sha256 \
+  --manifest /path/to/verified-stack.manifest.json \
+  --signature /path/to/verified-stack.sig \
+  --public-key /secure/release-public-key.pem \
+  --target pi
+
+7. Raspberry Pi and field-node paths
+For a delivered SpiderClaw Pi bundle, run the installer on the Pi after copying and checking its release files:
+
+sudo bash install.sh \
+  --bundle /media/usb/spiderclaw-bundle.tar.gz \
+  --bundle-sha256 /media/usb/spiderclaw-bundle.sha256 \
+  --bundle-manifest /media/usb/spiderclaw-bundle.manifest.json
+
+For a Kojie Hub-generated Pi 1 enrollment script, download it through the authenticated Hub, inspect/verify the file, copy it to the Pi, and run it there:
+
+chmod +x gp-pi1-install.sh
+bash gp-pi1-install.sh
+sudo systemctl status gp-pi1-agent
+
+A separate bounded MINT Pi telemetry installer is:
+
+sudo bash scripts/offline/install-mint-pi-telemetry.sh install
+sudo bash scripts/offline/install-mint-pi-telemetry.sh --verify-install
+
+The separate Pen Testing Pi is a scoped security-lab installation, not the normal Pi 1 installer:
+
+sudo bash scripts/spiderclaw-pi/install-pentest-pi.sh
+
+Review its --from-hub and protected --api-key-file requirements for remote enrollment. Do not put an API key directly in a pasted command or use a curl | bash shortcut. Sources: INSTALL-RASPBERRY-PI.md, scripts/spiderclaw-pi/install.sh, and the named installer scripts.
+Process-document caution: Keep “build from source,” “install delivered media,” “start,” and “verify” as separate steps. In particular, a successful hash check is not a publisher signature, and an installed service is not automatically operationally ready.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

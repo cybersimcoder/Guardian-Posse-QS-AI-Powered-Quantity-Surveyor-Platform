@@ -1,0 +1,6 @@
+{
+  "schema": "gp.vercel.deployment-profile-selection.v1",
+  "profile": "multi-app-static-v1",
+  "qualification": "SOURCE_SELECTION_NOT_DEPLOYMENT_APPROVAL",
+  "productionReady": false
+}

@@ -13,16 +13,22 @@ export function LocalHubAccountPanel({ collapseVerifiedRecovery = false }: { col
   const [error, setError] = useState<string | null>(null);
   if (!localHub) return null;
   if (!localHub.loaded) return <p role="status">Checking the local Hub account…</p>;
-  if (isLocalOperatorAccessEnabled()) return <section>
-    {localHub.user && <p>Verified local session: {localHub.user.email} · {localHub.user.role}</p>}
-    {localHub.error && <p role="alert">{localHub.error}</p>}
-    {collapseVerifiedRecovery && localHub.user && !localHub.error ? (
-      <details>
-        <summary className="cursor-pointer underline">Verify or switch local account</summary>
-        <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />
-      </details>
-    ) : <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />}
-  </section>;
+  if (isLocalOperatorAccessEnabled()) {
+    const needsFirstAdmin = localHub.setupComplete === false;
+    return <section className="space-y-3">
+      {needsFirstAdmin && <div role="status" className="rounded border border-amber-400/50 bg-amber-950/30 p-4 text-sm text-amber-100">
+        <strong>No local Hub administrator is set up yet.</strong> Create the first local administrator account below without Clerk or internet access. Installation-operator access does not replace a human administrator.
+      </div>}
+      {localHub.user && <p>Verified local session: {localHub.user.email} · {localHub.user.role}</p>}
+      {localHub.error && <p role="alert">{localHub.error}</p>}
+      {collapseVerifiedRecovery && localHub.user && !localHub.error && !needsFirstAdmin ? (
+        <details>
+          <summary className="cursor-pointer underline">Verify or switch local account</summary>
+          <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />
+        </details>
+      ) : <LocalAccountRecovery apiUrl={`${getApiBase()}/api`} onVerified={() => { void localHub.refresh(); }} />}
+    </section>;
+  }
   if (localHub.user) return <div className="flex items-center gap-4 rounded border border-white/20 p-4">
     <span>Local Hub session: {localHub.user.email} · {localHub.user.role}</span>
     {isLocalOperatorAccessEnabled()

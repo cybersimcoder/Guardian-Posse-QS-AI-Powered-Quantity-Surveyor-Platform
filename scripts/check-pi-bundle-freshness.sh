@@ -32,6 +32,7 @@ PROBE_MAX_WAIT=90          # seconds to wait for the probe server to be ready
 
 FAIL=0
 SERVER_PID=""
+PROBE_DIR="$(mktemp -d)"
 
 # ── helpers ──────────────────────────────────────────────────────────────────
 fail() { echo "FAIL: $*" >&2; FAIL=1; }
@@ -39,12 +40,26 @@ pass() { echo "PASS: $*"; }
 warn() { echo "WARN: $*"; }
 
 cleanup() {
+  local status=$?
+  trap - EXIT INT TERM HUP
   if [[ -n "$SERVER_PID" ]]; then
-    kill "$SERVER_PID" 2>/dev/null || true
+    # The probe owns a dedicated session, including pnpm/tar descendants.
+    # SIGTERM alone can hang forever on application shutdown hooks.
+    kill -TERM -- "-$SERVER_PID" 2>/dev/null || true
+    for (( attempt=0; attempt<50; attempt++ )); do
+      kill -0 -- "-$SERVER_PID" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill -KILL -- "-$SERVER_PID" 2>/dev/null || true
     wait "$SERVER_PID" 2>/dev/null || true
   fi
+  rm -rf "$PROBE_DIR"
+  exit "$status"
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 # ── 1. dist file must exist ──────────────────────────────────────────────────
 if [[ ! -f "$DIST_FILE" ]]; then
@@ -84,8 +99,9 @@ else
   # high, causing "dist/index.mjs not found" inside _buildPiBundle().
   echo ""
   echo "  Starting dist/index.mjs on port ${PROBE_PORT} for smoke test…"
-  ( cd artifacts/api-server && PORT="${PROBE_PORT}" node dist/index.mjs ) \
-    >/tmp/pi-freshness-server.log 2>&1 &
+  command -v setsid >/dev/null || { fail "setsid is required for bounded probe cleanup"; exit 1; }
+  ( cd artifacts/api-server && exec setsid env PORT="${PROBE_PORT}" node dist/index.mjs ) \
+    >"$PROBE_DIR/server.log" 2>&1 &
   SERVER_PID=$!
 
   # ── 3b. wait for the real Express app, not only the bootstrap responder ──
@@ -95,6 +111,9 @@ else
   WAIT=0
   READY=0
   while (( WAIT < PROBE_MAX_WAIT )); do
+    if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+      break
+    fi
     HEALTH_BODY=$(curl --silent --fail --max-time 2 "$HEALTH_URL" 2>/dev/null || true)
     if [[ "$HEALTH_BODY" == *'"phase":"ready"'* ||
           ( "$HEALTH_BODY" == *'"status":"ok"'* &&
@@ -112,13 +131,13 @@ else
   if (( READY == 0 )); then
     fail "probe server did not become healthy within ${PROBE_MAX_WAIT}s"
     fail "  Server log tail:"
-    tail -20 /tmp/pi-freshness-server.log >&2 || true
+    tail -20 "$PROBE_DIR/server.log" >&2 || true
     # cleanup via trap; remaining checks skipped
   else
     echo "  Probe server ready after ${WAIT}s"
 
-    CURL_OUT=$(mktemp)
-    HDR_OUT=$(mktemp)
+    CURL_OUT="$PROBE_DIR/curl-output"
+    HDR_OUT="$PROBE_DIR/headers"
 
     # A HEAD request exercises authentication, cache selection/build, and the
     # response metadata without transferring the entire 100+ MB archive. This
@@ -130,13 +149,14 @@ else
     # request budget; identity, content-type and size requirements are unchanged.
     if curl --silent --show-error \
             --head \
+            --connect-timeout 5 \
             --max-time 300 \
             --output "$CURL_OUT" \
             --dump-header "$HDR_OUT" \
             -H "x-api-key: ${KOJIE_API_KEY}" \
-            "$BUNDLE_URL" 2>/tmp/pi-freshness-curl-err.txt; then
+            "$BUNDLE_URL" 2>"$PROBE_DIR/curl-error"; then
 
-      HTTP_STATUS=$(grep -i '^HTTP/' "$HDR_OUT" | tail -1 | awk '{print $2}' || echo "")
+      HTTP_STATUS=$(grep -i '^HTTP/' "$HDR_OUT" | tail -1 | tr -d '\r' | awk '{print $2}' || echo "")
       CONTENT_TYPE=$(grep -i '^content-type:' "$HDR_OUT" | tail -1 | tr -d '\r' || echo "")
       CONTENT_LENGTH=$(grep -i '^content-length:' "$HDR_OUT" | tail -1 | tr -d '\r' | awk '{print $2}' || echo "")
       CLERK_REASON=$(grep -i '^x-clerk-auth-reason:' "$HDR_OUT" 2>/dev/null | tail -1 | tr -d '\r' | awk -F': ' '{print $2}' || echo "")
@@ -155,6 +175,11 @@ else
         warn "  This is expected in non-browser environments; mtime guard already passed."
         warn "  → Skipping Content-Type and size checks for this run."
       else
+        if [[ "$HTTP_STATUS" == 200 ]]; then
+          pass "bundle HTTP status is 200"
+        else
+          fail "bundle HTTP status is not 200 (got: ${HTTP_STATUS:-missing})"
+        fi
         # Content-Type check
         if echo "${CONTENT_TYPE}" | grep -qi "application/gzip\|application/x-gzip"; then
           pass "bundle Content-Type is application/gzip"
@@ -176,7 +201,7 @@ else
       fi
 
     else
-      CURL_ERR=$(cat /tmp/pi-freshness-curl-err.txt 2>/dev/null || echo "unknown")
+      CURL_ERR=$(cat "$PROBE_DIR/curl-error" 2>/dev/null || echo "unknown")
       fail "bundle request failed: ${CURL_ERR}"
     fi
 

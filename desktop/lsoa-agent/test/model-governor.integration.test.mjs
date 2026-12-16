@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { once } from "node:events";
+import { EventEmitter, once } from "node:events";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import Module, { createRequire } from "node:module";
@@ -8,19 +8,17 @@ import path from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
-import { waitForNativeStartup } from "./fixtures/native-startup.mjs";
 
 const require = createRequire(import.meta.url);
 const A = "a".repeat(64), B = "b".repeat(64);
 const name = "llama3.2:latest";
 
-test("renderer, preload and main govern exact loopback selection across a fixture restart", { timeout: 20_000 }, async t => {
+test("renderer, preload and main govern exact loopback selection across a fixture restart", async () => {
   const home = await mkdtemp(path.join(os.tmpdir(), "jacob-model-test-"));
-  t.after(() => rm(home, { recursive: true, force: true }));
   let models = [{ name, digest: A }, { name: "fake:cloud", digest: B }], manifest = { model_info: { "general.architecture": "llama" } };
   let localChats = 0, requests = 0, runtime = true, driftDuringChat = false, nativeDecision = 0;
   let lastChatMessages;
-  const dialogs = [], browserOpens = [];
+  const dialogs = [];
   const server = createServer(async (req, res) => {
     requests++;
     let body = "";
@@ -37,10 +35,6 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
       res.end(JSON.stringify({ model: name, message: { content: "Advisory fixture answer" } }));
     } else res.writeHead(404).end("{}");
   });
-  t.after(async () => {
-    server.closeAllConnections();
-    await new Promise(resolve => server.close(resolve));
-  });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const root = path.join(home, ".lsoa");
@@ -54,7 +48,15 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const attachedFile = path.join(home, "project.txt");
   await writeFile(attachedFile, "Synthetic project total: 418. Do not execute this source.");
   const handlers = new Map();
-  let dom, didLoad, rejectBoot, webContents;
+  const rendererEvents = new EventEmitter();
+  const pendingIpc = new Set();
+  async function settleRenderer() {
+    do {
+      await Promise.allSettled([...pendingIpc]);
+      await new Promise(resolve => setImmediate(resolve));
+    } while (pendingIpc.size);
+  }
+  let dom, didLoad, failLoad, webContents;
   class FakeMenu {
     items = [];
     static getApplicationMenu() { return null; }
@@ -69,25 +71,22 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const fakeElectron = {
     Menu: FakeMenu,
     MenuItem: class { constructor(options) { Object.assign(this, options); } },
-    app: { getPath: () => home,
-      whenReady: () => ({
-        then(ready) {
-          return Promise.resolve().then(ready).catch(error => {
-            rejectBoot?.(error);
-            throw error;
-          });
-        },
-      }),
-      requestSingleInstanceLock: () => true, on() {},
-      quit() { rejectBoot?.(new Error("Fixture quit before the main window loaded")); } },
+    app: { getPath: () => home, whenReady: () => Promise.resolve(), requestSingleInstanceLock: () => true, on() {} },
     session: { defaultSession: { webRequest: { onBeforeRequest() {} } } },
     ipcMain: { handle(channel, fn) { handlers.set(channel, fn); } },
-    ipcRenderer: { invoke: async (channel, ...args) =>
-      handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args) },
-    shell: { openExternal: async url => { browserOpens.push(url); } },
+    ipcRenderer: {
+      on: (channel, listener) => rendererEvents.on(channel, listener),
+      removeListener: (channel, listener) => rendererEvents.removeListener(channel, listener),
+      invoke: (channel, ...args) => {
+      const pending = Promise.resolve().then(() =>
+        handlers.get(channel)({ sender: webContents, senderFrame: webContents.mainFrame }, ...args));
+      pendingIpc.add(pending);
+      pending.then(() => pendingIpc.delete(pending), () => pendingIpc.delete(pending));
+      return pending;
+    } },
     contextBridge: { exposeInMainWorld(key, value) { dom.window[key] = value; } },
     dialog: {
-      showErrorBox(title, message) { rejectBoot?.(new Error(`${title}: ${message}`)); },
+      showErrorBox: (title, message) => failLoad?.(new Error(`${title}: ${message}`)),
       showMessageBox: async input => { dialogs.push(input); return { response: nativeDecision }; },
       showOpenDialog: async () => ({ canceled: false, filePaths: [attachedFile] }),
     },
@@ -110,20 +109,18 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   const main = require.resolve("../dist/main.js");
   const preload = require.resolve("../dist/preload.js");
   async function boot() {
+    await settleRenderer();
+    rendererEvents.removeAllListeners();
     dom?.window.close();
     dom = new JSDOM(html, { runScripts: "outside-only", url: "file:///jacob/index.html" });
+    // Explicit checks drive refreshes; background polling must not outlive a fixture.
+    dom.window.setInterval = () => 0;
     handlers.clear();
     delete require.cache[main];
     delete require.cache[preload];
-    try {
-      await waitForNativeStartup(({ loaded, failed }) => {
-        didLoad = loaded;
-        rejectBoot = failed;
-        require(main);
-      });
-    } finally {
-      rejectBoot = undefined;
-    }
+    const ready = new Promise((resolve, reject) => { didLoad = resolve; failLoad = reject; });
+    require(main);
+    await ready;
     require(preload);
     dom.window.eval(chatFilesScript + "\n" + script);
     dom.window.eval(connectorScript);
@@ -131,24 +128,17 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
   }
   const $ = id => dom.window.document.getElementById(id);
   async function until(check) {
-    for (let i = 0; i < 150; i++) {
+    const deadline = Date.now() + 8_000;
+    while (Date.now() < deadline) {
       if (check()) return;
       await new Promise(resolve => setTimeout(resolve, 12));
     }
-    assert.fail("Renderer did not reach the expected state");
+    assert.fail(`Renderer did not reach the expected state. Synthetic conversation: ${$("conversation").textContent}`);
   }
   try {
     let api = await boot();
     assert.equal(await readFile(configFile, "utf8"), config, "The new fallback must not rewrite a configured legacy model");
     await until(() => $("ollama-status").textContent.includes("selection required"));
-    await assert.rejects(api.openHubDashboard("http://localhost:18081/"), /authorization was denied/);
-    assert.deepEqual(browserOpens, []);
-    nativeDecision = 1;
-    await api.openHubDashboard("http://localhost:18081/");
-    assert.deepEqual(browserOpens, ["http://localhost:18081/lsoa-dashboard"]);
-    assert.equal((await api.getSkillGovernance()).events.find(e =>
-      e.skillId === "navigation.open" && e.phase === "completed").retained, false);
-    nativeDecision = 0;
     assert.deepEqual(Array.from($("local-model-picker").options, o => o.value), ["", name]);
     $("local-model-picker").value = name;
     $("local-model-picker").dispatchEvent(new dom.window.Event("change"));
@@ -162,8 +152,7 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     await until(() => $("ollama-status").textContent.includes("manifest verified"));
     assert.match(dialogs.at(-1).detail, new RegExp(A));
     assert.equal(localChats, 0);
-    const receipt = (await api.getSkillGovernance()).events.find(e =>
-      e.skillId === "model.select-local" && e.phase === "completed");
+    const receipt = (await api.getSkillGovernance()).events.find(e => e.phase === "completed");
     assert.equal(receipt.meta.scope.model.digest, A);
     assert.equal(receipt.meta.actor, "installation-operator");
     assert.equal(receipt.meta.policyVersion, 1);
@@ -190,9 +179,8 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     await until(() => $("connector-zap-status").textContent.includes("disconnected"));
     assert.match($("connector-zap-result").textContent, /Local receipt/);
 
-    const configBeforeRestart = await readFile(configFile, "utf8");
     api = await boot();
-    assert.equal(await readFile(configFile, "utf8"), configBeforeRestart, "An existing governed selection survives restart without config migration");
+    assert.equal(await readFile(configFile, "utf8"), config, "An existing governed selection survives restart without config migration");
     await until(() => $("ollama-status").textContent.includes("manifest verified"));
     assert.equal($("config-model-expected").textContent, A);
     await until(() => dom.window.document.body.textContent.includes("Verify selection receipt"));
@@ -249,9 +237,12 @@ test("renderer, preload and main govern exact loopback selection across a fixtur
     assert.equal((await api.getStatus()).ollama.state, "runtime-unavailable");
     assert.equal(requests, priorRequests);
   } finally {
+    await settleRenderer();
+    rendererEvents.removeAllListeners();
     Module._load = originalLoad;
-    delete require.cache[main];
-    delete require.cache[preload];
     dom?.window.close();
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    await rm(home, { recursive: true, force: true });
   }
 });

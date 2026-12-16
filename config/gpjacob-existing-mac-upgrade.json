@@ -1,0 +1,45 @@
+{
+  "schema": "gp.gpjacob.existing-mac-preparation.v1",
+  "status": "PREPARATION_ONLY",
+  "product": "GPJacob Hub + Desktop",
+  "target": "Existing Apple Silicon Mac Hub",
+  "title": "Existing Mac Hub → GPJacob",
+  "summary": "Make GPJacob your main local workspace, with Jacob and Jill, while preserving the working Hub's identities, records and recovery path.",
+  "manualAnchor": "gpjacob-existing-mac-upgrade-preparation",
+  "preserve": [
+    "Existing Nucleus encoder/decoder identities, PEM material and Mac Keychain bindings",
+    "PCM trust configuration, approved codebooks, journals and signed receipt history",
+    "PostgreSQL records, account ownership, documents and local model configuration",
+    "SpiderClaw identity, reader pairing, retained evidence and custody paths",
+    "Existing gateway, commissioned ports and the selected native toolchain",
+    "Sovereign Pi 1 and pentesting Pi 2 roles, enrollment keys and continuity"
+  ],
+  "steps": [
+    {
+      "title": "Stage the matching GPJacob release",
+      "detail": "Use a separately staged, independently approved source and complete Mac package. Confirm the unified workspace and native desktop agent belong to the same release. Keep the running Hub and historical recovery pins unchanged.",
+      "manual": "I-00–I-03"
+    },
+    {
+      "title": "Confirm the existing Hub and key custody",
+      "detail": "Before any change, obtain approval for narrowly scoped observations of the actual runtime, gateway, database and state locations. Verify the existing Nucleus Keychain role bindings locally; retain private material on the Mac without exporting or rotating it.",
+      "manual": "I-01, I-04"
+    },
+    {
+      "title": "Accept a recovery point",
+      "detail": "Under separate backup/restore authority, verify a compatible database and file-state recovery set through an isolated restore. Preserve the old installation. A prior backup is reviewed for suitability rather than assumed absent or recreated automatically.",
+      "manual": "I-04"
+    },
+    {
+      "title": "Schedule the controlled upgrade",
+      "detail": "Approve downtime and the exact owned services before the normal existing-Hub migration path. Preserve custody and certificates; review hostname-bound settings if endpoints change. Activate one writer/supervisor set, not two Hubs sharing live state.",
+      "manual": "I-06–I-07"
+    },
+    {
+      "title": "Verify GPJacob before handover",
+      "detail": "Witness Jacob/Jill selection, local Hub pairing, per-user SpiderClaw connection, readable activity logs and CMMC reports, Nucleus roundtrip recovery with retained PCM evidence, Pi continuity, and separately approved restart/recovery checks.",
+      "manual": "I-08–I-13"
+    }
+  ],
+  "authority": "Preparation does not install, read Mac configuration, export keys, migrate data, stop services or authorize cutover. Physical Mac observations and execution require separate scoped approval."
+}

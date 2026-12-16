@@ -1,6 +1,7 @@
+services = []
 kind = "web"
-previewPath = "/guardianposse-grid/"
-title = "Guardian Posse Grid — PCM^RTOS"
+previewPath = "/legacy-preview/guardianposse-grid/"
+title = "Jacob source reference — Grid"
 version = "1.0.0"
 id = "artifacts/atombeam-grid"
 router = "path"
@@ -8,24 +9,3 @@ router = "path"
 [[integratedSkills]]
 name = "react-vite"
 version = "1.0.0"
-
-[[services]]
-name = "web"
-paths = [ "/guardianposse-grid/" ]
-localPort = 23355
-
-[services.development]
-run = "pnpm --filter @workspace/guardianposse-grid run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/guardianposse-grid", "run", "build" ]
-publicDir = "artifacts/guardianposse-grid/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "23355"
-BASE_PATH = "/guardianposse-grid/"

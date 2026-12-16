@@ -117,7 +117,7 @@ function addFooter(doc: jsPDF, currentTab?: string) {
   doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
   doc.text(currentTab === "privacy" || currentTab === "terms"
-    ? "Guardian Posse, LLC · Kojie.works · Jurisdiction and obligations follow the applicable policy and agreement."
+    ? "Guardian Posse, LLC · guardianposse.com · Jurisdiction and obligations follow the applicable policy and agreement."
     : "Verified AI Systems · Guardian QS  ·  kojie@guardianposse.com  ·  Kansas Law / KDHE K.A.R. 28-35 / 10 CFR 20.1402", 10, h - 9);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
@@ -253,21 +253,21 @@ export function exportLegalPDF(tab: string) {
     ], pageW, tab);
   } else if (tab === "cookies") {
     y = addSection(doc, y, "1. Cookies We Set (First-Party)", [
-      "Kojie.works itself sets a single first-party cookie, strictly necessary for the user interface:",
-      "• sidebar_state — kojie.works (first-party). Remembers whether the left navigation sidebar is open or collapsed. Duration: 7 days. Category: Strictly necessary.",
-      "Kojie.works does not set any other first-party cookies. It does not embed Google Tag Manager, Google Analytics, Hotjar, Segment, Mixpanel, LinkedIn Insight, or TikTok Pixel.",
+      "guardianposse.com itself sets a single first-party cookie, strictly necessary for the user interface:",
+      "• sidebar_state — guardianposse.com (first-party). Remembers whether the left navigation sidebar is open or collapsed. Duration: 7 days. Category: Strictly necessary.",
+      "guardianposse.com does not set any other first-party cookies. It does not embed Google Tag Manager, Google Analytics, Hotjar, Segment, Mixpanel, LinkedIn Insight, or TikTok Pixel.",
     ], pageW, tab);
     y = addSection(doc, y, "2. Meta (Facebook) Pixel — Marketing Landing Page Only", [
-      "The public marketing landing page at kojie.works/ loads the Meta Pixel (ID 877133066350332) from connect.facebook.net for advertising conversion measurement. The Pixel fires PageView on load and additional track events on paywall interactions (e.g. checkout start). Authenticated app surfaces beyond the landing page do not fire new Pixel events.",
+      "The public marketing landing page at guardianposse.com/ loads the Meta Pixel (ID 877133066350332) from connect.facebook.net for advertising conversion measurement. The Pixel fires PageView on load and additional track events on paywall interactions (e.g. checkout start). Authenticated app surfaces beyond the landing page do not fire new Pixel events.",
       "Cookies set as a result of loading the Pixel:",
-      "• _fbp (.kojie.works) — Meta browser identifier. Duration: 90 days.",
-      "• _fbc (.kojie.works) — click identifier set when the visit originated from a Meta ad click (fbclid). Duration: 90 days.",
+      "• _fbp (.guardianposse.com) — Meta browser identifier. Duration: 90 days.",
+      "• _fbc (.guardianposse.com) — click identifier set when the visit originated from a Meta ad click (fbclid). Duration: 90 days.",
       "• fr, sb, datr, others (.facebook.com) — set directly by Meta. Governed by Meta's data policy.",
       "Opt-out options: (1) any tracking-protection mode in Firefox / Brave / Safari, or any standard ad-blocker, will prevent the Pixel script from loading; (2) configure Meta ad preferences at facebook.com/adpreferences; (3) send the Global Privacy Control (GPC) signal; (4) use the authenticated app surfaces only.",
       "Meta acts as an independent data controller for Pixel data. Meta's cookie disclosures: facebook.com/policies/cookies/. Meta's data policy: facebook.com/privacy/policy/.",
     ], pageW, tab);
     y = addSection(doc, y, "3. Browser Storage (localStorage / sessionStorage)", [
-      "Authentication, in-app preferences and inter-tool calculator hand-offs are stored in browser storage. These keys never travel as cookies, are scoped to the kojie.works origin, and are deleted when site data is cleared:",
+      "Authentication, in-app preferences and inter-tool calculator hand-offs are stored in browser storage. These keys never travel as cookies, are scoped to the guardianposse.com origin, and are deleted when site data is cleared:",
       "• kojie_user_email (localStorage) — authenticated user's work email. Sent as X-User-Email request header.",
       "• kojie_session_token (localStorage) — bearer token issued at sign-in. Sent as Authorization: Bearer header. Cleared on sign-out.",
       "• kojie_lang (localStorage) — selected interface language for the i18n layer.",
@@ -303,7 +303,7 @@ export function exportLegalPDF(tab: string) {
     ], pageW, tab);
   } else if (tab === "regulation") {
     y = addSection(doc, y, "Regulatory Compliance Overview", [
-      "Kojie.works supports — and never substitutes for — independent licensed certification by the Consultant of record. All AI-generated outputs are decision-support tools only; the licensed Quantity Surveyor / Radiation Protection Surveyor must independently review and certify outputs before any regulatory submission.",
+      "guardianposse.com supports — and never substitutes for — independent licensed certification by the Consultant of record. All AI-generated outputs are decision-support tools only; the licensed Quantity Surveyor / Radiation Protection Surveyor must independently review and certify outputs before any regulatory submission.",
     ], pageW, tab);
     y = addSection(doc, y, "Nuclear Decommissioning (Guardian QS)", [
       "• 10 CFR 50.75(g) — NRC decommissioning record retention (10 years).",

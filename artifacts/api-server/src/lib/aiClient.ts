@@ -20,7 +20,9 @@
  * to the official VS Code Copilot client_id, which we cannot legitimately
  * use server-side under GitHub's Copilot terms.
  */
-import { fetchWithTimeout } from "./aiUtils.js";
+import { randomUUID } from "node:crypto";
+import { governedAiFetch, AdapterInferenceError } from "../services/governedAiTransport.js";
+import { logger } from "./logger.js";
 import { normalizeOpenAIChatBody } from "./openaiCompat.js";
 
 export type AiProvider = "openai" | "grok" | "grok-fast" | "local";
@@ -39,7 +41,7 @@ const DEPRECATED_GROK_MODELS = new Set([
 for (const envKey of ["GROK_MODEL", "GROK_FAST_MODEL"] as const) {
   const pinned = process.env[envKey];
   if (pinned && DEPRECATED_GROK_MODELS.has(pinned)) {
-    console.warn(`[aiClient] WARN ${envKey}="${pinned}" is a DEPRECATED xAI model (will 404). Unset it to use the current default (x-ai/grok-4.3) or pin the new id explicitly.`);
+    logger.warn({ envKey }, "Deprecated xAI model configured; update the model pin");
   }
 }
 
@@ -117,6 +119,13 @@ export interface ChatOptions {
   /** When true, ignore AI_PROVIDER_DEFAULT and use exactly the provider passed.
    *  chatWithFallback() sets this internally so primary/secondary stay distinct. */
   pinProvider?: boolean;
+  /** Server-owned correlation for explicit provider fallbacks. */
+  runId?: string;
+  attempt?: number;
+  /** Project resolved by a specialist adapter (e.g. a schedule snapshot). */
+  projectId?: number | null;
+  operation?: string;
+  sourceRefs?: string[];
 }
 
 export interface ChatResult<T = unknown> {
@@ -132,7 +141,9 @@ export interface ChatResult<T = unknown> {
  */
 export async function chat<T = unknown>(messages: ChatMessage[], opts: ChatOptions = {}): Promise<ChatResult<T>> {
   const requested = opts.provider ?? "openai";
-  const provider = opts.pinProvider ? requested : resolveProvider(requested);
+  // A per-call pin may bypass cloud experiments, never the offline boundary.
+  const provider = (process.env.AI_PROVIDER_DEFAULT ?? "").trim().toLowerCase() === "local"
+    ? "local" : opts.pinProvider ? requested : resolveProvider(requested);
   const c = cfg(provider);
   if (!c.apiKey) throw new Error(`AI provider "${provider}" has no API key configured`);
 
@@ -144,15 +155,19 @@ export async function chat<T = unknown>(messages: ChatMessage[], opts: ChatOptio
   });
   if (opts.jsonMode) body.response_format = { type: "json_object" };
 
-  const res = await fetchWithTimeout(`${c.baseUrl}/chat/completions`, {
-    method: "POST",
+  const res = await governedAiFetch({
+    url: `${c.baseUrl}/chat/completions`, provider,
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${c.apiKey}` },
     body: JSON.stringify(body),
-  }, opts.timeoutMs ?? 30_000);
+    timeoutMs: opts.timeoutMs ?? 30_000, runId: opts.runId, attempt: opts.attempt,
+    projectId: opts.projectId, operation: opts.operation, sourceRefs: opts.sourceRefs,
+    validate: opts.jsonMode ? text => {
+      if (JSON.parse(text) === null) throw Error("Unusable null JSON");
+    } : undefined,
+  });
 
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`AI provider ${provider} (${c.label}) HTTP ${res.status}: ${text.slice(0, 240)}`);
+    throw new Error(`AI provider ${provider} (${c.label}) HTTP ${res.status}`);
   }
   const data = await res.json() as { choices?: Array<{ message: { content: string } }> };
   const content = data.choices?.[0]?.message?.content ?? "";
@@ -199,6 +214,7 @@ export async function chatWithFallback<T = unknown>(
   const primaryRaw  = opts.primaryTimeoutMs ?? Math.floor(total / 2);
   const primaryMs   = Math.min(Math.max(primaryRaw, MIN_ATTEMPT_MS), total - MIN_ATTEMPT_MS);
   const secondaryMs = total - primaryMs; // always ≥ MIN_ATTEMPT_MS by construction
+  const runId = randomUUID();
   // HTTP 200 alone is not usable AI output. Reasoning models can exhaust
   // their completion budget before emitting text; malformed JSON must also
   // trigger fallback instead of forcing every caller into a template/error.
@@ -210,13 +226,14 @@ export async function chatWithFallback<T = unknown>(
   };
   try {
     return requireUsableOutput(await chat<T>(messages, {
-      ...opts, provider: effectivePrimary, pinProvider: true, timeoutMs: primaryMs,
+      ...opts, provider: effectivePrimary, pinProvider: true, timeoutMs: primaryMs, runId, attempt: 1,
     }));
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.warn(`[aiClient] primary=${effectivePrimary} failed in ${primaryMs}ms (${msg.slice(0, 120)}) — falling back to ${effectiveSecondary} (${secondaryMs}ms left)`);
+    if (err instanceof AdapterInferenceError && err.noFallback) throw err;
+    logger.warn({ primary: effectivePrimary, secondary: effectiveSecondary },
+      "AI primary attempt failed; trying the configured fallback");
     return requireUsableOutput(await chat<T>(messages, {
-      ...opts, provider: effectiveSecondary, pinProvider: true, timeoutMs: secondaryMs,
+      ...opts, provider: effectiveSecondary, pinProvider: true, timeoutMs: secondaryMs, runId, attempt: 2,
     }));
   }
 }

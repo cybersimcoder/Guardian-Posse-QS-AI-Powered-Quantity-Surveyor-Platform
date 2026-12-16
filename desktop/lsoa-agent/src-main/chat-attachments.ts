@@ -15,8 +15,13 @@ export type AttachmentSummary = Omit<Attachment, "text">;
 export async function readChatFile(file: string): Promise<Buffer> {
   if (!CHAT_FILE_EXTENSIONS.includes(path.extname(file).slice(1).toLowerCase()))
     throw new Error("Choose TXT, MD, CSV, TSV, JSON, LOG or XLSX. Export other documents to UTF-8 text first.");
-  if (await fs.realpath(file) !== path.resolve(file)) throw new Error("Choose a regular file, not a symbolic link.");
-  const handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+  const lstat = await fs.lstat(file);
+  if (lstat.isSymbolicLink()) throw new Error("Choose a regular file, not a symbolic link.");
+  const [realFile, realDir] = await Promise.all([fs.realpath(file), fs.realpath(path.dirname(file))]);
+  const expected = path.join(realDir, path.basename(file));
+  if (process.platform === "win32" ? realFile.toLowerCase() !== expected.toLowerCase() : realFile !== expected)
+    throw new Error("Choose a regular file, not a symbolic link.");
+  const handle = await fs.open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
   try {
     const before = await handle.stat();
     if (!before.isFile() || !before.size || before.size > MAX_FILE_BYTES)

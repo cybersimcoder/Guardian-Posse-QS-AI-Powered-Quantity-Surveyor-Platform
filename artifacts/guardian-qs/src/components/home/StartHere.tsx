@@ -142,8 +142,8 @@ export function StartHere({ onBrowse }: { onBrowse: () => void }) {
 
         <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-border/40 pt-6 text-sm">
           <span className="text-foreground/55">Not ready yet?</span>
-          <a href="/radiological-survey-demo" data-testid="link-start-radiological-demo" className="inline-flex items-center gap-1.5 font-semibold text-primary">
-            <FileSearch aria-hidden="true" className="h-4 w-4" /> See the survey-to-evidence demo
+          <a href="/demo-station" data-testid="link-start-radiological-demo" className="inline-flex items-center gap-1.5 font-semibold text-primary">
+            <FileSearch aria-hidden="true" className="h-4 w-4" /> Explore the platform demo
           </a>
           <a href="#next-section" onClick={onBrowse} data-testid="link-start-browse" className="inline-flex items-center gap-1.5 font-semibold text-primary">
             Browse applications <ArrowRight aria-hidden="true" className="h-4 w-4" />

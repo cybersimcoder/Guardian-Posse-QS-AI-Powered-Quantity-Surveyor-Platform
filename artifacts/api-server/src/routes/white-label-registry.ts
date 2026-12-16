@@ -17,7 +17,8 @@ import { recoverableReadiness } from "../lib/recoverableReadiness.js";
 export const wlrPublicRouter = Router();
 // Protected router — POST/PATCH/DELETE (mounted INSIDE protectedRouter section)
 export const wlrProtectedRouter = Router();
-wlrProtectedRouter.use(requireAdmin);
+// Retain admin-only registry access without rejecting unrelated later routers.
+wlrProtectedRouter.use(["/white-label-registry", "/white-label-registry-admin"], requireAdmin);
 
 // ── Bootstrap table ──────────────────────────────────────────────────────────
 export const whiteLabelRegistryReady = recoverableReadiness(async () => { if (CLOUD_PILOT_BUILD) return;

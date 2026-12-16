@@ -143,14 +143,3 @@ new receipts, sequence state, queues and incomplete claims. Restoring the known
 missing-file launcher configuration restores the prior **failed** state, not a
 working encoder. Do not claim recovery merely because a rollback command exits
 zero, and never overwrite newer evidence with an older snapshot.
-
-## 6. Managed-service promotion after physical acceptance
-
-After the signed candidate passed physical acceptance, the
-[managed-service promotion procedure](nucleus-service-promotion/README.md)
-updates the existing `gp-nucleus-encoder.service` in place to launch that
-signed runtime. Apply and rollback each need exact-target approval. The
-procedure refuses original-unit drift, drop-ins, service-account changes and
-non-empty `activeAdmissionHashes`. It re-verifies the candidate bytes before
-every start and keeps a private backup of the original unit. Rollback restores
-the recorded failed baseline and leaves new evidence untouched.

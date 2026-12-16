@@ -241,7 +241,8 @@ export async function draftJobDescriptionWithAi(
   // here — the rules are enforced by the prompt, not by determinism.
   const result = await chatWithFallback<JdWriterProposal>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 1800, temperature: 0.4, timeoutMs: 45_000 },
+    { jsonMode: true, maxTokens: 1800, temperature: 0.4, timeoutMs: 45_000,
+      operation: "recruiting/write-job-description", sourceRefs: ["job-brief", "job-snippets", "exemplars", "market-signal"] },
   );
 
   if (!result.json) {

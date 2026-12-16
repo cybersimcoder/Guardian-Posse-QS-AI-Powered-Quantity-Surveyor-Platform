@@ -30,7 +30,7 @@ test("matches the canonical helper without editing pinned credential setup", () 
 
 for (const role of ["encoder", "decoder"]) {
   const prefix = start.match(new RegExp(
-    "\\(\\n(  _nucleus_role_env " + role + "\\n[\\s\\S]*?)  exec node"))?.[1];
+    "\\(\\n(  _nucleus_role_env " + role + "\\n[\\s\\S]*?)(?:  _nucleus_command=|  exec node)"))?.[1];
   test(`${role} uses a separate mirror helper inside its own process`, () => {
     assert.equal(prefix, `  _nucleus_role_env ${role}\n  _nucleus_mirror_env ${role}\n`);
     assert.equal(start.split(`_nucleus_mirror_env ${role}\n`).length - 1, 1);

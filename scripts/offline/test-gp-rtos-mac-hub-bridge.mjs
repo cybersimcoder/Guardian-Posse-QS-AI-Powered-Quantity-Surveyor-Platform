@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -15,14 +15,21 @@ import { executeTimedTicket, MEASURED_BOUNDARY } from "./gp-rtos-mac-timing-prod
 import { timingPreimage, validatePublication, approvalDigest } from "./gp-rtos-timing-contract.mjs";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const bin = path.join(repo, "native/gp-rtos-harness/build/gp_rtos_service");
-const built = spawnSync("make", ["-C", path.join(repo, "native/gp-rtos-harness"), "service"],
+const buildRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-worker-build-"));
+after(() => fs.rmSync(buildRoot, { recursive: true, force: true }));
+const bin = path.join(buildRoot, "gp_rtos_service");
+const built = spawnSync("make", ["-C", path.join(repo, "native/gp-rtos-harness"), `BUILD=${buildRoot}`, "service"],
   { encoding: "utf8", timeout: 60000 });
 assert.equal(built.status, 0, "Linux worker logic must build; this is not Mac acceptance");
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-rtos-bridge-test-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  // The checkout may be owned by a different build user. Exercise the real
+  // ownership guard against an owned private fixture copy, never relax it.
+  const fixtureBin = path.join(root, "gp_rtos_service");
+  fs.copyFileSync(bin, fixtureBin);
+  fs.chmodSync(fixtureBin, 0o700);
   const authority = generateKeyPairSync("ed25519"), node = generateKeyPairSync("ed25519");
   const write = (name, data) => {
     const p = path.join(root, name); fs.writeFileSync(p, data, { mode: 0o600 }); return p;
@@ -32,7 +39,7 @@ function fixture(t) {
   const config = {
     schema: "gp.rtos.mac.bridge-config.v1", ownerId: "owner-a", workspaceId: "workspace-a",
     projectId: "1", nodeId: "node-a", policyDigest: sha256("test-only-policy"),
-    binaryPath: bin, binarySha256: sha256(fs.readFileSync(bin)), appleTeamId: "TESTTEAM00",
+    binaryPath: fixtureBin, binarySha256: sha256(fs.readFileSync(fixtureBin)), appleTeamId: "TESTTEAM00",
     authorityPublicKeyFile: write("authority-public.pem", pub(authority)),
     authorityKeyId: keyId(authority.publicKey),
     releasePublisherKeyId: sha256("test-only-distinct-release-publisher"),

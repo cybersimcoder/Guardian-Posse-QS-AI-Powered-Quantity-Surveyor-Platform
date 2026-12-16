@@ -103,15 +103,3 @@ JSON file (`NUCLEUS_PATH_C_POLICY_FILE`) pinning:
 
 Keep `hub-decoder`'s existing Keychain credential, codebooks, and historical
 receipts unchanged.
-
-## 5. Managed-service promotion after physical acceptance
-
-Physical acceptance used an isolated Path C decoder on `127.0.0.1:7342`
-behind the nginx TLS route on `8443`, leaving `hub-decoder` (`7341`),
-`hub-encoder` (`7340`) and nginx (`8080`) unchanged. To make that receiver
-persistent, use the
-[managed-service promotion procedure](../../scripts/offline/nucleus-service-promotion/README.md).
-It installs a per-user LaunchAgent for the receiver only, after exact-target
-approval, and verifies clean start, restart and rollback while checking that
-`8080`, `7340` and `7341` stay unchanged. It does not edit nginx, stop the
-isolated process for you, or activate an admission.

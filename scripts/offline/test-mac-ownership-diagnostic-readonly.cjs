@@ -48,7 +48,12 @@ test("individual refusal causes are sanitized and product children/targets are n
   assert.deepEqual(p["ai-governance-evidence"].refusalReasons, ["SYMLINK", "NOT_DIRECTORY"]);
   assert.deepEqual(p["guardian-crm"].refusalReasons, ["NOT_DIRECTORY"]);
   assert.equal(p["kojie-tools"].reason, "EACCES");
-  assert.equal(f.inspected.length, 15); assert.equal(f.calls.length, 2);
+  assert.deepEqual(f.inspected, [
+    "/native/home", "/native/home/GuardianPosseHub", root.slice(0, -1),
+    ...diagnostic.PRODUCTS.map(name => root + name),
+  ]);
+  assert.ok(!f.inspected.some(p => p.includes("bfs-recruiter-guide-reference")));
+  assert.equal(f.calls.length, 2);
   assert.equal(r.status, "NOT_READY"); assert.equal(r.writesPerformed, false);
   for (const text of ["/native/home", "PRIVATE"]) assert.equal(JSON.stringify(r).includes(text), false);
 });

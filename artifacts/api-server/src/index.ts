@@ -1,4 +1,5 @@
 import http from "node:http";
+import { mayReconcileStripeWebhookOnBoot } from "./lib/stripeWebhookBootPolicy.js";
 import { applicationLifecycle, exposeApiShutdown, backgroundInterval, backgroundNow, backgroundTimeout } from "./lib/applicationLifecycle.js";
 import { transientDatabaseRejection } from "./lib/transientDatabaseRejection.js";
 import { CLOUD_PILOT_BUILD, runAutomaticBootWork } from "./lib/cloudPilotBootPolicy.js";
@@ -397,10 +398,12 @@ async function initStripe() {
     const stripeSync = await getStripeSync();
 
     const domains = process.env.REPLIT_DOMAINS?.split(',')[0];
-    if (domains) {
+    if (domains && mayReconcileStripeWebhookOnBoot(process.env.NODE_ENV)) {
       const webhookUrl = `https://${domains}/api-server/api/stripe/webhook`;
       await stripeSync.findOrCreateManagedWebhook(webhookUrl);
       console.log('Webhook configured:', webhookUrl);
+    } else if (domains) {
+      console.warn('[Stripe] Preview startup preserves existing managed webhooks; automatic endpoint reconciliation was not authorized. Checkout and webhook handlers remain configured.');
     }
 
     backgroundNow(() => stripeSync.syncBackfill().then(() => console.log('Stripe data synced')).catch(err => console.error('Stripe sync error:', err)));

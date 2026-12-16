@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import {
   Bot, Sparkles, CheckCircle2, AlertTriangle, ChevronRight, ChevronLeft,
@@ -127,6 +127,8 @@ interface NewProjectModalProps {
   open: boolean;
   onClose: () => void;
   onCreated?: (project: { id: number; name: string }) => void;
+  navigateOnCreated?: boolean;
+  loadLegacyKnowledgeBank?: boolean;
 }
 
 type EpaFacility = {
@@ -141,8 +143,17 @@ type EpaFacility = {
   rcraHazWaste: boolean;
 };
 
-export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalProps) {
+export function NewProjectModal({ open, onClose, onCreated, navigateOnCreated = true, loadLegacyKnowledgeBank = true }: NewProjectModalProps) {
   const [, navigate] = useLocation();
+  const mounted = useRef(false);
+  const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (redirectTimer.current !== null) clearTimeout(redirectTimer.current);
+    };
+  }, []);
   const [step, setStep] = useState(0); // 0=details, 1=type, 2=ai-analysis, 3=confirm, 4=done
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
@@ -196,7 +207,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
   }
 
   useEffect(() => {
-    if (open) {
+    if (open && loadLegacyKnowledgeBank) {
       try {
         const raw = localStorage.getItem("kojie_knowledge_bank");
         if (raw) {
@@ -210,7 +221,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
         }
       } catch { /* ignore */ }
     }
-  }, [open]);
+  }, [open, loadLegacyKnowledgeBank]);
 
   const resetAndClose = () => {
     setStep(0); setName(""); setAddress(""); setClientName(""); setProjectType("");
@@ -263,16 +274,18 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
       });
       if (!res.ok) throw new Error();
       const project = await res.json();
+      if (!mounted.current) return;
       setStep(4);
       onCreated?.({ id: project.id, name: project.name });
-      setTimeout(() => {
+      redirectTimer.current = setTimeout(() => {
+        if (!mounted.current) return;
         resetAndClose();
-        navigate(`/projects/${project.id}`);
+        if (navigateOnCreated) navigate(`/projects/${project.id}`);
       }, 1800);
     } catch {
-      setError("Failed to create project. Please try again.");
+      if (mounted.current) setError("Failed to create project. Please try again.");
     } finally {
-      setSubmitting(false);
+      if (mounted.current) setSubmitting(false);
     }
   };
 
@@ -325,18 +338,23 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
               </div>
               <div>
                 <p className="text-2xl font-display font-bold text-foreground">{name || analysis?.suggestedName}</p>
-                <p className="text-sm text-muted-foreground mt-1">Project created and Guardian Posse agents activated.</p>
+                <p className="text-sm text-muted-foreground mt-1">Project created. Review agent and connection setup before use.</p>
                 {analysis?.projectCode && (
                   <p className="text-xs font-mono text-primary mt-2">{analysis.projectCode}</p>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground animate-pulse">Redirecting to project…</p>
+              <p className="text-xs text-muted-foreground animate-pulse">{navigateOnCreated ? "Redirecting to project…" : "Returning to your workspace…"}</p>
             </div>
           )}
 
           {/* ── Step 0: Project Details ── */}
           {step === 0 && (
             <div className="space-y-5">
+              {!loadLegacyKnowledgeBank && (
+                <p className="text-xs text-muted-foreground" data-testid="notice-explicit-project-inputs">
+                  Enter approved project information here. Shared browser Knowledge Bank drafts are not automatically imported into Jacob; existing imports remain in their original tool.
+                </p>
+              )}
 
               {/* Knowledge Bank Banner */}
               {knowledgeBank && knowledgeBank.entries.length > 0 && (
@@ -457,7 +475,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
           {/* ── Step 1: Project Type ── */}
           {step === 1 && (
             <div className="space-y-5">
-              <p className="text-xs text-muted-foreground">Select the type that best describes this project. The AI will configure the right agents, BOQ trades, and tools.</p>
+              <p className="text-xs text-muted-foreground">Select the type that best describes this project to prepare suggested agents, BOQ trades and tools. Suggestions do not activate agents or connections.</p>
               <div className="grid grid-cols-2 gap-3">
                 {PROJECT_TYPES.map(pt => (
                   <button
@@ -700,7 +718,7 @@ export function NewProjectModal({ open, onClose, onCreated }: NewProjectModalPro
                     { label: "Address", value: address || "—" },
                     { label: "BOQ Trades", value: `${analysis.boqTrades.length} categories` },
                     { label: "Photo Structures", value: `${analysis.photoStructure.length} building(s)` },
-                    { label: "Agents Active", value: "4 (Full Consensus)" },
+                    { label: "Suggested Agents", value: `${analysis.agents.length} (not activated)` },
                     { label: "MARSSIM", value: analysis.requiresMARSSIM ? "Enabled ⚠" : "Not required" },
                   ].map(({ label, value }) => (
                     <div key={label}>

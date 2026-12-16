@@ -1,0 +1,19 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e4edf5; background: #07121e; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+#root, .customer-release { min-height: 100dvh; width: 100%; min-width: 0; }
+.customer-release main { width: 100%; max-width: 76rem; margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem); }
+.customer-release nav { display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 1rem 2rem; border-bottom: 1px solid #354b60; }
+.customer-release a { color: #79dbef; text-underline-offset: .2em; }
+.customer-release p { line-height: 1.6; max-width: 70ch; }
+.customer-release section > * + * { margin-top: 1.1rem; }
+.customer-release form { display: grid; gap: .75rem; width: 100%; max-width: 36rem; }
+.customer-release input { width: 100%; min-width: 0; padding: .75rem; background: #122337; color: inherit; border: 1px solid #71869b; border-radius: .35rem; }
+.customer-release button { cursor: pointer; padding: .6rem 1rem; border: 1px solid #62869b; border-radius: .35rem; color: inherit; background: #16394b; font: inherit; }
+.customer-release button:disabled { opacity: .55; cursor: not-allowed; }
+.customer-release :focus-visible { outline: 3px solid #a4eaff; outline-offset: 3px; }
+.customer-release [role="alert"] { border-left: 3px solid #ffc36c; padding: .75rem; }
+.customer-release article { padding: 1.25rem; border: 1px solid #354b60; border-radius: .5rem; }
+.customer-release ul { padding-left: 1.5rem; }
+.customer-release li + li { margin-top: .5rem; }
+@media (max-width: 40rem) { .customer-release nav { padding: 1rem; } }

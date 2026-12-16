@@ -9,19 +9,21 @@
     <meta name="color-scheme" content="dark" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Jacob · Guardian Posse</title>
+    <link rel="icon" type="image/png" href="./assets/jacob-icon-128.png" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <main class="shell">
       <header class="topbar">
         <div class="brand">
-          <img class="brand-jacob" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="" aria-hidden="true" />
+          <img class="brand-jacob" src="./assets/jacob-nuclear.webp" width="478" height="845" alt="" aria-hidden="true" />
           <div>
             <p class="eyebrow">GUARDIAN POSSE · LOCAL SOVEREIGN OPERATOR AGENT</p>
             <h1>Jacob</h1>
           </div>
         </div>
         <div class="top-actions">
+          <button id="latest-logs-open" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="latest-logs-dialog">Latest logs</button>
           <span id="binary-badge" class="badge neutral">Native desktop app</span>
           <button id="refresh-btn" class="icon-button" type="button" title="Refresh local status">↻</button>
         </div>
@@ -30,7 +32,7 @@
       <nav class="dashboard-nav" aria-label="Jacob workspace">
         <a id="home-link" href="#dashboard" aria-current="page">Dashboard</a>
         <a id="governance-link" href="#governance">Governance</a>
-        <a id="pis-link" href="#pis">Pis</a>
+        <a id="pis-link" href="#pis">Pi fleet</a>
       </nav>
       <section class="panel config-panel local-model-panel" id="local-model-panel" aria-labelledby="local-model-title">
         <div class="panel-heading compact">
@@ -43,6 +45,7 @@
             <strong id="ollama-status">Checking Ollama…</strong>
             <p id="ollama-detail">Checking the configured local Ollama endpoint.</p>
             <p class="panel-copy">Selected model: <strong id="config-model">—</strong></p>
+            <button id="local-model-setup" class="secondary-button" type="button" hidden>Install Ollama &amp; default model</button>
           </div>
           <div class="local-model-controls">
             <label for="local-model-picker">Installed model</label>
@@ -97,7 +100,7 @@
           </div>
           <div id="conversation" class="conversation" aria-live="polite">
             <div class="welcome">
-              <img class="jacob-character" src="./assets/jacob-nuclear.webp" width="396" height="700" alt="Jacob in yellow nuclear workwear and a Guardian Posse vest" decoding="async" />
+              <img class="jacob-character" src="./assets/jacob-nuclear.webp" width="478" height="845" alt="Jacob in yellow nuclear workwear and a Guardian Posse vest" decoding="async" />
               <h3>Ask Jacob for local advice</h3>
               <p>Turn a project question into a practical checklist, explain local reference material, or review an approved SpiderClaw report. Select and verify your installed Ollama model to get started.</p>
               <p class="privacy-note">Answers are advisory only; they cannot approve or execute another action. You review and approve each separate governed action.</p>
@@ -134,6 +137,7 @@
             <p id="hub-url-help" class="privacy-note">Use the API listener from the Hub configuration, ending in /api — not UI ports 5173/5176 or Ollama port 11434. On this same computer HTTP loopback is allowed; remote Hubs require HTTPS. An HTTP 500 can come from the server or a misrouted gateway: verify the saved API/upstream port and Hub logs/schema. Do not move a working listener or add Clerk keys to guess around it.</p>
             <div class="hub-actions">
               <button id="hub-connect" class="secondary-button" type="button">Connect</button>
+              <button id="hub-reseal-key" class="secondary-button" type="button" hidden>Re-seal Keychain key</button>
               <button id="hub-disconnect" class="text-button" type="button">Disconnect</button>
             </div>
             <p id="hub-message" class="form-message" role="status"></p>
@@ -145,6 +149,14 @@
               <button id="hub-dashboard-open" class="secondary-button" type="button" disabled>Open Hub dashboard</button>
             </div>
             <p id="hub-dashboard-message" class="form-message" role="status"></p>
+            <h3>VPN &amp; update preflight</h3>
+            <p class="privacy-note">Read-only check over your approved VPN or local Hub. Verifies Hub reachability, compares this desktop version against the Hub release catalogue, and builds a sanitized diagnostic report with no secrets or project data. Never downloads or executes updates automatically.</p>
+            <div class="hub-actions">
+              <button id="hub-preflight-run" class="secondary-button" type="button" disabled>Run VPN / Hub preflight</button>
+              <button id="hub-preflight-copy" class="text-button" type="button" disabled>Copy diagnostic report</button>
+            </div>
+            <p id="hub-preflight-status" class="form-message" role="status" aria-live="polite"></p>
+            <ul id="hub-preflight-results" class="privacy-note" aria-label="VPN and Hub preflight checks"></ul>
           </section>
         </aside>
       </section>
@@ -204,6 +216,7 @@
         </div>
         <p class="panel-copy">Connect to your chosen HTTPS Guardian Hub to authenticate the plan before training. Select the exact human-approved local files it binds. The offline MLX job trains an adapter locally; it does not change the model used in chat. The signed receipt must be imported and reviewed in Guardian Hub, followed by a post-training evaluation, Ollama import check, rollback test and separate operator approval before any activation.</p>
         <ol class="training-steps">
+          <li id="training-assessment-pack">Required Jacob assessment pack: checking bundled CMMC Level 1 and deeper AI-governance preparation.</li>
           <li>Enroll this Mac's target signing key and create an <strong>offline LoRA preparation plan</strong> in Guardian Hub. Save the full preparation JSON from the Hub response.</li>
           <li>Choose the verified base-model asset, corpus folder containing <code>train.jsonl</code> and <code>valid.jsonl</code>, approval and passing pre-training evaluation metadata, and the enrolled Ed25519 key.</li>
           <li>Start the local job. Keep the app open. A completed job produces a candidate adapter and a receipt, not an approved model.</li>
@@ -450,20 +463,57 @@
       </section>
       <section class="panel" aria-labelledby="spiderclaw-reader-heading">
         <h2 id="spiderclaw-reader-heading">SpiderClaw · read-only connection</h2>
-        <p class="panel-copy">Connect Jacob to this computer's explicitly enabled local Hub. No manually copied API key is needed. This does not authorize commands.</p>
+        <p class="panel-copy">Local pairing stays on this computer. For an already approved VPN Hub, first use Your Pis → Sign in to Hub, then explicitly approve the remote reader below. The Hub operator must enable that exact HTTPS destination and owner. No manually copied key, VPN changes, commands, pentesting or CUI access.</p>
         <div class="hub-actions">
           <button id="spiderclaw-connect" class="secondary-button" type="button">Connect SpiderClaw</button>
           <button id="spiderclaw-disconnect" class="secondary-button" type="button">Disconnect</button>
+          <button id="spiderclaw-connect-remote" class="secondary-button" type="button">Approve remote reader</button>
+          <button id="spiderclaw-revoke-remote" class="secondary-button" type="button">Revoke all my remote readers</button>
         </div>
-        <p id="spiderclaw-open-status" class="form-message" role="status"></p>
+        <p id="spiderclaw-connect-status" class="form-message" role="status" aria-live="polite"></p>
+        <details id="spiderclaw-recovery">
+          <summary>Recover a lost first response, review a reader or renew access</summary>
+          <p>Use only the original Hub on this computer. Preparing review sends no key and changes no pairing.
+            A separately authorized Hub operator must compare the Hub ID, original address and reader fingerprint
+            against installed records before approving. Do not use discovery or a new Hub to recover an old key.</p>
+          <label for="spiderclaw-original-api">Original Hub API address</label>
+          <input id="spiderclaw-original-api" type="text" placeholder="http://127.0.0.1:8080/api" autocomplete="off">
+          <label for="spiderclaw-original-id">Original Hub ID from the installed Hub configuration</label>
+          <input id="spiderclaw-original-id" type="text" autocomplete="off">
+          <p>If the first pairing response was lost and this account has no reader, ask the original Hub operator
+            to run <code>node artifacts/api-server/dist/approveObserverRecovery.mjs --inspect-initial http://127.0.0.1:8080/api</code>
+            using the actual original API address and installed database. Paste its public issuance record below.
+            This record proves retained issuance only, not delivery or account ownership. A different desktop
+            account needs its own replacement and explicit independent operator approval. Older installations
+            without a retained issuance record cannot use this path; do not clear their reader.</p>
+          <label for="spiderclaw-initial-issuance">Original-Hub issuance record (only when no reader was saved)</label>
+          <input id="spiderclaw-initial-issuance" type="text" autocomplete="off">
+          <button id="spiderclaw-recovery-prepare" type="button" class="secondary-button">Prepare operator review</button>
+          <p>On the original Hub, the operator runs this command from its installed runtime root using its
+            existing database configuration. It contains fingerprints, not credentials. No server key is needed.</p>
+          <pre id="spiderclaw-recovery-command" tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+          <p id="spiderclaw-recovery-review" role="status" aria-live="polite"></p>
+          <button id="spiderclaw-recovery-finish" type="button" class="secondary-button">Finish approved recovery</button>
+          <p>Existing local credentials, if any, and Hub pairing evidence are retained privately. If interrupted, reopen this panel
+            in the same desktop account and finish again. Approval lasts ten minutes; the renewed reader lasts one hour.
+            This does not enroll a device, connect a VPN, or grant command authority.</p>
+        </details>
       </section>
       <div id="pis-view" hidden>
         <section class="panel" aria-labelledby="pis-heading">
           <p class="eyebrow">YOUR PIS</p>
-          <h2 id="pis-heading" tabindex="-1">Pis connected to Jacob</h2>
+          <h2 id="pis-heading" tabindex="-1">Pi fleet tracking</h2>
           <p class="panel-copy">Status comes from the selected Hub's latest report metadata, not independent device attestation.</p>
           <div class="pis-bar">
-            <h3>Enrolled</h3><span id="pis-count" class="chip" role="status">Checking…</span>
+            <button id="pis-refresh" class="secondary-button" type="button">Refresh fleet</button>
+            <span id="pis-checked" class="pis-note" role="status">Open Pi fleet to check the selected Hub.</span>
+          </div>
+          <h3>Signed heartbeat tracking</h3>
+          <p id="pis-fleet-summary" class="pis-note" role="status">Not checked.</p>
+          <div id="pis-fleet-list" class="pis-list"></div>
+          <p class="privacy-note">Signed receipt status is reported by the selected, authorized Hub. It is not independent desktop verification, LAN adjacency, firewall effectiveness or command permission. Historical health readings are labeled with their receipt time.</p>
+          <div class="pis-bar">
+            <h3>Reported presence</h3><span id="pis-count" class="chip" role="status">Checking…</span>
             <button id="pis-add" class="primary-button" type="button">+ Add a Pi</button>
             <button id="pis-signout" class="secondary-button" type="button">Sign out</button>
           </div>
@@ -500,8 +550,32 @@
         <span>Local filesystem trust boundary · No arbitrary commands</span>
       </footer>
     </main>
+    <dialog id="latest-logs-dialog" class="latest-logs-dialog" aria-labelledby="latest-logs-title" aria-describedby="latest-logs-scope">
+      <header class="latest-logs-header">
+        <div><p class="eyebrow">LOCAL GOVERNANCE HISTORY</p><h2 id="latest-logs-title">Latest logs</h2></div>
+        <button id="latest-logs-close" class="secondary-button" type="button" autofocus>Close</button>
+      </header>
+      <p id="latest-logs-scope" class="panel-copy">Plain-English summaries of the latest 100 records in this desktop’s local governance journal. Includes local AI requests and governed actions—not unobserved provider activity or all Hub, Jill, SpiderClaw or Pi records.</p>
+      <div class="latest-logs-controls">
+        <label for="latest-logs-filter">Show
+          <select id="latest-logs-filter">
+            <option value="all">All activity</option>
+            <option value="inference">AI inference</option>
+            <option value="actions">Other actions</option>
+          </select>
+        </label>
+        <button id="latest-logs-refresh" class="secondary-button" type="button">Refresh logs</button>
+        <button id="latest-logs-verify" class="secondary-button" type="button" disabled>Check local ledger</button>
+      </div>
+      <p id="latest-logs-status" class="form-message" role="status" aria-live="polite"></p>
+      <p id="latest-logs-verification" class="privacy-note" role="status">No separate ledger check requested in this view.</p>
+      <div id="latest-logs-list" class="latest-logs-list" aria-label="Recent local governance records"></div>
+      <p class="privacy-note">Original journal entries are unchanged. Summaries use fixed wording, not an AI service. Prompts, responses, file contents, credentials and free-text error details are not displayed. A completed operation is not a compliance decision, verified external effect or successful model-training qualification.</p>
+    </dialog>
+    <script src="./latest-logs.js"></script>
     <script src="./chat-files.js"></script>
     <script src="./hub-dashboard.js"></script>
+    <script src="./hub-preflight.js"></script>
     <script src="./app.js"></script>
     <script src="./spiderclaw-shortcuts.js"></script>
     <script src="./spreadsheet.js"></script>

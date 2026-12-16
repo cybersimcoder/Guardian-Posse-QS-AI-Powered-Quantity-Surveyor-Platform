@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Read-only transport checks. No login, enrollment, scanning or device commands.
 import { pathToFileURL } from "node:url";
+import packaging from "../jacob/packaging-inputs.cjs";
+import path from "node:path";
 
 export const hubApps = [
   ["guardian-qs", 5173, "/"],
@@ -23,12 +25,14 @@ function port(value) {
   return Number(value);
 }
 
-export async function checkFullHubLinks({ apiPort = 8080, guardianPort = 5173, request = fetch } = {}) {
+export async function checkFullHubLinks({ apiPort = 8080, guardianPort = 5173, request = fetch,
+  unified = !!packaging.delivery(path.resolve(import.meta.dirname, "../..")) } = {}) {
   apiPort = port(apiPort);
   guardianPort = port(guardianPort);
   const targets = [
     ["api", apiPort, "/api/healthz", "json"],
-    ...hubApps.map(([id, p, path]) => [id, id === "guardian-qs" ? guardianPort : p, path, "html"]),
+    ...hubApps.map(([id, p, route]) => [id, unified || id === "guardian-qs" ? guardianPort : p,
+      unified ? (id === "guardian-qs" ? "/jacob" : `/${id}/`) : route, "html"]),
   ];
   const links = await Promise.all(targets.map(async ([id, p, path, kind]) => {
     try {

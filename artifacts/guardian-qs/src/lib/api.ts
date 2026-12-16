@@ -28,6 +28,9 @@ export function clearHostedApiToken(): void {
 }
 
 export function getApiBase(): string {
+  // Local/offline Hub builds serve the API directly at /api (e.g. behind nginx/8080),
+  // never under Replit's multi-artifact /api-server prefix.
+  if (hubAuth.local) return "";
   return (import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "").replace(
     "/guardian-qs",
     "/api-server"

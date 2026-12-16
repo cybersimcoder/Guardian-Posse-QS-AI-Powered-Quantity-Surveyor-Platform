@@ -6,7 +6,7 @@ const { REPOSITORY, BUILDER, INSPECTOR, TWELVE_REVIEW, TWELVE_PLAN_INPUTS } = re
 const { build, render } = require("./build-mac-nucleus-native-build-command.cjs");
 const hash = b => crypto.createHash("sha256").update(b).digest("hex");
 function fixture(t, reviewFolder = "GuardianPosseHub-codec-review") {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-native-build-test-")), uid = process.getuid() || 1000;
+  const home = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "gp-native-build-test-")), uid = process.getuid() || 1000;
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   function own(p) { if (process.getuid() === 0) fs.chownSync(p, uid, process.getgid()); }
   own(home);

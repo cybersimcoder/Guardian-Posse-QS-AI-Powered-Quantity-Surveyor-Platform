@@ -1,0 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+/* Fixed-color source component; fonts are the only global style dependency.
+   Preview-only: no main-app imports, authentication or preference side effects. */
+.gw-welcome { font-family: Inter, sans-serif; }
+.gw-welcome h1, .gw-welcome h2 { font-family: "Cormorant Garamond", serif; }

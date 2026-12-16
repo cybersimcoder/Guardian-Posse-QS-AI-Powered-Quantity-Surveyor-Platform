@@ -1,5 +1,23 @@
 # Jacob and Kojie: GP specialist preparation
 
+## Required Jacob assessment specialization
+
+Jacob's **CMMC Level 1 gap-assessment and deeper AI-governance** pack is required
+instructional preparation in native and web subject chat, not a selectable
+optional prompt. See [the pack and qualification procedure](../../docs/lsoa/jacob-assessment-training.md).
+Jill is outside this implementation's scope.
+
+```sh
+node scripts/training/build-jacob-assessment-candidate.mjs jacob-assessment-review
+```
+
+The new private generation contains the curriculum, blank 59-objective
+worksheet, 77 draft training records (all eight lessons, all 59 objectives and
+ten workflow examples), three separate validation examples and
+twelve held-out evaluation cases. No model is called, no customer evidence is
+read, no working installation is modified and nothing is activated. Human
+source/corpus review and exact-model evaluation remain required.
+
 ## Complete CMMC reference preparation
 
 The reference preparation command also builds an offline requirement review

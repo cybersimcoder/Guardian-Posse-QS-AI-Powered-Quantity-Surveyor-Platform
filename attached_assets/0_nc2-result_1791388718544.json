@@ -1,0 +1,28 @@
+{
+  "schema": "gp.mac-hub.nc2-loopback-check.v1",
+  "capturedAt": "2026-10-05T23:07:12.214Z",
+  "scope": "mac-loopback-hub-nc2-api-only",
+  "evidenceAuthority": "unsigned-local-test-observation",
+  "hardware": {
+    "platform": "darwin",
+    "processArchitecture": "arm64"
+  },
+  "result": "blocked",
+  "limits": [
+    "Does not qualify the standalone field-server encode/decode interfaces.",
+    "Does not prove the nginx upstream's host or delivered source identity.",
+    "Does not establish owner-bound receipt acceptance or signature trust.",
+    "JSON entity-body sizes are not TCP/TLS wire-byte measurements."
+  ],
+  "input": {
+    "bytes": 1919,
+    "sha256": "ee5aacf0a2f0b544205051d77976e8ed122b91d58e7c67d33545dd4e742978a7",
+    "label": "gp-hub-qualification-1146d3be-919c-496b-a5cd-b0de725de36b"
+  },
+  "encode": {
+    "httpStatus": 500,
+    "responseKind": "json"
+  },
+  "reason": "Encode request was rejected or unavailable. No reset, fallback or activation attempted.",
+  "verifierSourceSha256": "48c342261053348df76ed8701c7d8cbd63ff9f10ad43ffe85aef833318fb64e1"
+}

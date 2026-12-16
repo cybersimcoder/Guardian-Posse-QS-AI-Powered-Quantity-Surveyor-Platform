@@ -26,12 +26,35 @@ function dependency(from, name) {
 }
 
 const api = fromWorkspace("artifacts/api-server");
+test("DOMPurify consumers use the patched sanitizer and block nested-form template reconstruction", () => {
+  const web = fromWorkspace("artifacts/guardian-qs");
+  const { JSDOM } = web("jsdom");
+  const window = new JSDOM("").window;
+  try {
+    // Exercise both actual transitive consumers rather than a root/store copy.
+    for (const name of ["jspdf", "posthog-js"]) {
+      const consumer = dependency(web, name);
+      const sanitizer = dependency(consumer.require, "dompurify");
+      assert.equal(sanitizer.manifest.version, "3.5.1", name);
+      const purify = consumer.require("dompurify")(window);
+      const payload = "<form><div>{</form><form>{constructor.constructor('alert(1)')()}</form>}";
+      const container = window.document.createElement("div");
+      container.innerHTML = purify.sanitize(payload, { SAFE_FOR_TEMPLATES: true });
+      assert.doesNotMatch(container.textContent, /\{\{|\}\}/, name);
+      container.innerHTML = purify.sanitize('<p>Normal <strong>content</strong><img src=x onerror="alert(1)"><script>alert(1)</script></p>');
+      assert.equal(container.querySelector("strong")?.textContent, "content", name);
+      assert.equal(container.querySelector("script"), null, name);
+      assert.equal(container.querySelector("img")?.hasAttribute("onerror"), false, name);
+    }
+  } finally { window.close(); }
+});
+
 test("runtime security pins resolve to the reviewed versions", () => {
   for (const [name, version] of [
     ["nodemailer", "10.3.1"],
   ]) assert.equal(dependency(api, name).manifest.version, version, name);
   assert.equal(dependency(dependency(api, "express").require, "qs").manifest.version, "6.17.1");
-  const builder = dependency(fromWorkspace("desktop/field-toolkit"), "electron-builder");
+  const builder = dependency(fromWorkspace("desktop/lsoa-agent"), "electron-builder");
   const appBuilder = dependency(builder.require, "app-builder-lib");
   const validator = dependency(appBuilder.require, "ajv");
   assert.equal(dependency(validator.require, "fast-uri").manifest.version, "4.2.3");
@@ -68,13 +91,14 @@ test("the gaxios cleanup override deletes only a disposable fixture", async (t) 
 test("patched matcher exports preserve representative compiler and packaging patterns", () => {
   const compiler = dependency(fromWorkspace("artifacts/autospec"), "@typescript-eslint/parser");
   const estree = dependency(compiler.require, "@typescript-eslint/typescript-estree");
-  const builder = dependency(fromWorkspace("desktop/field-toolkit"), "electron-builder");
+  const builder = dependency(fromWorkspace("desktop/lsoa-agent"), "electron-builder");
   const appBuilder = dependency(builder.require, "app-builder-lib");
   const universal = dependency(appBuilder.require, "@electron/universal");
   const generator = dependency(fromWorkspace("lib/api-spec"), "orval");
   const documentation = dependency(generator.require, "typedoc");
   for (const consumer of [estree, universal, appBuilder, documentation]) {
-    assert.equal(dependency(consumer.require, "minimatch").manifest.version, "11.0.4");
+    const version = dependency(consumer.require, "minimatch").manifest.version;
+    assert.match(version, /^11\.0\.(?:[4-9]|[1-9]\d+)$/, `expected patched minimatch >= 11.0.4, got ${version}`);
     const { minimatch, Minimatch } = consumer.require("minimatch");
     assert.equal(minimatch("src/pages/view.tsx", "**/*.{ts,tsx}"), true);
     assert.equal(minimatch("node_modules/pkg/index.js", "**/*.ts"), false);

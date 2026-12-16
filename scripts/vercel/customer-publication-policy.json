@@ -1,0 +1,16 @@
+{
+  "schema": "gp.customer.publication-policy.v1",
+  "qualification": "DORMANT_SOURCE_NOT_DEPLOYMENT_ACCEPTANCE",
+  "intermediateContainer": "artifacts/guardian-qs/dist/customer-release",
+  "entry": "customer-release/index.html",
+  "publicDirectory": "public",
+  "buildManifest": "build-manifest.json",
+  "outputContainer": "dist/customer-release-site",
+  "privateInventory": "inventory.json",
+  "assetExtensions": [".js", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".woff", ".woff2", ".ttf", ".otf"],
+  "brandingFiles": [],
+  "initialJavaScriptByteLimit": 1048576,
+  "fileCountLimit": 5000,
+  "artifactByteLimit": 209715200,
+  "productionReady": false
+}

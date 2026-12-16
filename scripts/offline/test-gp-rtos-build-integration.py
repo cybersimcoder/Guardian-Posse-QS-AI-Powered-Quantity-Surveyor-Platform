@@ -73,6 +73,7 @@ class BuilderIntegrationTests(unittest.TestCase):
         offline = self.root / "source/scripts/offline"
         offline.mkdir(parents=True)
         shutil.copyfile(HERE / "gp-rtos-build-self-test.py", offline / "gp-rtos-build-self-test.py")
+        shutil.copyfile(HERE.parent / "release-content-gate.py", self.root / "source/scripts/release-content-gate.py")
         tools = self.root / "tools"
         tools.mkdir()
         builder = (HERE / "build-gp-rtos-mac-candidate.sh").read_text()

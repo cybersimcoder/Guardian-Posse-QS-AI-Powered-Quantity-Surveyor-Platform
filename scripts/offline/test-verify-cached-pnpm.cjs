@@ -5,7 +5,7 @@ const crypto = require("node:crypto"), zlib = require("node:zlib");
 const { verifyCachedPnpm } = require("./verify-cached-pnpm.cjs");
 const hash = b => crypto.createHash("sha256").update(b).digest("hex");
 function fixture(t) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-cache-manager-"));
+  const home = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "gp-cache-manager-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const root = path.join(home, ".cache/node/corepack/v1/pnpm/10.26.1");
   fs.mkdirSync(path.join(root, "bin"), { recursive: true, mode: 0o700 });

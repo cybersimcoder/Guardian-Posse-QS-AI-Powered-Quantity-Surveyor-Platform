@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -161,7 +162,7 @@ test("operator handoff signs only verified evidence and does not overwrite an ap
       "--reviewed-by", "test reviewer", "--rollback-report", rollback,
       "--expires-at", new Date(Date.now() + 3_600_000).toISOString(), "--output", output,
     ];
-    const run = () => spawnSync(process.execPath, args, { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" });
+    const run = () => spawnSync(process.execPath, args, { cwd: fileURLToPath(new URL("..", import.meta.url)), encoding: "utf8" });
     assert.equal(run().status, 0);
     const approved = verifyModelApproval(JSON.parse(fs.readFileSync(output, "utf8")), f.operatorPublicKey);
     verifyPreparationEvidence(approved, f.receiptBytes, f.evaluationBytes, f.targetPublicKey);

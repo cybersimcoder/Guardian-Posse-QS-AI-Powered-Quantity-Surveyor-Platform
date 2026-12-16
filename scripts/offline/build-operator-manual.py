@@ -27,11 +27,12 @@ PUBLISHER_READONLY = "scripts/offline/mac-nucleus-publisher-readonly.cjs"
 PUBLISHER_RENDERER = "scripts/offline/render-mac-nucleus-publisher-readonly.cjs"
 OUT = ROOT / "generated-artifacts/guardian-posse-operator-manual"
 PLATFORM_GUIDANCE = "config/hub-platform-guidance.json"
+GPJACOB_MAC_PROFILE = "config/gpjacob-existing-mac-upgrade.json"
 
 
 def platform_guidance():
     """Render the same reviewed command/prose records consumed by the online UI."""
-    guides = json.loads((ROOT / PLATFORM_GUIDANCE).read_text())
+    guides = json.loads((ROOT / PLATFORM_GUIDANCE).read_text(encoding="utf-8"))
     parts = ["## Cross-platform installation and updates",
              "Mac installation and migration use the numbered Mac procedure in this manual. "
              "The Windows and Linux paths below are separate and do not grant Mac parity."]
@@ -46,9 +47,23 @@ def platform_guidance():
         parts += ["#### Update and recovery", guide["update"]]
     return "\n\n".join(parts)
 
+def mac_upgrade_preparation():
+    profile = json.loads((ROOT / GPJACOB_MAC_PROFILE).read_text(encoding="utf-8"))
+    if profile["schema"] != "gp.gpjacob.existing-mac-preparation.v1" or profile["status"] != "PREPARATION_ONLY":
+        raise ValueError("Review the GPJacob existing-Mac preparation profile")
+    parts = [f'**Target:** {profile["target"]}. **Product:** {profile["product"]}.',
+             profile["summary"], "**Preserve during an approved upgrade:**",
+             "\n".join("- " + item for item in profile["preserve"])]
+    for index, step in enumerate(profile["steps"], 1):
+        parts += [f'**{index}. {step["title"]}** — GP-OPS-001 {step["manual"]}.',
+                  step["detail"]]
+    parts.append("**Preparation authority:** " + profile["authority"])
+    return "\n\n".join(parts)
+
+
 def approval_export_block():
     return ("```sh\n/usr/bin/python3 -I -S -B <<'GP_RTOS_APPROVAL_EXPORT'\n"
-            + (ROOT / RTOS_APPROVAL).read_text()
+            + (ROOT / RTOS_APPROVAL).read_text(encoding="utf-8")
             + "GP_RTOS_APPROVAL_EXPORT\n```")
 
 def publisher_readonly_block():
@@ -58,7 +73,7 @@ def publisher_readonly_block():
         "-u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy "
         "node --input-type=commonjs <<'GP_MAC_PUBLISHER_READONLY'\n"
         "const helper={exports:{}};\n(function(require,module,exports){\n"
-        + (ROOT / PUBLISHER_READONLY).read_text()
+        + (ROOT / PUBLISHER_READONLY).read_text(encoding="utf-8")
         + "\n})(require,helper,helper.exports);\n"
         "// Optional: specify the EXISTING runtime and actual ports here; never use a fresh build as identity custody.\n"
         "const options={};\n"
@@ -70,19 +85,19 @@ def publisher_readonly_block():
 
 
 def assemble():
-    source = (ROOT / MASTER).read_text()
-    installation = (ROOT / INSTALL).read_text()
+    source = (ROOT / MASTER).read_text(encoding="utf-8")
+    installation = (ROOT / INSTALL).read_text(encoding="utf-8")
     staging = re.search(r"^```sh\nGP_SOURCE_ROOT=.*?^```", installation, re.M | re.S)
     if not staging:
         raise ValueError("Maintained source-staging block missing")
-    daily = (ROOT / DAILY).read_text()
+    daily = (ROOT / DAILY).read_text(encoding="utf-8")
     # Preserve the actual SOP, nesting its headings under the manual's Part II.
     daily = re.sub(
         r"^(#{1,6}) (.*)$",
         lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
         daily, flags=re.M,
     )
-    apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text())
+    apps = re.findall(r'\["([^"]+)", (\d+), "([^"]+)"\]', (ROOT / APPS).read_text(encoding="utf-8"))
     if len(apps) != 11 or len({app[0] for app in apps}) != 11:
         raise ValueError("Review changed Hub application inventory before issuing manual")
     inventory = "\n".join([
@@ -92,20 +107,20 @@ def assemble():
     ])
     for marker, value in {
         "{{HUB_PLATFORM_GUIDANCE}}": platform_guidance(),
-        "{{HUB_STOP_UNINSTALL}}": (ROOT / "scripts/offline/HUB-STOP-UNINSTALL.md").read_text(),
+        "{{HUB_STOP_UNINSTALL}}": (ROOT / "scripts/offline/HUB-STOP-UNINSTALL.md").read_text(encoding="utf-8"),
         "{{SOURCE_STAGING_BLOCK}}": staging[0],
         "{{DAILY_OPERATIONS}}": daily,
-        "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(),
-        "{{GOVERNANCE_CUSTOMER_ALPHA}}": (ROOT / "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md").read_text(),
+        "{{FIRST_INSTALL_CRITICAL_STACK}}": (ROOT / "docs/offline-edition/FIRST_INSTALL_CRITICAL_STACK.md").read_text(encoding="utf-8"),
+        "{{GOVERNANCE_CUSTOMER_ALPHA}}": (ROOT / "docs/offline-edition/GOVERNANCE_CUSTOMER_ALPHA.md").read_text(encoding="utf-8"),
         "{{AUDIT_SIGNING_QUALIFICATION}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
-            (ROOT / AUDIT_SIGNING).read_text(), flags=re.M,
+            (ROOT / AUDIT_SIGNING).read_text(encoding="utf-8"), flags=re.M,
         ),
         "{{CLOUD_REPORTING_DOMAIN_MIGRATION}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
-            (ROOT / CLOUD_REPORTING).read_text(), flags=re.M,
+            (ROOT / CLOUD_REPORTING).read_text(encoding="utf-8"), flags=re.M,
         ),
         "{{PI2_CLOUD_PROBE_COMMAND}}": subprocess.run(
             ["node", str(ROOT / PI2_CLOUD_PROBE), "--render"],
@@ -125,12 +140,13 @@ def assemble():
         "{{MAC_PRESERVATION_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 1, 6) + " " + m[2],
-            (ROOT / PRESERVATION_PLAN).read_text(), flags=re.M,
+            (ROOT / PRESERVATION_PLAN).read_text(encoding="utf-8").replace(
+                "{{GPJACOB_EXISTING_MAC_PROFILE}}", mac_upgrade_preparation()), flags=re.M,
         ),
         "{{PI1_NUCLEUS_CONTROLLED_SETUP_PLAN}}": re.sub(
             r"^(#{1,6}) (.*)$",
             lambda m: "#" * min(len(m[1]) + 2, 6) + " " + m[2],
-            (ROOT / PI1_NUCLEUS_PLAN).read_text(), flags=re.M,
+            (ROOT / PI1_NUCLEUS_PLAN).read_text(encoding="utf-8"), flags=re.M,
         ),
     }.items():
         if source.count(marker) != 1:
@@ -138,7 +154,7 @@ def assemble():
         source = source.replace(marker, value)
     if re.search(r"\{\{[A-Z_]+\}\}", source):
         raise ValueError("Unresolved manual assembly marker")
-    return source.rstrip() + "\n\n" + (ROOT / DESKTOP).read_text()
+    return source.rstrip() + "\n\n" + (ROOT / DESKTOP).read_text(encoding="utf-8")
 
 
 def slug(text):
@@ -274,10 +290,10 @@ def build():
         raise ValueError("Cannot identify the controlled manual edition")
     edition = f"GP-OPS-001 · Rev {revision[1]} · {revision[2]}"
     build_id = hashlib.sha256(markdown.encode()).hexdigest()[:12]
-    yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text())[1]
-    forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text())[:2]
+    yellow = re.search(r"--gp-nuclear-yellow:\s*(#[0-9a-f]{6});", (ROOT / BRAND).read_text(encoding="utf-8"))[1]
+    forest, panel = re.findall(r'fill="(#[0-9a-f]{6})"', (ROOT / PI_BRAND).read_text(encoding="utf-8"))[:2]
     image = base64.b64encode((ROOT / LOGO).read_bytes()).decode()
-    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, PI1_NUCLEUS_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
+    inputs = [MASTER, INSTALL, DAILY, PRESERVATION_PLAN, PI1_NUCLEUS_PLAN, DESKTOP, BRAND, PI_BRAND, APPS, LOGO, RTOS_APPROVAL, PLATFORM_GUIDANCE, GPJACOB_MAC_PROFILE, CLOUD_REPORTING, PI2_CLOUD_PROBE,
               "scripts/offline/HUB-STOP-UNINSTALL.md",
               "scripts/offline/operator-entrypoints.mjs",
               "scripts/offline/windows-hub-control.mjs",
@@ -335,12 +351,19 @@ def build():
 header{background:var(--forest);color:white;border-bottom:5px solid var(--yellow);padding:25px 5vw;display:flex;align-items:center;gap:24px}
 header img{width:95px;height:95px;object-fit:contain}.brand{color:var(--yellow);text-transform:uppercase;letter-spacing:1.5px;font-size:11px;font-weight:bold}
 header strong{display:block;font-size:26px;line-height:1.15;margin:8px 0}header p{color:#e0ece2;margin:0;font-size:13px}
+.cover-copy{max-width:850px}.cover-title{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.6px}
+.cover-subtitle{font-size:16px!important;line-height:1.5;margin:12px 0 20px!important}
+.cover-meta{display:grid;grid-template-columns:max-content 1fr;gap:7px 22px;margin:22px 0 0;font-size:12px}
+.cover-meta dt{color:#c9dace}.cover-meta dd{margin:0;color:white}
+.cover-note{max-width:700px;border-top:1px solid #708b79;margin-top:22px!important;padding-top:15px;font-size:12px!important;line-height:1.6}
+.contents-note{font-size:12px;line-height:1.5;color:#4e6758;margin:0 0 14px}
 .layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:295px minmax(0,1fr);gap:25px;padding:25px}
 nav{position:sticky;top:16px;align-self:start;max-height:94vh;overflow:auto;background:#fff;border:1px solid var(--line);padding:17px}
 nav strong{display:block;font-size:11px;letter-spacing:1px;margin-bottom:9px}nav a{display:block;font-size:11px;line-height:1.4;padding:6px 0;text-decoration:none;color:var(--panel)}
 nav .level-1{font-weight:bold;border-top:2px solid var(--yellow);margin-top:10px;padding-top:8px}
 nav .level-3,nav .level-4{padding-left:9pt}
 main{background:#fff;padding:30px 38px;min-width:0;border:1px solid var(--line)}h1,h2,h3,h4,h5,h6{line-height:1.25;scroll-margin-top:20px}
+main p,main li{text-wrap:pretty}main strong{font-weight:700}main li{margin-bottom:5px}
 h1{font-size:27px;border-bottom:3px solid var(--yellow);padding-bottom:10px;margin:40px 0 20px}h1:first-child{margin-top:0}
 h2{font-size:20px;margin:28px 0 12px;color:var(--panel)}h3{font-size:18px;margin-top:24px}h4,h5,h6{font-size:16px;margin-top:20px}
 p{margin:10px 0}a{color:var(--panel)}code{font:12px/1.5 "DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
@@ -359,13 +382,22 @@ tbody tr:nth-child(even){background:var(--pale)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:white;font-size:10.5pt;line-height:1.42}
   header{padding:22pt;gap:18pt;break-inside:avoid}header img{width:62pt;height:62pt}header strong{font-size:26pt}header p{font-size:10pt}
+  @page:first{@top-left{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+  header{display:block;min-height:8.45in;padding:36pt 32pt;break-after:page;border-bottom-width:7pt}
+  header img{width:94pt;height:94pt;margin-bottom:30pt}
+  header .brand{font-size:10pt;letter-spacing:1.8pt}
+  header .cover-title{font-size:43pt;line-height:1.07;margin:18pt 0;color:white}
+  header .cover-subtitle{font-size:16pt!important;max-width:350pt;margin:16pt 0 30pt!important}
+  .cover-meta{font-size:10pt;gap:9pt 20pt;margin-top:30pt}
+  header .cover-note{font-size:10pt!important;margin-top:30pt!important;padding-top:16pt;max-width:360pt}
+  .contents-note{font-size:9pt;margin-bottom:14pt}
   .layout{display:block;padding:0}nav{position:static;max-height:none;overflow:visible;padding:0;border:0;margin:20pt 0 0;break-after:page}
   nav strong{font-size:13pt;margin-bottom:5pt;color:var(--panel)}
   .toc-links{columns:2;column-gap:22pt}nav a{font-size:8.75pt;padding:3pt 0;break-inside:avoid}nav .level-1{break-after:avoid}
   main{padding:0;border:0}h1{break-before:page;font-size:21pt}h1:first-child{break-before:auto}
   h1,h2,h3,h4,h5,h6,.code-label,caption{break-after:avoid}h2{font-size:15pt}h3,h4,h5,h6{font-size:12pt}
   p,li,pre{orphans:2;widows:2}code{font-size:.88em}
-  pre{overflow:visible;padding:7pt 9pt;line-height:1.32;font-size:8.5pt}pre code{font:inherit}
+  pre{overflow:visible;padding:7pt 9pt;line-height:1.38;font-size:9pt}pre code{font:inherit}
   pre.long-code{break-inside:auto;box-decoration-break:clone}
   .table-wrap{overflow:visible}table{table-layout:fixed;font-size:9pt}thead{display:table-header-group;break-inside:avoid}tr{break-inside:avoid}
   td,th{padding:5pt}.provenance td,.provenance code{font-size:8pt}footer{font-size:8pt}
@@ -374,9 +406,16 @@ tbody tr:nth-child(even){background:var(--pale)}
     document = (document.replace("FOREST", forest).replace("PANEL", panel).replace("YELLOW", yellow)
                 .replace("EDITION", edition).replace("BUILD_ID", build_id))
     document += (f'<header><img src="data:image/png;base64,{image}" alt="Guardian Posse logo"><div>'
-                 f'<div class="brand">Guardian Posse · Controlled procedure</div><strong>Operations Manual</strong>'
-                 f'<p>{edition} · Assembly {build_id}</p><p>Installation, daily operations and work instructions</p></div></header>')
-    document += f'<div class="layout"><nav id="contents" aria-label="Manual contents"><strong>Linked contents</strong><div class="toc-links">{links}</div></nav><main>{body}'
+                 f'<div class="brand">Guardian Posse · Jacob workspace</div><strong class="cover-title">Operations Manual</strong>'
+                 '<p class="cover-subtitle">Installation, daily operations<br>and work instructions</p>'
+                 f'<dl class="cover-meta"><dt>Document / source edition</dt><dd>{edition}</dd>'
+                 f'<dt>Source assembly reference</dt><dd>{build_id}</dd>'
+                 '<dt>Procedure status</dt><dd>Controlled procedure · target acceptance not performed</dd>'
+                 '<dt>Presentation</dt><dd>Professional print and offline reading edition</dd></dl>'
+                 '<p class="cover-note">Use the procedure for your approved installed profile. '
+                 'All prerequisites, hold points and stop conditions remain in force. '
+                 'This formatted edition does not grant installation authority or establish release or hardware acceptance.</p></div></header>')
+    document += f'<div class="layout"><nav id="contents" aria-label="Manual contents"><strong>Linked contents</strong><p class="contents-note">Choose a section below, or use the PDF bookmarks and text search. Commands are reference material, not instructions to execute without their stated prerequisites.</p><div class="toc-links">{links}</div></nav><main>{body}'
     document += '<h2 id="assembly-provenance">Assembly provenance — checksums, not signatures</h2><p>These identify the source used to assemble this document. They do not establish source approval, release trust or target acceptance.</p>'
     document += f'<table class="provenance"><thead><tr><th>Maintained source</th><th>SHA-256</th></tr></thead><tbody>{provenance}</tbody></table></main></div>'
     document += '''<script>
@@ -397,12 +436,12 @@ if (copyButton) copyButton.addEventListener('click', async () => {
 </script>'''
     document += '<footer>Guardian Posse, LLC · GP-OPS-001 · Installation, daily SOPs and targeted work instructions · No physical acceptance implied</footer></body></html>'
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown)
+    (OUT / "Guardian-Posse-Operator-Manual.md").write_text(markdown, encoding="utf-8")
     (OUT / "manual-contents.json").write_text(json.dumps({
         "edition": edition, "assembly": build_id, "contents": toc,
-    }, ensure_ascii=False, indent=2) + "\n")
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     target = OUT / "Guardian-Posse-Operator-Manual.html"
-    target.write_text(document)
+    target.write_text(document, encoding="utf-8")
     subprocess.run(["python3", str(ROOT / "scripts/release-content-gate.py"), str(target),
                     str(OUT / "Guardian-Posse-Operator-Manual.md"),
                     str(OUT / "manual-contents.json")],

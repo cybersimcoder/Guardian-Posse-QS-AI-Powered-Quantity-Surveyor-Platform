@@ -25,7 +25,11 @@
     "./brand-baseline": "./src/brandBaseline.ts",
     "./ProjectPath": "./src/ProjectPath.tsx",
     "./JacobCharacter": "./src/JacobCharacter.tsx",
-    "./nucleus-business-case": "./src/nucleusBusinessCase.ts",
+    "./JacobIdentity": {
+      "types": "./src/JacobIdentity.types.d.ts",
+      "default": "./src/JacobIdentity.tsx"
+    },
+    "./nucleus-business-case": "./src/nucleusBusinessCaseModel.ts",
     "./NucleusBusinessCase": "./src/NucleusBusinessCase.tsx"
   },
   "peerDependencies": {

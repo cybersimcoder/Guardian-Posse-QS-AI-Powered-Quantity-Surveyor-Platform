@@ -1,3 +1,4 @@
+import { EvidenceIntakeActions } from "@workspace/jacob-shell";
 /**
  * Evidence Collection Center — /evidence-collection-center
  *
@@ -851,6 +852,7 @@ export default function EvidenceCollectionCenter() {
       <div className="min-h-screen bg-card text-foreground">
         <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
 
+          <EvidenceIntakeActions />
           {/* Header */}
           <header className="space-y-2">
             <a href="/ai-governance-evidence/evidence-collection-center"

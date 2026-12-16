@@ -1,28 +1,8 @@
+services = []
 kind = "web"
-previewPath = "/forward-plan-engine/"
-title = "Forward Plan Engine — Project Controls Intelligence"
+previewPath = "/legacy-preview/forward-plan-engine/"
+title = "Jacob source reference — Planning"
 description = "A professional project controls intelligence platform for site managers and project controllers. Ingests P6 XER/XML, MS Project MPX, CSV schedules, Cobra EV exports, WBS documents, and Excel workbooks; maps interrelationships across subprojects; computes SV/SPI/CV/CPI variance; runs PERT three-point estimation feeding a Monte Carlo simulation (P10/P50/P80/P90) to produce probabilistic forward plans; and exports results as P6 XER, P6 XML, Cobra CSV/XML, print-ready PDF (S-curves + tornado chart + summary), and Excel workbooks."
 version = "1.0.0"
 id = "artifacts/forward-plan-engine"
 router = "path"
-
-[[services]]
-name = "web"
-paths = [ "/forward-plan-engine/" ]
-localPort = 19337
-
-[services.development]
-run = "pnpm --filter @workspace/forward-plan-engine run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/forward-plan-engine", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/forward-plan-engine/dist/public"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "19337"
-BASE_PATH = "/forward-plan-engine/"

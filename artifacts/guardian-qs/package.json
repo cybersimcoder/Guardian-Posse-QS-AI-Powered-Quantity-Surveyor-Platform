@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "node ../../scripts/offline/generate-governance-chain-catalogue.mjs --check && node scripts/generate-product-catalog.mjs && node scripts/generate-product-catalog.mjs --check && node scripts/build-production.mjs",
+    "build": "node ../../scripts/jacob/generate-catalogue.mjs --check && node ../../scripts/offline/generate-governance-chain-catalogue.mjs --check && node scripts/generate-product-catalog.mjs && node scripts/generate-product-catalog.mjs --check && node --max-old-space-size=8192 scripts/build-production.mjs",
     "governance:catalog:check": "node ../../scripts/offline/generate-governance-chain-catalogue.mjs --check",
     "governance:catalog:generate": "node ../../scripts/offline/generate-governance-chain-catalogue.mjs",
     "catalog:check": "node scripts/generate-product-catalog.mjs --check",
@@ -60,8 +60,18 @@
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
     "@workspace/cmmc-l2-practices": "workspace:*",
-    "@workspace/eslint-config": "workspace:*",
     "@workspace/i18n": "workspace:*",
+    "@workspace/jacob-ai-governance-evidence": "workspace:*",
+    "@workspace/jacob-autospec": "workspace:*",
+    "@workspace/jacob-forward-plan-engine": "workspace:*",
+    "@workspace/jacob-guardian-crm": "workspace:*",
+    "@workspace/jacob-guardianposse-grid": "workspace:*",
+    "@workspace/jacob-kojie-talent-scout": "workspace:*",
+    "@workspace/jacob-kojie-tools": "workspace:*",
+    "@workspace/jacob-lsoa-desktop-agent": "workspace:*",
+    "@workspace/jacob-shell": "workspace:*",
+    "@workspace/jacob-sovereign-wl-composer": "workspace:*",
+    "@workspace/jacob-verified-legal-ai": "workspace:*",
     "@workspace/kojie-tools": "workspace:*",
     "@workspace/nucleus-pcm": "workspace:*",
     "@workspace/object-storage-web": "workspace:*",
@@ -73,7 +83,7 @@
     "date-fns": "^3.6.0",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "catalog:",
-    "i18next": "^26.0.8",
+    "i18next": "^26.3.4",
     "idb": "^8.0.3",
     "input-otp": "^1.4.2",
     "jspdf": "^4.2.1",
@@ -117,6 +127,7 @@
     "@typescript-eslint/utils": "^8.62.1",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/ui": "4.1.12",
+    "@workspace/eslint-config": "workspace:*",
     "eslint": "^9.39.4",
     "exceljs": "4.4.0",
     "fake-indexeddb": "^6.2.5",
@@ -124,5 +135,8 @@
     "tailwindcss": "catalog:",
     "vite": "catalog:",
     "vitest": "4.1.12"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

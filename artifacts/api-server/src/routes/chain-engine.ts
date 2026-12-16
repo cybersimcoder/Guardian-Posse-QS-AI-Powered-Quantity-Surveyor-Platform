@@ -68,6 +68,10 @@ type StepResult = { output: any; log: string };
 
 async function executeStep(step: any, input: any): Promise<StepResult> {
   const type: string = step.type ?? "passthrough";
+  const stepChat: typeof chat = (messages, opts) => chat(messages, {
+    ...opts, operation: `automation-chain/${type}`,
+    sourceRefs: [`chain-step:${String(step.id ?? type)}`, "step-input"],
+  });
 
   switch (type) {
     case "ai-classify": {
@@ -77,7 +81,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
         ? step.config.prompt.replace("{{input}}", text)
         : `Classify the following into one of: ${categories.join(", ")}.\n\nRespond with JSON: {"classification":"...","confidence":0.0,"reason":"..."}\n\nInput:\n${text}`;
       const messages: ChatMessage[] = [{ role: "user", content: prompt }];
-      const resp = await chat(messages, { jsonMode: true, timeoutMs: 20000 });
+      const resp = await stepChat(messages, { jsonMode: true, timeoutMs: 20000 });
       const parsed = JSON.parse(resp.content ?? "{}");
       return { output: parsed, log: `Classified as: ${parsed.classification ?? "unknown"}` };
     }
@@ -88,7 +92,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
         ? step.config.prompt.replace("{{input}}", text)
         : `Draft a professional response to the following:\n\n${text}`;
       const messages: ChatMessage[] = [{ role: "user", content: prompt }];
-      const resp = await chat(messages, { timeoutMs: 30000 });
+      const resp = await stepChat(messages, { timeoutMs: 30000 });
       return { output: { draft: resp.content }, log: "Draft generated" };
     }
 
@@ -99,7 +103,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
         ? step.config.prompt.replace("{{input}}", text)
         : `Extract and enrich the following with these fields: ${fields.join(", ")}.\nReturn as JSON.\n\nInput:\n${text}`;
       const messages: ChatMessage[] = [{ role: "user", content: prompt }];
-      const resp = await chat(messages, { jsonMode: true, timeoutMs: 25000 });
+      const resp = await stepChat(messages, { jsonMode: true, timeoutMs: 25000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: `Enriched with: ${fields.join(", ")}` };
     }
 
@@ -108,7 +112,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const schema = step.config?.schema ?? "extract all key structured fields";
       const prompt = `Extract structured data from the following. ${schema}.\nReturn JSON.\n\nInput:\n${text}`;
       const messages: ChatMessage[] = [{ role: "user", content: prompt }];
-      const resp = await chat(messages, { jsonMode: true, timeoutMs: 25000 });
+      const resp = await stepChat(messages, { jsonMode: true, timeoutMs: 25000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: "Data extracted" };
     }
 
@@ -116,7 +120,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const maxWords = step.config?.maxWords ?? 100;
       const messages: ChatMessage[] = [{ role: "user", content: `Summarize the following in at most ${maxWords} words:\n\n${text}` }];
-      const resp = await chat(messages, { timeoutMs: 20000 });
+      const resp = await stepChat(messages, { timeoutMs: 20000 });
       return { output: { summary: resp.content }, log: "Summarized" };
     }
 
@@ -125,7 +129,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const criteria = step.config?.criteria ?? "quality and relevance";
       const prompt = `Score the following from 0–100 based on ${criteria}.\nReturn JSON: {"score":N,"rationale":"..."}\n\n${text}`;
       const messages: ChatMessage[] = [{ role: "user", content: prompt }];
-      const resp = await chat(messages, { jsonMode: true, timeoutMs: 20000 });
+      const resp = await stepChat(messages, { jsonMode: true, timeoutMs: 20000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: "Scored" };
     }
 
@@ -133,7 +137,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const instruction = step.config?.instruction ?? "Transform this data into a structured format.";
       const messages: ChatMessage[] = [{ role: "user", content: `${instruction}\n\nInput:\n${text}\n\nReturn the result as JSON.` }];
-      const resp = await chat(messages, { jsonMode: true, timeoutMs: 25000 });
+      const resp = await stepChat(messages, { jsonMode: true, timeoutMs: 25000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: "Transformed" };
     }
 

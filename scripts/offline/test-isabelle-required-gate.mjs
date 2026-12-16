@@ -29,7 +29,7 @@ function run({ executable = true, gateStatus = 0, smtStatus = 0, offline = false
         case "$*" in
           *proofs:kernel*) echo STRICT_KERNEL_INVOKED; return ${gateStatus} ;;
           *proofs:smt*) return ${lightFailure ? 1 : smtStatus} ;;
-          *) return ${lightFailure ? 1 : 0} ;;
+          *) echo "SOURCE_AUDIT_ARGS:$*"; return ${lightFailure ? 1 : 0} ;;
         esac
       }
       ${gate}
@@ -70,4 +70,10 @@ test("required SMT failure cannot be hidden by a successful kernel check", () =>
   const result = run({ smtStatus: 1 });
   assert.notEqual(result.status, 0);
   assert.doesNotMatch(result.stdout, /INSTALLATION_CONTINUED/);
+});
+test("optional installation explicitly selects the four-session source audit", () => {
+  const result = run({ required: false });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /proofs:check --include-rtos-pcm --source-audit-only/);
+  assert.doesNotMatch(result.stdout, /STRICT_KERNEL_INVOKED/);
 });

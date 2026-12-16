@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { JacobIdentity } from "@workspace/brand-tokens/JacobIdentity";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
@@ -11,6 +12,10 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider, useAuth } from "@/lib/authContext";
+import { findJacobModule, JacobModuleFrame } from "@/components/JacobModuleFrame";
+import { clearJacobModuleCaches } from "@/lib/jacob-query-cache";
+import { jacobSessionTransition } from "@/lib/jacob-session-transition";
+import { loadWorkspaceAccess } from "@/lib/workspace-access";
 import CybersecurityResponses from "@/pages/CybersecurityResponses";
 import { LocalOperatorGate } from "@workspace/api-client-react";
 import { hubAuth } from "@/lib/hub-auth-mode";
@@ -207,6 +212,10 @@ import KnowledgeGraph from "@/pages/knowledge-graph";
 import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
+import JacobEntry, { JillEntry } from "@/pages/JacobEntry";
+import JacobWelcome from "@/pages/JacobWelcome";
+import JacobCmmcBoundary from "@/pages/JacobCmmcBoundary";
+import JacobTools from "@/pages/JacobTools";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
 import ProjectCalendar from "@/pages/calendar";
@@ -329,9 +338,10 @@ import SiteComposerPreview from "@/pages/SiteComposerPreview";
 import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
 import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
+import DesktopConnect from "@/pages/DesktopConnect";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
-import { PentestPi, PentestHub, PcapAnalyzer } from "@workspace/kojie-tools/pi-pages";
-import { HubPiEnclave, HubPiCalculatorBridge } from "@/pages/HubPiTools";
+import { PentestHub, PcapAnalyzer } from "@workspace/kojie-tools/pi-pages";
+import { HubPentestPi, HubPiEnclave, HubPiCalculatorBridge } from "@/pages/HubPiTools";
 
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
@@ -387,15 +397,15 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(189 100% 50%)",
+    colorPrimary: "hsl(47 91% 65%)",
     colorForeground: "hsl(0 0% 100%)",
-    colorMutedForeground: "hsl(215 25% 75%)",
+    colorMutedForeground: "hsl(145 12% 74%)",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "#162036",
-    colorInput: "#0D2440",
+    colorBackground: "hsl(151 28% 11%)",
+    colorInput: "hsl(152 34% 7%)",
     colorInputForeground: "hsl(0 0% 100%)",
-    colorNeutral: "#1E3A55",
-    fontFamily: "'Space Grotesk', 'Inter', sans-serif",
+    colorNeutral: "hsl(140 20% 93%)",
+    fontFamily: "var(--gp-font-ui, 'Inter', sans-serif)",
     borderRadius: "0.375rem",
   },
   elements: {
@@ -407,15 +417,15 @@ const clerkAppearance = {
     headerSubtitle: "text-[hsl(215_25%_75%)]",
     socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
     formFieldLabel: "text-[hsl(0_0%_100%)]",
-    footerActionLink: "text-[hsl(189_100%_50%)] font-medium",
+    footerActionLink: "text-[hsl(47_91%_65%)] font-medium",
     footerActionText: "text-[hsl(215_25%_75%)]",
     dividerText: "text-[hsl(215_25%_75%)]",
-    identityPreviewEditButton: "text-[hsl(189_100%_50%)]",
+    identityPreviewEditButton: "text-[hsl(47_91%_65%)]",
     formFieldSuccessText: "text-[hsl(0_0%_100%)]",
     alertText: "text-[hsl(0_0%_100%)]",
     logoImage: "h-10 w-auto",
-    formButtonPrimary: "bg-[hsl(189_100%_50%)] hover:bg-[hsl(189_100%_50%)]/90 text-[hsl(222_47%_11%)]",
-    formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
+    formButtonPrimary: "bg-[hsl(47_91%_65%)] hover:bg-[hsl(47_91%_65%)]/90 text-[hsl(152_34%_7%)]",
+    formFieldInput: "bg-[hsl(152_34%_7%)] border-[hsl(151_21%_27%)] text-[hsl(0_0%_100%)]",
   },
 };
 
@@ -432,12 +442,15 @@ const brownClerkAppearance = {
     colorBackground: "#0A1628",
     colorInput: "#081224",
     colorNeutral: "#294869",
+    colorMutedForeground: "hsl(215 25% 75%)",
     fontFamily: "'Inter', sans-serif",
   },
   elements: {
     ...clerkAppearance.elements,
     formButtonPrimary: "bg-[#1A6FD6] hover:bg-[#2680E8] text-white",
     footerActionLink: "text-[#6A9ED8] font-medium",
+    identityPreviewEditButton: "text-[hsl(189_100%_50%)]",
+    formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
   },
 };
 
@@ -505,6 +518,8 @@ function AuthShell({
   children: React.ReactNode;
   brownFederal?: boolean;
 }) {
+  // The shared application is Jacob; customer-branded access stays separate below.
+  const jacob = true;
   if (brownFederal) {
     return (
       <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 overflow-hidden bg-[#050D1A] px-4 py-12">
@@ -532,13 +547,22 @@ function AuthShell({
     <div data-testid="auth-shell-default" className="gp-forest-stage evidence-brand relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden">
 
       <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
-        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />
-        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">Guardian Posse™</span>
+        {jacob
+          ? <JacobIdentity size={64} className="rounded-xl" data-testid="img-auth-jacob-identity" />
+          : <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-16 h-16 object-contain" />}
+        <span data-testid="text-auth-brand" className="font-bold text-2xl tracking-tight text-white">{jacob ? "Jacob · Guardian Posse™" : "Guardian Posse™"}</span>
         <span className="gp-forest-gold inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest">
-          Secure sign-in · Guardian QS workspace
+          Secure sign-in · {jacob ? "Jacob workspace" : "Guardian QS workspace"}
         </span>
       </a>
 
+      <section className="relative z-10 max-w-xl text-center" aria-label="What Jacob does">
+        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Engineering AI tools for the field.</h1>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          Support compliance auditing and software-driven compliance with engineering
+          calculations, organized evidence and human-reviewed results.
+        </p>
+      </section>
       <div className="relative z-10">{children}</div>
       <SdvosbBadge className="relative z-10" />
     </div>
@@ -691,17 +715,12 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
   const API_BASE = getApiBase();
 
   const { data: subData, isLoading: subLoading } = useQuery({
-    queryKey: ["subscription-status", user?.primaryEmailAddress?.emailAddress],
+    queryKey: ["subscription-status", user?.id, user?.primaryEmailAddress?.emailAddress],
     enabled: !!user && isLoaded,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const email = user!.primaryEmailAddress?.emailAddress ?? "";
-      if (isAdminEmail(email)) return { active: true, isAdmin: true };
-      const res = await fetch(
-        `${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`,
-        { credentials: "include" },
-      );
-      if (!res.ok) return { active: false, isAdmin: false };
-      return res.json() as Promise<{ active: boolean; trialActive?: boolean; isAdmin?: boolean }>;
+      if (isAdminEmail(email)) return { active: true, trialActive: false, isAdmin: true };
+      return loadWorkspaceAccess(API_BASE, email, signal);
     },
     staleTime: 60_000,
   });
@@ -736,19 +755,30 @@ function ClerkGate({ children }: { children: React.ReactNode }) {
 
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
+  const { isLoaded } = useUser();
   const qc = useQueryClient();
-  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+  const prevUserIdRef = useRef<string | undefined>(undefined);
+  const lastVerifiedSession = useRef<string | null>(null);
 
   useEffect(() => {
-    const unsubscribe = addListener(({ user }) => {
-      const userId = user?.id ?? null;
-      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+    if (!isLoaded) return;
+    const unsubscribe = addListener(({ user, session }) => {
+      const transition = jacobSessionTransition(
+        prevUserIdRef.current, lastVerifiedSession.current,
+        user?.id ?? null, session?.id ?? null,
+      );
+      if (transition.clearCaches) {
         qc.clear();
+        clearJacobModuleCaches();
       }
-      prevUserIdRef.current = userId;
+      // Reset dormant legacy credential stores only on another verified session.
+      // Clerk itself must finish sign-out before its configured redirect.
+      if (transition.reload) window.location.replace(`${basePath}/jacob`);
+      prevUserIdRef.current = transition.key;
+      lastVerifiedSession.current = transition.lastVerified;
     });
     return unsubscribe;
-  }, [addListener, qc]);
+  }, [isLoaded, addListener, qc]);
 
   return null;
 }
@@ -802,9 +832,14 @@ function CompanyPage({ path, title, description, children }: { path: string; tit
 function workspaceRoutes() {
   return (
           <Switch>
-            <Route path="/" component={Hub} />
+            <Route path="/" component={JacobEntry} />
             <Route path="/full-hub-install" component={FullHubInstallPage} />
             <Route path="/dashboard" component={Dashboard} />
+            <Route path="/projects" component={Dashboard} />
+            <Route path="/jacob" component={JacobEntry} />
+            <Route path="/jill" component={JillEntry} />
+            <Route path="/cmmc-desktop-boundary" component={JacobCmmcBoundary} />
+            <Route path="/jacob/tools" component={JacobTools} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
             <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
             <Route path="/intelligence" component={IntelligenceShowcase} />
@@ -926,7 +961,7 @@ function workspaceRoutes() {
             <Route path="/spiderclaw-v2" component={SpiderclawV2} />
             <Route path="/vcg-trade-governance" component={VcgTradeGovernance} />
             <Route path="/sovereign-pi-demo" component={SovereignPiDemo} />
-            <Route path="/pentest-pi" component={PentestPi} />
+            <Route path="/pentest-pi" component={HubPentestPi} />
             <Route path="/pentest-hub" component={PentestHub} />
             <Route path="/pi-enclave" component={HubPiEnclave} />
             <Route path="/pi-calculator-bridge" component={HubPiCalculatorBridge} />
@@ -980,6 +1015,7 @@ function workspaceRoutes() {
             <Route path="/arc-certification" component={ArcCertification} />
             <Route path="/nuclear-compliance" component={NuclearComplianceWorkspace} />
           <Route path="/connection-fabric" component={GuardianConnectionFabric} />
+          <Route path="/desktop-connect" component={DesktopConnect} />
             <Route path="/sovereign-visibility" component={SovereignVisibility} />
             <Route path="/ai-transparency" component={AiTransparency} />
             <Route path="/grid-sovereignty" component={GridSovereignty} />
@@ -1012,6 +1048,8 @@ function workspaceRoutes() {
             <Route path="/crta-certificates" component={CrtaCertificates} />
             <Route path="/local-account" component={LocalHubAccess} />
             <Route path="/sign-in">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
+            <Route path="/login">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
+            <Route path="/setup">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
             <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
             <Route path="/hub-token-authority" component={HubTokenAuthorityPanel} />
@@ -1169,8 +1207,24 @@ function Router() {
     return null;
   }
 
-  // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
-  if (normalized === "/" || normalized === "") return <Hub />;
+  // Cloud visitors choose when to log in. Installed Hubs retain their existing
+  // local entry; the workspace at /jacob remains behind its original gates.
+  if (normalized === "/" || normalized === "") {
+    if (isOfflineMode) return <Redirect to={`/jacob${window.location.search}${window.location.hash}`} />;
+    return <JacobWelcome loginHref={`${basePath}/sign-in?next=%2Fjacob`} />;
+  }
+  if (normalized === "/guardian-hub" || normalized === "/hub-reference") return <Hub />;
+
+  if (normalized === "/talent-scout" || normalized.startsWith("/talent-scout/")) {
+    return <Redirect to={`/kojie-talent-scout${normalized.slice("/talent-scout".length)}${window.location.search}${window.location.hash}`} />;
+  }
+  const jacobModule = findJacobModule(normalized);
+  if (jacobModule) {
+    // Each real domain implementation retains its own guards/session bridges.
+    // This does not impose QS entitlements on public product information or
+    // transfer a QS/local identity into another product's owned records.
+    return <AuthProvider><NavLogger /><JacobModuleFrame moduleId={jacobModule.id} clerkProvided={!isOfflineMode} clerkPublishableKey={clerkPubKey} /></AuthProvider>;
+  }
 
   // Installation documentation and source tools only; no private workspace access.
   if (normalized === "/full-hub-install") return <PublicShell><FullHubInstallPage /></PublicShell>;
@@ -1199,7 +1253,7 @@ function Router() {
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
   if (normalized === "/baselines") return <AuthProvider><BaselinesHub /></AuthProvider>;
   if (normalized === "/baseline-compare") return <AuthProvider><BaselineCompareHub /></AuthProvider>;
-  if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
+  if (normalized === "/ai-console") return <PublicShell><AuthProvider><AIConsole /></AuthProvider></PublicShell>;
   if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
   if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/demo-station") return <DemoStation />;
@@ -1243,6 +1297,7 @@ class ClerkErrorBoundary extends React.Component<
 function ClerkProviderWithRoutes() {
   const [currentLocation, setLocation] = useLocation();
   const brownFederalAuth = isBrownFederalAuthFlow();
+  const jacobAuth = !brownFederalAuth;
 
   // The existing root landing document is public, too. Keep the marketing CTA
   // available without initializing identity; Router preserves domain redirects.
@@ -1289,14 +1344,14 @@ function ClerkProviderWithRoutes() {
       localization={{
         signIn: {
           start: {
-            title: brownFederalAuth ? "Sign in to Brown Federal Services" : "Sign in to Guardian QS",
-            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : "Access your nuclear D&D project workspace",
+            title: brownFederalAuth ? "Sign in to Brown Federal Services" : jacobAuth ? "Sign in to Jacob" : "Sign in to Guardian QS",
+            subtitle: brownFederalAuth ? "Access your connected pilot workspace" : jacobAuth ? "Your projects, connections, actions and history" : "Access your nuclear D&D project workspace",
           },
         },
         signUp: {
           start: {
             title: brownFederalAuth ? "Activate your pilot account" : "Create your account",
-            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : "Start your Guardian QS trial today",
+            subtitle: brownFederalAuth ? "Create an account, then activate an eligible workspace subscription" : jacobAuth ? "Start in Jacob; existing workspace permissions still apply" : "Start your Guardian QS trial today",
           },
         },
       }}

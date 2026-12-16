@@ -51,6 +51,75 @@ assert.ok(start.includes('provision-nucleus-credentials.mjs'), "Mac startup omit
 assert.ok(macInstall.includes('provision-nucleus-credentials.mjs'), "Mac installer omits native credential check");
 assert.ok(install.includes('provision-nucleus-credentials.mjs'), "offline installer omits native credential check");
 assert.ok(start.includes('NUCLEUS_ALLOW_FILE_KEY_FALLBACK=false'), "Mac launcher must forbid file-key fallback");
+const roleFunction = start.match(/^_nucleus_role_env\(\) \{[\s\S]*?^\}/m)?.[0];
+const mirrorFunction = start.match(/^_nucleus_mirror_env\(\) \{[\s\S]*?^\}/m)?.[0];
+assert.ok(roleFunction, "role configuration function must be available for isolated execution");
+assert.ok(mirrorFunction, "mirror configuration function must be available for isolated execution");
+for (const role of ["encoder", "decoder"]) {
+  assert.ok(start.includes(`_nucleus_role_env ${role}\n  _nucleus_mirror_env ${role}`),
+    `${role} must bind its mirror after its credentials in the role subprocess`);
+}
+for (const platform of ["Darwin", "Linux"]) {
+  for (const mirrorRoot of [undefined, "", "/Users/example/Library/Application Support/GuardianPosse/Telemetry/mirrors",
+    "/approved mirror root/", "/approved 'quoted' $literal; root"]) {
+    const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail
+node() { printf '%s' fixture-credential-id; }
+${roleFunction}
+${mirrorFunction}
+for role in encoder decoder; do
+  (
+    _nucleus_role_env "$role"
+    _nucleus_mirror_env "$role"
+    printf '%s\\n' "\${NUCLEUS_TELEMETRY_MIRROR_CONFIG-unset}"
+    printf '%s\\n' "\${NUCLEUS_ED25519_PRIVATE_KEY_FILE-unset}"
+    printf '%s\\n' "\${NUCLEUS_CREDENTIAL_BACKEND-unset}"
+  )
+done
+printf '%s\\n' "\${NUCLEUS_TELEMETRY_MIRROR_CONFIG-unset}"
+`], {
+      encoding: "utf8", timeout: 3000,
+      env: {
+        OS: platform, REPO_ROOT: "/fixture/source", HOME: "/fixture/home",
+        NUCLEUS_CREDENTIALS_DIR: "/retained custody",
+        ...(mirrorRoot === undefined ? {} : { NUCLEUS_TELEMETRY_MIRROR_ROOT: mirrorRoot }),
+      },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    const expected = ["encoder", "decoder"].flatMap(role => platform === "Darwin" ? [
+      mirrorRoot ? `${mirrorRoot.replace(/\/$/, "")}/${role}/mirror-config.json` : "unset",
+      `/retained custody/${role}/private-key.blob`, "keychain",
+    ] : ["unset", "unset", "unset"]);
+    assert.deepEqual(result.stdout.trimEnd().split("\n"), [...expected, "unset"],
+      `${platform}: role-specific mirroring must be explicit, literal and subprocess-local`);
+  }
+}
+const override = spawnSync("/bin/bash", ["-c", `set -euo pipefail
+node() { printf '%s' fixture-credential-id; }
+${roleFunction}
+${mirrorFunction}
+_nucleus_role_env encoder
+_nucleus_mirror_env encoder
+printf '%s\\n' "$NUCLEUS_TELEMETRY_MIRROR_CONFIG"
+`], {
+  encoding: "utf8", timeout: 3000,
+  env: { OS: "Darwin", REPO_ROOT: "/fixture/source",
+    NUCLEUS_TELEMETRY_MIRROR_ROOT: "/approved/mirrors",
+    NUCLEUS_TELEMETRY_MIRROR_CONFIG: "/inherited/shared-config.json" },
+});
+assert.equal(override.status, 0, override.stderr);
+assert.equal(override.stdout, "/approved/mirrors/encoder/mirror-config.json\n",
+  "explicit role root must override an inherited shared mirror configuration");
+const inherited = spawnSync("/bin/bash", ["-c", `${mirrorFunction}
+_nucleus_mirror_env encoder
+printf '%s\\n' "$NUCLEUS_TELEMETRY_MIRROR_CONFIG"
+`], {
+  encoding: "utf8", timeout: 3000,
+  env: { OS: "Darwin", NUCLEUS_TELEMETRY_MIRROR_CONFIG: "/existing/config.json" },
+});
+assert.equal(inherited.status, 0, inherited.stderr);
+assert.equal(inherited.stdout, "/existing/config.json\n",
+  "without explicit root opt-in the existing SDK configuration must remain unchanged");
 assert.ok(macInstall.indexOf('\n    enroll_hub_fleet_secret\n') > macInstall.indexOf('_poll_url "$API_HEALTH" 45'), "Mac fleet enrollment must wait for API startup");
 assert.ok(macBuild.includes('cmp -s "$REPO_ROOT/$source" "$PACKAGED_ROOT/$source"'), "Mac package must reject stale Hub source");
 assert.ok(macPackage.includes('!**/.nucleus/**'), "Mac package must exclude local Nucleus credentials");

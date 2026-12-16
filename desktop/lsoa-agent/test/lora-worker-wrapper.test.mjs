@@ -32,7 +32,9 @@ function fixture(t, exitCode = "0") {
   };
 }
 
-test("synthetic worker preserves spaced paths and exact LoRA training arguments", t => {
+const skipOnWindows = { skip: process.platform === "win32" ? "MLX LoRA wrapper requires POSIX bash on macOS" : false };
+
+test("synthetic worker preserves spaced paths and exact LoRA training arguments", skipOnWindows, t => {
   const f = fixture(t);
   const result = f.run(["--model", f.model, "--data", f.data, "--iters", "2",
     "--batch-size", "1", "--learning-rate", "0.00001", "--out", f.output]);
@@ -43,14 +45,14 @@ test("synthetic worker preserves spaced paths and exact LoRA training arguments"
   ]);
 });
 
-test("MLX failure propagates and cannot print a successful adapter message", t => {
+test("MLX failure propagates and cannot print a successful adapter message", skipOnWindows, t => {
   const f = fixture(t, "19");
   const result = f.run(["--model", f.model, "--data", f.data, "--out", f.output]);
   assert.equal(result.status, 19);
   assert.doesNotMatch(result.stdout, /done\. Adapter written/);
 });
 
-test("missing training data blocks before Python is invoked", t => {
+test("missing training data blocks before Python is invoked", skipOnWindows, t => {
   const f = fixture(t);
   fs.rmSync(path.join(f.data, "train.jsonl"));
   const result = f.run(["--model", f.model, "--data", f.data]);
@@ -59,7 +61,7 @@ test("missing training data blocks before Python is invoked", t => {
   assert.equal(fs.existsSync(f.argv), false);
 });
 
-test("missing required options and unsupported arguments never invoke Python", t => {
+test("missing required options and unsupported arguments never invoke Python", skipOnWindows, t => {
   for (const args of [[], ["--unknown"], ["--model"]]) {
     const f = fixture(t);
     assert.notEqual(f.run(args).status, 0);

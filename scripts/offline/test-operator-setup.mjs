@@ -322,7 +322,7 @@ test("inspector-aware broker stops, restarts and deactivates a real fixture with
 test("source packaging keeps manual generation mandatory and native stop has no force fallback", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(here, "../../desktop/lsoa-agent/package.json")));
   for (const key of ["dist:mac", "dist:linux:x64", "dist:linux:arm64", "dist:win:x64"])
-    assert.ok(pkg.scripts[key].startsWith("pnpm run prepare:operator-manual &&"));
+    assert.match(pkg.scripts[key], /^pnpm run prepare:operator-manual(?::win)? &&/);
   const control = fs.readFileSync(path.join(here, "windows-hub-control.mjs"), "utf8");
   assert.doesNotMatch(control, /(?:process|child)\.kill\(|taskkill|Stop-Process/);
   assert.match(control, /COOPERATIVE_STOP_INCOMPLETE_NO_FORCE_USED/);

@@ -1,0 +1,45 @@
+.gw-welcome {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  color: #fff;
+  text-align: center;
+  background: radial-gradient(ellipse at 15% 35%, #0a3037, transparent 60%), #081a15;
+}
+.gw-inner { width: min(100%, 900px); }
+.gw-overwatch { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 0 auto 30px; }
+.gw-emblem { width: 142px; height: 118px; object-fit: contain; }
+.gw-overwatch-title { margin: 0; color: #66efff; font-size: 32px; font-weight: 600; letter-spacing: .15em; }
+.gw-overwatch-caption { margin: 8px 0 0; color: #ffdb58; font-size: 17px; line-height: 1.5; }
+.gw-agents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.gw-agent { display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 26px 22px; border: 1px solid #73cbd533; border-radius: 24px; background: #0d2520; }
+.gw-character { display: block; width: 224px; max-width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.gw-agent-name { margin: 12px 0 20px; color: #fff; font-size: 56px; font-weight: 600; line-height: 1.1; letter-spacing: -.025em; }
+.gw-login { display: inline-flex; width: min(100%, 220px); min-height: 54px; align-items: center; justify-content: center; padding: 12px 18px; border-radius: 12px; color: #10251b; background: #ffdb58; font-size: 21px; font-weight: 600; text-decoration: none; transition: transform .15s ease; }
+.gw-login:hover { color: #10251b; transform: translateY(-2px); }
+.gw-login:focus-visible { outline: 4px solid #fff; outline-offset: 5px; }
+.gw-login-jill, .gw-login-jill:hover { color: #291039; background: #f2a4eb; }
+.gw-shared-skills { margin: 22px 0 0; color: #e4e8e5; font-size: 16px; line-height: 1.6; }
+.gw-choice-error { margin: 18px auto 0; padding: 12px; max-width: 620px; border: 1px solid #f2ce77; border-radius: 12px; color: #ffedbf; font-size: 16px; }
+.gw-choice-error a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.gw-jill { border-color: #e580d266; background: radial-gradient(ellipse at top, #4c245e55, transparent 75%), #291a35; }
+.gw-jill-character { border-radius: 24px; }
+.gw-jill .gw-agent-name { color: #ff9bdf; }
+@media (max-width: 540px) {
+  .gw-welcome { padding: 24px 12px; }
+  .gw-overwatch { gap: 12px; margin-bottom: 24px; }
+  .gw-emblem { width: 104px; height: 88px; }
+  .gw-overwatch-title { font-size: 24px; letter-spacing: .1em; }
+  .gw-overwatch-caption { max-width: 190px; font-size: 15px; }
+  .gw-agents { gap: 10px; }
+  .gw-agent { padding: 18px 10px; border-radius: 18px; }
+  .gw-agent-name { margin-top: 14px; margin-bottom: 18px; font-size: 38px; }
+  .gw-login { min-height: 48px; padding-inline: 6px; font-size: 16px; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gw-login { transition: none; }
+  .gw-login:hover { transform: none; }
+}

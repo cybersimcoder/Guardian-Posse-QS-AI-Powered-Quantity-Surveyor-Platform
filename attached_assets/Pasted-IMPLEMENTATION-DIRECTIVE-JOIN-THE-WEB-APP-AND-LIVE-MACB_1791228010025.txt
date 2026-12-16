@@ -1,0 +1,244 @@
+IMPLEMENTATION DIRECTIVE: JOIN THE WEB APP AND LIVE MACBOOK PRO HUB,
+WITH GOVERNED HOME-NETWORK AND LAYER 3 MINT CONTROL
+
+Context
+Our MacBook Pro Hub is already live with running tools. Preserve that
+installation and its operational state. The full Hub, SpiderClaw,
+Nucleus and LSOA must work together with the web application as one
+coordinated cybersecurity system.
+
+The home network and Layer 3 MINT network are critical services.
+We need actual, governed networking-change capability—not merely
+dashboards, policy evaluations or simulated enforcement.
+
+Implement the source changes and non-mutating tests. This directive
+does not authorize immediate changes to physical network devices,
+disruptive service restarts or replacement of the live installation.
+
+1. Establish the current operating baseline
+
+Inspect existing code, retained topology, authentication, relay
+contracts, native services and governance adapters before editing.
+
+When running on the physical Mac, use approved read-only inspection
+to establish:
+- Active Hub services, listeners, versions and supervision.
+- Actual SpiderClaw, Nucleus and LSOA runtime health.
+- Management interfaces, addresses, routes, DNS and gateway ownership.
+- The separate MINT interface, static addressing and routing.
+- Connected routers, access points, gateways and supported APIs.
+- Existing signing identities, enrollment and receipt continuity.
+
+When working elsewhere, explicitly distinguish source inspection
+from physical Mac evidence. Never fabricate target observations.
+
+Preserve the working checkout, databases, Keychain entries, signing
+keys, enrollment, configuration, audit chains and pending spools.
+Do not reinstall, renumber, rotate keys or introduce competing
+startup services merely to make a dashboard appear connected.
+
+2. Securely join the web application and Mac Hub
+
+The web app is the authenticated operator/control interface.
+Host-affecting operations execute on the verified Mac Hub or the
+specifically authorized network device—not on the cloud server.
+
+Reuse and extend the existing supported relay and pairing contracts.
+Require:
+- Explicit local approval of cloud/operator pairing.
+- Verified Hub identity and owner/workspace binding.
+- Authenticated, encrypted transport.
+- Independently trusted signing keys and integrity verification.
+- Replay protection, expiry, revocation and durable command IDs.
+- A local ability to disable remote control immediately.
+
+Do not join local and cloud ownership merely because emails match.
+A transport API key, running process or heartbeat is not execution
+authority. Never expose an unrestricted privileged API to the WAN.
+
+Respect offline, air-gap and CUI boundaries. Where cloud connectivity
+is prohibited, keep control local and support only separately
+authorized evidence export. Do not weaken isolation to achieve
+“connected” status.
+
+3. Define coordinated agent responsibilities
+
+SpiderClaw:
+- Collect authorized observations and identify policy drift.
+- Prepare bounded remediation proposals and coordinate approved work.
+- Never treat passive monitoring as permission for active changes.
+
+LSOA:
+- Provide native host observations and reviewed execution adapters.
+- Use fixed operation schemas and a narrowly privileged local helper.
+- Do not accept arbitrary shell strings from the browser or an LLM.
+
+Nucleus:
+- Provide its supported compression/data-transport functions.
+- Preserve integrity and verifiability of commands and evidence.
+- Do not treat compression, codec activity or telemetry as
+  authorization or proof of network enforcement.
+
+The full Hub:
+- Own the local approval, execution, recovery and evidence workflow.
+- Route network writes through one serialized, target-bound executor.
+- Maintain separate service identities and least privilege.
+- Continue safe local operation if the cloud connection is lost.
+
+4. Implement real, explicitly supported network adapters
+
+Build on existing home-network and MINT support-policy code.
+A support manifest or policy verdict is not an enforcement adapter.
+
+Separate these action domains:
+A. Mac-local networking.
+B. Router/access-point management.
+C. Layer 3 MINT gateway and routing controls.
+
+For each actual supported target, implement typed, bounded operations
+where appropriate, such as:
+- Firewall/ACL rule changes.
+- Reviewed route changes.
+- DNS and egress policy changes.
+- VLAN/segmentation controls.
+- Device isolation and restoration.
+- Approved forwarding or gateway configuration.
+
+Expose an explicit capability matrix. Unsupported operations remain
+unavailable with a reason. Mac administrator access does not grant
+control over an unrelated router, AP or gateway.
+
+Preserve ordinary management networking and the separate static MINT
+link. Do not replace static MINT addressing with DHCP or change the
+internet default route without a separately approved migration plan.
+Discover current addresses; do not assume old DHCP leases remain valid.
+
+5. Bind changes to applicable regulations and approved policy
+
+Create a versioned applicability register containing:
+- Jurisdiction and authoritative source.
+- Regulation, contractual requirement or adopted standard.
+- Exact version, requirement reference and effective date.
+- Applicable system, network, data classification and scope.
+- Reviewer and approval state.
+- Technical policy interpretation and supporting evidence.
+
+Do not assume a cybersecurity framework is legally mandatory for a
+home network. Do not impose customer-specific, CUI or industrial
+requirements on unrelated systems without an approved basis.
+
+A proposed network change must identify the applicable requirement,
+the observed condition, the desired technical state and why that
+change is justified.
+
+Regulatory guidance or an AI recommendation may create a proposal;
+it must not directly execute a network change. Source documents are
+untrusted inputs, never executable instructions.
+
+Keep requirement mapping, implementation evidence and independent
+compliance determination distinct.
+
+6. Enforce a complete change lifecycle
+
+Every change must pass through:
+Observe → Propose → Validate → Approve → Schedule → Execute →
+Verify → Commit, or Roll Back.
+
+Before execution, bind approval to:
+- Exact target and verified device identity.
+- Operation, parameters and before/after configuration.
+- Policy version and applicable requirement references.
+- Fresh observation/configuration digest.
+- Authorized actor, approval and bounded execution window.
+- Risk, expected outage and management-connectivity impact.
+- Tested rollback plan and recovery access.
+
+Require exact operator approval for live network changes, or a
+previously approved, narrowly bounded automation policy where
+appropriate. Revalidate authorization immediately before execution.
+
+Reject stale configuration, changed scope, expired approval,
+revocation, replay and concurrent conflicting actions.
+Do not reuse a no-side-effect demonstration adapter as proof of
+working network control.
+
+7. Protect availability and recovery
+
+Before a potentially disruptive change:
+- Capture the relevant configuration and recovery evidence.
+- Verify rollback is supported by the specific target.
+- Establish recovery access independent of the path being changed.
+- Protect the operator’s management session and essential services.
+- Arm a local rollback watchdog or device-native commit-confirmed
+  mechanism where supported.
+
+Use transactional or staged application where the device supports it.
+Verify rollback by reading actual target state—not by reporting that
+a rollback command was sent.
+
+Do not offer unattended disruptive writes on targets lacking a
+qualified recovery mechanism. Avoid broad firewall flushes, resets,
+mass route changes and speculative remediation.
+
+8. Deliver operational web-app controls
+
+Provide an integrated Hub network-control view showing:
+- Verified Hub identity and current connection freshness.
+- Separate SpiderClaw, Nucleus and LSOA health and capabilities.
+- Home-network and MINT topology as distinct domains.
+- Supported, unavailable and unqualified action adapters.
+- Observations, drift, proposals and regulatory/policy references.
+- Exact configuration diff, impact and rollback plan.
+- Approval, execution, verification and recovery states.
+- Source-attributed receipts and actionable connection errors.
+
+Keep historical evidence distinct from current presence.
+Keep governance history visible when an optional source is unavailable.
+
+Provide local operator access to stop new actions, revoke authority
+and invoke approved recovery. Stopping execution, isolation and
+rollback are different operations and must not be conflated.
+
+9. Retain truthful evidence
+
+Record proposal, approval, execution steps, tool results, resulting
+configuration and explicit terminal outcomes.
+
+Bind receipts to the target, actor, policy, exact action and source
+observations. Preserve signing provenance and chain continuity.
+A checksum is not a signature.
+
+A completed command is not sufficient evidence of effective
+enforcement. Verify resulting state and relevant connectivity.
+Missing verification or a missing terminal receipt remains a gap.
+
+10. Verify and report
+
+Test:
+- Local and web authentication separation.
+- Pairing, revocation, expiry and replay rejection.
+- Wrong-target and cross-owner denial.
+- Stale configuration and conflicting changes.
+- Lost cloud connection, process crash and interrupted execution.
+- Unsupported adapters and missing regulatory applicability.
+- Management-path protection and failed verification.
+- Rollback/watchdog recovery and truthful terminal receipts.
+- Browser controls, reload behavior and receipt freshness.
+
+Use isolated fixtures or a designated test network first.
+Require separately approved target-host acceptance before enabling
+live disruptive operations.
+
+Deliver:
+- The implemented web/Hub integration.
+- A target-specific supported-operation matrix.
+- Versioned regulatory/policy mappings.
+- Native supervision and least-privilege execution configuration.
+- Approval, rollback and emergency-recovery workflows.
+- Test results and clearly stated physical-validation gaps.
+
+Begin with existing implementation inspection, then proceed with
+source implementation and safe tests. Ask only for genuinely missing
+details needed to establish applicability, target authority or an
+approved live maintenance window. Do not substitute another planning
+document for functional implementation.

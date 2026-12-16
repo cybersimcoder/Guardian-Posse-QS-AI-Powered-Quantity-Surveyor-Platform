@@ -147,6 +147,11 @@ export default function Downloads() {
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="border-b border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
+          <div className="mb-8 rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-sm text-amber-100" data-testid="legacy-downloads-notice">
+            <strong>Legacy Kojie Field Toolkit page (0.1.0, pending first signed release).</strong> Looking for the unified <strong>GPJacob</strong> product (Jacob &amp; Jill)? Use{' '}
+            <a href="/lsoa-desktop-agent/" className="font-semibold text-emerald-300 underline">Jacob Desktop installation</a> or{' '}
+            <a href="/full-hub-install" className="font-semibold text-emerald-300 underline">GPJacob Reporting Hub setup</a>.
+          </div>
           <div className="grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]">
             <div>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-700/50 bg-emerald-900/30 px-3 py-1 text-xs font-medium text-emerald-300">

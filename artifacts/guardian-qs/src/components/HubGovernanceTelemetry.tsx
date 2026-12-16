@@ -31,6 +31,7 @@ function Stat({ k, v, id }: { k: string; v: string | number; id: string }) {
 }
 
 function Inner({ initialProjectId }: { initialProjectId?: number }) {
+  const auth = useAuth();
   const [selected, setSelected] = useState<number | undefined>(initialProjectId);
   const [manual, setManual] = useState("");
   const [now, setNow] = useState(Date.now);
@@ -38,6 +39,8 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
   const [requestId, setRequestId] = useState("");
   const [saving, setSaving] = useState(false);
   const [creationError, setCreationError] = useState("");
+  const [reconnecting, setReconnecting] = useState(false);
+  const [reconnectError, setReconnectError] = useState("");
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 5000);
     return () => clearInterval(timer);
@@ -52,6 +55,17 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
         {t.authState === "loading" ? "Checking session. No telemetry is shown until the session is ready."
           : t.authState === "signed-out" ? "Signed out. Sign in to read Mac Hub governance telemetry. No cached data is displayed."
             : "Session error. Telemetry is hidden until the API session is restored."}
+        {t.authState !== "loading" && auth.reconnectApiSession && (
+          <button type="button" disabled={reconnecting} data-testid="button-restore-governance-session"
+            className="ml-3 rounded border border-amber-400/40 px-3 py-1.5 disabled:opacity-50"
+            onClick={async () => {
+              setReconnecting(true); setReconnectError("");
+              try { await auth.reconnectApiSession?.(); }
+              catch { setReconnectError("Session restoration failed. Check the current account and API connection; no telemetry was admitted."); }
+              finally { setReconnecting(false); }
+            }}>{reconnecting ? "Restoring session…" : "Restore API session"}</button>
+        )}
+        {reconnectError && <p role="alert" className="mt-2">{reconnectError}</p>}
       </section>
     );
   }

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { constants, type Stats } from "node:fs";
 import path from "node:path";
 import { readAuditCollectionHealth } from "./auditCollectionHealth.js";
+import { apiAuditJournalEnabled } from "./auditCaptureConfig.js";
 
 export const NATIVE_HUB_LOG_FILES = [
   "api-server.log", "guardian-qs.log", "launchd-hub.log", "nucleus-encoder.log",
@@ -28,7 +29,7 @@ export async function readNativeHubLogs(selectedFile = "api-server.log", directo
     limitation: "The offline launcher enables bounded private file logging automatically. File observations do not prove a service is currently running. This viewer reads existing logs only; it never enables services, restarts them, or sends log content to AI or the cloud.",
   };
   let journal;
-  if (process.env.GP_API_AUDIT_JOURNAL_ENABLED !== "1") {
+  if (!apiAuditJournalEnabled()) {
     journal = { state: "disabled" as const, observedAt: null, terminalPending: null, unfinished: null, limited: false, oldestStartedAt: null };
   } else {
     try {

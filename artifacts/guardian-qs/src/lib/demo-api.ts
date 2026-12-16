@@ -1017,7 +1017,7 @@ export function installDemoFetchInterceptor(): void {
     // Match exact root (e.g. "/api/recruiting") AND any sub-path
     // (e.g. "/api/recruiting/jobs"). startsWith("/api/recruiting/") would
     // miss the bare root, so we check both forms explicitly.
-    const ALWAYS_LIVE_ROOTS = ["/api/recruiting", "/api/leads"];
+    const ALWAYS_LIVE_ROOTS = ["/api/recruiting", "/api/leads", "/api/log-agg/agent-activity"];
     if (ALWAYS_LIVE_ROOTS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
       return originalFetch(input, init);
     }

@@ -128,7 +128,8 @@ export async function parsePostingFromText(
   // generation; we want the same answer twice if the input is the same.
   const result = await chatWithFallback<PostingProposal>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 2400, temperature: 0.2, timeoutMs: 60_000 },
+    { jsonMode: true, maxTokens: 2400, temperature: 0.2, timeoutMs: 60_000,
+      operation: "recruiting/parse-job-description", sourceRefs: ["supplied-job-description"] },
   );
 
   if (!result.json) {

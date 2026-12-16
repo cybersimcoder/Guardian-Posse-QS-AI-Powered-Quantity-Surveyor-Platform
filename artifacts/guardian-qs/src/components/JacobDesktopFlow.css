@@ -1,0 +1,10 @@
+.jdf { margin-block: 1.25rem; }
+.jdf-status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-block: 1.2rem; }
+.jdf-status section { border: 1px solid currentColor; border-color: rgba(238,242,232,.22); border-radius: .75rem; padding: 1rem; min-width: 0; }
+.jdf-status h3 { font: 700 1rem/1.4 var(--font-sans, sans-serif); color: inherit; margin: 0 0 .5rem; }
+.jdf-status p { font-size: .9rem; line-height: 1.6; margin: .4rem 0; overflow-wrap: anywhere; }
+.jdf-status a { display: inline-block; margin-top: .5rem; color: #f7d34b; text-decoration: underline; text-underline-offset: .2rem; }
+.jdf a:focus-visible { outline: 2px solid #f7d34b; outline-offset: 4px; }
+.jdf-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.jdf-boundary { font-size: .85rem; margin-block: 1rem; }
+@media (max-width: 900px) { .jdf-status { grid-template-columns: 1fr; } }

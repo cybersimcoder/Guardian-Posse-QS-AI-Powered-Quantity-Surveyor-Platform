@@ -10,7 +10,7 @@ export const COMPATIBILITY_FILES = [
 
 export function workspacePolicy({ options, snapshot, source, receipt, root, preparationNode }) {
   if (!options.compatibilityPolicy && !options.compatibilityPolicySha256) {
-    insist(root.packageManager === "pnpm@10.26.1" && root.engines?.node === "22.x",
+    insist(root.packageManager === "pnpm@10.26.1" && root.engines?.node === ">=22.23.4 <23",
       "PINNED_WORKSPACE_POLICY_REQUIRED");
     return { basis: "SOURCE_DECLARED_NODE_AND_PNPM", approvalRequired: false };
   }

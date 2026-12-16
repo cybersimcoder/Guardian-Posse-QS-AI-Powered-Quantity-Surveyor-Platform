@@ -157,7 +157,8 @@ test("dashboard without a native bridge stays disconnected and cannot read", t =
   assert.equal(dom.window.document.getElementById("observation-state").textContent, "Not connected");
 });
 
-test("manual unsigned workflow clears partial signing credentials; tagged releases still refuse them", () => {
+test("manual unsigned workflow clears partial signing credentials; tagged releases still refuse them",
+  { skip: process.platform === "win32" ? "POSIX bash workflow check runs on macOS/Linux" : false }, () => {
   const workflow = fs.readFileSync(new URL("../../../.github/workflows/release-lsoa-agent.yml", import.meta.url), "utf8");
   const body = workflow.slice(workflow.indexOf("          set -euo pipefail", workflow.indexOf("id: package")),
     workflow.indexOf("      - name: Verify packaged source parity"));

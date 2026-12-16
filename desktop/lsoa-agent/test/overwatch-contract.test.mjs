@@ -25,7 +25,13 @@ test("Overwatch IPC exposes only fixed local read-only actions and preserves Ele
   assert.match(main, /contextIsolation: true/);
   assert.match(main, /nodeIntegration: false/);
   assert.match(renderer, /script-src 'self'/);
-  assert.doesNotMatch(preload, /ipcRenderer\.(send|on|once)\(/);
+  // The Hub setup notification is fixed and strips the Electron event object;
+  // no generic listener or additional channel is exposed to the renderer.
+  assert.match(preload, /ipcRenderer\.on\("agent:hub:setup-requested", listener\)/);
+  assert.doesNotMatch(
+    preload.replace('ipcRenderer.on("agent:hub:setup-requested", listener)', ""),
+    /ipcRenderer\.(send|on|once)\(/,
+  );
 });
 
 test("peer catalog refresh is explicit, config-bound, bounded, and never a startup probe", () => {

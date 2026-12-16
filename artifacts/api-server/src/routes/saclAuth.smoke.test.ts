@@ -34,7 +34,7 @@ vi.mock("@workspace/db", () => {
 // sacl.ts lazily imports pg; we intercept it so no real DB is needed.
 vi.mock("pg", () => ({
   default: {
-    Pool: vi.fn().mockImplementation(function () {
+    Pool: vi.fn().mockImplementation(function MockPool() {
       return {
         query: vi.fn().mockResolvedValue({ rows: [] }),
         on: vi.fn(),

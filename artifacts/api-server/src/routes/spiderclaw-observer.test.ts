@@ -35,7 +35,7 @@ describe("keyless Jacob pairing with the existing native observation feed", () =
   beforeEach(() => {
     active = true; managed = false; stored = undefined; time = Date.now(); hubId = "fixture-hub"; query.mockReset();
     query.mockImplementation(async (sql: string, args: string[] = []) => {
-      if (sql.startsWith("INSERT")) {
+      if (sql.startsWith("WITH paired AS")) {
         if (stored) return { rows: [] };
         stored = { credential_hash: args[0], hub_id: args[1], expires_at: args[2] };
         return { rows: [{ id: 1 }] };

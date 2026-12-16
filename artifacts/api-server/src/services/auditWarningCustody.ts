@@ -9,6 +9,7 @@ const kinds = [
   "capture-non-durable-delivery", "delivery-unconfirmed", "unsigned-event", "unsigned-receipt",
   "recovery-failed", "recovery-unknown",
   "cm-attempt-admission", "cm-attempt-terminal",
+  "agent-recording-unavailable",
 ] as const;
 export type CollectorWarningKind = typeof kinds[number];
 type WarningRecord = {

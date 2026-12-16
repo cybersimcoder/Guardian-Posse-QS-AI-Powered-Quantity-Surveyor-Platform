@@ -1,0 +1,64 @@
+{
+  "schema": "gp.jacob.release.v1",
+  "releaseId": "jacob-suite-1.1.0-candidate.1",
+  "protocolVersion": 1,
+  "qualification": "candidate",
+  "entryPath": "/jacob",
+  "bundleId": "works.kojie.guardian-posse-offline",
+  "desktopRelease": "hub-shell-1.1.0",
+  "desktopDelivery": {
+    "version": "1.1.0",
+    "platforms": ["darwin-arm64", "win32-x64"],
+    "mode": "full-application",
+    "nativeAgent": {
+      "version": "0.1.0",
+      "bundleId": "com.guardianposse.lsoa",
+      "manifest": "desktop/jacob-native-agent/payload.json",
+      "activation": "explicit-native-menu",
+      "isolation": "separate-electron-process"
+    }
+  },
+  "frontendDelivery": {
+    "mode": "single-frontend",
+    "id": "guardian-qs",
+    "output": "artifacts/guardian-qs/dist/public",
+    "moduleIds": [
+      "ai-governance-evidence", "autospec", "forward-plan-engine", "guardian-crm",
+      "guardianposse-grid", "kojie-talent-scout", "kojie-tools",
+      "lsoa-desktop-agent", "sovereign-wl-composer", "verified-legal-ai"
+    ]
+  },
+  "components": [
+    { "id": "hub-shell", "kind": "native-app", "signing": "Apple Developer ID Application; nested code verification; notarization acceptance separate", "delivery": "one-customer-app" },
+    { "id": "hub-installer", "kind": "installer", "signing": "Apple Developer ID Installer; notarization and stapling", "delivery": "coordinated-installer" },
+    { "id": "guardian-qs", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "forward-plan-engine", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "guardianposse-grid", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "guardian-crm", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "verified-legal-ai", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "ai-governance-evidence", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "kojie-tools", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "kojie-talent-scout", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "sovereign-wl-composer", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted" },
+    { "id": "lsoa-desktop-agent", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-and-hosted-public-guide" },
+    { "id": "autospec", "kind": "web-assets", "signing": "release-manifest integrity; no separate Apple app signature", "delivery": "embedded-profile-dependent" },
+    { "id": "api-server", "kind": "service", "signing": "release-manifest integrity; cloud publisher verification separate", "delivery": "shared-api" },
+    { "id": "nucleus-sdk", "kind": "library", "signing": "release-manifest integrity; native modules require code verification", "delivery": "embedded" },
+    { "id": "spiderclaw", "kind": "service", "signing": "role-local release and receipt authorities; not a web link", "delivery": "commissioned-profile-only" },
+    { "id": "gp-rtos", "kind": "native-helper", "signing": "exact native executable signature and independent timing acceptance", "delivery": "separately-qualified-optional" },
+    { "id": "jacob-native", "kind": "native-app", "signing": "nested native publisher verification; existing identity and state preserved", "delivery": "bundled-isolated-helper-explicit-launch", "version": "0.1.0" },
+    { "id": "pi-fleet", "kind": "device-agent", "signing": "independent pinned release signature and node identity", "delivery": "existing-pi-roles-preserved" },
+    { "id": "node", "kind": "external-prerequisite", "signing": "approved vendor provenance and native executable validation", "delivery": "reviewed-toolchain" },
+    { "id": "postgresql", "kind": "external-prerequisite", "signing": "site-approved vendor distribution", "delivery": "commissioned-dependency" },
+    { "id": "ollama", "kind": "external-prerequisite", "signing": "site-approved vendor distribution; model digest approval separate", "delivery": "optional-local-model-dependency" },
+    { "id": "payload-manifest", "kind": "release-evidence", "signing": "independently pinned GP release signature; not customer evidence authority", "delivery": "release-companion" }
+  ],
+  "compatibility": [
+    {
+      "desktopRelease": "hub-shell-1.1.0",
+      "cloudRelease": "jacob-suite-1.1.0-candidate.1",
+      "protocolVersion": 1,
+      "qualification": "candidate"
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const auth = { userId: "user-a", userEmail: "a@example.com" };
+const auth = { userId: "user-a", userEmail: "a@example.com", isLoaded: true, isSignedIn: true, apiSessionStatus: "ready" };
 vi.mock("@/lib/authContext", () => ({ useAuth: () => auth }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Content-Type": "application/json", Authorization: "Bearer t" }) }));
 
@@ -24,7 +24,7 @@ let unauthorized = false;
 function respond(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }); }
 
 beforeEach(() => {
-  stored = []; postStatus = 201; unauthorized = false; auth.userId = "user-a";
+  stored = []; postStatus = 201; unauthorized = false; auth.userId = "user-a"; auth.apiSessionStatus = "ready"; auth.isSignedIn = true;
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     if (unauthorized) return respond({ error: "unauthorized" }, 401);
     if (url.endsWith("/api/audit-evidence")) return respond(overview);
@@ -45,6 +45,31 @@ function mount(qc = new QueryClient({ defaultOptions: { queries: { retry: false 
 }
 
 describe("Audit & Evidence workspace", () => {
+  it("does not request evidence until the API session is ready", async () => {
+    auth.apiSessionStatus = "loading";
+    const { qc, rerender } = mount();
+    expect(screen.getByTestId("status-audit-session-loading")).toBeTruthy();
+    expect(fetch).not.toHaveBeenCalled();
+    auth.apiSessionStatus = "ready";
+    rerender(<QueryClientProvider client={qc}><AuditEvidence /></QueryClientProvider>);
+    await screen.findByTestId("list-sources");
+    expect(fetch).toHaveBeenCalled();
+    auth.apiSessionStatus = "error";
+    rerender(<QueryClientProvider client={qc}><AuditEvidence /></QueryClientProvider>);
+    expect(screen.getByTestId("status-audit-session-unavailable")).toBeTruthy();
+    expect(screen.queryByTestId("list-sources")).toBeNull();
+  });
+  it("disables snapshot creation when archive configuration is unavailable", async () => {
+    const f = fetch as unknown as ReturnType<typeof vi.fn>;
+    const original = f.getMockImplementation() as (url: string, init?: RequestInit) => Promise<Response>;
+    f.mockImplementation(async (url: string, init?: RequestInit) => url.endsWith("/api/audit-evidence")
+      ? respond({ ...overview, sources: [{ id: "archive-storage", label: "Archive destination configuration", destination: "Hosted private App Storage", status: "unavailable", count: null, truncated: false, limitation: "Not configured" }] })
+      : original(url, init));
+    mount();
+    await screen.findByTestId("list-sources");
+    expect((screen.getByTestId("button-create-archive") as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId("text-archive-storage-unavailable")).toBeTruthy();
+  });
   it("shows API source gaps without inventing counts", async () => {
     mount();
     expect((await screen.findByTestId("status-source-logs")).textContent).toContain("unavailable");
@@ -108,6 +133,8 @@ describe("Audit & Evidence workspace", () => {
     stored = []; auth.userId = "user-b";
     rerender(<QueryClientProvider client={qc}><AuditEvidence /></QueryClientProvider>);
     await waitFor(() => expect(screen.queryByTestId("row-archive-arc1")).toBeNull());
-    expect(qc.getQueryData(["audit-evidence", "user-a", "archives"])).toBeUndefined();
+    await screen.findByTestId("status-history-empty");
+    expect(qc.getQueryData(["audit-evidence", "user-a:a@example.com:unknown:0:ready", "archives"])).toBeUndefined();
+    expect(qc.getQueryData(["audit-evidence", "user-b:a@example.com:unknown:0:ready", "archives"])).toBeDefined();
   });
 });

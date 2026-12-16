@@ -12,7 +12,7 @@ import {
   Smartphone, Tv, Thermometer, HardDrive, PhoneCall,
   ChevronDown, ChevronUp, Home, Zap, Shield, Download, Printer, FileText,
 } from "lucide-react";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, getStoredToken } from "@/lib/api";
 import { createHnsReport, type HnsReport } from "@/lib/hns-report";
 
 // ── Palette ──────────────────────────────────────────────────────────────────
@@ -126,7 +126,7 @@ export default function HomeNetworkSovereignty() {
     setDeploying(true);
     setDeployError(null);
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch(`${getApiBase()}/api/hns/deploy`, {
@@ -158,7 +158,7 @@ export default function HomeNetworkSovereignty() {
     setReportError(null);
     setReport(null);
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
       const res = await fetch(`${getApiBase()}/api/hns/posture/${encodeURIComponent(homeId)}`, {
@@ -195,7 +195,7 @@ export default function HomeNetworkSovereignty() {
       setLockdownMode("locked");
       if (deployForm.homeId) {
         try {
-          const token = localStorage.getItem("gp_token");
+          const token = getStoredToken();
           const hdrs: Record<string, string> = { "Content-Type": "application/json" };
           if (token) hdrs["Authorization"] = `Bearer ${token}`;
           await fetch(`${getApiBase()}/api/hns/grandma-lockdown`, {

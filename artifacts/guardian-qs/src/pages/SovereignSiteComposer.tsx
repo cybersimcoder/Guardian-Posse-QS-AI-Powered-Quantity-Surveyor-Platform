@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
-import { apiHeaders, getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase, getStoredToken } from "@/lib/api";
 import { ReceiptDestinationsPanel } from "@/components/ReceiptDestinationsPanel";
 
 // ── Bundle-size arithmetic helper ────────────────────────────────────────────
@@ -374,7 +374,7 @@ export default function SovereignSiteComposer() {
   useEffect(() => {
     if (isAdmin) { setAccessStatus("approved"); return; }
     if (!userEmail) { setAccessStatus("none"); return; }
-    const token = localStorage.getItem("gp_token");
+    const token = getStoredToken();
     fetch(`${getApiBase()}/api/ssc/bundle-access-check`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
@@ -390,7 +390,7 @@ export default function SovereignSiteComposer() {
     setReqSubmitting(true);
     setReqError("");
     try {
-      const token = localStorage.getItem("gp_token");
+      const token = getStoredToken();
       const r = await fetch(`${getApiBase()}/api/ssc/bundle-access-request`, {
         method: "POST",
         headers: {

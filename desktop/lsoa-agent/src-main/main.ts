@@ -39,7 +39,14 @@ import { isConnectorWindow } from "./connector-window";
 import { RecruitingClient, runRecruitingTask } from "./recruiting";
 import { NucleusIngress } from "./nucleus-ingress";
 import { normalizeHubApiUrl, hubRegistrationError } from "./hub-connection";
+import { HubSetupInbox } from "./hub-handoff";
+import { observerBinding, observerBoundToHub } from "./observer-binding";
+import { createObserverRecovery } from "./observer-recovery";
+import { pairRemoteObserver, remoteObserverApi, revokeRemoteObserver, REMOTE_OBSERVER_SUFFIX } from "./remote-observer";
+import { readRemoteSpiderClawObservation } from "./spiderclaw-observation";
+const hubSetupInbox = new HubSetupInbox();
 import { openHubDashboard } from "./hub-dashboard";
+import { runHubPreflight } from "./hub-preflight";
 import { SpiderClawDashboard } from "./spiderclaw-dashboard";
 import { readSpiderClawObservation } from "./spiderclaw-observation";
 import { buildSubjectMessages, cmmcAnswerWarnings, isCmmcAssessmentContext, retrieveSubjectSources } from "./subject-grounding";
@@ -64,6 +71,8 @@ type Config = {
   hubDashboardUrl: string;
   spiderClawNodeCredential?: string;
   spiderClawObservationReadToken?: string;
+  spiderClawObservationReadBinding?: string;
+  spiderClawRemoteObservationHubId?: string;
 };
 
 type AgentState = {
@@ -273,6 +282,8 @@ async function readConfig(): Promise<Config> {
     hubDashboardUrl: values.GP_HUB_DASHBOARD_URL || "",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
     spiderClawObservationReadToken: values.SPIDERCLAW_OBSERVATION_READ_TOKEN,
+    spiderClawObservationReadBinding: values.SPIDERCLAW_OBSERVATION_READ_BINDING,
+    spiderClawRemoteObservationHubId: values.SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID,
   };
 }
 
@@ -308,20 +319,64 @@ function isAllowedHubUrl(value: string): boolean {
   }
 }
 
-async function writeConfigValue(key: string, value: string): Promise<void> {
-  await ensureLocalHome();
-  const file = paths().config;
-  const original = await fsp.readFile(file, "utf8");
-  const lines = original.split(/\r?\n/);
-  let replaced = false;
-  const next = lines.map((line) => {
-    const match = line.match(new RegExp(`^(\\s*(?:export\\s+)?${key})\\s*=`));
-    if (!match) return line;
-    replaced = true;
-    return `${key}=${value}`;
+let configWrites: Promise<void> = Promise.resolve();
+function serializeConfigWrite<T>(operation: () => Promise<T>): Promise<T> {
+  const result = configWrites.then(operation);
+  configWrites = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+function writeConfigValues(values: Record<string, string>, expected?: Pick<Config, "hubUrl" | "spiderClawObservationReadToken" | "spiderClawObservationReadBinding">): Promise<void> {
+  const action = configWrites.then(async () => {
+    await ensureLocalHome();
+    if (expected) {
+      const current = await readConfig();
+      if (!current.hubEnabled || current.hubUrl !== expected.hubUrl ||
+          current.spiderClawObservationReadToken !== expected.spiderClawObservationReadToken ||
+          current.spiderClawObservationReadBinding !== expected.spiderClawObservationReadBinding) throw Error("Reader settings changed");
+    }
+    const file = paths().config;
+    let original = await fsp.readFile(file, "utf8");
+    for (const [key, value] of Object.entries(values)) {
+      const lines = original.split(/\r?\n/);
+      let replaced = false;
+      const next = lines.map((line) => {
+        const match = line.match(new RegExp(`^(\\s*(?:export\\s+)?${key})\\s*=`));
+        if (!match) return line;
+        replaced = true;
+        return `${key}=${value}`;
+      });
+      if (!replaced) next.push(`${key}=${value}`);
+      original = next.join("\n");
+    }
+    const tmp = `${file}.${crypto.randomBytes(8).toString("hex")}.tmp`;
+    const fd = await fsp.open(tmp, "wx", 0o600);
+    try { await fd.writeFile(original); await fd.sync(); } finally { await fd.close(); }
+    await fsp.rename(tmp, file);
   });
-  if (!replaced) next.push(`${key}=${value}`);
-  await fsp.writeFile(file, next.join("\n"), { mode: 0o600 });
+  configWrites = action.catch(() => {});
+  return action;
+}
+
+function writeConfigValue(key: string, value: string): Promise<void> {
+  return writeConfigValues({ [key]: value });
+}
+
+async function saveRemoteReaderUnlocked(token: string, hubId: string, api: string) {
+  const file = paths().config;
+  const values: Record<string, string> = {
+    SPIDERCLAW_OBSERVATION_READ_TOKEN: token,
+    SPIDERCLAW_OBSERVATION_READ_BINDING: token ? observerBinding(api, token) : "",
+    SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID: hubId,
+  };
+  const original = await fsp.readFile(file, "utf8");
+  const lines = original.split(/\r?\n/).filter(line => !Object.keys(values).some(key =>
+    new RegExp(`^\\s*(?:export\\s+)?${key}\\s*=`).test(line)));
+  const temporary = `${file}.remote-reader-${crypto.randomBytes(8).toString("hex")}`;
+  try {
+    await fsp.writeFile(temporary, [...lines, ...Object.entries(values).map(([k, v]) => `${k}=${v}`)].join("\n"), { mode: 0o600, flag: "wx" });
+    await fsp.rename(temporary, file);
+  } finally { await fsp.rm(temporary, { force: true }); }
 }
 
 async function readState(): Promise<AgentState> {
@@ -1026,17 +1081,99 @@ async function refreshHubConnection(): Promise<void> {
   }
 }
 
+let observerPairingBusy = false;
+async function remoteSpiderClawReader(revokeAll = false) {
+  if (observerPairingBusy) return { kind: "unavailable" } as const;
+  observerPairingBusy = true;
+  try {
+    const generation = hubConfigGeneration.snapshot();
+    const config = await readConfig();
+    if (!config.hubEnabled) return { kind: "hub-not-connected" } as const;
+    const api = remoteObserverApi(config.hubUrl);
+    if (config.spiderClawObservationReadToken && !observerBoundToHub(api,
+      config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding)) {
+      return { kind: "pairing-review-required" } as const;
+    }
+    const current = async () => {
+      const latest = await readConfig();
+      return hubConfigGeneration.isCurrent(generation) && latest.hubEnabled &&
+        normalizeHubApiUrl(latest.hubUrl) === api &&
+        latest.spiderClawObservationReadToken === config.spiderClawObservationReadToken &&
+        latest.spiderClawObservationReadBinding === config.spiderClawObservationReadBinding;
+    };
+    await confirmControl(revokeAll
+      ? `Revoke ALL remote SpiderClaw readers and pending challenges you own at ${api}? Local pairing and original evidence will not change.`
+      : `Approve read-only SpiderClaw health observations from ${api} for one hour using your signed-in Hub owner session? No commands, pentesting, customer documents or CUI are authorized. The VPN is not changed.`);
+    if (!await current()) return { kind: "settings-changed" } as const;
+    if (revokeAll) {
+      const result = await piSession().fetch(`${api}${REMOTE_OBSERVER_SUFFIX}/owner-readers`, {
+        method: "DELETE", headers: { Origin: new URL(api).origin, "X-SpiderClaw-Pairing": "remote-reader-v1" },
+        redirect: "error", signal: AbortSignal.timeout(6000),
+      });
+      if (result.status === 401 || result.status === 403) return { kind: "sign-in-needed" } as const;
+      if (result.status !== 204) return { kind: "unavailable" } as const;
+      if (!await current()) return { kind: "settings-changed" } as const;
+      await saveRemoteReader("", "", api);
+      return { kind: "remote-revoked" } as const;
+    }
+    if (config.spiderClawObservationReadToken) return { kind: "already-paired" } as const;
+    const result = await pairRemoteObserver(api, (url, init) => piSession().fetch(url.toString(), init), current);
+    if (result.kind !== "paired") return result;
+    if (!await current()) {
+      await revokeRemoteObserver(api, result.credential);
+      return { kind: "settings-changed" } as const;
+    }
+    try {
+      await saveRemoteReader(result.credential, result.hubId, api);
+    } catch {
+      // Do not leave an undisclosed active reader when private storage fails.
+      // Owner-wide revocation remains available if the Hub cannot be reached.
+      await revokeRemoteObserver(api, result.credential);
+      throw new Error("Remote reader could not be saved.");
+    }
+    return { kind: "connected" } as const;
+  } catch { return { kind: "unavailable" } as const; }
+  finally { observerPairingBusy = false; }
+}
+
+// Publish the remote credential and destination binding in one private rename.
+function saveRemoteReader(token: string, hubId: string, api: string) {
+  return serializeConfigWrite(() => saveRemoteReaderUnlocked(token, hubId, api));
+}
+
 async function pairSpiderClawReader(disconnect: boolean) {
+  if (observerPairingBusy) return { kind: "unavailable" } as const;
+  observerPairingBusy = true;
+  try { return await pairSpiderClawReaderUnlocked(disconnect); }
+  finally { observerPairingBusy = false; }
+}
+
+async function pairSpiderClawReaderUnlocked(disconnect: boolean) {
   const generation = hubConfigGeneration.snapshot();
   const config = await readConfig();
   if (!config.hubEnabled) return { kind: "hub-not-connected" } as const;
   let url: URL;
   try { url = new URL(normalizeHubApiUrl(config.hubUrl)); } catch { return { kind: "hub-not-connected" } as const; }
+  if (disconnect && config.spiderClawRemoteObservationHubId) {
+    if (!observerBoundToHub(config.hubUrl, config.spiderClawObservationReadToken,
+      config.spiderClawObservationReadBinding)) return { kind: "pairing-review-required" } as const;
+    try {
+      if (!await revokeRemoteObserver(config.hubUrl, config.spiderClawObservationReadToken!)) return { kind: "unavailable" } as const;
+      const latest = await readConfig();
+      if (!hubConfigGeneration.isCurrent(generation) || latest.hubUrl !== config.hubUrl ||
+          latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) return { kind: "settings-changed" } as const;
+      await saveRemoteReader("", "", config.hubUrl);
+      return { kind: "disconnected" } as const;
+    } catch { return { kind: "unavailable" } as const; }
+  }
   if (url.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(url.hostname) || url.pathname !== "/api" ||
       url.username || url.password || url.search || url.hash) {
     return { kind: "hub-not-local" } as const;
   }
   url.pathname = "/api/spiderclaw/overwatch/observer/pair";
+  if (config.spiderClawObservationReadToken && !observerBoundToHub(
+    config.hubUrl, config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding,
+  )) return { kind: "pairing-review-required" } as const;
   const headers: Record<string, string> = { "X-SpiderClaw-Pairing": "jacob" };
   if (disconnect) {
     if (!config.spiderClawObservationReadToken) return { kind: "disconnected" } as const;
@@ -1047,14 +1184,16 @@ async function pairSpiderClawReader(disconnect: boolean) {
     const latest = await readConfig();
     if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled ||
         normalizeHubApiUrl(latest.hubUrl) !== normalizeHubApiUrl(config.hubUrl) ||
-        latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken ||
+        latest.spiderClawObservationReadBinding !== config.spiderClawObservationReadBinding) {
       return { kind: "settings-changed" } as const;
     }
     if (disconnect) {
-      if (response.status === 204 || response.status === 401) {
+      if (response.status === 204) {
         await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", "");
         return { kind: "disconnected" } as const;
       }
+      if (response.status === 401) return { kind: "pairing-review-required" } as const;
       return { kind: "unavailable" } as const;
     }
     if (response.status === 409) return { kind: "already-paired" } as const;
@@ -1066,7 +1205,11 @@ async function pairSpiderClawReader(disconnect: boolean) {
       || body.credentialType !== "observation-reader") return { kind: "unavailable" } as const;
     if (typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt)) ||
         Date.parse(body.expiresAt) <= Date.now()) return { kind: "hub-not-ready" } as const;
-    await writeConfigValue("SPIDERCLAW_OBSERVATION_READ_TOKEN", body.credential);
+    await writeConfigValues({
+      SPIDERCLAW_OBSERVATION_READ_TOKEN: body.credential,
+      SPIDERCLAW_OBSERVATION_READ_BINDING: observerBinding(config.hubUrl, body.credential),
+      SPIDERCLAW_REMOTE_OBSERVATION_HUB_ID: "",
+    }, config);
     return { kind: "connected" } as const;
   } catch {
     return { kind: "unavailable" } as const;
@@ -1076,6 +1219,7 @@ async function pairSpiderClawReader(disconnect: boolean) {
 const PI_SIGNIN_PARTITION = "persist:jacob-hub-signin";
 let piSignInWindow: BrowserWindow | null = null;
 let piSignInHost = "";
+let piSessionGeneration = 0;
 function piSession() { return session.fromPartition(PI_SIGNIN_PARTITION); }
 
 async function piHubEndpoint(endpointPath: string) {
@@ -1125,24 +1269,81 @@ async function openPiSignIn() {
 }
 
 async function signOutPis() {
+  ++piSessionGeneration;
   piSignInWindow?.close();
   await piSession().clearStorageData();
   return { kind: "signed-out" } as const;
 }
 
+async function readPiSignedFleet(endpoint: { url: URL; local: boolean }) {
+  const url = new URL(endpoint.url);
+  url.pathname = endpoint.local ? "/api/telemetry/hub-local/signed-fleet/mine" : "/api/telemetry/signed-fleet/mine";
+  try {
+    const response = await piSession().fetch(url.toString(), { redirect: "error", signal: AbortSignal.timeout(6000) });
+    if (response.status === 401 || response.status === 403) return { kind: "sign-in-needed" } as const;
+    if (!response.ok) return { kind: "unavailable" } as const;
+    const body = await response.json() as Record<string, unknown>;
+    const timestamp = (value: unknown) => typeof value === "string" &&
+      /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value) &&
+      Number.isFinite(Date.parse(value)) ? value : null;
+    const capturedAt = timestamp(body.capturedAt);
+    const freshness = body.freshnessSeconds;
+    if (!Array.isArray(body.nodes) || !capturedAt || typeof freshness !== "number" ||
+        !Number.isFinite(freshness) || freshness <= 0 || freshness > 3600) return { kind: "unavailable" } as const;
+    if (endpoint.local && (body.evidenceClass !== "hub_accepted_signed_telemetry" ||
+        !body.hub || typeof body.hub !== "object" ||
+        (body.hub as Record<string, unknown>).source !== "local_hub_verified_receipt_database")) {
+      return { kind: "unavailable" } as const;
+    }
+    const now = Date.now();
+    const fresh = (value: string | null) => value !== null &&
+      now >= Date.parse(value) && now - Date.parse(value) <= freshness * 1000;
+    const nodes = body.nodes.flatMap((value: unknown) => {
+      if (!value || typeof value !== "object") throw new Error("Invalid fleet node");
+      const row = value as Record<string, unknown>;
+      if (typeof row.nodeId !== "string" || !/^[A-Za-z0-9._:-]{1,128}$/.test(row.nodeId)) throw new Error("Invalid fleet identity");
+      const lastIssuedAt = timestamp(row.lastIssuedAt), lastReceivedAt = timestamp(row.lastReceivedAt);
+      const lastVerifiedAt = timestamp(row.lastVerifiedAt);
+      const receiptHash = typeof row.receiptHash === "string" && /^[a-f0-9]{64}$/i.test(row.receiptHash) ? row.receiptHash : null;
+      const keyId = typeof row.keyId === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(row.keyId) ? row.keyId : null;
+      const epochSeq = typeof row.epochSeq === "number" && Number.isSafeInteger(row.epochSeq) && row.epochSeq >= 0 ? row.epochSeq : null;
+      const hasReceipt = Boolean(lastVerifiedAt && lastIssuedAt && lastReceivedAt && receiptHash && keyId && epochSeq !== null);
+      const status = row.status === "revoked" ? "revoked"
+        : row.status === "online" && hasReceipt && fresh(capturedAt) && fresh(lastIssuedAt) && fresh(lastReceivedAt) && fresh(lastVerifiedAt)
+          ? "reporting" : row.status === "enrolled" && !hasReceipt ? "waiting"
+          : hasReceipt ? "stale" : "unknown";
+      const payload = row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
+      const facts = payload.health && typeof payload.health === "object" ? payload.health as Record<string, unknown> : payload;
+      const health: Record<string, number> = {};
+      for (const [name, min, max] of [["cpuTempC", -100, 300], ["temperatureC", -100, 300],
+        ["memoryPercent", 0, 100], ["diskPercent", 0, 100], ["uptime", 0, 1_000_000_000]] as const) {
+        const fact = facts[name] ?? payload[name];
+        if (typeof fact === "number" && Number.isFinite(fact) && fact >= min && fact <= max) health[name] = fact;
+      }
+      const role = typeof row.role === "string" && ["sovereign", "sovereign-pi", "field", "relay", "pentest", "pentest-pi", "pentest-elite", "pi1", "pi2", "edge", "hub"].includes(row.role)
+        ? row.role : "Not reported";
+      return [{ nodeId: row.nodeId, role, keyId, status, lastIssuedAt, lastReceivedAt, lastVerifiedAt, receiptHash, epochSeq, health }];
+    });
+    return { kind: "ok", capturedAt, freshnessSeconds: freshness, nodes } as const;
+  } catch {
+    return { kind: "unavailable" } as const;
+  }
+}
+
 async function readPiRoster() {
   const generation = hubConfigGeneration.snapshot();
+  const sessionGeneration = piSessionGeneration;
   const endpoint = await piHubEndpoint("telemetry/nodes");
   if (!endpoint) return { kind: "hub-not-connected" } as const;
-  try {
+  const presenceRead = (async () => {
+    try {
     const response = await piSession().fetch(endpoint.url.toString(), { redirect: "error", signal: AbortSignal.timeout(6000) });
     if (response.status === 401 || response.status === 403) {
-      return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+      return { kind: "sign-in-needed" } as const;
     }
-    if (!response.ok) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    if (!response.ok) return { kind: "unavailable" } as const;
     const body = await response.json() as { nodes?: unknown };
-    if (!hubConfigGeneration.isCurrent(generation)) return { kind: "hub-not-connected" } as const;
-    if (!Array.isArray(body.nodes)) return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    if (!Array.isArray(body.nodes)) return { kind: "unavailable" } as const;
     const now = Date.now();
     const pis = body.nodes.flatMap((row: unknown) => {
       if (typeof row !== "object" || row === null) return [];
@@ -1155,10 +1356,21 @@ async function readPiRoster() {
       const label = typeof node.label === "string" && node.label.trim() ? node.label.trim().slice(0, 80) : node.node_id;
       return [{ nodeId: node.node_id.slice(0, 128), label, status, lastSeenAt: lastSeen }];
     });
-    return { kind: "ok", host: endpoint.host, local: endpoint.local, pis } as const;
-  } catch {
-    return { kind: "unavailable", host: endpoint.host, local: endpoint.local } as const;
+    return { kind: "ok", pis } as const;
+    } catch {
+      return { kind: "unavailable" } as const;
+    }
+  })();
+  const [presence, fleet] = await Promise.all([presenceRead, readPiSignedFleet(endpoint)]);
+  if (!hubConfigGeneration.isCurrent(generation)) return { kind: "hub-not-connected" } as const;
+  if (sessionGeneration !== piSessionGeneration) return { kind: "sign-in-needed", host: endpoint.host, local: endpoint.local } as const;
+  if (presence.kind !== "ok" && fleet.kind !== "ok") {
+    return { kind: presence.kind === "sign-in-needed" || fleet.kind === "sign-in-needed" ? "sign-in-needed" : "unavailable",
+      host: endpoint.host, local: endpoint.local } as const;
   }
+  return { kind: "ok", host: endpoint.host, local: endpoint.local,
+    pis: presence.kind === "ok" ? presence.pis : [], presenceKind: presence.kind, fleet,
+    checkedAt: new Date().toISOString() } as const;
 }
 
 async function createPiSetupCode() {
@@ -1264,6 +1476,19 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  const recovery = createObserverRecovery({
+    file: path.join(path.dirname(paths().config), "observer-recovery.json"),
+    readConfig,
+    commit: (expected, token, binding) => writeConfigValues({
+      SPIDERCLAW_OBSERVATION_READ_TOKEN: token, SPIDERCLAW_OBSERVATION_READ_BINDING: binding,
+    }, expected),
+  });
+  let readerBusy = false;
+  async function readerOperation<T>(operation: () => Promise<T>) {
+    if (readerBusy) throw Error("Reader operation already running");
+    readerBusy = true;
+    try { return await operation(); } finally { readerBusy = false; }
+  }
   const mainOnlyHandle = (channel: string, operation: () => unknown) => {
     ipcMain.handle(channel, (event, ...args: unknown[]) => {
       if (args.length || !mainWindow || !spiderClawDashboard.acceptsMain(event, mainWindow)) {
@@ -1272,8 +1497,23 @@ function installIpcHandlers(): void {
       return skills.govern(channel, operation)(event);
     });
   };
-  mainOnlyHandle("agent:spiderclaw:pair-reader", () => pairSpiderClawReader(false));
-  mainOnlyHandle("agent:spiderclaw:unpair-reader", () => pairSpiderClawReader(true));
+  mainOnlyHandle("agent:spiderclaw:pair-reader", () => readerOperation(() => pairSpiderClawReader(false)));
+  mainOnlyHandle("agent:spiderclaw:pair-remote-reader", () => readerOperation(() => remoteSpiderClawReader()));
+  mainOnlyHandle("agent:spiderclaw:revoke-remote-readers", () => readerOperation(() => remoteSpiderClawReader(true)));
+  mainOnlyHandle("agent:hub:pending-setup", () => hubSetupInbox.take());
+  mainOnlyHandle("agent:spiderclaw:unpair-reader", () => readerOperation(() => pairSpiderClawReader(true)));
+  mainOnlyHandle("agent:spiderclaw:recovery-status", () => recovery.status());
+  mainOnlyHandle("agent:spiderclaw:recovery-finish", () => readerOperation(() => recovery.finish()));
+  ipcMain.handle("agent:spiderclaw:recovery-prepare", (event, input: unknown, ...extra: unknown[]) => {
+    if (!mainWindow || !spiderClawDashboard.acceptsMain(event, mainWindow) || extra.length ||
+        !input || typeof input !== "object" || Object.keys(input).filter(k => k !== "initialIssuance").sort().join() !== "api,hubId" ||
+        ("initialIssuance" in input && (typeof input.initialIssuance !== "string" || input.initialIssuance.length > 2048)) ||
+        typeof (input as { api: unknown }).api !== "string" || typeof (input as { hubId: unknown }).hubId !== "string") {
+      throw Error("Packaged main document and original Hub details required");
+    }
+    return skills.govern("agent:spiderclaw:recovery-prepare",
+      () => readerOperation(() => recovery.prepare(input as { api: string; hubId: string; initialIssuance?: string })))(event);
+  });
   mainOnlyHandle("agent:pis:roster", () => readPiRoster());
   mainOnlyHandle("agent:pis:sign-in", () => openPiSignIn());
   mainOnlyHandle("agent:pis:sign-out", () => signOutPis());
@@ -1297,11 +1537,18 @@ function installIpcHandlers(): void {
       if (config.spiderClawObservationReadToken &&
           config.spiderClawObservationReadToken === config.spiderClawNodeCredential) return { kind: "not-configured" };
       const base = normalizeHubApiUrl(config.hubUrl);
-      const result = await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
+      if (!observerBoundToHub(base, config.spiderClawObservationReadToken, config.spiderClawObservationReadBinding)) {
+        return { kind: "not-configured" };
+      }
+      const result = config.spiderClawRemoteObservationHubId
+        ? await readRemoteSpiderClawObservation(base, config.spiderClawObservationReadToken, config.spiderClawRemoteObservationHubId)
+        : await readSpiderClawObservation(base, config.spiderClawObservationReadToken);
       const latest = await readConfig();
       if (!hubConfigGeneration.isCurrent(generation) || !latest.hubEnabled
         || normalizeHubApiUrl(latest.hubUrl) !== base
-        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken) {
+        || latest.spiderClawObservationReadToken !== config.spiderClawObservationReadToken
+        || latest.spiderClawObservationReadBinding !== config.spiderClawObservationReadBinding
+        || latest.spiderClawRemoteObservationHubId !== config.spiderClawRemoteObservationHubId) {
         throw new Error("SpiderClaw settings changed during the read.");
       }
       return result;
@@ -1551,6 +1798,7 @@ function installIpcHandlers(): void {
     };
   });
   ipc.handle("agent:hub:config", async (_event, payload: unknown) => {
+    if (observerPairingBusy) throw new Error("Finish or cancel SpiderClaw pairing before changing the Hub destination.");
     const value = payload as { hubUrl?: unknown; enabled?: unknown };
     const hubUrl = typeof value?.hubUrl === "string" ? value.hubUrl.trim() : "";
     const enabled = value?.enabled === true;
@@ -1571,6 +1819,60 @@ function installIpcHandlers(): void {
     save: (url) => writeConfigValue("GP_HUB_DASHBOARD_URL", url),
     open: (url) => shell.openExternal(url),
   }));
+  ipc.handle("agent:hub:preflight", async (_event, hubUrl: unknown) => {
+    const config = await readConfig();
+    const target = typeof hubUrl === "string" && hubUrl.trim() ? hubUrl : config.hubUrl;
+    const ollama = await getOllamaStatus(config);
+    const localModelOk = Boolean(ollama.reachable && ollama.modelAvailable);
+    const localModelSummary = localModelOk
+      ? `Ollama local ready (${ollama.model})`
+      : (ollama.error || "Ollama local model is not currently ready.");
+    return runHubPreflight(
+      {
+        hubUrl: target,
+        currentVersion: APP_VERSION,
+        platform: process.platform,
+        arch: process.arch,
+        localModelOk,
+        localModelSummary,
+      },
+      (url, init) => fetchJson(url, init, 8_000),
+    );
+  });
+  ipc.handle("agent:deps:setup", async () => {
+    const packagedScript = path.join(process.resourcesPath, "scripts", "setup-local-dependencies.sh");
+    const devScript = path.resolve(__dirname, "..", "scripts", "setup-local-dependencies.sh");
+    const scriptPath = fs.existsSync(packagedScript) ? packagedScript : devScript;
+    if (!fs.existsSync(scriptPath)) {
+      throw new Error("Bundled dependency setup script was not found.");
+    }
+    const confirmed = await dialog.showMessageBox({
+      type: "question",
+      title: "Jacob · Install Ollama & default model",
+      message: "Open Terminal to check/install Ollama and download the default local model (qwen2.5:7b)?",
+      detail: `Script: ${scriptPath}\n\nThis runs locally in Terminal so you can see every step. It checks for Ollama, starts the local loopback service (127.0.0.1:11434), and pulls qwen2.5:7b if no model is installed. No cloud API keys or telemetry are added.`,
+      buttons: ["Cancel", "Open setup in Terminal"],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (confirmed.response !== 1) return { launched: false, scriptPath };
+    if (process.platform === "darwin") {
+      await ensureLocalHome();
+      const launcher = path.join(paths().root, "run-setup-deps.command");
+      const escaped = scriptPath.replace(/'/g, "'\\''");
+      await fsp.writeFile(launcher, `#!/usr/bin/env bash\nbash '${escaped}'\n`, { mode: 0o700 });
+      await fsp.chmod(launcher, 0o700);
+      await shell.openPath(launcher);
+      return { launched: true, scriptPath, platform: "darwin" };
+    }
+    return { launched: false, scriptPath, command: `bash "${scriptPath}"`, platform: process.platform };
+  });
+  ipc.handle("agent:skill-key:reseal", async () => {
+    const res = await skills.resealProtectedKey();
+    const state = await readState();
+    await writeState({ ...state, hubLastError: undefined });
+    return res;
+  });
   ipc.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
   ipc.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
     if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");
@@ -1672,10 +1974,14 @@ function reportStartupFailure() {
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
-  dialog.showErrorBox(
-    "Jacob is already open",
-    "Another Jacob session holds this account's lock. Quit that session from the menu bar or Dock, then reopen. If no session is visible, check Activity Monitor or sign out and back in before retrying. Keep your existing configuration and evidence.",
-  );
+  // Electron forwards a valid URL to the primary instance; that is a normal
+  // browser handoff, not an error or permission to open a second runtime.
+  if (!process.argv.some(arg => arg.startsWith("jacob-agent:") && hubSetupInbox.accept(arg))) {
+    dialog.showErrorBox(
+      "Jacob is already open",
+      "Another Jacob session holds this account's lock. Quit that session from the menu bar or Dock, then reopen. If no session is visible, check Activity Monitor or sign out and back in before retrying. Keep your existing configuration and evidence.",
+    );
+  }
   app.quit();
 } else {
   let quittingAfterTraining = false;
@@ -1688,13 +1994,36 @@ if (!gotLock) {
     quittingAfterTraining = true;
     void stopTrainingOnExit().finally(() => app.quit());
   });
-  app.on("second-instance", () => {
+  const receiveHubSetup = (value: unknown) => {
+    if (!hubSetupInbox.accept(value)) return;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+      mainWindow.webContents.send("agent:hub:setup-requested");
+    }
+  };
+  // An external URL can prefill settings only. The existing native approval,
+  // save and Connect controls remain the sole path to network activity.
+  for (const arg of process.argv) {
+    if (arg.startsWith("jacob-agent:")) receiveHubSetup(arg);
+  }
+  app.on("open-url", (event, value) => {
+    event.preventDefault();
+    receiveHubSetup(value);
+  });
+  app.on("second-instance", (_event, argv) => {
+    for (const arg of argv) {
+      if (arg.startsWith("jacob-agent:")) receiveHubSetup(arg);
+    }
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
     }
   });
   app.whenReady().then(async () => {
+    // Only packaged builds register the scheme; development Electron must not
+    // replace an installed application's operating-system association.
+    if (app.isPackaged) app.setAsDefaultProtocolClient("jacob-agent");
     await ensureLocalHome();
     await recoverTrainingWorkingInputs(path.join(paths().root, "training-corpus-work"));
     // A persisted flag is historical; it is not evidence of a live connection.

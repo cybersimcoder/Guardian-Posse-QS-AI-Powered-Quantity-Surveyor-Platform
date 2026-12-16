@@ -18,6 +18,25 @@ export digest, browser verifier, standalone verifier, and deterministic fixtures
 the retained immutable preimages, keep later finalization facts separate, and continue
 to label unsigned results as structural consistency rather than authenticated provenance.
 
+Keep receipt timestamps as exact ISO-8601 strings through generated schema validation.
+
+**Why:** OpenAPI `date-time` can generate coercing Zod `Date` fields. Coercion changes
+the in-memory preimage domain and can make the value hashed before JSONB persistence
+differ from the value independently read afterward.
+
+**How to apply:** Preserve the serialized timestamp domain explicitly and qualify it
+with a real JSONB round trip and keyed verifier, not only object-based mocks.
+
+New receipt paths need at least one disposable PostgreSQL round trip through the real
+keyed verifier, not only mocked database fixtures.
+
+**Why:** Mocked JSON rows can preserve JavaScript insertion order and let an
+order-dependent digest pass; actual JSONB readback exposed this despite passing unit tests.
+
+**How to apply:** Check retained-field binding and keyed readback after persistence,
+plus a recomputed-checksum attack. Never change a shared legacy digest function's
+serialization merely to repair a new receipt format.
+
 A valid receipt chain and recomputed bundle digest do not automatically verify
 the mutable projection beside that chain. Bind displayed result data to its
 exact primary outcome, including project, action, payload, and policy identity.

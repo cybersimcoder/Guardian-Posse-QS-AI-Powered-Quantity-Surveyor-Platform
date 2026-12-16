@@ -31,8 +31,10 @@ trusted-proxy attestation design. Any test bypass must also require the test
 runtime environment.
 
 CRM integrations must send CUI directly from the browser to the configured
-mTLS enclave endpoint. The ordinary CRM API and database may receive only
-non-CUI identifiers, lifecycle states, ciphertext digests, and receipt metadata.
+mTLS enclave endpoint once that installed boundary is organizationally admitted.
+The ordinary CRM API and database may receive only explicitly approved non-CUI
+projections. Identifiers, lifecycle states, ciphertext digests, filenames and
+receipt metadata are not inherently non-CUI.
 
 **Why:** Proxying plaintext through the general CRM/API process would silently
 expand the accredited CUI boundary and make the CRM database a second custody
@@ -55,3 +57,18 @@ appearing operational.
 repository, submit CSRs to the approved CA, verify SAN/EKU/chain/key matches and
 expiration, then configure exact HTTPS browser origins and per-operator client
 certificates.
+
+Jacob's initial desktop-boundary pilot must use fixed-schema synthetic fixtures
+or explicitly approved non-CUI observations, not free-form network inventories.
+Missing local collectors must remain unavailable, without a cloud substitute.
+Process/mTLS health alone must never unlock custody.
+
+**Why:** The requested CMMC desktop/network workflow precedes organizational
+acceptance of an installed CUI boundary; infrastructure descriptions themselves
+can reveal controlled information. A useful preparation pilot must not silently
+become a cloud custody system.
+
+**How to apply:** Keep proposals separate from observations, bind release
+approval to the exact scope, and stop controlled operations before file reading
+or request-body parsing. Native signatures, identity subscription tiers and
+LAN connectivity do not substitute for complete installed-boundary evidence.

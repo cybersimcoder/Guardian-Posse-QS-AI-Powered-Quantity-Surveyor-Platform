@@ -122,6 +122,29 @@ test("portable wrapper preserves failing kernel/SMT status and never downloads t
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
+test("source-only wrapper explicitly audits all four sessions without selecting the kernel", () => {
+  const root = temporary();
+  try {
+    fs.mkdirSync(path.join(root, "scripts"));
+    fs.mkdirSync(path.join(root, "formal"));
+    fs.writeFileSync(path.join(root, "scripts/package.json"), "{}");
+    fs.writeFileSync(path.join(root, "formal/ROOT"), "");
+    const calls = path.join(root, "calls");
+    fs.writeFileSync(path.join(root, "pnpm"),
+      '#!/bin/sh\nprintf "%s\\n" "$*" >> "$CALL_LOG"\n', { mode: 0o755 });
+    const result = spawnSync("bash", [wrapper, "--source-root", root, "--skip-proofs", "--offline"], {
+      encoding: "utf8", env: { ...process.env, CALL_LOG: calls,
+        GP_PROOFS_PCM_RTOS: "0", ISABELLE_BIN: "/nonexistent/must-not-invoke",
+        PATH: `${root}:${process.env.PATH}` },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const log = fs.readFileSync(calls, "utf8");
+    assert.match(log, /proofs:check --include-rtos-pcm --source-audit-only/);
+    assert.match(log, /proofs:smt/);
+    assert.doesNotMatch(log, /proofs:kernel/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
 for (const [file, start, end, pi] of [
   ["scripts/offline/install-mac-hub.sh", 'HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"', "# ── 8b.", false],
   ["scripts/spiderclaw-pi/install.sh", "phase8_isabelle() {", "# ── Main", true],

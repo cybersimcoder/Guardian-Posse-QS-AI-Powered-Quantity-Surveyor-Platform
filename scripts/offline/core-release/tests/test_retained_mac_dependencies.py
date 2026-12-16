@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import textwrap
 import unittest
 from unittest.mock import patch
 
@@ -147,6 +148,34 @@ class RetainedDependencyTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("STOPPED_RETAINED_DEPENDENCY_REVIEW_NOT_APPROVED", result.stdout)
             self.assertIn(handoff.MARKER + "_END", result.stdout)
+
+    def test_all_review_modes_load_actual_embedded_modules_without_checkout_imports(self):
+        # Exercise the exact hash-checked payload/loader emitted in each mode.
+        # Stop before home/retained inspection: no Mac preflight is bypassed,
+        # and the syntax-aware case does not execute a parser or native Node.
+        for options in ({}, {"external_imports": True},
+                        {"parser_assets": {"syntheticLoaderFixture": True}}):
+            with self.subTest(options=options):
+                command, _ = handoff.build(self.expected, FOLDER, **options)
+                program = "\n".join(command.splitlines()[1:-1])
+                prefix = program.split("try:\n", 1)[0]
+                load = "    raw =" + program.split("    raw =", 1)[1].split(
+                    "    home = Path.home()", 1)[0]
+                isolated = prefix + textwrap.dedent(load) + """
+assert "jacob_runtime" in names
+assert names.index("jacob_runtime") < names.index("mac_app_inputs")
+assert sys.modules["mac_app_inputs"].validate_unified is sys.modules["jacob_runtime"].validate_unified
+assert all(name in sys.modules for name in names)
+print("EMBEDDED_MODULES_LOADED_WITHOUT_CHECKOUT")
+"""
+                result = subprocess.run(
+                    [sys.executable, "-I", "-B", "-c", isolated],
+                    cwd=self.home,
+                    env={"HOME": str(self.home), "PATH": os.environ["PATH"],
+                         "PYTHONPATH": str(HERE)},
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("EMBEDDED_MODULES_LOADED_WITHOUT_CHECKOUT", result.stdout)
 
     def test_complete_embedded_command_reads_only_the_synthetic_retained_build(self):
         self.put("source/node_modules/example/package.json")

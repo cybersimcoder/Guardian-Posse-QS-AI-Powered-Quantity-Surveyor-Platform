@@ -264,15 +264,14 @@ test("shell entrypoints parse with native-compatible Bash and do not use destruc
   }
 });
 
-test("parseProcessTable accepts macOS nobody processes with negative UID (-2)", () => {
-  const rows = parseProcessTable("73934     1    -2 Thu Dec  3 14:49:05 2026     Ss   /usr/libexec/dhcp6d\n");
-  assert.equal(rows.size, 1);
-  assert.deepEqual(rows.get(73934), {
-    pid: 73934,
-    ppid: 1,
-    uid: -2,
-    birth: "Thu Dec 3 14:49:05 2026",
-    state: "Ss",
-    executable: "/usr/libexec/dhcp6d",
-  });
+test("parseProcessTable accepts macOS negative UIDs (e.g. nobody=-2 dhcp6d) and empty zombie comm", () => {
+  const sample = [
+    "73934     1    -2 Thu Dec  3 14:49:05 2026     Ss   /usr/libexec/dhcp6d",
+    "73935     1   501 Thu Dec  3 14:49:06 2026     Z   ",
+  ].join("\n");
+  const table = parseProcessTable(sample);
+  assert.equal(table.get(73934)?.uid, -2);
+  assert.equal(table.get(73934)?.executable, "/usr/libexec/dhcp6d");
+  assert.equal(table.get(73935)?.state, "Z");
+  assert.equal(table.get(73935)?.executable, "");
 });

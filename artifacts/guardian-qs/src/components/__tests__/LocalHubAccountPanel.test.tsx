@@ -60,6 +60,7 @@ describe("explicit local administrator setup", () => {
   });
   it("keeps fleet account verification optional when the local session is verified", () => {
     operatorMode.enabled = true;
+    state.setupComplete = true;
     state.user = { email: "operator@example.test", role: "operator" };
     render(<LocalHubAccountPanel collapseVerifiedRecovery />);
     const toggle = screen.getByText("Verify or switch local account");
@@ -68,6 +69,14 @@ describe("explicit local administrator setup", () => {
     expect(details.querySelector("form")).not.toBeNull();
     fireEvent.click(toggle);
     expect(details.open).toBe(true);
+  });
+  it("keeps first-administrator setup expanded when no local accounts exist even in operator mode", () => {
+    operatorMode.enabled = true;
+    state.setupComplete = false;
+    state.user = { email: "operator@example.test", role: "operator" };
+    render(<LocalHubAccountPanel collapseVerifiedRecovery />);
+    expect(screen.getByText(/No local Hub administrator is set up yet/)).toBeTruthy();
+    expect(screen.getByRole("form", { name: "Local account recovery" }).closest("details")).toBeNull();
   });
   it("keeps recovery visible when there is no verified operator session", () => {
     operatorMode.enabled = true;

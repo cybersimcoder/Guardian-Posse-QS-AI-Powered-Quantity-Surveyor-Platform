@@ -420,3 +420,41 @@ files, connection strings, signed download URLs, session tokens or private keys.
 authorizes the affected scope. The operator repeats the failed checks and their
 dependencies and records actual passing results. Never backdate the incident,
 erase failed evidence or mark an unavailable test as passed.
+
+### Approved Pi reporting destinations and independent receiver admission
+
+The Jacob cloud application's production origin is `https://gpjacob.com`.
+`https://guardianposse.com` remains an approved company reporting destination;
+the retained `https://kojie.works` and `https://kojieai.com` origins are approved
+compatibility destinations. Approval is an exact HTTPS-root destination policy,
+not a network firewall rule, receiver enrollment, shared identity, CUI
+authorization or permission to send one signed sequence to multiple receivers.
+Local/customer Hub destinations remain explicit installation settings.
+
+1. In Jill's SpiderClaw channel, refresh **Pi reporting, as observed**. Record
+   the current API origin, signed-in scope and snapshot time. Missing records
+   here do not establish that a Pi reporting to another receiver is offline.
+   Legacy/shared-bearer operational presence is not an Ed25519 device identity.
+2. Before changing an installed Pi, retain its current destination, public-key
+   fingerprint, configuration checksum, service state and queued evidence.
+   Use the existing read-only migration plan; no domain-list change moves
+   a device. Keep working reports and local Hub routing unchanged until an
+   operator approves a specific destination change.
+3. A separately stored receiver needs independently approved owner/enrollment
+   admission and fresh receipt readback. Domain approval must not silently
+   enroll, reset counters, replace keys, join users by email, discard queues or
+   fan out the same chain. Use the existing serialized, identity/configuration
+   pinned migration and rollback flow only for its qualified target.
+4. After an approved change, obtain a fresh signed receipt **at the selected
+   receiver**, verify its retained key and owner scope, and check the working
+   report/readback path. A cached acknowledgement from the previous origin
+   never proves new-destination acceptance. Record unavailable checks as such;
+   preserve the known working destination for recovery.
+5. For a newly logged installed-Hub guidance record, select **Verify governance
+   link**. A matched receipt checksum is not authenticated governance.
+   `AUTHENTICATED` describes the matching keyed governance record only; it does
+   not establish full-chain continuity, physical execution, receiver admission
+   or CUI qualification. Provision each installation's audit authority through
+   its approved secret/keystore process. Never copy cloud authority into a
+   desktop just to make statuses match, create fallback keys, or rewrite old
+   unsigned history.

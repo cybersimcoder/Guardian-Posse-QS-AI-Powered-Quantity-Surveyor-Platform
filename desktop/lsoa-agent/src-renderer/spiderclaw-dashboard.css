@@ -1,0 +1,18 @@
+.spiderclaw-shell { max-width: 1100px; }
+.spiderclaw-overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 14px; }
+.spiderclaw-status { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.spiderclaw-status strong { display: block; margin-bottom: 5px; }
+.spiderclaw-signals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.spiderclaw-signals div { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.spiderclaw-signals dt { color: var(--muted); font-size: .85rem; }
+.spiderclaw-signals dd { font-weight: 650; margin: 4px 0 0; }
+.layer-review { margin-top: 14px; }
+.layer-review .panel-heading { margin-bottom: 8px; }
+.layer-file { display: grid; gap: 6px; margin: 14px 0; }
+.layer-file input { width: 100%; }
+.layer-review [hidden] { display: none; }
+.layer-review .spiderclaw-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 16px; }
+.layer-review ul { margin: 6px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+.layer-review li { margin: 4px 0; }
+@media (max-width: 640px) { .layer-review .spiderclaw-overview { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .spiderclaw-overview { grid-template-columns: minmax(0, 1fr); } }

@@ -6,9 +6,11 @@
  * independent certification or legal opinion.
  */
 
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { requireAdmin } from "../middleware/security.js";
 import { getUserEmail } from "../middleware/security.js";
+import { LocalApprovalDenied, rejectLocal } from "../services/localAccountAuthority.js";
+import { hash } from "../services/pcmRoundTripContract.js";
 import {
   GOVERNANCE_OUTCOMES,
   exportGovernanceActions,
@@ -18,10 +20,8 @@ import {
   listGovernanceActions,
   verifyGovernanceChain,
   type GovernanceOutcome,
+  type GovernanceActionRecord,
 } from "../lib/governance-action.js";
-
-const router = Router();
-router.use(requireAdmin);
 
 function textParam(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
@@ -42,6 +42,13 @@ function parseFilters(query: Record<string, unknown>) {
   };
 }
 
+/** Optional trusted acceptance stamp seam. Default application remains unchanged. */
+export function createGovernanceActionsRouter(options: {
+  approvalContext?: (req: Request, pending: GovernanceActionRecord, reference: string) =>
+    Promise<Record<string, unknown>>;
+} = {}) {
+const router = Router();
+router.use(requireAdmin);
 router.get("/", async (req, res) => {
   try {
     const filters = parseFilters(req.query as Record<string, unknown>);
@@ -92,14 +99,18 @@ router.post("/approve", async (req, res) => {
   try {
     const pending = await findPendingGovernanceAction(actionId);
     if (!pending) {
+      if (options.approvalContext) return rejectLocal(req, res, "resource_unavailable");
       return res.status(404).json({ ok: false, error: "pending high-risk action not found" });
     }
     if (!pending.envelope.approvalBoundary.required) {
+      if (options.approvalContext) return rejectLocal(req, res, "approval_not_usable");
       return res.status(409).json({ ok: false, error: "this action does not require operator approval" });
     }
     const actor = getUserEmail(req) ?? "authenticated-admin";
     const decidedAt = new Date().toISOString();
     const approvalReference = `operator-approval:${actionId}`;
+    const context = options.approvalContext
+      ? await options.approvalContext(req, pending, approvalReference) : undefined;
     const approval = await appendGovernanceAction({
       actionId,
       requestId: approvalReference,
@@ -120,9 +131,14 @@ router.post("/approve", async (req, res) => {
       payloadHashes: pending.envelope.payloadHashes,
       evidenceHashes: pending.envelope.evidenceHashes,
       receiptIds: [...pending.envelope.receiptIds, approvalReference],
+      ...(context ? { context } : {}),
     });
     if (!approval.rowId) {
       return res.status(503).json({ ok: false, error: "approval receipt could not be committed", status: "unknown" });
+    }
+    if (context && hash(approval.envelope.context?.localApprovalAuthority ?? null) !== hash(context.localApprovalAuthority)) {
+      // A replayed legacy/substituted approval is not upgraded by this request.
+      return rejectLocal(req, res, "approval_not_usable");
     }
     return res.json({
       ok: true,
@@ -133,6 +149,8 @@ router.post("/approve", async (req, res) => {
       message: "Operator approval is bound to this action and its redacted payload hashes.",
     });
   } catch (error) {
+    if (options.approvalContext && error instanceof LocalApprovalDenied)
+      return rejectLocal(req, res, "approval_not_usable");
     console.error("[governance-actions] approval failed", error);
     return res.status(503).json({ ok: false, error: "operator approval unavailable", status: "unknown" });
   }
@@ -157,4 +175,6 @@ router.get("/receipt/:rowId", async (req, res) => {
   }
 });
 
-export default router;
+return router;
+}
+export default createGovernanceActionsRouter();

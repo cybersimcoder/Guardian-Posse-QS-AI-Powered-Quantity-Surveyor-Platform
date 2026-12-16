@@ -33,6 +33,9 @@ const GENERATED_PUBLIC_OUTPUTS = new Set([
 ]);
 const EXTRA = [
   "artifacts/guardianposse-grid/src/assets/pen-test-use-case.png",
+  "lib/brand-tokens/src/assets/jacob-introduce.webp",
+  "lib/brand-tokens/src/assets/jacob-wave.webp",
+  "desktop/lsoa-agent/src-renderer/assets/jacob-nuclear.webp",
   "docs/defense/ai-escape-reconciliation.md",
   "docs/defense/qualification-manifest.json",
   "docs/deployment/GOVERNANCE_BASELINE_RECONCILIATION.md",
@@ -51,7 +54,7 @@ const EXTRA = [
   "scripts/pi-telemetry/test-pi-evidence-port-isolation.mjs",
   "scripts/pi-telemetry/test-pi-local-evidence-browser.mjs",
 ];
-const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|sh|ps1|py|css|scss|html|toml|sql|md|svg|ttl|c|cc|cpp|h|hpp|txt|cmake|thy|smt2|sig|pub|rs|s|ld|readme)$/i;
+const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|sh|ps1|py|css|scss|html|toml|sql|md|svg|ttl|c|cc|cpp|h|hpp|txt|cmake|thy|smt2|sig|pub|rs|swift|s|ld|readme)$/i;
 const DENIED_PART = /^(?:node_modules|dist|build|coverage|tmp|downloads|attached_assets|exports|backups|credentials|\.git|\.agents|\.local|\.nucleus|\.guardian-posse|\.spiderclaw)$/i;
 const sha256 = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 

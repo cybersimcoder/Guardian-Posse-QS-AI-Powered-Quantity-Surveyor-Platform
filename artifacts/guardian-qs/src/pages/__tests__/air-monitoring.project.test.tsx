@@ -42,6 +42,8 @@ function mount(projectId = 42) {
 
 beforeEach(() => {
   sessionStorage.clear(); calls = []; saved = []; failComplete = false;
+  localStorage.setItem("gp_token", "synthetic-air-project-session");
+  localStorage.setItem("platform_token", "synthetic-air-project-session");
   vi.stubGlobal("crypto", webcrypto);
   window.history.replaceState({}, "", "/projects/42/air-monitoring");
   vi.stubGlobal("Worker", class {
@@ -69,7 +71,9 @@ beforeEach(() => {
     return res(404, {});
   }));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup(); localStorage.removeItem("gp_token"); localStorage.removeItem("platform_token"); vi.unstubAllGlobals();
+});
 
 async function admitWorkbook(bytes = 10) {
   const file = { name: "raw-trial.xlsx", size: bytes, arrayBuffer: async () => Buffer.alloc(bytes).buffer };

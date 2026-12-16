@@ -21,6 +21,7 @@ import type {
 
 import type {
   AddWhiteLabelGovernanceNote201,
+  AgentActivityFeed,
   AiAssistRequest,
   AiAssistResponse,
   AirCalculationInput,
@@ -74,6 +75,7 @@ import type {
   CnRefineInput,
   CnSummaryInput,
   CnUsage,
+  CommandJacobCmmcWorkspace200,
   CommsAction,
   CommsProjectBinding,
   CommsView,
@@ -179,6 +181,7 @@ import type {
   GeospatialGovernanceEventPage,
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
+  GetAgentActivityFeedParams,
   GetAurCustodyBaseline200,
   GetAurVerificationParams,
   GetCrmAuditTrailParams,
@@ -186,6 +189,9 @@ import type {
   GetCustomerCommunicationsProjects200,
   GetCybersecuritySourcesParams,
   GetGovernanceProvenanceParams,
+  GetJacobCmmcWorkspace200,
+  GetJacobRelease200,
+  GetJacobReleaseParams,
   GetLocalGovernorEvidenceParams,
   GetLocalHubLearningCensus200,
   GetLocalHubLearningPacks200,
@@ -216,6 +222,8 @@ import type {
   GovernanceReportWorkspaceInput,
   GovernanceReportWorkspaceUpdate,
   GovernanceSourceChain,
+  GovernedCloudConsultationInput,
+  GovernedCloudConsultationResult,
   GrokDraftResult,
   GuardianGovernorApprovalEnvelope,
   GuardianGovernorApprovalInput,
@@ -238,6 +246,12 @@ import type {
   ImportFpeFileBody,
   IntakeRecruitingReceivedApplication200,
   IntakeRecruitingReceivedApplicationBody,
+  JacobCmmcCommand,
+  JillCloudNetworkInput,
+  JillNetworkCatalog,
+  JillNetworkGuidanceInput,
+  JillNetworkResult,
+  JillReportingConfiguration,
   LandingTelemetry,
   LinkRecruitingHistoricalPipelineResume200,
   LinkRecruitingHistoricalPipelineResumeBody,
@@ -274,6 +288,7 @@ import type {
   LocalGovernorProjectInput,
   LocalGovernorProjectList,
   LocalGovernorRegistration,
+  LocalNetworkInventory,
   MacHubNetworkBaseline,
   MacHubNetworkDraft,
   MacHubNetworkStatus,
@@ -335,6 +350,8 @@ import type {
   PocketConfirmation,
   PocketLinkInput,
   PocketPreviewResult,
+  PrivateMeetingCommand,
+  PrivateMeetingResult,
   ProgressClaim,
   Project,
   ProjectStats,
@@ -361,6 +378,11 @@ import type {
   RecruitingPersonalFunnelView,
   RegisterPhotoRequest,
   RegulationsReference,
+  RemoteObserverChallenge,
+  RemoteObserverCredential,
+  RemoteObserverIntent,
+  RemoteObserverProof,
+  RemoteObserverSnapshot,
   RetainAurCustody201,
   ReviewLocalHubLearningCandidate200,
   RevokeNetworkJacobHandoff200,
@@ -371,6 +393,8 @@ import type {
   ScoutCsvBatch,
   ScoutCsvBatchResult,
   SecureCommsEnrollmentList,
+  SpiderClawObserverRecoveryAcknowledgement,
+  SpiderClawObserverRecoveryRequest,
   SpiderClawOverwatchCatalog,
   SpiderClawOverwatchObservationEnvelope,
   SpiderClawOverwatchObserveInput,
@@ -435,6 +459,1144 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getRequestGovernedCloudConsultationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/cloud/consultation`
+}
+
+/**
+ * Sends explicitly approved non-CUI context to the configured hosted model. Authorizes before inference and retains execution metadata and content fingerprints, not raw questions or replies. Calculator engines and local-only workflows are unchanged.
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const requestGovernedCloudConsultation = async (governedCloudConsultationInput: GovernedCloudConsultationInput, options?: Parameters<typeof customFetch>[1]): Promise<GovernedCloudConsultationResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GovernedCloudConsultationResult>(getRequestGovernedCloudConsultationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(governedCloudConsultationInput)
+  }
+);}
+
+
+
+
+
+export const getRequestGovernedCloudConsultationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext> => {
+
+const mutationKey = ['requestGovernedCloudConsultation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, RequestGovernedCloudConsultationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestGovernedCloudConsultation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestGovernedCloudConsultationMutationResult = NonNullable<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>>
+    export type RequestGovernedCloudConsultationMutationBody = BodyType<GovernedCloudConsultationInput>
+    export type RequestGovernedCloudConsultationMutationError = ErrorType<void>
+    export type RequestGovernedCloudConsultationMutationVariables = {data: BodyType<GovernedCloudConsultationInput>}
+
+    /**
+ * @summary Account-scoped, governed cloud assistance for Jacob and calculator interpretation
+ */
+export const useRequestGovernedCloudConsultation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestGovernedCloudConsultation>>, TError,RequestGovernedCloudConsultationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestGovernedCloudConsultation>>,
+        TError,
+        RequestGovernedCloudConsultationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestGovernedCloudConsultationMutationOptions(options));
+    }
+
+export const getGetLocalNetworkInventoryUrl = () => {
+
+
+
+
+  return `/api/local/network-inventory`
+}
+
+/**
+ * Read-only operating-system inventory for the verified local Hub operator. No network probes, configuration changes or cloud upload.
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+export const getLocalNetworkInventory = async ( options?: Parameters<typeof customFetch>[1]): Promise<LocalNetworkInventory> => {
+
+  return customFetch<LocalNetworkInventory>(getGetLocalNetworkInventoryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalNetworkInventoryQueryKey = () => {
+    return [
+    `/api/local/network-inventory`
+    ] as const;
+    }
+
+
+export const getGetLocalNetworkInventoryQueryOptions = <TData = Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalNetworkInventoryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalNetworkInventory>>> = ({ signal }) => getLocalNetworkInventory({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalNetworkInventoryQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalNetworkInventory>>>
+export type GetLocalNetworkInventoryQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the installed Hub's interfaces, configured VLANs and routes
+ */
+
+export function useGetLocalNetworkInventory<TData = Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalNetworkInventory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalNetworkInventoryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecoverSpiderClawObserverUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/observer/pair/recover`
+}
+
+/**
+ * Numeric loopback native Hub only. Browser, proxy and bearer credentials are rejected. An interactive database-authorized original-Hub operator approves this exact fingerprint tuple separately. No credential is sent or returned. A historical expired acknowledgement restores custody only, never renewed access.
+ * @summary Complete an independently approved native reader recovery
+ */
+export const recoverSpiderClawObserver = async (spiderClawObserverRecoveryRequest: SpiderClawObserverRecoveryRequest, options?: Parameters<typeof customFetch>[1]): Promise<SpiderClawObserverRecoveryAcknowledgement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<SpiderClawObserverRecoveryAcknowledgement>(getRecoverSpiderClawObserverUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(spiderClawObserverRecoveryRequest)
+  }
+);}
+
+
+
+
+
+export const getRecoverSpiderClawObserverMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext> => {
+
+const mutationKey = ['recoverSpiderClawObserver'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, RecoverSpiderClawObserverMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recoverSpiderClawObserver(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecoverSpiderClawObserverMutationResult = NonNullable<Awaited<ReturnType<typeof recoverSpiderClawObserver>>>
+    export type RecoverSpiderClawObserverMutationBody = BodyType<SpiderClawObserverRecoveryRequest>
+    export type RecoverSpiderClawObserverMutationError = ErrorType<void>
+    export type RecoverSpiderClawObserverMutationVariables = {data: BodyType<SpiderClawObserverRecoveryRequest>}
+
+    /**
+ * @summary Complete an independently approved native reader recovery
+ */
+export const useRecoverSpiderClawObserver = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recoverSpiderClawObserver>>, TError,RecoverSpiderClawObserverMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof recoverSpiderClawObserver>>,
+        TError,
+        RecoverSpiderClawObserverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecoverSpiderClawObserverMutationOptions(options));
+    }
+
+export const getGetJillReportingStatusUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/reporting-status`
+}
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+export const getJillReportingStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<JillReportingConfiguration> => {
+
+  return customFetch<JillReportingConfiguration>(getGetJillReportingStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJillReportingStatusQueryKey = () => {
+    return [
+    `/api/spiderclaw/jill/networking/reporting-status`
+    ] as const;
+    }
+
+
+export const getGetJillReportingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getJillReportingStatus>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJillReportingStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJillReportingStatus>>> = ({ signal }) => getJillReportingStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJillReportingStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getJillReportingStatus>>>
+export type GetJillReportingStatusQueryError = ErrorType<void>
+
+
+/**
+ * @summary Approved Pi reporting origins and audit configuration, not receiver admission
+ */
+
+export function useGetJillReportingStatus<TData = Awaited<ReturnType<typeof getJillReportingStatus>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillReportingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJillReportingStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJillNetworkCatalogUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/catalog`
+}
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+export const getJillNetworkCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkCatalog> => {
+
+  return customFetch<JillNetworkCatalog>(getGetJillNetworkCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJillNetworkCatalogQueryKey = () => {
+    return [
+    `/api/spiderclaw/jill/networking/catalog`
+    ] as const;
+    }
+
+
+export const getGetJillNetworkCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJillNetworkCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJillNetworkCatalog>>> = ({ signal }) => getJillNetworkCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJillNetworkCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getJillNetworkCatalog>>>
+export type GetJillNetworkCatalogQueryError = ErrorType<void>
+
+
+/**
+ * @summary Reference networking guidance, never device observations
+ */
+
+export function useGetJillNetworkCatalog<TData = Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJillNetworkCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJillNetworkCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRequestJillNetworkGuidanceUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/guidance`
+}
+
+/**
+ * No probes, network changes, hosted inference or CUI admission. The channel audit retains hashes and metadata, not raw questions or replies; local-model service logging is configured separately. Local-model consultation requires approved non-CUI input and durable model authorization. History uses the existing principal-scoped inference-audit reader with route sc-jill/networking/.
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const requestJillNetworkGuidance = async (jillNetworkGuidanceInput: JillNetworkGuidanceInput, options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<JillNetworkResult>(getRequestJillNetworkGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jillNetworkGuidanceInput)
+  }
+);}
+
+
+
+
+
+export const getRequestJillNetworkGuidanceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext> => {
+
+const mutationKey = ['requestJillNetworkGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, RequestJillNetworkGuidanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestJillNetworkGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestJillNetworkGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof requestJillNetworkGuidance>>>
+    export type RequestJillNetworkGuidanceMutationBody = BodyType<JillNetworkGuidanceInput>
+    export type RequestJillNetworkGuidanceMutationError = ErrorType<void>
+    export type RequestJillNetworkGuidanceMutationVariables = {data: BodyType<JillNetworkGuidanceInput>}
+
+    /**
+ * @summary Request logged advisory guidance on the installed Hub
+ */
+export const useRequestJillNetworkGuidance = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillNetworkGuidance>>, TError,RequestJillNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestJillNetworkGuidance>>,
+        TError,
+        RequestJillNetworkGuidanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestJillNetworkGuidanceMutationOptions(options));
+    }
+
+export const getRequestJillCloudNetworkGuidanceUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/jill/networking/cloud-guidance`
+}
+
+/**
+ * Explicit hosted advisory inference with durable authorization and account-scoped hash-only activity. No device observations, tools, network changes or CUI admission. Provider processing is separate from the channel's hash-only audit.
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const requestJillCloudNetworkGuidance = async (jillCloudNetworkInput: JillCloudNetworkInput, options?: Parameters<typeof customFetch>[1]): Promise<JillNetworkResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<JillNetworkResult>(getRequestJillCloudNetworkGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jillCloudNetworkInput)
+  }
+);}
+
+
+
+
+
+export const getRequestJillCloudNetworkGuidanceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext> => {
+
+const mutationKey = ['requestJillCloudNetworkGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, RequestJillCloudNetworkGuidanceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestJillCloudNetworkGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestJillCloudNetworkGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>>
+    export type RequestJillCloudNetworkGuidanceMutationBody = BodyType<JillCloudNetworkInput>
+    export type RequestJillCloudNetworkGuidanceMutationError = ErrorType<void>
+    export type RequestJillCloudNetworkGuidanceMutationVariables = {data: BodyType<JillCloudNetworkInput>}
+
+    /**
+ * @summary Ask Jill's cloud model an approved non-CUI networking question
+ */
+export const useRequestJillCloudNetworkGuidance = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>, TError,RequestJillCloudNetworkGuidanceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof requestJillCloudNetworkGuidance>>,
+        TError,
+        RequestJillCloudNetworkGuidanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestJillCloudNetworkGuidanceMutationOptions(options));
+    }
+
+export const getCommandPrivateMeetingUrl = (slug: string,) => {
+
+
+
+
+  return `/api/white-label-customers/${slug}/private-meetings`
+}
+
+/**
+ * Cloud Clerk identity only. Active workspace members; no local or admin override. Process-local 30-minute rooms fail closed on restart. Tickets expire in 30 seconds and may be consumed once.
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const commandPrivateMeeting = async (slug: string,
+    privateMeetingCommand: PrivateMeetingCommand, options?: Parameters<typeof customFetch>[1]): Promise<PrivateMeetingResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<PrivateMeetingResult>(getCommandPrivateMeetingUrl(slug),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(privateMeetingCommand)
+  }
+);}
+
+
+
+
+
+export const getCommandPrivateMeetingMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext> => {
+
+const mutationKey = ['commandPrivateMeeting'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commandPrivateMeeting>>, CommandPrivateMeetingMutationVariables> = (props) => {
+          const {slug,data} = props ?? {};
+
+          return  commandPrivateMeeting(slug,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommandPrivateMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof commandPrivateMeeting>>>
+    export type CommandPrivateMeetingMutationBody = BodyType<PrivateMeetingCommand>
+    export type CommandPrivateMeetingMutationError = ErrorType<void>
+    export type CommandPrivateMeetingMutationVariables = {slug: string;data: BodyType<PrivateMeetingCommand>}
+
+    /**
+ * @summary Non-CUI private meeting membership and single-use admission
+ */
+export const useCommandPrivateMeeting = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandPrivateMeeting>>, TError,CommandPrivateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commandPrivateMeeting>>,
+        TError,
+        CommandPrivateMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommandPrivateMeetingMutationOptions(options));
+    }
+
+export const getGetJacobCmmcWorkspaceUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/jacob-cmmc/projects/${projectId}`
+}
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+export const getJacobCmmcWorkspace = async (projectId: number, options?: Parameters<typeof customFetch>[1]): Promise<GetJacobCmmcWorkspace200> => {
+
+  return customFetch<GetJacobCmmcWorkspace200>(getGetJacobCmmcWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJacobCmmcWorkspaceQueryKey = (projectId: number,) => {
+    return [
+    `/api/jacob-cmmc/projects/${projectId}`
+    ] as const;
+    }
+
+
+export const getGetJacobCmmcWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError = ErrorType<void>>(projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJacobCmmcWorkspaceQueryKey(projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>> = ({ signal }) => getJacobCmmcWorkspace(projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: projectId !== null && projectId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJacobCmmcWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>>
+export type GetJacobCmmcWorkspaceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read private non-CUI boundary proposals and collection history
+ */
+
+export function useGetJacobCmmcWorkspace<TData = Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError = ErrorType<void>>(
+ projectId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobCmmcWorkspace>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJacobCmmcWorkspaceQueryOptions(projectId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCommandJacobCmmcWorkspaceUrl = (projectId: number,) => {
+
+
+
+
+  return `/api/jacob-cmmc/projects/${projectId}`
+}
+
+/**
+ * Strict command validation. Configure, propose topology, collect fixed projections, review or export. No arbitrary content, files, URLs, scan commands or CUI are accepted. Optimistic revision and idempotency keys prevent duplicate effects.
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const commandJacobCmmcWorkspace = async (projectId: number,
+    jacobCmmcCommand: JacobCmmcCommand, options?: Parameters<typeof customFetch>[1]): Promise<CommandJacobCmmcWorkspace200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<CommandJacobCmmcWorkspace200>(getCommandJacobCmmcWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(jacobCmmcCommand)
+  }
+);}
+
+
+
+
+
+export const getCommandJacobCmmcWorkspaceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext> => {
+
+const mutationKey = ['commandJacobCmmcWorkspace'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, CommandJacobCmmcWorkspaceMutationVariables> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  commandJacobCmmcWorkspace(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CommandJacobCmmcWorkspaceMutationResult = NonNullable<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>>
+    export type CommandJacobCmmcWorkspaceMutationBody = BodyType<JacobCmmcCommand>
+    export type CommandJacobCmmcWorkspaceMutationError = ErrorType<void>
+    export type CommandJacobCmmcWorkspaceMutationVariables = {projectId: number;data: BodyType<JacobCmmcCommand>}
+
+    /**
+ * @summary Execute a bounded non-CUI workspace command
+ */
+export const useCommandJacobCmmcWorkspace = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>, TError,CommandJacobCmmcWorkspaceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof commandJacobCmmcWorkspace>>,
+        TError,
+        CommandJacobCmmcWorkspaceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCommandJacobCmmcWorkspaceMutationOptions(options));
+    }
+
+export const getCreateSpiderclawRemoteChallengeUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/challenge`
+}
+
+/**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const createSpiderclawRemoteChallenge = async (remoteObserverIntent: RemoteObserverIntent, options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverChallenge> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RemoteObserverChallenge>(getCreateSpiderclawRemoteChallengeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteObserverIntent)
+  }
+);}
+
+
+
+
+
+export const getCreateSpiderclawRemoteChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['createSpiderclawRemoteChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, CreateSpiderclawRemoteChallengeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createSpiderclawRemoteChallenge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateSpiderclawRemoteChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>>
+    export type CreateSpiderclawRemoteChallengeMutationBody = BodyType<RemoteObserverIntent>
+    export type CreateSpiderclawRemoteChallengeMutationError = ErrorType<void>
+    export type CreateSpiderclawRemoteChallengeMutationVariables = {data: BodyType<RemoteObserverIntent>}
+
+    /**
+ * @summary Request an owner-bound remote reader challenge on an explicitly enabled HTTPS Hub
+ */
+export const useCreateSpiderclawRemoteChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>, TError,CreateSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createSpiderclawRemoteChallenge>>,
+        TError,
+        CreateSpiderclawRemoteChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateSpiderclawRemoteChallengeMutationOptions(options));
+    }
+
+export const getRedeemSpiderclawRemoteChallengeUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/redeem`
+}
+
+export const redeemSpiderclawRemoteChallenge = async (remoteObserverProof: RemoteObserverProof, options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverCredential> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<RemoteObserverCredential>(getRedeemSpiderclawRemoteChallengeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(remoteObserverProof)
+  }
+);}
+
+
+
+
+
+export const getRedeemSpiderclawRemoteChallengeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext> => {
+
+const mutationKey = ['redeemSpiderclawRemoteChallenge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, RedeemSpiderclawRemoteChallengeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  redeemSpiderclawRemoteChallenge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RedeemSpiderclawRemoteChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>>
+    export type RedeemSpiderclawRemoteChallengeMutationBody = BodyType<RemoteObserverProof>
+    export type RedeemSpiderclawRemoteChallengeMutationError = ErrorType<void>
+    export type RedeemSpiderclawRemoteChallengeMutationVariables = {data: BodyType<RemoteObserverProof>}
+
+    export const useRedeemSpiderclawRemoteChallenge = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>, TError,RedeemSpiderclawRemoteChallengeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof redeemSpiderclawRemoteChallenge>>,
+        TError,
+        RedeemSpiderclawRemoteChallengeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRedeemSpiderclawRemoteChallengeMutationOptions(options));
+    }
+
+export const getGetSpiderclawRemoteObservationUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/reader`
+}
+
+export const getSpiderclawRemoteObservation = async ( options?: Parameters<typeof customFetch>[1]): Promise<RemoteObserverSnapshot> => {
+
+  return customFetch<RemoteObserverSnapshot>(getGetSpiderclawRemoteObservationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderclawRemoteObservationQueryKey = () => {
+    return [
+    `/api/spiderclaw/overwatch/remote-observer/reader`
+    ] as const;
+    }
+
+
+export const getGetSpiderclawRemoteObservationQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderclawRemoteObservationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>> = ({ signal }) => getSpiderclawRemoteObservation({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderclawRemoteObservationQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>>
+export type GetSpiderclawRemoteObservationQueryError = ErrorType<void>
+
+
+
+export function useGetSpiderclawRemoteObservation<TData = Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderclawRemoteObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderclawRemoteObservationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRevokeSpiderclawRemoteReaderUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/reader`
+}
+
+export const revokeSpiderclawRemoteReader = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeSpiderclawRemoteReaderUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeSpiderclawRemoteReaderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext> => {
+
+const mutationKey = ['revokeSpiderclawRemoteReader'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, void> = () => {
+
+
+          return  revokeSpiderclawRemoteReader(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSpiderclawRemoteReaderMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>>
+
+    export type RevokeSpiderclawRemoteReaderMutationError = ErrorType<void>
+
+
+    export const useRevokeSpiderclawRemoteReader = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSpiderclawRemoteReader>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRevokeSpiderclawRemoteReaderMutationOptions(options));
+    }
+
+export const getRevokeSpiderclawRemoteOwnerReadersUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/remote-observer/owner-readers`
+}
+
+export const revokeSpiderclawRemoteOwnerReaders = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeSpiderclawRemoteOwnerReadersUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeSpiderclawRemoteOwnerReadersMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext> => {
+
+const mutationKey = ['revokeSpiderclawRemoteOwnerReaders'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, void> = () => {
+
+
+          return  revokeSpiderclawRemoteOwnerReaders(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeSpiderclawRemoteOwnerReadersMutationResult = NonNullable<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>>
+
+    export type RevokeSpiderclawRemoteOwnerReadersMutationError = ErrorType<void>
+
+
+    export const useRevokeSpiderclawRemoteOwnerReaders = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof revokeSpiderclawRemoteOwnerReaders>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRevokeSpiderclawRemoteOwnerReadersMutationOptions(options));
+    }
 
 export const getGetSpiderclawHubObservationUrl = () => {
 
@@ -2798,6 +3960,91 @@ export function useGetAurVerificationBundle<TData = Awaited<ReturnType<typeof ge
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAurVerificationBundleQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAgentActivityFeedUrl = (params?: GetAgentActivityFeedParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/log-agg/agent-activity?${stringifiedParams}` : `/api/log-agg/agent-activity`
+}
+
+/**
+ * Metadata-only readback of retained API observations and inference records on this API host. Does not collect native files, verify receipts or establish complete coverage.
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+export const getAgentActivityFeed = async (params?: GetAgentActivityFeedParams, options?: Parameters<typeof customFetch>[1]): Promise<AgentActivityFeed> => {
+
+  return customFetch<AgentActivityFeed>(getGetAgentActivityFeedUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAgentActivityFeedQueryKey = (params?: GetAgentActivityFeedParams,) => {
+    return [
+    `/api/log-agg/agent-activity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAgentActivityFeedQueryOptions = <TData = Awaited<ReturnType<typeof getAgentActivityFeed>>, TError = ErrorType<void>>(params?: GetAgentActivityFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAgentActivityFeedQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentActivityFeed>>> = ({ signal }) => getAgentActivityFeed(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAgentActivityFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentActivityFeed>>>
+export type GetAgentActivityFeedQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read this session's Jacob, Jill and SpiderClaw activity
+ */
+
+export function useGetAgentActivityFeed<TData = Awaited<ReturnType<typeof getAgentActivityFeed>>, TError = ErrorType<void>>(
+ params?: GetAgentActivityFeedParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAgentActivityFeed>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAgentActivityFeedQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -17861,6 +19108,90 @@ export function useGetCrmAuditVerification<TData = Awaited<ReturnType<typeof get
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCrmAuditVerificationQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetJacobReleaseUrl = (params?: GetJacobReleaseParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jacob-release?${stringifiedParams}` : `/api/jacob-release`
+}
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+export const getJacobRelease = async (params?: GetJacobReleaseParams, options?: Parameters<typeof customFetch>[1]): Promise<GetJacobRelease200> => {
+
+  return customFetch<GetJacobRelease200>(getGetJacobReleaseUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJacobReleaseQueryKey = (params?: GetJacobReleaseParams,) => {
+    return [
+    `/api/jacob-release`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetJacobReleaseQueryOptions = <TData = Awaited<ReturnType<typeof getJacobRelease>>, TError = ErrorType<unknown>>(params?: GetJacobReleaseParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJacobReleaseQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJacobRelease>>> = ({ signal }) => getJacobRelease(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJacobReleaseQueryResult = NonNullable<Awaited<ReturnType<typeof getJacobRelease>>>
+export type GetJacobReleaseQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Public Jacob release inventory and bounded compatibility observation
+ */
+
+export function useGetJacobRelease<TData = Awaited<ReturnType<typeof getJacobRelease>>, TError = ErrorType<unknown>>(
+ params?: GetJacobReleaseParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJacobRelease>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJacobReleaseQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

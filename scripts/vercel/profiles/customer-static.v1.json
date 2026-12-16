@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile --ignore-scripts --config.ignore-pnpmfile=true",
+  "buildCommand": "node scripts/vercel/build-customer-release.mjs --build",
+  "outputDirectory": "dist/customer-release-site/public",
+  "routes": [
+    { "src": "^/(?:api|api-server)(?:/.*)?$", "status": 503 },
+    { "src": "^/(?:\\.git|\\.vercel|src|scripts|lib|formal|node_modules|artifacts|docs|dist|customer-release|staging|downloads|field-toolkit|packets|testbed|oscal|bridge|maintenance)(?:/.*)?$", "status": 404 },
+    { "src": "^/(?:.*/)?(?:\\.env[^/]*|build-manifest\\.json|inventory\\.json|source-manifest\\.json|package\\.json|pnpm-lock\\.yaml|vercel(?:\\.[^/]*)?\\.json)(?:/.*)?$", "status": 404 },
+    { "src": "^/.*(?:%2[eEfF]|%5[cC]|%25|%00|\\\\).*$", "status": 404 },
+    { "src": "^/(?:.*/)?\\.{1,2}(?:/.*)?$", "status": 404 },
+    { "handle": "filesystem" },
+    { "src": "^/assets(?:/.*)?$", "status": 404 },
+    { "src": "^/.*\\.[^/]+$", "status": 404 },
+    { "src": "^/$", "dest": "/index.html" },
+    { "src": "^/(?:workspace|account/email|sign-in)$", "dest": "/index.html" },
+    { "src": "^/.*$", "status": 404 }
+  ]
+}

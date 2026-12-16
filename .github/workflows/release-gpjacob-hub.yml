@@ -1,0 +1,231 @@
+name: Release GPJacob Reporting Hub (macOS DMG + Linux GPG bundle)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "gpjacob-hub-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  macos-hub-dmg:
+    name: Build, sign, and Apple-notarize macOS ARM64 Hub DMG
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build, Developer ID sign, and Apple-notarize macOS Hub DMG
+        env:
+          CSC_LINK: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          test -n "${CSC_LINK:-}"
+          test -n "${CSC_KEY_PASSWORD:-}"
+          test -n "${APPLE_ID:-}"
+          test -n "${APPLE_APP_SPECIFIC_PASSWORD:-}"
+          test -n "${APPLE_TEAM_ID:-}"
+
+          if [[ ! -f scripts/offline/macos-app/assets/icon.icns && -d scripts/offline/macos-app/assets/icon.iconset ]]; then
+            iconutil -c icns scripts/offline/macos-app/assets/icon.iconset -o scripts/offline/macos-app/assets/icon.icns
+          fi
+
+          pnpm --filter guardian-posse-offline exec electron-builder \
+            --mac dmg zip --arm64 \
+            --config electron-builder.json \
+            --publish never \
+            -c.mac.notarize=true \
+            '-c.artifactName=GuardianPosse-GPJacob-Hub-1.1.0-mac-${arch}.${ext}'
+
+          APP_PATH="$(find dist/macos-app -maxdepth 3 -type d -name '*.app' -print -quit)"
+          DMG_PATH="dist/macos-app/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg"
+          ZIP_PATH="dist/macos-app/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.zip"
+          test -n "$APP_PATH"
+          test -f "$DMG_PATH"
+          test -f "$ZIP_PATH"
+
+          PACKAGED_ROOT="$APP_PATH/Contents/Resources/app"
+          test -f "$PACKAGED_ROOT/scripts/offline/install-mac-hub.sh"
+          test -f "$PACKAGED_ROOT/scripts/offline/start.sh"
+          test -f "$PACKAGED_ROOT/package.json"
+          test ! -e "$PACKAGED_ROOT/.nucleus"
+          test ! -e "$PACKAGED_ROOT/.guardian-posse"
+          test ! -e "$PACKAGED_ROOT/.env"
+
+          echo "Verifying Developer ID signature and notarization on $APP_PATH..."
+          codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+          spctl --assess --type execute --verbose=4 "$APP_PATH"
+          xcrun stapler validate "$APP_PATH"
+
+          echo "Notarizing and stapling DMG..."
+          xcrun notarytool submit "$DMG_PATH" \
+            --apple-id "$APPLE_ID" \
+            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" \
+            --wait
+          xcrun stapler staple "$DMG_PATH"
+          xcrun stapler validate "$DMG_PATH"
+
+      - name: Generate macOS Hub SHA-256 manifest
+        working-directory: dist/macos-app
+        run: |
+          set -euo pipefail
+          shasum -a 256 GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.zip > HUB-MAC-SHA256SUMS.txt
+          cat HUB-MAC-SHA256SUMS.txt
+
+      - name: Upload macOS Hub artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpjacob-hub-macos-arm64
+          path: |
+            dist/macos-app/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg
+            dist/macos-app/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.zip
+            dist/macos-app/HUB-MAC-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  linux-hub-bundle:
+    name: Build and GPG-sign Linux Hub bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package clean Linux Hub archive
+        run: |
+          set -euo pipefail
+          mkdir -p dist/hub-linux
+          ARCHIVE="dist/hub-linux/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz"
+          tar -czf "$ARCHIVE" \
+            --transform='s,^\.,GuardianPosse-GPJacob-Hub-1.1.0,' \
+            --exclude='./.git' \
+            --exclude='./node_modules' \
+            --exclude='*/node_modules' \
+            --exclude='./dist' \
+            --exclude='./releases' \
+            --exclude='./attached_assets' \
+            --exclude='./.local' \
+            --exclude='./.agents' \
+            --exclude='./.nucleus' \
+            --exclude='./.guardian-posse' \
+            --exclude='./.env*' \
+            --exclude='*/.env*' \
+            --exclude='./desktop/lsoa-agent/release' \
+            --exclude='*.log' \
+            .
+          tar -tzf "$ARCHIVE" > /tmp/hub-linux-list.txt
+          grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/scripts/offline/install.sh$' /tmp/hub-linux-list.txt
+          grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/scripts/offline/start.sh$' /tmp/hub-linux-list.txt
+          grep -q 'GuardianPosse-GPJacob-Hub-1.1.0/package.json$' /tmp/hub-linux-list.txt
+          rm -f /tmp/hub-linux-list.txt
+          ls -lh "$ARCHIVE"
+
+      - name: Generate SHA-256 manifest and detached GPG signatures
+        env:
+          GPG_PRIVATE_KEY_BASE64: ${{ secrets.GPG_PRIVATE_KEY_BASE64 }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+          test -n "${GPG_PRIVATE_KEY_BASE64:-}"
+          test -n "${GPG_PASSPHRASE:-}"
+          test -n "${GPG_KEY_ID:-}"
+
+          cd dist/hub-linux
+          sha256sum GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz > HUB-LINUX-SHA256SUMS.txt
+          cat HUB-LINUX-SHA256SUMS.txt
+
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          trap 'gpgconf --kill gpg-agent >/dev/null 2>&1 || true; rm -rf "$GNUPGHOME"' EXIT
+
+          printf '%s' "$GPG_PRIVATE_KEY_BASE64" | tr -d '[:space:]' | base64 -d | gpg --batch --import >/dev/null
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+            --local-user "$GPG_KEY_ID" --armor --detach-sign \
+            --output GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz.asc \
+            GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+            --local-user "$GPG_KEY_ID" --armor --detach-sign \
+            --output HUB-LINUX-SHA256SUMS.txt.asc \
+            HUB-LINUX-SHA256SUMS.txt
+
+          gpg --batch --verify GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz.asc GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz
+          gpg --batch --verify HUB-LINUX-SHA256SUMS.txt.asc HUB-LINUX-SHA256SUMS.txt
+
+          gpg --batch --armor --export "$GPG_KEY_ID" > GUARDIAN-POSSE-RELEASE-KEY.asc
+          test -s GUARDIAN-POSSE-RELEASE-KEY.asc
+
+      - name: Upload Linux Hub artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpjacob-hub-linux
+          path: |
+            dist/hub-linux/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz
+            dist/hub-linux/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz.asc
+            dist/hub-linux/HUB-LINUX-SHA256SUMS.txt
+            dist/hub-linux/HUB-LINUX-SHA256SUMS.txt.asc
+            dist/hub-linux/GUARDIAN-POSSE-RELEASE-KEY.asc
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    name: Publish GPJacob Hub GitHub Release
+    needs: [macos-hub-dmg, linux-hub-bundle]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish signed GPJacob Hub GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          tag_name: ${{ github.ref_name }}
+          name: Guardian Posse GPJacob Reporting Hub (${{ github.ref_name }})
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg
+            release-assets/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.zip
+            release-assets/HUB-MAC-SHA256SUMS.txt
+            release-assets/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz
+            release-assets/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz.asc
+            release-assets/HUB-LINUX-SHA256SUMS.txt
+            release-assets/HUB-LINUX-SHA256SUMS.txt.asc
+            release-assets/GUARDIAN-POSSE-RELEASE-KEY.asc
+          body: |
+            Guardian Posse GPJacob Reporting Hub (`v1.1.0`):
+            - **macOS Apple Silicon (`.dmg`):** Signed with Apple Developer ID Application and notarized + stapled by Apple. First launch guides PostgreSQL/Ollama setup.
+            - **Linux (`.tar.gz`):** GPG-signed Hub source/runtime bundle. Verify with `GUARDIAN-POSSE-RELEASE-KEY.asc`, extract, and run `bash scripts/offline/install.sh`.
+
+            ### Verify your download
+            ```bash
+            # macOS
+            shasum -a 256 -c HUB-MAC-SHA256SUMS.txt
+            xcrun stapler validate GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg
+
+            # Linux
+            gpg --import GUARDIAN-POSSE-RELEASE-KEY.asc
+            gpg --verify HUB-LINUX-SHA256SUMS.txt.asc HUB-LINUX-SHA256SUMS.txt
+            sha256sum -c HUB-LINUX-SHA256SUMS.txt
+            ```

@@ -1,0 +1,51 @@
+Guardian Posse ↔ Kojie
+
+Sanitized production-verification report
+
+12 October 2026. No secret values, authentication signatures, secret-derived comparison hashes, private keys, or customer feed contents are included.
+
+Summary
+
+A fresh workspace-origin authenticated read succeeded. End-to-end partner ingestion, intelligence lineage, and verified certificate issuance are not yet demonstrated. No replacement identity, secret rotation, destination approval, production migration, test-event ingestion, agent command, or containment action was performed.
+
+Verification results
+
+Check	Status	Evidence and limitations
+Authenticated Guardian read	Verified	A fresh GET to https://gpcybersecurity.com/api/relay/portfolio, signed with the existing workspace GP read credential and the requested method/path/timestamp format, returned HTTP 200. Receiver log reference: 2026-10-12T14:38:49.298Z — GET /api/relay/portfolio — 200. Neither the signature nor the returned customer data was displayed.
+Kojie published sender test	Not tested	The workspace test does not establish which credential or signing code Kojie's serving revision uses. Earlier receiver logs recorded a signature mismatch and HTTP 401 at 2026-10-12T14:05:11.268Z. A fresh sender-origin read is required.
+Existing relay registration	Verified — Replit production DB	A read-only query found relay_1d5dbf7f103c, status ready, with no recorded last-seen timestamp. Registration is not proof of a live check-in. This query did not inspect Google Cloud SQL.
+Approved evidence destination	Failed prerequisite — Replit production DB	No evidence binding was found for the registered relay. The owner-linked project/deployment eligibility query also returned no destination. An authenticated owner must establish/select an eligible destination and approve its binding; the registration must not be replaced.
+Production CRTA schema	Failed prerequisite — Replit production DB	The three tables partner_crta_peers, partner_crta_receipts, and partner_crta_acknowledgments are absent. Cloud SQL migration state is not tested.
+Production signing configuration	Failed prerequisite — Replit secret configuration	SOVEREIGN_144_ED25519_PRIVATE_KEY is not configured in Replit's production secret configuration. GP_RELAY_SECRET and API_KEY_ENCRYPTION_KEY are configured. Existing key files, Google Cloud runtime secrets, and production signing capability are not independently verified.
+Google Cloud build	Verified build result	GitHub source 9e338833596eeea06b3178f5cb528fa60f86af34 has a successful deployment check. Build: 5cc9c933-bef2-4811-83a7-66f13964a3c5; reported project cpwe-ai-pcaas, region us-central1. The repository pipeline names service guardian-posse. Build success and repository configuration do not identify the currently serving revision.
+Google Cloud serving revision/domain mapping	Not tested	No active gcloud account or suitable connected Google Cloud administration integration is available here. Replit deployment metadata lists gpcybersecurity.com as an additional published URL. This does not prove its traffic reaches the intended Cloud Run revision.
+Real intelligence → evidence → acknowledgment trace	Not tested / blocked	No approved test event was ingested. There are no test correlation or receipt IDs to report. The current evidence receiver retains unverified evidence; that storage path alone does not prove actual intelligence processing or certificate eligibility.
+Live CRTA signatures and peer acknowledgment	Not tested / blocked	Production schema, signing identity, peer approval, and a fresh peer-signed acknowledgment have not been verified together. No verified certificate was issued.
+Negative tests	Not tested in this production investigation	Existing isolated CRTA tests cover signature tampering, stale evidence, expiry, replay, revocation, key replacement, and mathematical-hash drift. They do not prove complete live intelligence lineage or enforcement of missing provenance before verified certificate issuance.
+Mathematical baseline — local verification only
+
+Baseline reference: sovereign_144_mathematics.py / EXPECTED_MASTER_EQUATION_HASH.
+Pinned and computed public model hash match: a3c22fcdd77b767a3588f4c707facbf796b1a3b3be5e1a90065c536dcb6fd59a.
+Declared normalized omega: 1.0.
+Computed raw omega: 1.1419005333013332.
+Raw equality is not verified at the implemented relative/absolute tolerance of 1e-9.
+Guardian's local pinned Ed25519 public-key fingerprint: 00e688682e708047b4d8432f709578683d07418ef2a5a7190dcbdd1d8e3b6f73. This is a public-key fingerprint, not a secret-comparison hash.
+A counterpart-approved model version, public-key exchange, and authenticated participation by sovereign144.com remain not tested. No constants were changed.
+Source wire contract — not a live handshake
+
+The existing CRTA implementation uses RFC 8785/JCS and these separate signature contexts:
+
+GuardianPosse-CRTA-Receipt-v1\n
+GuardianPosse-CRTA-Acknowledgment-v1\n
+Receipts bind peer identity/key, epoch, evidence digest, sequence/predecessor, challenge, expiry, and local mathematical results. Full intelligence provenance is not guaranteed merely because those fields are present. Signatures authenticate assertions; they do not convert failed or unverified checks into passing certificates.
+
+Owner actions required
+
+Inspect the intended Cloud Run service, serving revision, traffic allocation, and custom-domain mapping. Establish whether the verified read receiver is Replit or Google Cloud.
+Inspect runtime secret bindings without exposing values. The repository deploy command uses --set-secrets with only DATABASE_URL and SESSION_SECRET; this replacement form can remove other configured secret bindings. Preserve the relay, encryption, and signing bindings before the next release.
+Have Kojie's serving revision perform a fresh signed read. If it still receives 401, securely align its dedicated GP_RELAY_READ_SIGNING_KEY with the existing secret of that exact receiver. Do not use Operator or Fleet credentials.
+Establish the intended owner-linked destination and approve the existing relay's evidence binding. Securely transfer the one-time evidence credential into Kojie's GP_RELAY_EVIDENCE_SECRET; configure GP_RELAY_EVIDENCE_RELAY_ID=relay_1d5dbf7f103c. Never place the credential in a report.
+Apply schema changes through the correct deployment workflow: Replit Publish for a managed Replit database, or the authorized external migration procedure for the intended Cloud SQL database. Do not run startup-time DDL.
+Provision the existing signing identity through approved secret management, exchange public keys independently, and approve the agreed mathematical baseline/version.
+Run an approved real intelligence/evidence trace and verify its signed receipt and fresh peer acknowledgment. In isolated tests, prove that altered inputs/constants, missing provenance, stale evidence, wrong signatures, replay, and revoked approvals block verified issuance.
+Read access is verified; complete live partner protection and verified certificate issuance are not.

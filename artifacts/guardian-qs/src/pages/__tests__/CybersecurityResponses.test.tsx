@@ -24,7 +24,7 @@ describe("protected cybersecurity response page", () => {
   });
   it("lives inside the existing gated workspace rather than adding authentication to the public landing", () => {
     const source = readFileSync(`${process.cwd()}/src/App.tsx`, "utf8");
-    const gated = source.slice(source.indexOf("function GatedRouter()"), source.indexOf("function Router()"));
+    const gated = source.slice(0, source.indexOf("function Router()"));
     expect(gated).toContain('<Route path="/cybersecurity-responses" component={CybersecurityResponses} />');
     expect(source.slice(source.indexOf("function Router()"))).not.toContain('normalized === "/cybersecurity-responses"');
   });

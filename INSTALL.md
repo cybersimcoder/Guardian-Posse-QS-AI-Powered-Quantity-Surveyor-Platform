@@ -9,6 +9,21 @@ manual** or **Download the canonical operator manual**. The complete HTML file
 contains installation, daily SOPs and work instructions for offline reading.
 The Markdown source contains assembly markers and is not the complete export.
 
+## Install at a glance
+
+**Jacob Desktop (LSOA Desktop Agent) is the primary offering.** The Hub is the
+separate server side. Each row links to the maintained procedure; this table
+does not replace it.
+
+| Product | macOS | Windows | Linux |
+|---|---|---|---|
+| **Jacob Desktop (LSOA agent)** | Apple Silicon: [Mac package handoff](docs/offline-edition/LSOA_SPREADSHEET_MAC_RELEASE.md). The current workspace ZIP is unsigned QA only. The signed, notarized release is in qualification. | x64: [Windows/Linux desktop work instruction](docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md). Native installer acceptance and Authenticode signing are not yet complete. | x86_64 and aarch64: [same work instruction](docs/offline-edition/LSOA_WINDOWS_LINUX_INSTALL.md) |
+| **Hub** | [Full Hub installation](docs/offline-edition/FULL_HUB_INSTALL.md), covering a fresh Mac and approved migration | Not supported. The Hub runs on a Mac. | Not supported. The Hub runs on a Mac. Pi roles: [Sovereign Pi 1](docs/offline-edition/SOVEREIGN_PI1_GPRTOS_INSTALLATION.md) |
+
+Before any install: verify the archive checksum against the release manifest,
+install as the intended user, and never disable OS security (Gatekeeper,
+SmartScreen) to get past a failure. Checksums are not publisher signatures.
+
 ## Supporting references — not extra operator manuals
 
 | Need | Maintained reference |

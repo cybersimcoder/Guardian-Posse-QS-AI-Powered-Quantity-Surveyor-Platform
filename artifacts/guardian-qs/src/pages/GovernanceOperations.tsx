@@ -24,6 +24,7 @@ import {
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 import { apiHeaders, getApiBase } from "@/lib/api";
+import { PcmRoundTripOversight } from "@/components/PcmRoundTripOversight";
 
 type GovernanceOutcome = "requested" | "allowed" | "denied" | "executed" | "failed" | "timed_out" | "interrupted";
 
@@ -342,7 +343,7 @@ export default function GovernanceOperations() {
                     {selected.envelope.receiptIds.map((id) => <p key={id} className="break-all font-mono text-[10px] text-slate-400">Receipt ref: {id}</p>)}
                     {selected.envelope.evidenceHashes.map((hash) => <p key={hash} className="break-all font-mono text-[10px] text-slate-500">sha256: {hash}</p>)}
                   </div>
-                  {selected.envelope.outcome === "requested" && selected.envelope.approvalBoundary.required && !selected.envelope.approvalBoundary.satisfied ? (
+                  {selected.envelope.actionType !== "nucleus.nc2.host-roundtrip" && selected.envelope.outcome === "requested" && selected.envelope.approvalBoundary.required && !selected.envelope.approvalBoundary.satisfied ? (
                     <button onClick={() => void approveSelected()} className="mt-3 rounded border border-amber-500/50 bg-amber-500/10 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/20">
                       Approve this exact action
                     </button>
@@ -358,6 +359,12 @@ export default function GovernanceOperations() {
             </div>
             {chain?.errors?.length ? <p className="mt-3 text-xs text-amber-300">Verification detail: {chain.errors.join("; ")}</p> : null}
           </section>
+          <PcmRoundTripOversight
+            review={selected?.envelope.actionType === "nucleus.nc2.host-roundtrip"
+              ? { id: selected.envelope.actionId, digest: selected.envelope.payloadHashes.pcmJob } : null}
+            chainIntact={chain?.status === "intact" && chain.valid === true}
+            onChanged={() => void refresh()}
+          />
         </div>
       </div>
 

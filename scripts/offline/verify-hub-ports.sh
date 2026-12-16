@@ -131,15 +131,25 @@ else
   CORE_ONLY="${CORE_ONLY:-0}"
 fi
 
-# Format: "PORT:LABEL:NETWORK_EXPOSED". The local launcher serves these same
-# defaults; CORE_ONLY omits only the sibling artifact surfaces.
+_JACOB_SINGLE_FRONTEND=0
+_JACOB_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if [ -f "$_JACOB_ROOT/scripts/jacob/packaging-inputs.cjs" ]; then
+  node "$_JACOB_ROOT/scripts/jacob/packaging-inputs.cjs" "$_JACOB_ROOT" >/dev/null || {
+    echo "ERROR: unified frontend source incomplete; listener selection not verified." >&2
+    exit 1
+  }
+  _JACOB_SINGLE_FRONTEND=1
+fi
+
+# Format: "PORT:LABEL:NETWORK_EXPOSED". Unified tools share the selected UI
+# listener; historical sources without the descriptor retain their old floor.
 declare -a PORT_DEFS=(
   "${API_PORT}:API Server (all GP families):1"
   "${GQS_PORT}:Guardian QS UI:1"
   "${NUCLEUS_ENC}:Nucleus Codec Encoder:1"
   "${NUCLEUS_DEC}:Nucleus Codec Decoder:1"
 )
-if [[ "$CORE_ONLY" != "1" ]]; then
+if [[ "$CORE_ONLY" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
   PORT_DEFS+=(
     "5174:Forward Plan Engine:1"
     "5176:PCM^RTOS Grid:1"
@@ -159,7 +169,7 @@ PORT_DEFS+=(
 )
 
 declare -a SELECTED_HUB_PORTS=("$API_PORT" "$GQS_PORT" "$NUCLEUS_ENC" "$NUCLEUS_DEC")
-if [[ "$CORE_ONLY" != "1" ]]; then
+if [[ "$CORE_ONLY" != "1" ]] && [ "$_JACOB_SINGLE_FRONTEND" = 0 ]; then
   SELECTED_HUB_PORTS+=(5174 5176 5177 5178 5179 5180 5181 5182 5183 5184)
 fi
 declare -a SEEN_HUB_PORTS=()

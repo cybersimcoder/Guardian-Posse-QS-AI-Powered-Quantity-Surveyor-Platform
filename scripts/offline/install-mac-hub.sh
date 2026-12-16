@@ -28,7 +28,8 @@
 #    --skip-model        Skip model pull (if already pulled outside this script)
 #    --strict-offline    Require local prerequisites and install dependencies
 #                        from the local pnpm store without network access
-#    --with-isabelle     Run full Isabelle formal-proof verification after setup
+#    --with-isabelle     Require pre-staged Isabelle2024 kernel + SMT verification;
+#                        failure stops acceptance; never downloads the toolchain
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit
@@ -1473,6 +1474,10 @@ WEB_SURFACES=(
   "http://localhost:5183/lsoa-desktop-agent/"
   "http://localhost:5184/autospec/"
 )
+if [ -f "$REPO_ROOT/scripts/jacob/packaging-inputs.cjs" ]; then
+  # Complete unified source was checked before host operations above.
+  WEB_SURFACES=("http://localhost:${GUARDIAN_PORT:-5173}/jacob")
+fi
 for _web_surface in "${WEB_SURFACES[@]}"; do
   if ! _poll_url "$_web_surface" 30; then
     _web_ready=false

@@ -4,6 +4,7 @@ description: Focused runtime, dependency, serialization and source-validation le
 ---
 
 - [Native test environments](native-test-environment-boundaries.md) — align Electron boot fixtures; a crashing host inspector must not weaken lifecycle ownership checks.
+- [PostgreSQL fault-test errors](postgres-fault-test-error-channels.md) — query rejection and client disconnect events are independent; a checked-out client's error may bypass pool listeners.
 - [Workspace browser runtime](workspace-browser-runtime.md) — discover system Chromium when Playwright's expected browser cache is absent; do not download a duplicate automatically.
 
 - [Packaged cloud API qualification](cloud-api-cold-start-boundary.md) — test outside the workspace; isolated namespace quirks and metadata versus canonical-source custody.

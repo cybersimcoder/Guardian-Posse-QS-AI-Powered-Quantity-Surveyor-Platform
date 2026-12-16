@@ -1,6 +1,6 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
-**Document:** GP-OPS-001 · **Revision:** 2.2 · **Issued:** 2026-11-29
+**Document:** GP-OPS-001 · **Revision:** 2.3 · **Issued:** 2026-11-30
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Where to find this manual
@@ -395,6 +395,207 @@ Do not substitute a legacy launcher to bypass it.
    Windows-native package installation, authentication, ACL/firewall behavior,
    physical restart, every product workflow and full application teardown still
    require witnessed target acceptance before release approval.
+
+### QS-08. One Jacob entry and coordinated release
+
+**Source candidate only.** Newly built Hub shells use Jacob's display name and
+open `/jacob` on their commissioned Hub. This does not replace the separate
+native Jacob installation, change its local ledger, create identities, or prove
+that a working Mac received this source update. Preserve the established bundle
+ID, filesystem app name, data stores, keys and service owner during review.
+
+**Current Jacob navigation:** the short top menu uses **Start**, **Engineering**,
+**Evidence**, and **Hub & comms**, with a retained engineering catalogue and
+**All tools & controls** search. CRM, recruiting and Legal AI are hidden from
+these menus/search, not deleted; their action routes, records and permissions
+remain intact. Terms/privacy disclosures remain accessible.
+
+**Desktop action flow:** connect the desktop → choose an authorized project →
+run an engineering tool → approve sources and explicitly collect evidence →
+review evidence/history or log intelligence. Normal desktop startup enables
+rotating service logs; open **Hub logs** to check retained entries. The entry
+page reads collection approvals and current local skill-pack metadata without
+reading raw service logs, approving sources, ingesting packs or executing jobs.
+Hosted history is not live desktop activity. Current packs indicate corpus
+availability, not model readiness or execution authority; the Agent Hub performs
+its existing runtime and permission checks. Collection errors do not disable
+independent skill visibility or engineering tools.
+
+1. **Start with the same identity.** Open Jacob's workspace using the existing
+   Hub sign-in or approved native owner handoff. The public **Open Jacob** link
+   uses that sign-in flow; it never grants a role. Onboarding describes supported
+   scope, not enrollment or acceptance.
+2. **Review connections.** Use the existing connection configuration and Desktop
+   Agent Monitor. Review actual project-scoped connection observations and their
+   errors/freshness. Opening setup does not connect a service, authorize a
+   command, establish device identity, or enable cloud-only ownership locally.
+3. **Select the customer's project.** Choose only from the current identity's
+   server-returned projects or use the existing new-project flow. Jacob carries
+   the selected identifier into supported project actions and results/history.
+   Separate product workspaces retain their own project/session scopes; select
+   their context explicitly rather than assuming a shared project ID.
+4. **Perform and review.** Existing tools retain their calculations, approval
+   controls, save behavior and history. Missing authorization, connection or
+   evidence stays visible. A navigation link is not proof a tool was installed
+   or an action completed. Native Jacob's local history remains in its own client.
+5. **Review one release inventory.** `pnpm check:jacob-release` compares the
+   canonical component inventory with the full-Hub packaging floor, currently
+   eleven capability surfaces: the primary workspace plus ten integrated modules.
+   Current source delivers **one** `guardian-qs/dist/public` frontend, not eleven
+   independent frontend builds. These web assets need release integrity, not eleven
+   separate Apple app signatures. Embedded native executables still need
+   verification; the coordinated installer and payload manifest retain their
+   distinct signing authorities. Run this source check in the selected source
+   only; it performs no signing, installation or publication.
+6. **Keep compatibility evidence bounded.** The public release observation
+   reports source release/protocol and component classes. Missing versions are
+   unknown; an exact candidate pairing is not a measured pairing. The current
+   contract admits no qualified pairs. Actual Mac signature/notarization,
+   runtime/dependency closure, cloud build identity and clean-machine acceptance
+   must be retained separately before customer delivery.
+
+**Configuration-management checklist — record with the site card:**
+
+- [ ] Exact approved source/build inventories and Jacob release ID; old retained
+      bytes and historical receipts were preserved, not regenerated.
+- [ ] One Hub shell with the established bundle identity; separate native Jacob,
+      helpers, services, Pi agents and prerequisites are explicitly inventoried.
+- [ ] Unified `jacob-desktop-build.json`, matching source/output inventories,
+      native-loopback build profile and complete module public resources checked.
+- [ ] Declared API/SDK/preview-server dependency graph is present and confined;
+      optional/peer/native behavior and actual offline runtime remain separately
+      witnessed. A source-only stage intentionally lacks installed dependencies.
+- [ ] Application and nested-code signature results; Installer identity,
+      notarization, stapling and release-manifest trust checked independently.
+- [ ] Actual desktop/cloud versions and protocol observed; source candidate
+      matching was not reported as qualified compatibility.
+- [ ] Authorized project setup, connection errors, existing actions, result
+      reload/history, account isolation and offline behavior accepted on target.
+- [ ] Existing native Jacob/Pi state, recovery and keys preserved; migration,
+      native signing, publication and installation require separate approval.
+
+### QS-08a. Updated unified Mac package preparation
+
+Use **WI-SIGN-04** and its maintained app-only supplement, not the legacy DMG
+source-snapshot flow. The filesystem app remains `Guardian Posse.app`, bundle
+ID `works.kojie.guardian-posse-offline`, with Jacob's display name and approved
+character icons. Do not call `app.setName`, rename state directories, transfer
+credentials or adopt the separate `com.guardianposse.lsoa` companion.
+
+1. Preserve the working Mac/Pi installations, source pins, database recovery
+   evidence, keys, local ledgers and supervisor owner. Select a new approved
+   source candidate; never rewrite historical 11/12-frontend receipts or recovery
+   authorizations into single-frontend evidence.
+2. In the selected complete source, run `pnpm check:jacob-release` and
+   `pnpm test:jacob-release`. These inspect source and disposable fixtures,
+   including isolated loading of all three retained-audit command payloads; they
+   do not start an application, sign, install, migrate data or contact a device.
+3. On the separately authorized non-root Apple Silicon build host, use the
+   existing `build-isolated-mac-hub.cjs --plan` then explicit `--build` procedure
+   with the independently approved source commit and existing absolute pnpm
+   executable. The new contract selects one Jacob frontend, SDK, API and native
+   governance monitor. The source/module inventory still includes every tool.
+4. Inspect the returned build receipt, source/postbuild/artifact inventories and
+   `jacobDelivery`. The frontend build record binds exact input/output checksums,
+   source desktop/cloud candidate IDs and local/loopback auth flags. A hosted
+   Clerk build or disabled operator profile cannot pass native packaging.
+5. Use the maintained staging/review handoffs. They copy only inventoried bytes
+   and literal confined compatibility links into a new private stage. They do
+   not automatically stage dependencies. Missing API, SDK, Vite or declared
+   transitive dependencies must stop signing/package assembly until separately
+   reviewed and supplied. SpiderClaw delivery/checks and the monitor/SDK CLI
+   remain required, not silently omitted.
+6. Only after separate signer/network approval, follow WI-SIGN-04 for native
+   app signing and the coordinated PKG path for Installer signing/notarization.
+   Verify nested executables separately. Neither a single frontend nor its
+   checksums makes one outer signature sufficient for all native code.
+7. Before cutover, witness the actual Mac artifact's architecture, Gatekeeper,
+   offline start, `/jacob` and representative tools on the same UI origin,
+   connection errors, local account/installation attribution, approval denial,
+   save/reload/history, Nucleus, required SpiderClaw and recovery. Electron
+   stays manual; the existing Hub supervisor stays independently owned.
+
+**Status boundary:** Linux source checks and fixtures are synthetic, not native
+Mac execution. Target acceptance, observed cloud compatibility, signing,
+notarization, installation and physical recovery remain **NOT_VERIFIED** until
+the release custodian retains the corresponding operator evidence. Windows/
+Linux Hub qualification and the separately enrolled LSOA companion are not
+silently included in this Apple Silicon package.
+
+#### QS-08a access preflight — no remote command connection
+
+If the approved Mac is visible in Tailscale but no remote command connection is
+available, run this read-only preflight locally in a fresh Mac Terminal tab as
+the normal operator. It observes host metadata and existing tool locations
+only; it does not execute Node/pnpm, inspect credentials, create files, build,
+sign, install, start applications or alter services.
+
+```sh
+/bin/bash <<'JACOB_HOST_PREFLIGHT'
+printf '%s\n' 'JACOB_HOST_PREFLIGHT_BEGIN'
+printf 'host: '; /usr/bin/uname -sm
+if [ "$(/usr/bin/id -u)" = 0 ]; then
+  printf '%s\n' 'STOP: use the normal non-root operator'
+  exit 1
+fi
+if [ "$(/usr/bin/uname -s)" != Darwin ] || [ "$(/usr/bin/uname -m)" != arm64 ]; then
+  printf '%s\n' 'STOP: native Apple Silicon shell required; no build authorized'
+  exit 1
+fi
+for gp_tool in python3 node pnpm; do
+  printf '%s: ' "$gp_tool"
+  command -v "$gp_tool" || printf '%s\n' 'NOT_FOUND'
+done
+printf '%s\n' 'status: HOST_METADATA_ONLY_NOT_RUNTIME_QUALIFIED'
+printf '%s\n' 'JACOB_HOST_PREFLIGHT_END'
+JACOB_HOST_PREFLIGHT
+```
+
+Return that short output and identify the exact existing approved source and
+retained-build folders, if any, with their previously approved source revision.
+Do not send keys, session data, environment dumps or database contents. Do not
+search the disk, guess a candidate folder, repeat a completed build or create a
+Tailscale enrollment key to fill these gaps. Host metadata does not prove tool
+versions, native ABI, dependency closure or offline execution.
+
+If no unified candidate has been built, do not run retained-build staging.
+First establish a separate complete unified-source checkout and its independently
+approved revision, outside the working Hub. Historical signed LSOA ZIP/DMG
+artifacts and their source revisions do not supply that approval. Review the
+existing qualified scoped Node/pnpm pair; locating a PATH entry does not qualify
+it. Run the maintained isolated `--plan` step from item 3 only after identifying
+those inputs. Actual `--build` creates new compilation outputs and downloads
+dependencies; it requires that explicit build/network scope. It neither assembles
+an unsigned runnable app nor proves offline runtime closure. Do not use the
+signed app builder as an unsigned fallback.
+
+For source-only preparation when the canonical revision cannot yet be verified,
+the operator may query the configured canonical repository with existing GitHub
+authentication:
+
+```sh
+/usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+  ls-remote --exit-code \
+  https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
+  refs/heads/master
+```
+
+This contacts GitHub and reads the branch reference only. It does not clone,
+fetch into a checkout, build, install or authorize the returned revision. Return
+only the resulting commit/reference line or sanitized failure. Stop on a request
+to create a token or change authentication; do not send credentials. Verify the
+returned exact source and its unified-release/build inputs before preparing a
+new-directory pinned clone command. Never substitute the separate production
+repository's `main` branch, an old LSOA pin or an unchecked latest revision.
+
+Once the exact completed retained candidate is identified, prepare the existing
+**WI-SIGN-05** staging handoff with its real folder and source revision, followed
+by **WI-SIGN-06** review. These stage/review inputs only, not an unsigned runnable
+app. Keep signing in **WI-SIGN-04** blocked during unsigned qualification.
+Before any runtime test, separately establish the confined delivered dependency
+inventory, the unsigned candidate assembly path, isolated state/listeners and
+source/network isolation controls. Never disconnect or change the working Hub
+to manufacture an offline test.
 
 ## Start here — one manual, three levels
 
@@ -817,6 +1018,76 @@ save/reload against retained customer records. Do not auto-create demo records.
 The LSOA public product page is not the native desktop executable. Require the
 approved native package, local IPC/model behavior and protected-workflow
 acceptance; a source development launch is not a signed-release substitute.
+Consult the shared release catalogue (`config/gpjacob-release-catalogue.json`)
+for exact role, OS, architecture, availability, and publisher-verification
+status across Jacob Desktop (Windows, macOS, Linux) and GPJacob Reporting Hub
+(Apple Silicon macOS primary; Windows and Linux separate source paths).
+
+### First-user local Hub administrator setup (fresh Hub)
+
+Fresh GPJacob Reporting Hub installations ship with **zero local user accounts**
+and **no default password**. Local authentication works completely offline
+without Clerk or internet access.
+
+1. Open `/local-account` on the installed Hub (or click **Set up local account**
+   from the first-boot banner).
+2. Confirm the Hub displays **Set up the first local Hub administrator** (the
+   server reports `setupComplete: false`). If the status check is unavailable or
+   existing accounts are already present, stop and sign in with an existing
+   administrator rather than reinitializing.
+3. Enter the first administrator's **name**, **email**, and a **strong password**
+   (at least 12 characters, including an uppercase letter and a number), then
+   submit **Create first local administrator**.
+4. Verify the Hub signs you in with role `superAdmin` and locks first-user setup
+   permanently (`POST /api/platform/setup` returns HTTP 409 thereafter).
+5. To add team members offline, open **Local Hub administration** (`/admin`),
+   create a one-time invitation token (`viewer`, `operator`, or `admin`), and
+   deliver it directly to the recipient to redeem under `/local-account` →
+   **Create invited account**.
+6. On upgrades of an existing Hub, preserve existing `platform_users`, keys,
+   receipts, and database records. Never copy cloud Clerk credentials or merge
+   cloud ownership by email matching. Where Hub-computer installation-operator
+   access is enabled, it never hides first-administrator setup or promotes an
+   installation session into a human administrator.
+
+### Desktop-to-Hub setup (next native candidate)
+
+1. In Jacob, choose **Connect desktop** (`/desktop-connect`). Enter the confirmed
+   Hub API address, including its actual port and `/api` prefix. The displayed
+   loopback port is an editable example, not discovery.
+2. A compatible installed build can receive **Open installed Jacob** via the
+   `jacob-agent` address handoff. It only prefills the native Hub field. Older
+   builds require manually copying the address into their Guardian Hub panel.
+   Inspect the destination and press **Connect** using the existing native
+   approval flow. The handoff changes no saved settings and sends no request
+   to the proposed Hub. Previously approved startup and heartbeat behavior
+   remains unchanged.
+3. Review the native connection result. A configured endpoint or old receipt
+   does not establish a current connection. Reconnection must preserve existing
+   destination-bound credentials and unacknowledged evidence.
+4. On the same computer's activated Hub, choose **Connect SpiderClaw** in the
+   native read-only connection panel. The existing flow obtains its own
+   short-lived reader credential; never paste a shared platform/admin key.
+   An existing reader pairing is not overwritten. Reader credentials are bound
+   to their exact Hub API address and credential fingerprint. An older unbound
+   key is retained but cannot be sent; have the original Hub operator review
+   and revoke its prior pairing before explicitly reprovisioning it. Do not
+   invent a binding or copy an old key into a new Hub configuration.
+   This is not node enrollment,
+   active pentesting permission or evidence-source approval.
+5. For an existing VPN, use the Hub's HTTPS API address and its trusted
+   certificate. Do not install a second VPN or disable certificate checks.
+   The current automatic SpiderClaw observation-reader pairing is IP-loopback
+   only; VPN reachability does not extend it.
+6. Open the local SpiderClaw dashboard to review fresh observations, then use
+   the approved evidence collection/review workflow. Keep CMMC mappings,
+   source approvals and human review explicit. Neither this handoff nor a VPN
+   admits CUI or sends evidence to the cloud.
+
+The protocol is a source-candidate feature. Test cold and already-open launches,
+settings review/cancel, restart and the signed exact package on each target OS
+before claiming installed acceptance. Do not substitute a cloud screenshot or
+source tests for that native qualification.
 
 ## I-09. Commission Nucleus and integrated SpiderClaw
 
@@ -889,33 +1160,6 @@ bindings, and independent retained readback after restart. A receiver-only
 acknowledgement or lost response is incomplete, not success. Do not silently
 recapture a different input under the same admission to make it pass.
 Preserve the working installation until this acceptance succeeds.
-
-**Pre-flight clock check (required before each live capture).** Path C
-verification requires the signed timestamps to run in protocol order across
-two machines: Pi 1 `capturedAt` ≤ Mac Hub acknowledgement `verifiedAt` ≤ Pi 1
-terminal `completedAt`. Even a small Mac-ahead-of-Pi offset can therefore make
-a correct HTTP 200 receiver acknowledgement fail final verification with HTTP
-409. During physical acceptance a 33 ms offset did exactly this; resynchronising
-NTP on Pi 1 resolved it. Before preparing the admission:
-
-1. On Pi 1, run `chronyc tracking` (or `timedatectl timesync-status` when
-   systemd-timesyncd is used) and confirm the clock is synchronised. Record the
-   reported offset.
-2. On the Mac Hub, run `sntp <same NTP server>` (read-only; do not pass `-S`
-   or `-s`) and record its offset. Both machines must use the same reachable
-   time source.
-3. Proceed only when both report synchronised and the absolute difference
-   between their offsets is below **10 ms**. Otherwise resynchronise first
-   (for example `sudo chronyc makestep` on Pi 1 under approved configuration
-   authority), then repeat steps 1–2 and record both readings with the run.
-
-If a capture still returns HTTP 409, read the `verification` object in the
-response (also retained in the source `failure.json`). `reason:
-"TIMESTAMP_ORDER"` names the two inverted fields and the inversion in
-milliseconds; `exactByteMatch` separately reports whether the restored SHA-256
-and length matched. A clock-order failure with `exactByteMatch: true` is not a
-pass: fix synchronisation and run a new approved admission. Never backdate a
-clock, re-sign records or edit retained evidence to make the order valid.
 
 If Pi 1's existing encoder service repeatedly exits because its configured
 `.nucleus/encoder-server.js` is missing, do not fabricate that launcher, rotate
@@ -1171,10 +1415,11 @@ It must target the approved service with the correct credential type. Never
 type a token into a command argument, export it into this manual, print the
 configuration, use verbose curl, or reuse another role's credentials.
 
-## WI-PI-DESKTOP-01 — Add or remove the Guardian Posse Pi shortcut
+## WI-PI-DESKTOP-01 — Automatic Guardian Posse Pi shortcuts and recovery
 
 **Host:** Existing Raspberry Pi OS Desktop. **Authority:** the intended desktop
-user, without `sudo`. **Prerequisites:** Python 3.9+, `xdg-open`, a default
+user. Installers run their shortcut step as that user, not as root.
+**Prerequisites:** Python 3.9+, `xdg-open`, a default
 browser, and the user's existing desktop folder. For visible launch errors,
 the desktop needs `zenity`, `xmessage`, or `notify-send`.
 
@@ -1184,7 +1429,33 @@ the desktop needs `zenity`, `xmessage`, or `notify-send`.
    select a setup wizard, command API, or public fallback. Use HTTPS unless
    the destination is localhost, a private IP, or a `.local` hostname. Do not
    include credentials, queries, fragments, or sign-in links.
-2. In a terminal in the reviewed source checkout, run:
+2. Run the reviewed Pi installer normally. Shortcut creation is part of
+   installation; do **not** run a separate post-install shortcut command.
+   The full Pi 1 web installer uses its local nginx GUI. The dedicated
+   Pi 2 Pen Testing installer uses its configured local C2 web port; this is
+   the existing static C2 shell, not a claim of a local Node API or live metrics.
+   A Pi installed through the offline full-Hub path uses its configured
+   `GUARDIAN_PORT` (default 5173).
+
+   `sudo` installations select the invoking desktop user. First-boot/root
+   installations can select a single eligible local account. For multiple
+   accounts, set `GP_DESKTOP_USER` to the intended existing account **during
+   installation** and preserve that variable through sudo. Never choose root.
+   `GP_DESKTOP_APP_URL` supplies the approved GUI address during installation
+   when a profile has no local GUI, or overrides the default for a commissioned
+   custom address. It must contain no credentials, queries or fragments.
+   Agent-only profiles without an approved GUI URL report `PI_DESKTOP_SKIPPED`;
+   they never create a dead shortcut to a telemetry API or invent a cloud fallback.
+   Headless/Lite systems without an existing desktop folder also report a skip;
+   installing a desktop OS is a separate decision.
+
+   The installer works over SSH without an active display and does not launch
+   a browser during shortcut creation. Conflicting/customized shortcuts are
+   preserved and reported, not overwritten. A desktop's normal launcher trust
+   prompt may still appear; no global desktop security setting is disabled.
+
+   **Manual recovery only:** For a separately reviewed repair of an older
+   installation, the original user-level helper remains available:
 
    ```sh
    printf 'Approved app URL for this Pi: '
@@ -1594,129 +1865,6 @@ recommends history retrieval to test notarization credentials; Apple's
 [notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)
 documents named Keychain profiles. Discovery, credential access, submission,
 notarization acceptance, stapling and release installation remain separate gates.
-
-## WI-SIGN-MAS-01 — Prepare the Mac App Store client (Jacob)
-
-**Status: source prepared and gated in the workspace. Every Apple step below is
-HUMAN-ONLY and NOT DONE.** No App Store build has been signed, uploaded,
-TestFlight-tested, reviewed or released.
-
-**What this product is.** The App Store version is a sandboxed **client only**,
-app ID `works.kojie.guardian-posse.jacob-client`, product name "Guardian Posse
-Jacob". On first run, Jacob explains the choice between a Hub the customer
-already runs (on that Mac or its private network) and the hosted service, shows
-the exact address, and connects only after the user selects **Connect**. The
-choice is saved inside the app's own sandbox container; **Change connection…**
-in the app menu forgets it. Only Jacob's packaged setup screen (top frame, no
-site open) can review or confirm a connection; connected Hub or hosted pages
-cannot change it. Navigations and server redirects to any other site are
-stopped inside the app, and web links open in the user's browser.
-
-**What it is not.** It does not install, start or stop PostgreSQL, Ollama, launch
-agents or any Hub service, run commands, read Hub configuration, write outside
-its container or update itself. The direct-download signed DMG (`main.js`,
-`electron-builder.json`, `build-macos-app.sh`) is a separate product, keeps the
-full Hub installer and is unchanged by this work instruction.
-
-**Source gate.** `scripts/offline/macos-app/mas-gate.mjs` fails the build if the
-App Store target adds an installer or service reference, child processes,
-forbidden entitlements, embedded repository/runtime resources, direct-download
-code, self-update, weakened renderer isolation or an unsigned fallback.
-Allowed entitlements are exactly: App Sandbox, outgoing network connections
-(`network.client`) and user-selected files (`files.user-selected.read-write`).
-
-**One guided flow.** Run this first, on any computer, and again on the owner's
-Mac. It checks everything it can, then lists each remaining step in order with
-its status — PASS, BLOCKED, WAITING or OWNER ONLY — and the exact next action.
-It never signs, uploads or submits, and it never marks an Apple step as done.
-
-```sh
-cd scripts/offline/macos-app
-node release-flow.mjs                     # Guardian Posse brand
-node release-flow.mjs --brand <customer>  # a white-label brand from brands/
-node mas-build.mjs --brand <customer>     # build on the owner's Mac once steps 1–4 pass
-```
-
-The same source checks and tests run automatically in the
-`mac-app-store-client` validation step.
-
-**White label: one codebase, one brand file per customer.** All App Store
-builds share the code in `mas-client/`. Everything a customer sees comes from
-`brands/<id>.json`: product name, company name, assistant name, bundle ID,
-hosted address and accent color. `mas-build.mjs --brand <id>` copies that file
-unchanged into `mas-client/brand.json` and builds with its bundle ID and name;
-the gate refuses a hand-edited or invalid brand. To add a customer, add one
-brand file — do not copy or fork the client code. Apple requires apps made from
-a shared template to be submitted from **the customer's own Apple Developer
-account** (App Review Guideline 4.2.6); for a white-label brand, steps 2–9
-below are done in that customer's account.
-
-| # | Step | Who | Status |
-|---|---|---|---|
-| 1 | `node release-flow.mjs` shows steps 1–3 PASS on the exact reviewed revision | Engineer | PASS in workspace; repeat on the build Mac |
-| 2 | Enroll or confirm the Apple Developer Program team that will publish | Owner | HUMAN-ONLY · NOT DONE |
-| 3 | Register the app ID `works.kojie.guardian-posse.jacob-client`; create the App Store Connect record (name, SKU, category Productivity) | Owner | HUMAN-ONLY · NOT DONE |
-| 4 | Create "Apple Distribution" (or "3rd Party Mac Developer Application") and "Mac Installer Distribution" certificates in the owner's Keychain | Owner | HUMAN-ONLY · NOT DONE |
-| 5 | Download the Mac App Store provisioning profile to `scripts/offline/macos-app/mas-client/embedded.provisionprofile` (git-ignored; never commit) | Owner | HUMAN-ONLY · NOT DONE |
-| 6 | On an Apple Silicon Mac: `APPLE_TEAM_ID=… CSC_NAME="Apple Distribution: …" node mas-build.mjs --brand <id>` in `scripts/offline/macos-app`. The full gate refuses to build without these inputs or with `GH_TOKEN` set | Owner/engineer | HUMAN-ONLY · NOT DONE |
-| 7 | Inspect the signed `.pkg`: `codesign -d --entitlements - ` on the app shows only the three entitlements; the bundle contains no `Resources/app` repository snapshot | Engineer | NOT DONE |
-| 8 | Upload with Transporter or `xcrun altool`/App Store Connect and run TestFlight on a clean Mac: first-run choice, refusal of a bad address, local Hub connect, hosted connect, sign-in, Change connection | Owner | HUMAN-ONLY · NOT DONE |
-| 9 | Submit for review with the notes below | Owner | HUMAN-ONLY · NOT DONE |
-
-**Apple review preparation (draft, confirm before submission):**
-
-- **Privacy text / App Privacy answers.** The app itself collects nothing and
-  stores only the chosen address on the device. The connected command center
-  (local Hub or hosted service) processes account and project data under the
-  Guardian Posse privacy policy; the privacy policy URL must point at the
-  published policy page and the App Privacy answers must match what the hosted
-  service actually collects. Confirm with the owner before answering.
-- **Sign-in requirements.** Using the command center requires an account on the
-  chosen Hub or the hosted service. Reviewers cannot reach a customer's private
-  Hub, so review relies on the hosted option.
-- **Where hosted sign-in goes (checked 2026-12-07 against the live hosted
-  sign-in configuration).** Hosted Grid sign-in opens as a panel on
-  `guardianposse.com`; its sign-in requests go to the same-origin auth proxy
-  `https://guardianposse.com/api/__clerk`, so **email + password (with emailed
-  code)** never leaves the hosted address. The live configuration also offers
-  **Continue with Google**, which navigates the whole window through
-  `https://accounts.google.com` and the auth service's OAuth callback
-  `https://clerk-shared-gateway.replit.com`, then back to `guardianposse.com`.
-  No other sign-in method (SAML/enterprise SSO, passkeys, account portal page)
-  is enabled. The brand file lists exactly those two extra origins in
-  `signInOrigins` (exact `https://` origins only; validated by the gate). The
-  client allows them in the app window **only while the hosted service is the
-  confirmed connection**; for a local Hub, or before a connection is
-  confirmed, they still open in the browser, and every other site still opens
-  in the browser. Behavioral tests replay the recorded chain and look-alike
-  origins. If the hosted auth configuration changes (new social provider,
-  custom OAuth credentials, a different callback domain), re-check the chain
-  and update `brands/<id>.json` before building.
-- **What is not yet proven.** The workspace tests prove the navigation policy,
-  not that Google accepts sign-in inside an embedded app window; Google may
-  refuse embedded browsers. In TestFlight on a clean Mac (step 8), sign in with
-  email + password and, separately, with Google, and record whether each
-  completes inside the app. If Google refuses, keep the reviewer on
-  email + password and do not claim Google sign-in in the store listing.
-  Because the hosted service offers Google sign-in, confirm with the owner how
-  App Review Guideline 4.8 (Login Services) is satisfied before submission.
-  NOT DONE.
-- **Review demo account.** Create a dedicated, low-privilege hosted reviewer
-  account with synthetic data only; enter its credentials only in App Store
-  Connect's review fields, never in this repository. Remove or rotate it after
-  review. NOT DONE.
-- **Review notes text.** "This app is a client for the Guardian Posse command
-  center. On first launch choose 'The hosted service', confirm the address, and
-  sign in with the email and password of the demo account provided. The 'A Hub I already run' option is for
-  customers who operate their own Guardian Posse Hub; it is not reachable by
-  reviewers. The app does not install software or run background services."
-- **Hosted address.** The client uses `https://guardianposse.com/guardianposse-grid/`.
-  Confirm it is the live published address before each submission.
-
-**Evidence to retain:** revision, gate output, signed entitlements listing,
-App Store Connect build number, TestFlight results and review outcome. A gate
-PASS is source evidence only; it is not Apple acceptance, TestFlight results or
-native qualification on a clean Mac.
 
 ## Customer-workspace acceptance before release packaging
 
@@ -5651,3 +5799,138 @@ server keys, enables storage, proves full capture or authorizes replay.
 No physical acceptance, release signing, source promotion or hosted publication is
 implied by issuing this manual. Installation and service configurations may or may
 not require updates / revision as operational data arrives.
+
+## WI-SIGN-41 — Prepare the full Jacob desktop candidate
+
+**Scope:** Jacob desktop v1.1 uses this workspace's unified application, not a
+separate imported v1.1 repository. One installation contains the complete
+frontend, reviewed Hub runtime and an isolated native Jacob helper. The helper
+retains its actual component version (currently 0.1.0), application identity,
+`.lsoa` configuration, seal and receipt history. Product-version equality is
+neither required nor evidence of compatibility. This procedure prepares
+candidates; it does not supersede Mac runtime or clean-Mac qualification.
+
+1. **Preserve the working installation.** Select separate native build and
+   disposable acceptance computers. Do not overwrite a Hub, copy its database,
+   export Keychain/DPAPI credentials, rotate keys or regenerate historical pins.
+   Existing Pi roles and supervisor ownership are unchanged.
+2. **Admit the source before execution.** The canonical source-integration
+   repository remains
+   `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`,
+   branch `master`. The workspace is the selected v1.1 source, not proof that
+   those changes are available there. Verify the reviewed exact commit through
+   authorized GitHub access and protected checks before staging remotely or
+   dispatching a native job. Do not substitute the production repository,
+   silently merge branches or provide a runnable handoff with an unavailable pin.
+3. **Run the read-only audit:** `pnpm check:jacob-desktop`. It reports secret
+   **presence only**, resource presence, selected-filesystem free space and
+   whether local identity files exist. It never opens key material or proves
+   matching keys, a connected Hub, database recovery, bucket ownership or signer
+   permissions. `MISSING`, `INACCESSIBLE` and `UNVERIFIED` are distinct outcomes.
+   Running it in Replit says nothing about the Mac/Windows target's storage.
+4. **Resolve storage by feature and profile.** The local file workspace, approved
+   database and cloud Object Storage are separate custody paths. Cloud uploads
+   need the intended `DEFAULT_OBJECT_STORAGE_BUCKET_ID`,
+   `PUBLIC_OBJECT_SEARCH_PATHS` and `PRIVATE_OBJECT_DIR` plus actual access.
+   Do not provision an empty replacement bucket, copy cloud application keys
+   into the installer or introduce the Replit storage sidecar into an offline
+   installation. Missing cloud configuration blocks those features, not unrelated
+   engineering calculations. Verify existing encrypted data against its
+   established keys through the approved installation, without exporting them.
+5. **Build matching inputs.** Use the frozen qualified source/toolchain and
+   established isolated-build procedures. Build the SDK before dependent API/
+   frontend work, then generate the current operator manual before packaging
+   the native agent. The frontend must have the native-loopback build record.
+   The native helper must pass its existing compiled-source/content checks
+   and be built for the same reviewed source on its actual target OS.
+   Use a complete native `--dir` package, not a ZIP renamed as a directory.
+   Keep models and externally authorized integrations explicitly separate.
+6. **Inventory before assembly.** The read-only
+   `desktop_payload.py --inventory` interface emits the portable
+   `gp.jacob.desktop-inputs.v1` code inventory to stdout. Keep its saved file
+   outside its input tree. Individually approved public environment templates
+   and public trust keys require exact path/digest declarations through
+   `--reviewed-public-files`; private keys and state are refused. Hashes observe
+   bytes; they do not approve them. Independently review both runtime and agent
+   inventory pins before using `prepare_jacob_desktop.py`.
+7. **Assemble a new proposed tree.** The preparation helper takes separate
+   runtime and native-agent directories, their independently supplied inventory
+   paths/pins, the exact reviewed commit, target platform and a new output path.
+   Windows also requires the approved publisher CN through `--publisher`.
+   It verifies real unified assets, declared dependencies and native resources,
+   copies into a fresh stage and emits `hub-runtime/`, a **proposed** inventory
+   and a non-ready receipt. Review the new combined tree independently.
+   Do not relabel the base build receipt or feed a self-computed hash back as
+   independent approval. Mac app inputs still require matching build records,
+   approved source/public-file declarations and the native closure gate.
+8. **Configure authorized signing hosts.** The manual-only
+   `release-jacob-desktop.yml` workflow requires the exact admitted source,
+   pre-provisioned native tools/inputs and a separately protected
+   `jacob-native-signing` environment with required reviewers and allowed refs.
+   Configure `JACOB_RELEASE_SOURCE_REPOSITORY` explicitly. Never run this
+   workflow for untrusted pull requests or on the working Hub.
+   - **Mac:** retain the existing Developer ID Application identity in Keychain;
+     supply only its approved public SHA-1 selector, Team ID and exact tool
+     versions. The `mac-app` phase produces a signed **unnotarized candidate**.
+     Review that app and its exact external inventory separately. Only then
+     select `mac-finalize`, using the approved app inventory pin and existing
+     notarytool Keychain profile. It copies rather than modifies the approved
+     app, notarizes/staples the copy and DMG, verifies Gatekeeper and retains
+     new post-stapling inventory/archive hashes. No Installer certificate is
+     implied by this DMG path; PKG signing remains its separate procedure.
+   - **Windows:** use the existing Azure Artifact Signing account/profile.
+     Verify identity validation, region endpoint, approved certificate CN and
+     the effective **Artifact Signing Certificate Profile Signer** role.
+     Subscription Owner is not evidence of those gates. Configure short-lived
+     GitHub/Azure OIDC and non-secret environment variables rather than a client
+     secret. Electron Builder's Azure backend signs the application and NSIS
+     installer/uninstaller path; the native verification gate discovers PE files
+     regardless of extension and checks signatures/timestamps, main publisher
+     and x64 application architecture. NSIS's x86 bootstrapper is permitted
+     only for the exact named installer;
+     both application executables still require x64. Vendor payloads must pass
+     approved native signature policy; unexpected byte changes fail packaging.
+     Actual installed-uninstaller/clean-Windows behavior remains unwitnessed.
+   - Native commands fail closed on missing authority, input drift or invalid
+     signatures. No unsigned fallback or automatic public release exists.
+     Provider/role provisioning, legal attestations and new charges need
+     separate operator approval. Absence of repository-level secrets does not
+     establish that OIDC or the host Keychain is missing.
+9. **Commission explicitly, then follow the workflow.** Open Jacob → verify
+   connections → select the project → perform approved actions → review results
+   and history. Use **Open native agent skills…** for local agent actions.
+   The helper runs in its own Electron process/session; web pages receive no
+   privileged native-agent IPC. Live monitoring/logging still requires its
+   existing explicit controls and approvals; packaging does not activate it.
+   A managed Mac Hub is attached without changing or stopping its supervisor.
+   Standalone setup requires confirmation and a new private working copy bound
+   to the approved input pin; it never writes configuration into the signed app.
+   Different/partial runtime copies stop for review instead of being overwritten.
+   Windows supervisor discovery, service closure and target behavior remain
+   separate qualification gates. Cancel if an existing Hub was not recognized.
+10. **Retain the CM checklist.** Keep source/ref and tool approval, input pins,
+    native helper version/platform/source evidence, governance/compliance adapter
+    observations, owner/approval/denial results, dependency/native ABI evidence,
+    signer identity/chain/timestamps, notarization/stapling/Gatekeeper or Windows
+    Authenticode observations, exact final hashes and save/reload/history/recovery
+    results. Keep pre-stapling and post-stapling records separately. Source tests,
+    signed archives and version metadata do not establish clean-machine
+    acceptance, CUI admission, live connection, certification or publication.
+
+Portable source regression: `pnpm test:jacob-desktop`.
+Linux fixtures never substitute for native Mac/Windows signing or hardware tests.
+
+Frontend receipts describe the original frontend producer only. Native assembly
+is checked separately against the newly approved complete-input inventory; never
+rewrite an earlier receipt to add later assembly facts. Windows validation must
+also pass with Unix-only filesystem constants absent. The maintained source
+archive-parser override is `tar` 8.0.4 (Node 22 or newer), retaining the project's
+release-age policy and verified CommonJS archive compatibility. This source
+dependency audit does not qualify separately provisioned native tooling.
+
+On Windows, the controlled builder excludes only the exact approved runtime
+executable paths from extra-resource re-signing. Outer application, installer
+and uninstaller signing stay enabled, and the original runtime inventory must
+still match afterward. Both controlled packages deliver the PowerShell verifier
+as a real resource outside ASAR; Jacob checks it against the archived original
+before invoking PowerShell. Missing or changed verifier bytes stop the action.

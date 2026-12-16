@@ -2,6 +2,9 @@
 - [PCM Nuclear brand consistency](pcm-nuclear-brand-consistency.md) — unify GP Tools, Grid and nuclear calculator backgrounds; preserve calculations, semantic colors and customer palettes.
 - [Enterprise and household budget](enterprise-home-commercial-budget.md) — user-supplied $25,000 annual increment; always-on hosting, Pi COGS, ROI and product packaging stay separately justified.
 - [Canonical QS source repository](canonical-qs-source-repository.md) — use the original Guardian Posse QS repository's master, not the separate production repository's main.
+- [Jacob and Kojie CMMC specialization](jacob-kojie-cmmc-specialization.md) — LSOA is Jacob; preserve collection while developing source-grounded CCP and lead-assessor support.
+- [Jacob character identity](jacob-character-identity.md) — approved full-body workwear companion replaces Jacob identity placeholders; preserve functional icons and never imply authority.
+- [Jill workspace identity](jill-workspace-identity.md) — purple/fuchsia agent choice with all Jacob skills; both characters share the welcome under Overwatch.
 - [Alderwake narrative scope](alderwake-instructional-style.md) — supplied historical answers govern; keep source tracking and preparation framing out of Ruth's story.
 - [Government cloud deployments](government-cloud-deployments-index.md) — Google target and pilot budget, Azure CUI scope, and PostgreSQL host configuration lessons.
 - [Capability marketing scope](capability-marketing-scope.md) — market custom application development and calculators, not project controls services.
@@ -86,6 +89,7 @@
 - [Governed training promotion boundary](governed-training-promotion-boundary.md) — platform usage becomes hash-only review candidates; only a separate executed run plus TCR may be called training.
 - [Nuclear compliance evidence boundary](nuclear-compliance-evidence-boundary.md) — evidence stays pilot-bound, independently reviewed, freshness-reverified, and separate from certification claims.
 - [Enterprise AI activity observability](enterprise-ai-activity-observability.md) — govern vendor AI through controlled or reported events; never infer closed-vendor internal actions.
+- [Cloud model runtime selection](cloud-model-runtime-selection.md) — use configured cloud/local mode, not proxy hostnames; public assistant pages still need the existing account provider.
 - [C2 Edge innovation bridge](c2-edge-innovation-bridge.md) — API key is transport-only; project tickets and live Ed25519 source state govern Edge admission and ledger projection.
 - [Native Hub log evidence](native-hub-log-evidence-boundary.md) — explicit installation consent, message-free projections and atomic cursors never imply physical restart qualification.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.
@@ -107,7 +111,7 @@
 - [KojieHub Pi role identity](kojiehub-two-pi-identity.md) — preserve Sovereign Pi 1 and HaK5 Pi 2; intended SpiderClaw Pi 3 needs separate identity and enforcement acceptance.
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; Grid menus are operational, excluding Products/ROI while retaining their pages and logic.
-- [Public domain identity](public-domain-identity.md) — guardianposse.com stays visible; preserve auth, APIs and other domains without an unrelated canonical migration.
+- [Guardian Posse and Jacob domains](public-domain-identity.md) — guardianposse.com is the company domain; gpjacob.com is Jacob production; approved Pi origins do not share identity or custody.
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
 - [Math and intelligence decision layers](math-intelligence-product-requirement.md) — preserve actual decision-path use; menu presence is not integration evidence.
 - [GP_RTOS Mac SDK observation](gp-rtos-mac-sdk-observation.md) — explicit macOS SDK selection made the on-Mac hosted harness run; five roundtrips are not production acceptance.
@@ -127,19 +131,25 @@
 - [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
 - [Nginx gateway and repair safety](nginx-repair-backup-boundary.md) — Mac port 8080 may be nginx; preserve gateway ownership and keep backups outside include paths.
 - [Mac terminal diagnostics](mac-hub-terminal-diagnostics.md) — interactive zsh reserves `path`; use neutral loop names, absolute command paths and comment-free snippets.
-- [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
+- [Mac offline & Jacob qualification](mac-offline-qualification-index.md) — Mac Hub scope, launcher pins, APFS/PostgreSQL quirks, unified Jacob release, and Tailscale boundaries.
 - [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.
 - [Merge configuration visibility](merge-configuration-visibility.md) — valid staged TOML and the merge helper's cached execution configuration can disagree; refresh without changing semantics.
 - [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records; Convention Tracker retired into Leads via admin move; verify save/reload without real CRM data.
 - [Mac Hub operator compression](mac-hub-operator-compression.md) — preserve the user-reported working installation; keep Nucleus compression visible and evaluate existing tools with measured evidence.
+- [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
 - [Bounded integration read results](bounded-integration-read-results.md) — compact external-read results before durable return; preserve tree scope and completeness.
-- [Mac Hub identity availability](mac-hub-identity-availability.md) — local identity is explicit; optional Clerk keys never grant local/cloud ownership joins or prove all-app access.
 - [Follow-up category contract](follow-up-category-contract.md) — runtime categories can differ from older examples; use the validator's contract.
 - [Hub and Pi 1 hardware acceptance](hub-pi1-hardware-acceptance-scope.md) — qualify the selected Hub/Nucleus/integrated SpiderClaw/Pi 1 topology on equipment, not by removing warnings.
+- [Talent Scout business KPIs](talent-scout-business-kpis.md) — operator-supplied staffing measures; define wins explicitly and require actual contact, submission, and cost evidence.
 - [X-326 public sample boundary](x326-public-sample-boundary.md) — owner-approved historical downloads and sample view; raw backup stays private and live projects remain separate.
 - [Nucleus and PCM routing](nucleus-pcm-routing-framing.md) — frame the data path as Nucleus compression and PCM governance; keep native routing evidence separate from health.
 - [Platform legal delivery](platform-legal-delivery-boundary.md) — pages, exports and installed disclosures must share the intended authority and scope, never a historical customer's template.
 - [Receipt verification latency](receipt-verification-latency.md) — sub-1 ms Governor receipt checks are a qualification target; complete timing and authenticated admission remain distinct.
+- [LSOA inside/outside governance](lsoa-inside-outside-governance.md) — inside observations, outside Hub execution, GP_RTOS evidence and optional cloud relay remain distinct.
+- [LSOA spreadsheet custody](lsoa-spreadsheet-custody.md) — approved local questions and read-only watch stay separate from training, raw retention, and corrective authority.
+- [Talent Scout demo policy](talent-scout-demo-policy.md) — live recruiting starts without auto-created demos; resets preserve history and are environment-scoped.
+- [Resume Vault custody](resume-vault-custody.md) — display aliases and private notes stay separate from submissions; deletions preserve history and disclose pending file cleanup.
+- [Talent Scout resume-first baseline](talent-scout-resume-first-baseline.md) — bulk resume intake must connect to job-specific candidate history and preserve historical evidence.
 - [Bounded fail-closed and severity](bounded-fail-closed-and-severity.md) — isolate failed actions; preserve other tools and visibility; distinguish impact, threat seriousness and evidence uncertainty.
 - [Printed authority checklist](printed-authority-checklist.md) — signed paper is the SOW human-authority record; machine seals enforce its exact scope, not another signature requirement.
 - [Document source provenance](document-source-provenance.md) — GP/OTComply records support known origin; do not blanket-classify tool-produced documents as unknown authorship.
@@ -156,3 +166,10 @@
 - [Command center activity boundary](command-center-activity-boundary.md) — Jacob home links existing actions in place; the log rewords stored rows only, and missing sources show "not connected".
 - [Mac App Store client boundary](mac-app-store-client-boundary.md) — client-only store build; one shared code, per-customer brand file; Apple steps owner-only; target is TestFlight/review.
 - [Managed Path C service promotion](managed-path-c-service-promotion.md) — tooling and tests are not host evidence; require operator receipts, no auto-rollback, never stop the isolated 7342 process.
+- [API generation and validation](api-generation-validation-boundary.md) — failed generation can clean shared output before validation; coordinate consumers and rebuild declarations afterward.
+- [Validation artifact isolation](validation-artifact-isolation.md) — isolate tamper suites; budget lock waiting separately from check execution and prevent descendant lock retention.
+- [Test hook cleanup returns](test-hook-cleanup-return.md) — setup hooks must not implicitly return configured mocks; Vitest can invoke them as cleanup callbacks.
+- [Electron test lifecycle](electron-test-lifecycle.md) — incomplete IPC fakes and premature cleanup can mask the real model-test failure; settle native work before teardown.
+- [SpiderClaw remote reader acceptance](spiderclaw-remote-reader-acceptance.md) — optional source work never widens local-first approval; live VPN/Hub readback needs separate target authorization.
+- [Evidence report readability](evidence-report-readability.md) — dark ink on light paper; preserve evidence logic and distinguish export failures from DOM test limitations.
+- [Secure Meet network qualification](secure-meet-network-qualification.md) — self-hosted TURN approach approved; Pi2/Mac Hub are initial equipment, not physical or Windows acceptance.

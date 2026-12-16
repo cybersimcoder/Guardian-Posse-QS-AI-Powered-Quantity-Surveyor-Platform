@@ -11,7 +11,11 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "lsoa-win-check-"));
 try {
   let stage = input;
   if (input.toLowerCase().endsWith(".zip")) {
-    execFileSync("unzip", ["-q", input, "-d", root]);
+    if (process.platform === "win32") {
+      execFileSync("tar", ["-xf", input, "-C", root]);
+    } else {
+      execFileSync("unzip", ["-q", input, "-d", root]);
+    }
     stage = root;
   }
   const exe = [];

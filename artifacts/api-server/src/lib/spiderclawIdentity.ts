@@ -1,0 +1,30 @@
+import jwt from "jsonwebtoken";
+import type { Request } from "express";
+import { verifyToken } from "../middleware/security.js";
+
+/** An API-session principal, never a browser email/header claim.
+ * Equal contact emails across Clerk, platform and legacy accounts do not join
+ * their retained inference records or local briefing history.
+ */
+export function spiderclawInferenceActor(req: Request): string | null {
+  const header = req.headers.authorization;
+  if (!header?.startsWith("Bearer ")) return null;
+  const raw = header.slice(7), verified = verifyToken(raw);
+  if (!verified) return null;
+  // Decode only the SAME bytes that verifyToken has just authenticated.
+  const claims = jwt.decode(raw);
+  if (!claims || typeof claims !== "object") return null;
+  if (claims.source === "clerk")
+    return verified.verifiedClerkUserId ? `clerk:${verified.verifiedClerkUserId}` : null;
+  if (claims.source === "platform") {
+    if (claims.macOwner === true && typeof claims.installationId === "string")
+      return `hub-owner:${claims.installationId}:${String(claims.sub)}`;
+    if (claims.localOperator === true && typeof claims.sub === "string")
+      return `hub-operator:${claims.sub}`;
+    if ((typeof claims.userId === "string" && claims.userId.trim()) ||
+        (typeof claims.userId === "number" && Number.isSafeInteger(claims.userId)))
+      return `platform:${claims.userId}`;
+    return null;
+  }
+  return claims.source === undefined ? `legacy:${verified.email.trim().toLowerCase()}` : null;
+}

@@ -422,7 +422,9 @@ ${relevant.map(fmt).join("\n")}`;
     const result = await chat([
       { role: "system", content: sysWithKnowledge },
       { role: "user",   content: `${question}\n\n--- DATA ---\n${ctx}` },
-    ], { temperature: 0.2, maxTokens: 700, timeoutMs: 30_000 });
+    ], { temperature: 0.2, maxTokens: 700, timeoutMs: 30_000,
+      projectId: snap.projectId, operation: "schedule/ask",
+      sourceRefs: ["owned-schedule-snapshot", "cited-activities", "comparison", "question", "gp-knowledge"] });
 
     res.json({
       answer: result.content,

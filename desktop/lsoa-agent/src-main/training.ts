@@ -5,6 +5,7 @@ import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
+import { assessmentCurriculumStatus } from "./assessment-curriculum";
 type CorpusAccess = { validate: (raw: unknown) => Promise<{ train: string; valid: string; corpusSha256: string }>; workRoot: string };
 
 export type TrainingKind = "plan" | "model" | "corpus" | "approval" | "evaluation" | "key";
@@ -15,6 +16,7 @@ export type TrainingStatus = {
   message: string;
   progress: { iteration?: number; loss?: number };
   receiptPath?: string;
+  requiredAssessmentPack?: ReturnType<typeof assessmentCurriculumStatus>;
 };
 
 const emptySelected = (): Record<TrainingKind, string> => ({
@@ -120,7 +122,9 @@ export function validatePlan(raw: unknown): { plan: any; modelRef: string } {
   return { plan: p, modelRef: model.modelRef };
 }
 function setStatus(next: Partial<TrainingStatus>) { status = { ...status, ...next, selected: selectedLabels }; }
-export function getTrainingStatus(): TrainingStatus { return JSON.parse(JSON.stringify(status)); }
+export function getTrainingStatus(): TrainingStatus {
+  return JSON.parse(JSON.stringify({ ...status, requiredAssessmentPack: assessmentCurriculumStatus() }));
+}
 
 export async function selectTraining(kind: TrainingKind): Promise<TrainingStatus> {
   if (!["plan", "model", "corpus", "approval", "evaluation", "key"].includes(kind)) throw new Error("Invalid training input");
@@ -191,12 +195,12 @@ export async function recoverTrainingWorkingInputs(workRoot: string): Promise<nu
   catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return 0; throw error; }
   const parent = await fsp.lstat(path.dirname(workRoot));
   if (!parent.isDirectory() || parent.isSymbolicLink()) throw new Error("Training recovery parent must not be a symlink.");
-  if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o077)) throw new Error("Private training recovery directory is unsafe.");
+  if (!stat.isDirectory() || stat.isSymbolicLink() || (process.platform !== "win32" && (stat.mode & 0o077))) throw new Error("Private training recovery directory is unsafe.");
   let recovered = 0;
   for (const name of await fsp.readdir(workRoot)) {
     if (!/^corpus-[A-Za-z0-9]{6}$/.test(name)) throw new Error("Unexpected training recovery entry; preserve it for review.");
     const directory = path.join(workRoot, name), info = await fsp.lstat(directory);
-    if (!info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077) ||
+    if (!info.isDirectory() || info.isSymbolicLink() || (process.platform !== "win32" && (info.mode & 0o077)) ||
       (process.getuid && info.uid !== process.getuid())) throw new Error("Unsafe training recovery entry.");
     if ((await fsp.readdir(directory)).some(file => !["train.jsonl", "valid.jsonl"].includes(file))) throw new Error("Unknown files in training recovery entry.");
     await fsp.rm(directory, { recursive: true, force: true });

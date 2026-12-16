@@ -1,8 +1,13 @@
 appId: com.guardianposse.lsoa
+electronVersion: 43.8.1
 productName: Guardian Posse LSOA
 copyright: "Copyright (c) Guardian Posse"
 artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"
 asar: true
+protocols:
+  - name: Jacob Hub setup
+    schemes:
+      - jacob-agent
 afterPack: scripts/check-release-content.mjs
 asarUnpack:
   - "dist/spreadsheet-parser-worker.cjs"
@@ -26,6 +31,8 @@ files:
 extraResources:
   - from: "../../generated-artifacts/guardian-posse-operator-manual/Guardian-Posse-Operator-Manual.html"
     to: "operator/QuickStart.html"
+  - from: "scripts/setup-local-dependencies.sh"
+    to: "scripts/setup-local-dependencies.sh"
   - from: "../../scripts/offline/prepare-discipline-model.sh"
     to: "training/scripts/offline/prepare-discipline-model.sh"
   - from: "../../scripts/offline/mlx-lora-finetune.sh"
@@ -36,6 +43,7 @@ extraResources:
     to: "training/artifacts/api-server/src/data/sovereign-package-manifest.json"
 
 mac:
+  icon: build/icon.png
   target:
     - target: dmg
       arch: [arm64]
@@ -58,7 +66,21 @@ win:
   target:
     - target: zip
       arch: [x64]
+    - target: nsis
+      arch: [x64]
   artifactName: "GuardianPosse-LSOA-${version}-win-${arch}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  createStartMenuShortcut: true
+  shortcutName: "Guardian Posse LSOA"
+  uninstallDisplayName: "Guardian Posse LSOA"
+  deleteAppDataOnUninstall: false
+  artifactName: "GuardianPosse-LSOA-${version}-win-${arch}-setup.${ext}"
 
 dmg:
   title: "Guardian Posse LSOA"

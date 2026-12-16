@@ -1,0 +1,32 @@
+preflight.exports.collect({nucleusOnly:true}).then(v=>console.log(JSON.stringify(v))).catch(e=>{
+console.log(JSON.stringify(preflight.exports.failure(e)));process.exitCode=1;});
+GP_NUCLEUS_READ_GATE_READONLY
+
+{"schema":"gp.mac-hub.offline-login-preflight.v1","status":"NUCLEUS_READ_GATE_BLOCKED","blocker":"LOCAL_NUCLEUS_AUTH_INTERFACE_UNVERIFIED","observations":[{"id":"LOCAL_NUCLEUS_READ_GATE","httpStatus":500,"observation":"EXPECTED_LOCAL_INTERFACE_NOT_OBSERVED","errorSignal":"CLERK_KEY_CONFIGURATION_TEXT_PATTERN_NOT_CAUSE_PROOF"}],"ownedApiListenerStable":true,"runtimeProofScope":"OBSERVED_LOCAL_INTERFACES_NOT_COMPILED_ARTIFACT_ATTESTATION","nextGate":"DIAGNOSE_NUCLEUS_READ_GATE","configurationFilesRead":false,"credentialsUsed":false,"cookiesSent":false,"credentialValuesReturned":false,"rawResponseContentsReturned":false,"databaseQueryScope":"NO_DIRECT_SQL_REMOTE_NUCLEUS_HANDLER_READS_NOT_VERIFIED","accountWrites":false,"accountsCreated":false,"configFilesWritten":false,"servicesRestarted":false,"postRequests":false,"encodeRequested":false,"telemetryCaptured":false,"loadedRuntimeBinding":"NOT_VERIFIED","acceptedRecovery":"NOT_VERIFIED","offlineLogin":"NOT_VERIFIED","pcmAcceptance":"NOT_VERIFIED","enrollmentMayProceed":false}
+kojie@Kojies-MacBook-Pro ~ % printf 'Recorded training approval ID: '
+IFS= read -r approval_id
+printf 'New candidate directory (absolute path): '
+IFS= read -r candidate_dir
+
+node scripts/offline/mac-hub-codebook.mjs \
+  --approval-id "$approval_id" --out "$candidate_dir"
+Recorded training approval ID: MAC-HUB-OS-TRAINING-20261007
+New candidate directory (absolute path): /Users/Shared/nucleus-hub-candidate-20261007
+node:internal/modules/cjs/loader:1595
+  throw err;
+  ^
+
+Error: Cannot find module '/Users/kojie/scripts/offline/mac-hub-codebook.mjs'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1591:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+    at Module._load (node:internal/modules/cjs/loader:1368:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v26.10.0

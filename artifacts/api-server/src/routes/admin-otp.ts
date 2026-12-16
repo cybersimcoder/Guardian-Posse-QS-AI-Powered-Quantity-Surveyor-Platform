@@ -24,7 +24,7 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 
 const router = Router();
-router.use(requireAuth, requireAdmin);
+router.use("/admin/otp", requireAuth, requireAdmin);
 
 const ACTION_OTP_PREFIX = "_adm_:";
 const TTL_MS       = 5 * 60 * 1000;   // 5 minutes

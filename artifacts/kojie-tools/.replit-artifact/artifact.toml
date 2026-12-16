@@ -1,6 +1,7 @@
+services = []
 kind = "web"
-previewPath = "/kojie-tools/"
-title = "Kojie AI — Nuclear Decommissioning Tools"
+previewPath = "/legacy-preview/kojie-tools/"
+title = "Jacob source reference — Engineering"
 version = "1.0.0"
 id = "artifacts/kojie-tools"
 router = "path"
@@ -8,24 +9,3 @@ router = "path"
 [[integratedSkills]]
 name = "react-vite"
 version = "1.0.0"
-
-[[services]]
-name = "web"
-paths = [ "/kojie-tools/" ]
-localPort = 25776
-
-[services.development]
-run = "pnpm --filter @workspace/kojie-tools run dev"
-
-[services.production]
-build = [ "pnpm", "--filter", "@workspace/kojie-tools", "run", "build" ]
-publicDir = "artifacts/kojie-tools/dist/public"
-serve = "static"
-
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
-
-[services.env]
-PORT = "25776"
-BASE_PATH = "/kojie-tools/"

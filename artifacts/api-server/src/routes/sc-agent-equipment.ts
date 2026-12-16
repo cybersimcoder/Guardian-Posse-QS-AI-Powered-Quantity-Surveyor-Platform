@@ -5,6 +5,8 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { ensureInferenceAuditTable } from "../lib/inferenceAudit.js";
+import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
 
 const router = Router();
 
@@ -40,7 +42,7 @@ router.get("/agent/internet-probe", async (_req, res) => {
 
 // ── Pre-Deploy Readiness Checklist ────────────────────────────────────────────
 
-router.get("/agent/checklist", async (_req, res) => {
+router.get("/agent/checklist", async (req, res) => {
   // Resolve the actual configured provider (not forced-local) so that
   // when the deployment uses a hosted AI provider, Ollama checks are
   // correctly classified as "info" (not applicable) rather than "fail".
@@ -98,13 +100,17 @@ router.get("/agent/checklist", async (_req, res) => {
 
   // Check inference audit + command history tables exist
   let auditRows = 0;
+  let auditAvailable = false;
   let commandRows = 0;
   try {
+    await ensureInferenceAuditTable();
     const { rows: ar } = await pool.query<{ ct: string }>(
-      `SELECT COUNT(*)::text AS ct FROM sc_inference_audit`
+      `SELECT COUNT(*)::text AS ct FROM sc_inference_audit WHERE user_label=$1 AND source_kind='model'`,
+      [spiderclawInferenceActor(req)]
     );
     auditRows = parseInt(ar[0]?.ct ?? "0");
-  } catch { /* table not yet created */ }
+    auditAvailable = true;
+  } catch { /* Unavailable is not an observed zero. */ }
   try {
     const { rows: cr } = await pool.query<{ ct: string }>(
       `SELECT COUNT(*)::text AS ct FROM sc_command_history`
@@ -158,8 +164,10 @@ router.get("/agent/checklist", async (_req, res) => {
     {
       id: "audit",
       label: "Inference audit trail",
-      status: auditRows > 0 ? "pass" : "info",
-      detail: auditRows === 0 ? "No inferences logged yet" : `${auditRows} inferences logged`,
+      status: !auditAvailable ? "warn" : auditRows > 0 ? "pass" : "info",
+      detail: !auditAvailable ? "Audit storage unavailable — inspect the Hub database connection, then refresh" :
+        auditRows === 0 ? "Recording is automatic. Run a model check above to create the first real observation." :
+        `${auditRows} model attempt(s) retained for this operator. Verify a receipt above; retention is not receiver admission.`,
     },
     {
       id: "command",

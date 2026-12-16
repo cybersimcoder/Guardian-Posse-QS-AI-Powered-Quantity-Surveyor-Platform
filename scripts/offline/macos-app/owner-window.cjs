@@ -6,6 +6,11 @@ const { pathToFileURL } = require("node:url");
 
 /** Owner enrollment is explicit; an existing pin must never degrade to guest. */
 function createOwnerWindowLoader(options) {
+  // Append within the commissioned UI base. Preserve origin-bound owner proof;
+  // navigation to Jacob grants no role or connection authority.
+  const entryURL = options.entryPath === "jacob"
+    ? new URL("jacob", options.appURL.replace(/\/?$/, "/")).href
+    : options.appURL;
   const platform = options.platform || process.platform;
   const pinExists = options.pinExists || (() =>
     fs.existsSync(path.join(os.homedir(), ".guardian-posse", "hub-owner", "owner-pin.json")));
@@ -13,10 +18,10 @@ function createOwnerWindowLoader(options) {
     const module = await import(pathToFileURL(
       path.join(options.repoRoot, "scripts/offline/mac-owner-access.mjs")).href);
     // Use the same local API prefix as the page, preserving the existing gateway.
-    return module.nativeOwnerBrowserURL(new URL("/api", options.appURL).href, options.appURL);
+    return module.nativeOwnerBrowserURL(new URL("/api", options.appURL).href, entryURL);
   });
   return function load(window) {
-    if (platform !== "darwin" || !pinExists()) return window.loadURL(options.appURL);
+    if (platform !== "darwin" || !pinExists()) return window.loadURL(entryURL);
     return Promise.resolve().then(issueURL).then(url => {
       if (!window.isDestroyed()) return window.loadURL(url);
     }).catch(() => {

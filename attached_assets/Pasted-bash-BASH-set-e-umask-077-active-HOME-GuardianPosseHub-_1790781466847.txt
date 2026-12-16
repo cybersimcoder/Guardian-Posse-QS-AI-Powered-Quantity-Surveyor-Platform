@@ -1,0 +1,55 @@
+bash <<'BASH'
+set -e
+umask 077
+active="$HOME/GuardianPosseHub"
+trial="$HOME/GuardianPosseHub-reconcile"
+
+test "$(git -C "$active" symbolic-ref --quiet --short HEAD)" = master
+test "$(git -C "$active" rev-parse origin/master)" = "$(git -C "$trial" rev-parse HEAD)"
+git -C "$active" merge-base --is-ancestor HEAD origin/master
+test -z "$(git -C "$trial" diff --name-only --diff-filter=U)"
+
+upstream_only=(
+  artifacts/guardian-qs/src/pages/SpiderclawAgentHub.tsx
+  artifacts/guardian-qs/vite.config.ts
+  lib/nucleus-sdk/src/privateKeyStorage.ts
+  scripts/offline/install-mac-hub.sh
+  scripts/offline/start.sh
+)
+git -C "$trial" diff --quiet HEAD -- "${upstream_only[@]}"
+
+merged_outputs=(
+  artifacts/api-server/src/app.ts
+  pnpm-lock.yaml
+  artifacts/atombeam-grid/public/bridge/VeriGate-Bridge-Integration-Whitepaper.pdf
+  artifacts/atombeam-grid/public/field-toolkit/VG-HOW-001-VeriGate-Howto.pdf
+  artifacts/atombeam-grid/public/oscal/atombeam-cmmc-oscal.json
+  artifacts/atombeam-grid/public/testbed/nucleus-cmmc-mapping.pdf
+  artifacts/atombeam-grid/src/data/oscalExport.generated.json
+  artifacts/atombeam-grid/src/data/whitepaperSource.generated.json
+)
+blocked=("${upstream_only[@]}" "${merged_outputs[@]}")
+
+snapshot="$(mktemp -d "$HOME/GuardianPosseHub-overlap.XXXXXXXX")"
+for path in "${blocked[@]}"; do
+  test -f "$active/$path" && test -f "$trial/$path"
+  mkdir -p "$snapshot/$(dirname "$path")"
+  cp -p "$active/$path" "$snapshot/$path"
+  cmp -s "$active/$path" "$snapshot/$path"
+done
+echo "Private copies of the blocked files verified; original full backup remains separate."
+
+git -C "$active" restore --source=HEAD --staged --worktree -- "${blocked[@]}"
+if ! git -C "$active" -c core.filemode=false merge --ff-only origin/master >/dev/null; then
+  echo "STOP: fast-forward failed. Do not restart the Hub or rerun this script."
+  exit 1
+fi
+
+for path in "${merged_outputs[@]}"; do
+  cp "$trial/$path" "$active/$path"
+  cmp -s "$trial/$path" "$active/$path"
+done
+test "$(git -C "$active" rev-parse HEAD)" = "$(git -C "$active" rev-parse origin/master)"
+test -z "$(git -C "$active" diff --name-only --diff-filter=U)"
+echo "Active checkout fast-forwarded; reviewed merged files copied; local configuration untouched."
+BASH

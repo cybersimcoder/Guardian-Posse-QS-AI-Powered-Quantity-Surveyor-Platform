@@ -128,6 +128,7 @@ import nucleusFieldRouter from "./nucleus-field.js";
 import nucleusProxyRouter from "./nucleus-proxy.js";
 import nucleusFieldServerRouter from "./nucleus-field-server.js";
 import nuclearEvidenceBrokerRouter from "./nuclear-evidence-broker.js";
+import jacobCmmcRouter from "./jacob-cmmc.js";
 import complianceFoundationRouter from "./compliance-foundation.js";
 import adminSettingsRouter from "./admin-settings";
 import adminOtpRouter     from "./admin-otp";
@@ -165,6 +166,7 @@ import spiderclawCoreRouter from "./spiderclaw-core.js";
 import spiderclawReceiptsRouter from "./spiderclaw-receipts.js";
 import spiderclawInstallRouter from "./spiderclaw-install.js";
 import scCommandAgentRouter from "./sc-command-agent.js";
+import scInferenceAuditRouter from "./sc-inference-audit.js";
 // Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI)
 import stcreceiptRouter from "./stcreceipt";
 import wecreceiptRouter from "./wecreceipt";
@@ -262,6 +264,8 @@ router.use(rtosTelemetryRouter);
 router.use(radiologicalDemoRouter);
 // Exact-path routers above have no catch-all middleware. This path-scoped
 // catalog still precedes every unrelated root-mounted authorization guard.
+// Readback authenticates itself and must precede the command router's local-host wall.
+router.use("/spiderclaw", scInferenceAuditRouter);
 router.use("/spiderclaw", scCommandAgentRouter);
 router.use(auditMiddleware);
 
@@ -1223,6 +1227,10 @@ router.use(zeroClawRouter);
 import aiGovernerGovernanceRouter from "./ai-governer-governance.js";
 router.use(aiGovernerGovernanceRouter);
 import governanceActionsRouter from "./governance-actions.js";
+import isabelleSandboxRouter from "./isabelle-sandbox.js";
+router.use("/isabelle-sandbox", isabelleSandboxRouter);
+import pcmRoundTripSandboxRouter from "./pcm-roundtrip-sandbox.js";
+router.use("/pcm-roundtrip-sandbox", pcmRoundTripSandboxRouter);
 import quadradisicGovernorRouter from "./quadradisic-governor.js";
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
@@ -1254,7 +1262,11 @@ import scRelayChatRouter from "./sc-relay-chat.js";
 import scContextMeterRouter from "./sc-context-meter.js";
 import scAgentEquipmentRouter from "./sc-agent-equipment.js";
 import scDailyBriefingRouter from "./sc-daily-briefing.js";
-import scInferenceAuditRouter from "./sc-inference-audit.js";
+import scJillNetworkingRouter from "./sc-jill-networking.js";
+import scJillCloudNetworkingRouter from "./sc-jill-cloud-networking.js";
+import scCloudConsultationRouter from "./sc-cloud-consultation.js";
+router.use("/spiderclaw", scCloudConsultationRouter);
+router.use("/spiderclaw", scJillCloudNetworkingRouter);
 router.use("/spiderclaw", scRagRouter);
 router.use("/spiderclaw", scShootoutRouter);
 router.use("/spiderclaw", scJobsRouter);
@@ -1263,7 +1275,7 @@ router.use("/spiderclaw", scContextMeterRouter);
 // FAM-GOA: Governed Offline Agent Platform (GP-#1085–#1124)
 router.use("/spiderclaw", scAgentEquipmentRouter);
 router.use("/spiderclaw", scDailyBriefingRouter);
-router.use("/spiderclaw", scInferenceAuditRouter);
+router.use("/spiderclaw", scJillNetworkingRouter);
 // FAM-GOA UX: CMMC L1 Coach (17/17 control coverage)
 import scCmmcCoachRouter from "./sc-cmmc-coach.js";
 router.use("/spiderclaw", scCmmcCoachRouter);
@@ -1460,6 +1472,7 @@ router.use(piComplianceIntelligenceRouter);
 // Reference-only compliance broker: proposes and independently reviews
 // verified direct evidence; it never asserts automatic compliance.
 router.use(nuclearEvidenceBrokerRouter);
+router.use(jacobCmmcRouter);
 protectedRouter.use(complianceFoundationRouter);
 
 // ── CMMC Hardware & Software Inventory (CM.L2-3.4.1 / CM.L2-3.4.2) ─────────
@@ -1589,10 +1602,13 @@ router.use("/fleet-ops", fleetOpsRouter);
 // NERC CIP/NRC/CMMC/FedRAMP/IEC 62443 compliance mapping, OSCAL export,
 // webhook bridge, SIEM connector, retention tiers, dashboard analytics.
 import logAggRouter, { publicLogAggRouter } from "./log-agg.js";
+import agentReadableActivityRouter from "./agent-readable-activity.js";
 // Mount public (no-auth) endpoints first — POST /api/log-agg/ingest and
 // GET /api/log-agg/install-readiness. Pi devices post receipts without a
 // browser session; local installers use the metadata-only readiness probe.
 router.use("/log-agg", publicLogAggRouter);
+// Session-owned metadata readback must not inherit the admin-only aggregate-log boundary.
+router.use("/log-agg", agentReadableActivityRouter);
 // Protected log-agg router — requireAuth + requireAdmin applied globally inside.
 // Path-prefixed so the global auth guard doesn't block unrelated routes.
 router.use("/log-agg", logAggRouter);

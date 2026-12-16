@@ -20,6 +20,12 @@ test("covers the full native launcher catalogue without claiming acceptance", as
   assert.equal(report.piAcceptance, "NOT_VERIFIED");
   assert.ok(!JSON.stringify(report).includes("sensitive-fixture"));
 });
+test("unified transport checks keep every module on the selected Jacob origin", async () => {
+  const report=await checkFullHubLinks({guardianPort:55173,unified:true,request:async url=>response(200,url)});
+  assert.ok(report.links.slice(1).every(link=>link.port===55173));
+  assert.equal(report.links[1].path,"/jacob");
+  assert.ok(report.links.some(link=>link.path==="/kojie-talent-scout/"));
+});
 
 test("native application listeners cannot silently move away from Apps link ports", () => {
   const startup = fs.readFileSync(new URL("./start.sh", import.meta.url), "utf8");
@@ -38,7 +44,7 @@ test("reports auth denials, redirects, wrong media and connection failures indep
     if (p === 5179) return new Response("{}", { headers: { "content-type": "application/json" } });
     return response(200, url);
   };
-  const report = await checkFullHubLinks({ request });
+  const report = await checkFullHubLinks({ request, unified: false });
   assert.equal(report.transportStatus, "FAIL");
   assert.equal(report.links.find(x => x.port === 5174).state, "AUTH_REQUIRED");
   assert.equal(report.links.find(x => x.port === 5176).state, "AUTH_REQUIRED");
@@ -59,7 +65,7 @@ test("accepts explicit local port configuration and never follows redirects or s
     return response(200, url);
   } });
   assert.ok(seen.includes("http://127.0.0.1:18080/api/healthz"));
-  assert.ok(seen.includes("http://127.0.0.1:55173/"));
+  assert.ok(seen.includes("http://127.0.0.1:55173/jacob"));
   for (const value of [0, 65536, "8080/path", "secret", undefined]) {
     if (value !== undefined) await assert.rejects(checkFullHubLinks({ apiPort: value }));
   }

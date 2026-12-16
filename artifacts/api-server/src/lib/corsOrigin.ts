@@ -8,6 +8,10 @@ const PRODUCTION_DOMAINS = [
   "authentiaad.com",
 ];
 
+// Verified Jacob publishing origin. Do not infer sibling hosts, subdomains,
+// alternate schemes or ports from a single configured HTTPS origin.
+const JACOB_PRODUCTION_ORIGIN = "https://gpjacob.com";
+
 function parseCanonicalHttpOrigin(origin: string): URL | null {
   if (!origin || origin.trim() !== origin) return null;
 
@@ -68,6 +72,7 @@ export function isAllowedCorsOrigin(origin: string): boolean {
   if (isLoopbackHost(hostname)) return true;
   if (!isCanonicalDnsHostname(hostname)) return false;
 
-  return isDevelopmentPreviewHost(hostname) ||
+  return parsed.origin === JACOB_PRODUCTION_ORIGIN ||
+    isDevelopmentPreviewHost(hostname) ||
     isConfiguredProductionHost(hostname);
 }

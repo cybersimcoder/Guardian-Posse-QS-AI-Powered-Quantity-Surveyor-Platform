@@ -1,0 +1,16 @@
+{
+  "schema": "gp.verigate.fixture-pack.v1",
+  "classification": "SYNTHETIC_SOFTWARE_FIXTURE_ONLY",
+  "goldenArtifactApproval": "NOT_PROVIDED",
+  "integrationProfile": "NOT_IMPLEMENTED",
+  "sourcePins": {
+    "codec": "bee8e5c213b9616637e38f146239a2faa884b345bd2bed4f889087835039ae0d",
+    "fastCodec": "e5cc06d993fe08f66a1d78cf64ce34a053ee34c711fa61bca680e3cbdd75695b",
+    "codebookBuilder": "0ffa61a0dea6350467e6dd0860377600940a0813c2dbffebf378e4c56c04df79"
+  },
+  "byteVector": {
+    "hex": "000102030405060708090a0b0c0d0e0fff7f80c328",
+    "sha256": "8e335d0d22383bed35dff800378caf4de6b23ec1879620c1311aede4f6f562be",
+    "expectationMethod": "SHA-256 independently calculated with Python hashlib; exact input bytes are the restoration oracle"
+  }
+}

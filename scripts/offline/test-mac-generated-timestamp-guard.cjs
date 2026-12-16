@@ -7,9 +7,9 @@ const whitepaper = "artifacts/guardianposse-grid/src/data/whitepaperSource.gener
 const encode = value => Buffer.from(JSON.stringify(value, null, 2) + "\n");
 const original = encode({ generatedAt: "2026-10-01T21:01:24Z", familyCount: 14, bytes: 56688 });
 const updated = encode({ generatedAt: "2026-10-06T21:56:34Z", familyCount: 14, bytes: 56688 });
-test("accepts only the current OSCAL timestamp, never retired whitepaper metadata", () => {
-  assert.equal(check(oscal, original, updated), true);
-  for (const p of [whitepaper, "src/data/oscalExport.generated.json", oscal + ".backup", "artifacts/guardianposse-grid/src/data/other.generated.json",
+test("accepts only the literal UTC timestamp change for the two exact paths", () => {
+  for (const p of [oscal, whitepaper]) assert.equal(check(p, original, updated), true);
+  for (const p of ["src/data/oscalExport.generated.json", oscal + ".backup", "artifacts/guardianposse-grid/src/data/other.generated.json",
     "artifacts/api-server/src/app.ts", "artifacts/guardianposse-grid/src/data/../data/oscalExport.generated.json"])
     assert.equal(check(p, original, updated), false);
 });
@@ -36,7 +36,7 @@ test("rejects invalid calendars, noncanonical dates, malformed JSON, invalid UTF
   assert.equal(check(oscal, original, Buffer.alloc(8193)), false);
   assert.equal(check(oscal, original.toString(), updated), false);
 });
-test("retains historical metadata hashes without re-enabling the retired bypass", () => {
+test("operator-reported exact before/after hashes reproduce with only generatedAt changed", () => {
   // Retained public metadata preimages; no dependency on an uploaded file or mutable generated outputs.
   const cases = [
     [oscal, { model: "component-definition", oscalVersion: "1.1.2", docVersion: "2026.06.07",
@@ -55,6 +55,6 @@ test("retains historical metadata hashes without re-enabling the retired bypass"
     assert.equal(hash(before), beforeSha256);
     value.generatedAt = "2026-10-06T21:56:34Z";
     const after = encode(value);
-    assert.equal(hash(after), afterSha256); assert.equal(check(p, before, after), p === oscal);
+    assert.equal(hash(after), afterSha256); assert.equal(check(p, before, after), true);
   }
 });

@@ -10,7 +10,7 @@ const { SpreadsheetWorkspace, readSpreadsheetFile, parseIsolated, spreadsheetWor
 const { parseSpreadsheet, checkXlsxArchive } = require("../dist/spreadsheet-parser.js");
 
 async function fixture(t, options = {}) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "lsoa-sheet-"));
+  const root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "lsoa-sheet-"));
   const file = path.join(root, "operations.csv");
   await fs.writeFile(file, "Invoice,Amount,Customer\nA,10,Alpha\nB,20,Beta\nA,,Alpha\n");
   const events = [];

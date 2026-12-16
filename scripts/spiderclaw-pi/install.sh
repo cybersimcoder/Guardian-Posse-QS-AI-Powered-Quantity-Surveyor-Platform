@@ -671,6 +671,7 @@ print_summary() {
   echo "  Model    : $OLLAMA_MODEL  (offline, no internet required)"
   echo "  API port : $PORT"
   echo "  Keys     : $KEYS_DIR"
+  echo "  Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME (files only; GUI health not measured)"
   echo ""
   if [ "$API_ONLY" = "false" ] && [ -d "$WEB_ROOT/guardian-qs" ]; then
     echo "  Web apps (port 80 via nginx):"
@@ -733,6 +734,13 @@ phase4_keys
 phase5_service
 phase6_web
 phase7_launch
+DESKTOP_SHORTCUT_OUTCOME="$(bash "$(helper_path install-desktop-shortcut.sh)" pi1 \
+  "$([ "$API_ONLY" = true ] || printf '%s' 'http://127.0.0.1/')" \
+  "$KEYS_DIR/desktop-shortcut-outcomes")" || {
+    echo "Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME; installation stopped." >&2
+    exit 1
+  }
+echo "Desktop shortcut: $DESKTOP_SHORTCUT_OUTCOME (files only; GUI health not measured)"
 phase7_governance_gate
 write_installation_readiness_receipt
 phase8_isabelle

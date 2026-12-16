@@ -23,7 +23,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
 const EFFECTIVE_DATE = "23 November 2026";
 const VERSION = "v4.14.0";
 const COMPANY = "Guardian Posse, LLC";
-const PLATFORM = "Kojie.works";
+const PLATFORM = "guardianposse.com";
 
 interface Section {
   id: string;
@@ -388,7 +388,7 @@ function CookiePolicy() {
           <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — What we store in your browser</p>
         </div>
         <KeyPoint type="green">{PLATFORM} sets <Highlight>one strictly-necessary first-party cookie</Highlight> for UI state (sidebar open/closed). Authentication is held in <Highlight>browser localStorage</Highlight>, not in a session cookie.</KeyPoint>
-        <KeyPoint type="yellow">The public marketing landing page (and only that page) loads the <Highlight>Meta (Facebook) Pixel</Highlight> for conversion measurement. The Pixel sets first-party cookies on <code>kojie.works</code> (<code>_fbp</code>, <code>_fbc</code>) and additional cookies on <code>facebook.com</code> (<code>fr</code>, others), and may report pageview and paywall events. You can opt out via your browser's tracking-protection settings, an ad blocker, or the controls at <code>facebook.com/adpreferences</code>. We use no Google Analytics, Hotjar, Mixpanel, Segment, LinkedIn Insight, or TikTok Pixel.</KeyPoint>
+        <KeyPoint type="yellow">The public marketing landing page (and only that page) loads the <Highlight>Meta (Facebook) Pixel</Highlight> for conversion measurement. The Pixel sets first-party cookies on <code>guardianposse.com</code> (<code>_fbp</code>, <code>_fbc</code>) and additional cookies on <code>facebook.com</code> (<code>fr</code>, others), and may report pageview and paywall events. You can opt out via your browser's tracking-protection settings, an ad blocker, or the controls at <code>facebook.com/adpreferences</code>. We use no Google Analytics, Hotjar, Mixpanel, Segment, LinkedIn Insight, or TikTok Pixel.</KeyPoint>
         <KeyPoint type="blue">We use browser <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight> for in-app preferences, calculator hand-offs, and your authentication token. These keys stay on your device — they are not transmitted as cookies and are not shared with any third party.</KeyPoint>
       </div>
 
@@ -408,7 +408,7 @@ function CookiePolicy() {
             <tbody className="divide-y divide-border/40">
               <tr>
                 <td className="py-2 pr-4 text-foreground font-mono text-[11px]">sidebar_state</td>
-                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">kojie.works (first-party)</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">guardianposse.com (first-party)</td>
                 <td className="py-2 pr-4 text-muted-foreground">Remembers whether the left navigation sidebar is open or collapsed.</td>
                 <td className="py-2 pr-4 text-primary font-mono">7 days</td>
                 <td className="py-2 text-emerald-400 font-mono">Strictly necessary</td>
@@ -421,7 +421,7 @@ function CookiePolicy() {
 
       <SectionBlock title="2. Meta (Facebook) Pixel — Marketing Landing Page Only" icon={<Eye className="w-4 h-4" />}>
         <div className="bg-orange-500/5 border border-orange-500/20 rounded-lg p-3 mb-3">
-          <p className="text-xs text-foreground leading-relaxed"><Highlight>Disclosure:</Highlight> the marketing landing page at <code>kojie.works/</code> loads the Meta Pixel (ID <code>877133066350332</code>) from <code>connect.facebook.net</code>. The Pixel fires a <code>PageView</code> on load and additional <code>track</code> events when a visitor interacts with the paywall (e.g. starts checkout). Once you are signed in and using the app, no new Pixel events are fired beyond any further marketing-surface pageviews.</p>
+          <p className="text-xs text-foreground leading-relaxed"><Highlight>Disclosure:</Highlight> the marketing landing page at <code>guardianposse.com/</code> loads the Meta Pixel (ID <code>877133066350332</code>) from <code>connect.facebook.net</code>. The Pixel fires a <code>PageView</code> on load and additional <code>track</code> events when a visitor interacts with the paywall (e.g. starts checkout). Once you are signed in and using the app, no new Pixel events are fired beyond any further marketing-surface pageviews.</p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
@@ -436,13 +436,13 @@ function CookiePolicy() {
             <tbody className="divide-y divide-border/40">
               <tr>
                 <td className="py-2 pr-4 text-foreground font-mono text-[11px]">_fbp</td>
-                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.kojie.works</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.guardianposse.com</td>
                 <td className="py-2 pr-4 text-muted-foreground">Meta Pixel browser identifier — measures ad-driven landing-page visits and paywall conversions.</td>
                 <td className="py-2 text-primary font-mono">90 days</td>
               </tr>
               <tr>
                 <td className="py-2 pr-4 text-foreground font-mono text-[11px]">_fbc</td>
-                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.kojie.works</td>
+                <td className="py-2 pr-4 text-muted-foreground font-mono text-[10px]">.guardianposse.com</td>
                 <td className="py-2 pr-4 text-muted-foreground">Click identifier — set when the visit originated from a Meta ad click (via <code>fbclid</code> URL parameter).</td>
                 <td className="py-2 text-primary font-mono">90 days</td>
               </tr>
@@ -466,7 +466,7 @@ function CookiePolicy() {
       </SectionBlock>
 
       <SectionBlock title="3. Browser Storage (localStorage / sessionStorage)" icon={<Database className="w-4 h-4" />}>
-        <P>The Platform stores authentication, in-app preferences, and inter-tool calculator hand-offs in your browser's <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight>. These keys never travel as cookies, are scoped to the <Highlight>kojie.works</Highlight> origin, and are deleted when you clear site data.</P>
+        <P>The Platform stores authentication, in-app preferences, and inter-tool calculator hand-offs in your browser's <Highlight>localStorage</Highlight> and <Highlight>sessionStorage</Highlight>. These keys never travel as cookies, are scoped to the <Highlight>guardianposse.com</Highlight> origin, and are deleted when you clear site data.</P>
         <div className="overflow-x-auto">
           <table className="w-full text-xs border-collapse">
             <thead>
@@ -742,10 +742,10 @@ function DataProcessingAgreement() {
             </thead>
             <tbody className="divide-y divide-border/40">
               {[
-                { dir: "kojie.works → gpcybersecurity.com", data: "Relay registration: relay name, platform type, capabilities list, version, home domain. No personal or project data.", personal: "No" },
-                { dir: "kojie.works → gpcybersecurity.com (30-second heartbeat)", data: "Relay status (online), active job count, queue depth, system metrics (CPU%, memory MB, uptime seconds). No personal or project data.", personal: "No" },
-                { dir: "kojie.works → gpcybersecurity.com (task results)", data: "When tasks are dispatched by the Agent Guild: dispatch ID, measurement type, consensus value, agent results (model name, value, confidence, reasoning text), agreement level, Sovereign 144 hash, and photo file reference paths. Reasoning text may reference physical characteristics of items visible in a project photo.", personal: "Sensitive (project measurement data)" },
-                { dir: "gpcybersecurity.com → kojie.works (task dispatch)", data: "Vision analysis tasks: photo URL (internal platform URL), target item description, measurement category, is-panorama flag.", personal: "Sensitive (photo reference)" },
+                { dir: "guardianposse.com → gpcybersecurity.com", data: "Relay registration: relay name, platform type, capabilities list, version, home domain. No personal or project data.", personal: "No" },
+                { dir: "guardianposse.com → gpcybersecurity.com (30-second heartbeat)", data: "Relay status (online), active job count, queue depth, system metrics (CPU%, memory MB, uptime seconds). No personal or project data.", personal: "No" },
+                { dir: "guardianposse.com → gpcybersecurity.com (task results)", data: "When tasks are dispatched by the Agent Guild: dispatch ID, measurement type, consensus value, agent results (model name, value, confidence, reasoning text), agreement level, Sovereign 144 hash, and photo file reference paths. Reasoning text may reference physical characteristics of items visible in a project photo.", personal: "Sensitive (project measurement data)" },
+                { dir: "gpcybersecurity.com → guardianposse.com (task dispatch)", data: "Vision analysis tasks: photo URL (internal platform URL), target item description, measurement category, is-panorama flag.", personal: "Sensitive (photo reference)" },
                 { dir: "Pi (offline-ops) → gpcybersecurity.com (compliance repo sync)", data: "When the GP Sync button is used in the Compliance Posture Repository: compliance document identifier, content hash, CRTA receipt JSON (serial, root, tag, prevTag, issuedAt), and framework label. No raw document body transmitted. Authenticated via MARKETING_API_KEY Bearer token. Same legal entity (Guardian Posse, LLC).", personal: "No" },
                 { dir: "Pi (offline-ops) → gpcybersecurity.com/api/mcp (MCP tool invocations)", data: "When the Pi is online and an MCP-type workflow step executes: tool name, argument payload (operator-defined), and a timestamp. The payload content is defined by the operator's workflow configuration — operators must not include personal data in MCP tool arguments unless disclosed. Authenticated via MARKETING_API_KEY Bearer token. Same legal entity (Guardian Posse, LLC).", personal: "Operator-defined" },
                 { dir: "Pi (offline-ops) → operator-configured Zapier webhook URL", data: "When a Zapier outbound trigger fires: JSON event object containing event type, timestamp, GP source identifier, and the task/workflow result payload. The payload content is defined by the operator's workflow configuration and the data produced by the triggering task. No GP platform personal data is included in the Zapier payload by default; operators are responsible for payload content if they configure custom data in workflow steps.", personal: "Operator-defined" },
@@ -761,7 +761,7 @@ function DataProcessingAgreement() {
         </div>
         <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-3">
           <p className="text-xs font-bold text-cyan-400 mb-1.5">Same Legal Entity</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">Both <Highlight>kojie.works</Highlight> and <Highlight>gpcybersecurity.com</Highlight> are operated by <Highlight>{COMPANY}</Highlight>. Measurement results transmitted to the Guardian Posse relay remain within the same corporate data environment and are subject to identical security, retention, and access control standards. No measurement data is disclosed to any third party through the relay protocol.</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">Both <Highlight>guardianposse.com</Highlight> and <Highlight>gpcybersecurity.com</Highlight> are operated by <Highlight>{COMPANY}</Highlight>. Measurement results transmitted to the Guardian Posse relay remain within the same corporate data environment and are subject to identical security, retention, and access control standards. No measurement data is disclosed to any third party through the relay protocol.</p>
         </div>
         <P>The relay operates in <Highlight>local-only mode</Highlight> by default (no data transmitted) until the CROSS_PLATFORM_SSO_SECRET environment variable is configured. The relay's current registration status is visible in the platform Settings page under Kojie Core.</P>
       </SectionBlock>
@@ -1443,7 +1443,7 @@ function SoftwareLicenseAgreement() {
           <p><strong className="text-foreground">Entire agreement.</strong> This Agreement, together with any executed Partner Agreement, Subscription Agreement, or API Agreement, constitutes the entire agreement between the parties regarding the Licensed Software and supersedes all prior representations, understandings, and agreements. In the event of conflict, the more specific agreement (e.g., a White-Label Partner Agreement) controls over this general SLA for the matters it specifically addresses.</p>
           <p><strong className="text-foreground">Severability.</strong> If any provision of this Agreement is found unenforceable, it shall be modified to the minimum extent necessary to make it enforceable, and the remaining provisions shall continue in full force.</p>
           <p><strong className="text-foreground">No waiver.</strong> Failure by Guardian Posse, LLC to enforce any provision of this Agreement shall not constitute a waiver of that provision or any other provision. All waivers must be in writing and signed by an authorized officer of Guardian Posse, LLC.</p>
-          <p><strong className="text-foreground">Updates.</strong> Guardian Posse, LLC may update this Agreement at any time by publishing the revised version at kojie.works/legal?tab=software-license. Material changes affecting existing license holders will be communicated by email at least 14 days before taking effect. Continued use of the Licensed Software after the effective date constitutes acceptance.</p>
+          <p><strong className="text-foreground">Updates.</strong> Guardian Posse, LLC may update this Agreement at any time by publishing the revised version at guardianposse.com/legal?tab=software-license. Material changes affecting existing license holders will be communicated by email at least 14 days before taking effect. Continued use of the Licensed Software after the effective date constitutes acceptance.</p>
           <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose">
             <p className="text-xs text-primary/80">Questions about this Agreement: <span className="font-mono font-bold text-primary">kojie@guardianposse.com</span></p>
           </div>
@@ -1867,7 +1867,7 @@ function SecurityPolicy() {
         <P><Highlight>In scope — please report:</Highlight></P>
         <div className="grid grid-cols-1 gap-2 not-prose">
           {[
-            { item: "Guardian Posse platform API (gpcybersecurity.com, kojie.works)", detail: "Authentication bypass, authorization flaws, injection attacks, SSRF, insecure direct object references, unprotected admin endpoints" },
+            { item: "Guardian Posse platform API (guardianposse.com, gpcybersecurity.com)", detail: "Authentication bypass, authorization flaws, injection attacks, SSRF, insecure direct object references, unprotected admin endpoints" },
             { item: "Nucleus^RTOS SDK (@guardian-posse/nucleus-rtos-sdk)", detail: "Supply chain integrity, malicious dependency, CRTA receipt forgery, key provisioning bypass, API key exposure in client bundles" },
             { item: "GP Sovereign Desktop Agent (LSOA) — installer and runtime", detail: "Privilege escalation on install, arbitrary code execution via MCP connection, LAG approval queue bypass, relay credential exposure, CRTA seal forgery" },
             { item: "Pi installer scripts (install-pi.sh, install-windows.ps1, sc-pi-deploy.ts)", detail: "Command injection in shell scripts, insecure download without signature check, .env.offline credential leakage to process table, peer-auth misconfiguration exposure" },

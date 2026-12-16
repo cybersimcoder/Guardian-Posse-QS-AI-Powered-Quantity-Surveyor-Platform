@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 const API = getApiBase();
 
@@ -8,6 +9,8 @@ interface Source { docId: number; title: string; excerpt: string; score: number;
 interface QueryResult { answer: string; sources: Source[]; }
 
 export default function SpiderclawRag() {
+  const auth = useAuth();
+  const sessionReady = auth.apiSessionStatus === "ready";
   const [docs, setDocs] = useState<RagDoc[]>([]);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -22,25 +25,35 @@ export default function SpiderclawRag() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function loadDocs() {
-    const r = await fetch(`${API}/api/spiderclaw/rag/docs`);
-    if (r.ok) setDocs(await r.json());
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/rag/docs`, { credentials: "include", headers: apiHeaders() });
+      if (!r.ok) throw new Error("Corpus unavailable. Check this API session and retry.");
+      setDocs(await r.json());
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Corpus unavailable"); }
   }
 
-  useEffect(() => { loadDocs(); }, []);
+  useEffect(() => {
+    setDocs([]); setResult(null);
+    if (sessionReady) void loadDocs();
+  }, [sessionReady, auth.authSource, auth.userId]);
 
   async function handleIngest() {
     if (!title.trim() || !content.trim()) return;
+    if (!sessionReady) { setError("Restore the API session before ingesting documents."); return; }
     setIngesting(true); setIngestResult(null); setError(null);
     try {
       const r = await fetch(`${API}/api/spiderclaw/rag/ingest`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include", headers: apiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ title: title.trim(), content: content.trim() }),
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
-      setIngestResult(`✓ "${d.title}" — ${d.stored}/${d.chunks} chunks embedded`);
-      setTitle(""); setContent("");
+      const complete = d.stored === d.chunks && d.stored > 0 && !d.errors?.length;
+      setIngestResult(`"${d.title}" — ${d.stored}/${d.chunks} chunks embedded${complete ? "" : "; input retained for recovery"}`);
+      if (complete) { setTitle(""); setContent(""); }
+      else setError((d.errors ?? ["No chunks retained"]).slice(0, 3).join(" · "));
+      window.dispatchEvent(new Event("spiderclaw-audit-updated"));
       loadDocs();
     } catch (e) { setError((e as Error).message); }
     finally { setIngesting(false); }
@@ -53,17 +66,22 @@ export default function SpiderclawRag() {
   }
 
   async function handleDelete(id: number) {
-    await fetch(`${API}/api/spiderclaw/rag/docs/${id}`, { method: "DELETE" });
-    loadDocs();
+    if (!window.confirm("Remove this corpus document and its chunks? Inference audit records are preserved.")) return;
+    try {
+      const response = await fetch(`${API}/api/spiderclaw/rag/docs/${id}`, { method: "DELETE", credentials: "include", headers: apiHeaders() });
+      if (!response.ok) throw new Error("Document deletion was not confirmed; refresh before retrying.");
+      void loadDocs();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Deletion unavailable"); }
   }
 
   async function handleQuery() {
     if (!query.trim()) return;
+    if (!sessionReady) { setError("Restore the API session before querying the corpus."); return; }
     setQuerying(true); setResult(null); setError(null);
     try {
       const r = await fetch(`${API}/api/spiderclaw/rag/query`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include", headers: apiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ query: query.trim(), topK: 5 }),
       });
       const d = await r.json();

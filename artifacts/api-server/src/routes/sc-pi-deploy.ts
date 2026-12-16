@@ -15,9 +15,9 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import os from "os";
-import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { isabelleHarnessDownload } from "../lib/isabelleHarnessDownload.js";
 
 const router = Router();
 
@@ -297,14 +297,15 @@ router.get("/pi-deploy/verification-url", (req, res) => {
 // FAM-DOB GP-#1106–#1113: serves the full harness script as a downloadable .sh
 router.get("/pi-deploy/isabelle-harness", (_req, res) => {
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
-  const scriptPath = path.resolve(__dirname, "../../../../../../scripts/spiderclaw-pi/install-isabelle-harness.sh");
-  if (!fs.existsSync(scriptPath)) {
-    res.status(404).json({ error: "Harness script not found" });
-    return;
+  try {
+    const script = isabelleHarnessDownload(__dirname, process.env.GP_SOURCE_ROOT);
+    res.setHeader("Content-Type", "text/x-shellscript");
+    res.setHeader("Content-Disposition", 'attachment; filename="install-isabelle-harness.sh"');
+    res.setHeader("Cache-Control", "no-store");
+    res.send(script);
+  } catch {
+    res.status(503).json({ error: "Packaged Isabelle harness assets unavailable" });
   }
-  res.setHeader("Content-Type", "text/x-shellscript");
-  res.setHeader("Content-Disposition", 'attachment; filename="install-isabelle-harness.sh"');
-  res.sendFile(scriptPath);
 });
 
 // ── GET /pi-deploy/fam-dob-inventions ────────────────────────────────────────

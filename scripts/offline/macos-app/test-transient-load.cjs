@@ -197,7 +197,7 @@ test('first -300 calls loadURL(APP_URL) exactly once', () => {
   );
   assert.equal(
     bwMock.loadURLCalls[0],
-    APP_URL,
+    APP_URL + "/jacob",
     'loadURL must be called with APP_URL',
   );
 });

@@ -1,6 +1,8 @@
 import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import pinoHttp from "pino-http";
 import { logger } from "./lib/logger.js";
+import { inferenceRequestContext } from "./lib/inferenceRequestContext.js";
+import { sendAdapterInferenceError } from "./services/governedAiTransport.js";
 import { PromptInjectionError } from "./lib/promptSanitizer.js";
 import { apiErrorResponse } from "./lib/apiErrorResponse.js";
 import cors from "cors";
@@ -40,6 +42,7 @@ import { publicTelemetryBoundary } from "./middleware/publicTelemetryBoundary.js
 import { CLOUD_PILOT_BUILD } from "./lib/cloudPilotBootPolicy.js";
 import spiderclawHubObservationRouter from "./routes/spiderclaw-hub-observation.js";
 import spiderclawObserverPairingRouter from "./routes/spiderclaw-observer.js";
+import { createRemoteObserverRouter } from "./routes/spiderclaw-remote-observer.js";
 
 const app: Express = express();
 app.use(publicTelemetryBoundary);
@@ -70,6 +73,8 @@ app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 // browser decoration and unrelated catch-all route guards.
 app.use(spiderclawHubObservationRouter);
 app.use(spiderclawObserverPairingRouter);
+// Independent bearer read/revoke only; never enters browser session decoration.
+app.use(createRemoteObserverRouter(false));
 
 // Trust the Replit / reverse-proxy X-Forwarded-For header so that
 // express-rate-limit can correctly identify client IPs in production.
@@ -1002,6 +1007,10 @@ function mpsSameOriginGuard(req: Request, res: Response, next: NextFunction) {
 app.use(["/api/mps", "/api-server/api/mps"], mpsSameOriginGuard);
 
 // ── Application routes ──────────────────────────────────────────────────────
+// Owner controls need existing verified Hub session decoration, but must precede
+// unrelated catch-all routers. Local pairing and feed above remain unchanged.
+app.use(createRemoteObserverRouter(true));
+app.use(inferenceRequestContext);
 app.use("/api", router);
 app.use("/api-server/api", router);
 
@@ -1012,6 +1021,7 @@ app.use((_req, res) => {
 
 // ── Global error handler ─────────────────────────────────────────────────────
 app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  if (sendAdapterInferenceError(err, res)) return;
   if (err instanceof PromptInjectionError) {
     console.warn(
       `[SECURITY] Prompt injection blocked — field="${err.fieldName}" type="${err.attackType}" ip=${req.ip} ua="${req.headers["user-agent"]?.slice(0, 120)}"`,

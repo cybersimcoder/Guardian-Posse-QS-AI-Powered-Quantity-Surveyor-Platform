@@ -1,0 +1,25 @@
+{
+  "schema": "gp.customer.function-packaging-plan.v1",
+  "status": "DORMANT_SOURCE_IMPLEMENTATION_NOT_HOSTED_ACCEPTANCE",
+  "activated": false,
+  "runtimeCandidate": "nodejs22.x",
+  "intendedPath": "/api/customer/*",
+  "adapterSource": "artifacts/api-server/src/customer/customer-ingress.mjs",
+  "compositionSource": "artifacts/api-server/src/customer/customer-runtime.mjs",
+  "platformCandidateSource": "artifacts/api-server/src/customer/customer-vercel.mjs",
+  "privatePackagingSource": "scripts/vercel/build-customer-deployment.mjs",
+  "privateOutputCandidate": "dist/customer-vercel-output/output",
+  "dependencyCandidates": ["@clerk/express", "pg"],
+  "automaticFunctionDirectory": null,
+  "activeRouteChanges": [],
+  "requiredUnestablishedEvidence": [
+    "Selected production domain and exact canonical authority",
+    "Host/TLS/forwarding custody supplied by a qualified platform shim",
+    "Unmodified bounded raw IncomingMessage stream availability",
+    "Cold/warm function packaging including only the customer dependency graph",
+    "Provider transport deadlines and committed-write uncertainty",
+    "Production Clerk configuration and database TLS/role custody",
+    "Explicit publication and activation approval"
+  ],
+  "productionReady": false
+}

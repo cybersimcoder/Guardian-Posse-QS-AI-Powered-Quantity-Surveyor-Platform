@@ -15,22 +15,26 @@ const CHANNELS: Record<string, string> = {
   "agent:hub:config": "agent.configuration", "agent:hub:connect": "agent.connection",
   "agent:hub:disconnect": "agent.connection", "agent:spiderclaw:enroll": "agent.enrollment",
   "agent:spiderclaw:pair-reader": "agent.enrollment", "agent:spiderclaw:unpair-reader": "agent.enrollment",
+  "agent:spiderclaw:pair-remote-reader": "agent.enrollment", "agent:spiderclaw:revoke-remote-readers": "agent.enrollment",
+  "agent:spiderclaw:recovery-prepare": "agent.enrollment", "agent:spiderclaw:recovery-finish": "agent.enrollment",
   "agent:pis:setup-code": "agent.enrollment", "agent:pis:sign-in": "agent.connection",
   "agent:pis:sign-out": "agent.connection", "agent:pis:roster": "agent.connection",
   "agent:overwatch:watch:set": "agent.configuration", "agent:overwatch:peer-refresh": "agent.connection",
   "agent:overwatch:spiderclaw-latest": "agent.connection",
 };
-const READS = new Set(["app:info", "agent:status", "agent:config", "agent:evidence", "agent:evidence:verify",
+const READS = new Set(["app:info", "agent:status", "agent:config", "agent:hub:pending-setup", "agent:hub:preflight", "agent:evidence", "agent:evidence:verify",
   "agent:nucleus:status", "training:status", "agent:overwatch:catalog", "agent:overwatch:skill",
-  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat"]);
+  "agent:overwatch:scan", "agent:overwatch:watch:status", "training:cancel", "training:start", "agent:chat", "agent:spiderclaw:recovery-status"]);
 // Picker reads happen first; main delegates the exact approved UTF-8 bytes to runtime.run before staging.
 const DELEGATED = new Set(["agent:nucleus:point-file", "agent:recruiting:list", "agent:recruiting:run",
   "agent:chat-files:select", "agent:chat-files:remove",
   "agent:spreadsheet:select", "agent:spreadsheet:ask", "agent:spreadsheet:watch",
-  "agent:spreadsheet:status", "agent:spreadsheet:clear"]);
+  "agent:spreadsheet:status", "agent:spreadsheet:clear", "agent:skill-key:reseal", "agent:deps:setup"]);
 const SECRET_CHANNELS = new Set(["agent:pis:sign-in", "agent:pis:sign-out", "agent:pis:setup-code", "agent:pis:roster",
+  "agent:spiderclaw:pair-remote-reader", "agent:spiderclaw:revoke-remote-readers",
   "agent:spiderclaw:pair-reader", "agent:spiderclaw:unpair-reader", "agent:spiderclaw:enroll", "agent:hub:config", "training:select",
-  "agent:overwatch:spiderclaw-latest"]);
+  "agent:spiderclaw:recovery-prepare", "agent:spiderclaw:recovery-finish",
+  "agent:overwatch:hub-health", "agent:overwatch:spiderclaw-latest"]);
 
 async function consent(id: string, request?: ApprovalRequest): Promise<"retain" | "hash-only" | "deny"> {
   if (request?.connectorReview) {
@@ -90,12 +94,52 @@ export function createNativeSkillGovernance(root: () => string) {
       try {
         const info = await handle.stat();
         if (!info.isFile() || info.size > 4096 || (process.platform !== "win32" && (info.mode & 0o077))) throw new Error("Native sealed key is not private/regular.");
-        const key = Buffer.from(safeStorage.decryptString(await handle.readFile()), "base64");
+        let decrypted: string;
+        try {
+          decrypted = safeStorage.decryptString(await handle.readFile());
+        } catch {
+          throw new Error("OS_SEALED_KEY_MISMATCH: This computer's Keychain key was sealed by an earlier or differently signed build of Jacob. Click \"Re-seal Keychain key\" in the Guardian Hub panel to back up the old key and seal a fresh one (your receipts and evidence stay intact).");
+        }
+        const key = Buffer.from(decrypted, "base64");
         if (key.length !== 32) throw new Error("Native key is invalid.");
         return key;
       } finally { await handle.close(); }
     })().catch(error => { keyPromise = undefined; throw error; });
     return keyPromise;
+  }
+
+  async function resealProtectedKey(): Promise<{ resealed: true; backupName: string | null }> {
+    if (!safeStorage.isEncryptionAvailable() ||
+      (process.platform === "linux" && safeStorage.getSelectedStorageBackend() === "basic_text")) {
+      throw new Error("OS-protected key storage is unavailable. Unlock your OS keychain or credential store first.");
+    }
+    const result = await dialog.showMessageBox({
+      type: "question",
+      title: "Jacob · Re-seal Keychain key",
+      message: "Back up the old sealed key and create a fresh Keychain key for this signed build?",
+      detail: "After upgrading from an unsigned or earlier build, macOS/OS Keychain isolates the previous app signature from the new signed app. Your existing ~/.lsoa/skill-key.os-sealed file will be renamed to a timestamped backup (never deleted), your receipts and local-seal.key remain untouched, and a fresh key will be sealed under this signed app.",
+      buttons: ["Cancel", "Back up & re-seal key"],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (result.response !== 1) throw new Error("Keychain re-seal cancelled.");
+    const directory = root();
+    await fs.mkdir(directory, { recursive: true, mode: 0o700 });
+    const dirStat = await fs.lstat(directory);
+    if (!dirStat.isDirectory() || dirStat.isSymbolicLink()) throw new Error("Native key custody directory must be regular.");
+    const file = path.join(directory, "skill-key.os-sealed");
+    let backupName: string | null = null;
+    try {
+      const existing = await fs.lstat(file);
+      if (!existing.isFile() || existing.isSymbolicLink()) throw new Error("Native sealed key must be a regular file.");
+      backupName = `skill-key.os-sealed.bak-${Date.now()}`;
+      await fs.rename(file, path.join(directory, backupName));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
+    keyPromise = undefined;
+    await protectedKey();
+    return { resealed: true, backupName };
   }
   async function runtimeHash() {
     const files: string[] = [];
@@ -141,5 +185,5 @@ export function createNativeSkillGovernance(root: () => string) {
     return { draft: true, trained: false, exampleCount: draft.exampleCount, corpusSha256: draft.corpusSha256,
       fileName: path.basename(destination.filePath), expiresAt: draft.expiresAt };
   }
-  return { runtime, govern, protectedKey, exportDraft };
+  return { runtime, govern, protectedKey, resealProtectedKey, exportDraft };
 }

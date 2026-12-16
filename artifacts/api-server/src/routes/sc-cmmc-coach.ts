@@ -10,6 +10,8 @@ import { promisify } from "node:util";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
+import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
+import { requireAuth } from "../middleware/security.js";
 
 const execAsync = promisify(nodeExec);
 const router = Router();
@@ -547,7 +549,11 @@ router.get("/cmmc-coach/evidence/:controlId", async (req, res) => {
 });
 
 // POST /api/spiderclaw/cmmc-coach/generate-policy
-router.post("/cmmc-coach/generate-policy", async (req, res) => {
+router.post("/cmmc-coach/generate-policy", requireAuth, async (req, res) => {
+  const actor = spiderclawInferenceActor(req);
+  if (!actor) return void res.status(401).json({ error: "Verified operator required" });
+  let attempt: { model: string; prompt: string; start: number } | undefined;
+  let modelCompleted = false;
   try {
     const { controlId, orgName = "our organization", orgSize = "small" } = req.body as {
       controlId?: string; orgName?: string; orgSize?: string;
@@ -560,10 +566,7 @@ router.post("/cmmc-coach/generate-policy", async (req, res) => {
     const ep = resolveOpenAICompatEndpoint({ forceLocal: true });
     const start = Date.now();
 
-    const r = await fetch(`${ep.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-      body: JSON.stringify({
+    const prompt = JSON.stringify({
         model: ep.model,
         messages: [
           {
@@ -576,14 +579,24 @@ router.post("/cmmc-coach/generate-policy", async (req, res) => {
           },
         ],
         max_tokens: 700,
-      }),
+      });
+    attempt = { model: ep.model, prompt, start };
+    const r = await fetch(`${ep.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
+      body: prompt,
       signal: AbortSignal.timeout(120_000),
     });
 
+    if (!r.ok) throw new Error("Local policy model request failed");
     const data = await r.json() as { choices?: { message?: { content?: string } }[] };
     const policy = data.choices?.[0]?.message?.content ?? "";
-
-    await logInference({ model: ep.model, route: "cmmc-coach/generate-policy", prompt: controlId, response: policy.slice(0, 200), durationMs: Date.now() - start });
+    if (typeof policy !== "string" || !policy.trim()) throw new Error("Local policy model returned no usable answer");
+    modelCompleted = true;
+    const inferenceAudit = await logInference({ userLabel: actor, model: ep.model, route: "cmmc-coach/generate-policy",
+      sourceKind: "model", outcome: "succeeded", prompt, response: policy, durationMs: Date.now() - start });
+    if (inferenceAudit.status !== "RECORDED") return void res.status(503).json({
+      error: "Policy audit could not be retained. No governed policy is released.", inferenceAudit });
 
     // Mark policy as generated
     await ensureTable();
@@ -594,8 +607,11 @@ router.post("/cmmc-coach/generate-policy", async (req, res) => {
       [controlId, `[AI-Generated Policy]\n\n${policy}`]
     );
 
-    res.json({ policy, controlId, model: ep.model });
+    res.json({ policy, controlId, model: ep.model, inferenceAudit });
   } catch (e) {
+    if (attempt && !modelCompleted) await logInference({ userLabel: actor, model: attempt.model,
+      route: "cmmc-coach/generate-policy", sourceKind: "model", outcome: "failed",
+      prompt: attempt.prompt, response: "", durationMs: Date.now() - attempt.start });
     res.status(500).json({ error: (e as Error).message });
   }
 });

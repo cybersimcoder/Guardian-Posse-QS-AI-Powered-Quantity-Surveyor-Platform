@@ -5,6 +5,14 @@ description: User's 13-iCAM weekly reporting process and nuclear customer positi
 
 The user operates 13 remote air monitors collecting continuously, 24 hours a day. The reporting workflow downloads each iCAM separately, parses location-based daily averages, and produces charts. Guardian Posse Hub projects should support this workflow with a clear landing link and a sandbox, and the brand should focus on nuclear customers.
 
+The Air Monitoring Sandbox must be a main menu item: the user calls it
+"critical for everyday current use," not just a promotional landing link.
+
+**Why:** The user explicitly prioritized direct everyday access.
+
+**How to apply:** Preserve direct primary navigation while retaining the
+sandbox label, Nuclear context and separate project-owned production workflow.
+
 The supplied iCAM Analysis Instruction Worksheet governs the sandbox workflow order: seven-day daily row-boundary worksheet; per-monitor daily alpha/beta means; quarterly and individual/multiyear/project-duration charts; dated chart-update copies; a separate weekly report one day behind the other charts; and two email attachment sets.
 
 **Why:** The user supplied the work instruction specifically to organize the sandbox's workflow and logic.

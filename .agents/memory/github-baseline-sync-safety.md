@@ -86,6 +86,19 @@ references and explicitly bounded scratch history for snapshot validation, and
 independently verify live remote ancestry before promotion. Never claim that a
 verified source snapshot also proves complete historical object availability.
 
+Managed workspace-history recovery and canonical GitHub access are separate
+channels. A working authenticated GitHub fetch does not establish that managed
+recovery can resolve its backup remote.
+
+**Why:** Content reconciliation encountered an unreadable workspace blob despite
+readable commit ancestry; the supported recovery callback returned
+`UNKNOWN_REMOTE` while canonical GitHub reads worked.
+
+**How to apply:** Follow the current git-history-repair skill, retain diagnostic
+identities outside memory, and stop content reconciliation if its supported
+recovery fails. Do not repeat recovery or use older transport-workaround guidance
+as authorization for manual object repair or omission of the unreadable file.
+
 A feature handoff does not automatically authorize transfer of a much broader
 workspace snapshot containing unrelated products or attached assets.
 

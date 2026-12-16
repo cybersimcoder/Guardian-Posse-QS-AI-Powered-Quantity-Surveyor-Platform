@@ -26,14 +26,21 @@ import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
+import { ensureSpiderclawSchema } from "../lib/spiderclawSchema.js";
+import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
+import { authorizeSpiderclawInference, InferencePolicyError } from "../lib/spiderclawInferencePolicy.js";
+import { requireAuth } from "../middleware/security.js";
 
 const execAsync = promisify(nodeExec);
 const router = Router();
+router.use("/agent/briefing", requireAuth, (_req, res, next) => {
+  if (process.env.SPIDERCLAW_LOCAL_COMMANDS !== "1")
+    return void res.status(503).json({ error: "Open the activated local Hub for briefing operations." });
+  next();
+});
 
-let tableReady = false;
 async function ready() {
-  if (tableReady) return;
-  await pool.query(`
+  await ensureSpiderclawSchema("daily-briefing-v2", `
     CREATE TABLE IF NOT EXISTS sc_daily_briefings (
       id SERIAL PRIMARY KEY,
       created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -50,8 +57,11 @@ async function ready() {
     ALTER TABLE sc_daily_briefings ADD COLUMN IF NOT EXISTS receipt_tag TEXT;
     CREATE UNIQUE INDEX IF NOT EXISTS sc_daily_briefings_date_key
       ON sc_daily_briefings (date_key);
+    CREATE TABLE IF NOT EXISTS sc_daily_briefing_runs (
+      id BIGSERIAL PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      actor TEXT NOT NULL, date_key TEXT NOT NULL, result JSONB NOT NULL
+    );
   `);
-  tableReady = true;
 }
 
 // ── Metric collectors ─────────────────────────────────────────────────────────
@@ -115,8 +125,10 @@ async function collectRagMetrics() {
 
 // ── Briefing generator ─────────────────────────────────────────────────────────
 
-async function generateBriefing(dateKey: string): Promise<{
+async function generateBriefing(dateKey: string, actor: string): Promise<{
   narrative: string; actionItems: string[]; metrics: object; model: string; tokens: number;
+  inferenceInput?: string; inferenceOutput?: string; durationMs?: number;
+  authorizationRequestId?: string;
 }> {
   const [sys, db, rag] = await Promise.all([
     collectSystemMetrics(),
@@ -167,16 +179,15 @@ Documents: ${rag.docs} | Chunks: ${rag.chunks}
       metrics: { system: sys, db, rag, generationMode: "deterministic-local-fallback" },
       model: "deterministic-local-health-v1",
       tokens: 0,
+      inferenceInput: JSON.stringify({ context, mode: "deterministic-local-health-v1" }),
     };
   };
 
   const start = Date.now();
+  let inferenceInput = "";
+  let authorizationRequestId: string;
   let r: Response;
-  try {
-    r = await fetch(`${ep.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-      body: JSON.stringify({
+  inferenceInput = JSON.stringify({
         model: ep.model,
         messages: [
           {
@@ -186,25 +197,38 @@ Documents: ${rag.docs} | Chunks: ${rag.chunks}
           { role: "user", content: `Generate today's operational briefing:\n\n${context}` },
         ],
         max_tokens: 800,
-      }),
+      });
+  authorizationRequestId = await authorizeSpiderclawInference({
+    actor, route: "sc-daily-briefing", requestBody: inferenceInput,
+    provider: ep.isLocal ? "local" : "configured-hosted",
+  });
+  try {
+    r = await fetch(`${ep.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
+      body: inferenceInput,
       signal: AbortSignal.timeout(120_000),
     });
   } catch {
+    await logInference({ userLabel: actor, model: ep.model, route: "sc-daily-briefing",
+      prompt: inferenceInput, response: "MODEL_REQUEST_FAILED", sourceKind: "model",
+      outcome: "failed", durationMs: Date.now() - start, authorizationRequestId });
     return deterministicFallback();
   }
 
-  const data = await r.json() as {
+  const data = await r.json().catch(() => null) as {
     error?: { message?: string } | string;
     choices?: { message?: { content?: string } }[];
     usage?: { total_tokens?: number };
-  };
-  if (!r.ok) {
-    const detail = typeof data.error === "string" ? data.error : data.error?.message;
-    throw new Error(detail || `Local model returned HTTP ${r.status}`);
+  } | null;
+  const raw = data?.choices?.[0]?.message?.content;
+  if (!r.ok || typeof raw !== "string" || !raw.trim()) {
+    await logInference({ userLabel: actor, model: ep.model, route: "sc-daily-briefing",
+      prompt: inferenceInput, response: "MODEL_REQUEST_FAILED", sourceKind: "model",
+      outcome: "failed", durationMs: Date.now() - start, authorizationRequestId });
+    return deterministicFallback();
   }
-  const raw = data.choices?.[0]?.message?.content ?? "";
-  if (!raw.trim()) throw new Error("Local model returned an empty briefing");
-  const tokens = data.usage?.total_tokens ?? 0;
+  const tokens = data?.usage?.total_tokens ?? 0;
   const durationMs = Date.now() - start;
 
   // Extract action items JSON from end of narrative
@@ -219,68 +243,94 @@ Documents: ${rag.docs} | Chunks: ${rag.chunks}
     } catch { /* use full narrative */ }
   }
 
-  await logInference({ model: ep.model, route: "sc-daily-briefing", prompt: context.slice(0, 500), response: raw.slice(0, 500), durationMs, tokenCount: tokens });
-
   return {
     narrative,
     actionItems,
     metrics: { system: sys, db, rag },
     model: ep.model,
     tokens,
+    inferenceInput,
+    inferenceOutput: raw,
+    durationMs,
+    authorizationRequestId,
   };
 }
 
 // ── Routes ─────────────────────────────────────────────────────────────────────
 
-router.get("/agent/briefing/latest", async (_req, res) => {
+router.get("/agent/briefing/latest", async (req, res) => {
   try {
     await ready();
     const today = new Date().toISOString().slice(0, 10);
 
+    const actor = spiderclawInferenceActor(req);
+    if (!actor) return void res.status(401).json({ error: "Verified local operator required" });
     const { rows } = await pool.query(
-      `SELECT * FROM sc_daily_briefings WHERE date_key = $1 LIMIT 1`, [today]
+      `SELECT id,created_at,result FROM sc_daily_briefing_runs WHERE date_key=$1 AND actor=$2 ORDER BY id DESC LIMIT 1`, [today, actor]
     );
 
-    if (rows.length) return void res.json(rows[0]);
+    if (rows.length) return void res.json({ ...rows[0].result, id: `run-${rows[0].id}`, created_at: rows[0].created_at });
     res.status(204).end();
   } catch (e) {
     res.status(500).json({ error: (e as Error).message });
   }
 });
 
-router.post("/agent/briefing/generate", async (_req, res) => {
+router.post("/agent/briefing/generate", async (req, res) => {
   try {
     await ready();
     const today = new Date().toISOString().slice(0, 10);
-    const b = await generateBriefing(today);
+    const actor = spiderclawInferenceActor(req);
+    if (!actor) return void res.status(401).json({ error: "Verified local operator required" });
+    const b = await generateBriefing(today, actor);
+    const inferenceAudit = await logInference({
+      userLabel: actor, model: b.model, route: "sc-daily-briefing",
+      prompt: "inferenceInput" in b && typeof b.inferenceInput === "string" ? b.inferenceInput : `Daily metrics briefing ${today}`,
+      response: "inferenceOutput" in b && typeof b.inferenceOutput === "string" ? b.inferenceOutput : b.narrative,
+      durationMs: "durationMs" in b && typeof b.durationMs === "number" ? b.durationMs : 0, tokenCount: b.tokens,
+      sourceKind: b.model === "deterministic-local-health-v1" ? "deterministic" : "model",
+      authorizationRequestId: b.authorizationRequestId,
+    });
+    if (inferenceAudit.status !== "RECORDED") return void res.status(503).json({
+      error: "Briefing audit could not be retained. No governed briefing is released.", inferenceAudit,
+    });
     const outputHash = createHash("sha256")
       .update(JSON.stringify({ dateKey: today, narrative: b.narrative, actionItems: b.actionItems, metrics: b.metrics, model: b.model }))
       .digest("hex");
     const receiptTag = `DOBS-CR-${today}-${outputHash.slice(0, 16)}`;
+    const result = {
+      date_key: today, narrative: b.narrative, action_items: b.actionItems,
+      metrics: b.metrics, model: b.model, token_count: b.tokens,
+      output_hash: outputHash, receipt_tag: receiptTag, inferenceAudit,
+      created_at: new Date().toISOString(),
+    };
+    // Never overwrite prior runs or silently adopt the legacy unscoped table.
     const { rows: [saved] } = await pool.query(
-      `INSERT INTO sc_daily_briefings (date_key, narrative, action_items, metrics, model, token_count, output_hash, receipt_tag)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-       ON CONFLICT (date_key) DO UPDATE
-         SET narrative=EXCLUDED.narrative, action_items=EXCLUDED.action_items,
-             metrics=EXCLUDED.metrics, model=EXCLUDED.model, token_count=EXCLUDED.token_count,
-             output_hash=EXCLUDED.output_hash, receipt_tag=EXCLUDED.receipt_tag, created_at=NOW()
-       RETURNING *`,
-      [today, b.narrative, JSON.stringify(b.actionItems), JSON.stringify(b.metrics), b.model, b.tokens, outputHash, receiptTag]
-    );
-    res.json(saved);
+      "INSERT INTO sc_daily_briefing_runs (actor,date_key,result) VALUES ($1,$2,$3) RETURNING id,created_at",
+      [actor, today, JSON.stringify(result)]);
+    if (!saved) throw new Error("Briefing retention unconfirmed");
+    res.json({ ...result, id: `run-${saved.id}`, created_at: saved.created_at });
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    res.status(e instanceof InferencePolicyError ? e.status : 500).json({ error: (e as Error).message });
   }
 });
 
-router.get("/agent/briefing/history", async (_req, res) => {
+router.get("/agent/briefing/history", async (req, res) => {
   try {
     await ready();
+    const actor = spiderclawInferenceActor(req);
+    if (!actor) return void res.status(401).json({ error: "Verified local operator required" });
+    if (req.query.scope === "legacy") {
+      if (!actor.startsWith("hub-owner:"))
+        return void res.status(403).json({ error: "The pinned installation owner must review unattributed legacy briefing history." });
+      const { rows } = await pool.query(
+        "SELECT * FROM sc_daily_briefings ORDER BY created_at DESC LIMIT 30");
+      return void res.json(rows.map(row => ({ ...row, id: `legacy-${row.id}`, legacyUnattributed: true })));
+    }
     const { rows } = await pool.query(
-      `SELECT id, date_key, narrative, action_items, model, token_count, created_at
-       FROM sc_daily_briefings ORDER BY date_key DESC LIMIT 30`
+      `SELECT id,created_at,result FROM sc_daily_briefing_runs WHERE actor=$1 ORDER BY id DESC LIMIT 30`, [actor]
     );
-    res.json(rows);
+    res.json(rows.map(row => ({ ...row.result, id: `run-${row.id}`, created_at: row.created_at })));
   } catch (e) {
     res.status(500).json({ error: (e as Error).message });
   }

@@ -125,7 +125,8 @@ export async function autoProposePerformanceDescription(
   // by chatWithFallback — sufficient headroom for both.
   const result = await chatWithFallback<AutoPerfDescProposal>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 2400, temperature: 0.2, timeoutMs: 45_000 },
+    { jsonMode: true, maxTokens: 2400, temperature: 0.2, timeoutMs: 45_000,
+      operation: "recruiting/performance-description", sourceRefs: ["qualification-brief"] },
   );
 
   if (!result.json) {
@@ -237,7 +238,8 @@ export async function autoProposeAdditionalQualifications(
   ];
   const result = await chatWithFallback<{ qualifications: any[] }>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 1500, temperature: 0.2, timeoutMs: 45_000 },
+    { jsonMode: true, maxTokens: 1500, temperature: 0.2, timeoutMs: 45_000,
+      operation: "recruiting/suggest-qualifications", sourceRefs: ["performance-description"] },
   );
   if (!result.json) {
     throw new Error(`Model returned non-JSON or unparseable response (provider=${result.provider}, ${result.content.slice(0, 200)})`);
@@ -359,7 +361,8 @@ export async function autoProposeInterviewQuestions(
   ];
   const result = await chatWithFallback<{ questions: any[] }>(
     messages, "openai", "grok",
-    { jsonMode: true, maxTokens: 1500, temperature: 0.3, timeoutMs: 45_000 },
+    { jsonMode: true, maxTokens: 1500, temperature: 0.3, timeoutMs: 45_000,
+      operation: "recruiting/suggest-questions", sourceRefs: ["selected-qualification"] },
   );
   if (!result.json) {
     throw new Error(`Model returned non-JSON or unparseable response (provider=${result.provider}, ${result.content.slice(0, 200)})`);

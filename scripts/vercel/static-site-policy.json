@@ -1,0 +1,29 @@
+{
+  "schema": "gp.vercel.static-publication-policy.v1",
+  "qualification": "SOURCE_DEFINITION_NOT_EXECUTION_OR_DEPLOYMENT_ACCEPTANCE",
+  "outputContainer": "dist/vercel-static",
+  "publicDirectory": "public",
+  "inventoryFile": "inventory.json",
+  "siblingEntryMode": "INTERNAL_HTML_REWRITE_PRESERVE_BROWSER_URL",
+  "reservedSegments": [
+    ".git", "src", "scripts", "lib", "formal", "node_modules",
+    "downloads", "field-toolkit", "packets", "testbed", "oscal", "bridge",
+    "maintenance", "package.json", "pnpm-lock.yaml", "source-manifest.json",
+    "vercel.json"
+  ],
+  "assetExtensions": [
+    ".js", ".css", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp",
+    ".avif", ".ico", ".woff", ".woff2", ".ttf", ".otf"
+  ],
+  "rootFiles": [
+    "index.html", "favicon.svg", "favicon.ico", "logo.svg",
+    "guardian-posse-logo.png", "opengraph.jpg", "robots.txt",
+    "sitemap.xml", "llms.txt", "llms-full.txt", "manifest.webmanifest",
+    "brown-federal-mark.svg", "brown-federal-services-logo.png",
+    "brown-federal-services-logo-transparent.png", "eagle-logo.png",
+    "kojie-logo.jpg", "og-preview.jpg"
+  ],
+  "blogImageOwner": "kojie-tools",
+  "blogImagePattern": "^blog-[a-z0-9-]+\\.jpg$",
+  "productionReady": false
+}

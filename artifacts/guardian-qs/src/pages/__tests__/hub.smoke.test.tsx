@@ -166,7 +166,7 @@ describe("Hub homepage — smoke", () => {
     expect(within(nav).getByRole("link", { name: "Projects" }).getAttribute("href")).toBe("#start-project");
     expect(within(nav).getByRole("link", { name: "Tools" }).getAttribute("href")).toBe("#next-section");
     expect(within(nav).getByRole("link", { name: "Hub & Pi setup" }).getAttribute("href")).toBe("#hub-infrastructure");
-    expect(within(nav).getByRole("link", { name: "Open Hub" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fkojie`);
+    expect(within(nav).getByRole("link", { name: "Open Hub" }).getAttribute("href")).toBe(`${import.meta.env.BASE_URL}sign-in?next=%2Fjacob`);
     const references = screen.getByRole("contentinfo", { name: "Company and reference resources" });
     expect(within(references).getByRole("navigation", { name: "Guardian Posse company" })).toBeTruthy();
     const entry = screen.getByTestId("home-start-here");
@@ -254,7 +254,7 @@ describe("Hub homepage — smoke", () => {
     fireEvent.click(screen.getByTestId("link-start-browse"));
     expect(screen.getByTestId("home-full-library")).toBeTruthy();
     expect(document.getElementById("next-section")).toBeTruthy();
-    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/radiological-survey-demo");
+    expect(screen.getByTestId("link-start-radiological-demo").getAttribute("href")).toBe("/demo-station");
     expect(screen.getByTestId("link-start-calendly").getAttribute("href")).toBe("https://calendly.com/guardianposse/30min");
   });
   it("keeps partner information separate from claims of simulated execution", () => {

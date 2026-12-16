@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "23e9b5658329e94e2db9275e3f216f8da959e8b1f2f28a72b4f28eb8e62957f1",
+  "sharedRuntimeDeliveryIntegritySha256": "53e8c3d3429d42735457c90930c121cf44b5753c4ab632d49c0d171bc27f0d3c",
   "platforms": [
     {
       "id": "linux",
@@ -1377,9 +1377,21 @@
             "platform": "macos",
             "architecture": "aarch64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip",
-            "sha256": "61e772fa82eab289b766f1b2fabf6aa5d1d26b77afc5013846175c290c445a30",
+            "sha256": "c22bae4d2245c846180bedf36c1694de827eb64e770ea142ff172c2b22e079b3",
             "signature": {
-              "status": "unsigned"
+              "status": "developer-id-notarized-stapled",
+              "detail": "Developer ID Application: James Collins (4QUDTVQXHN); source cf85ea4c4b8a5c785bd10bd5b9d1483be4125fcb"
+            }
+          },
+          {
+            "kind": "desktop-image",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.dmg",
+            "sha256": "bdfce5211026357bda53abb5ebb889b807447220f4c3eab067f94c69676ab83e",
+            "signature": {
+              "status": "developer-id-notarized-stapled",
+              "detail": "Developer ID Application: James Collins (4QUDTVQXHN); source cf85ea4c4b8a5c785bd10bd5b9d1483be4125fcb"
             }
           },
           {
@@ -1387,7 +1399,7 @@
             "platform": "linux",
             "architecture": "x86_64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz",
-            "sha256": "cd9fd7a998d7f980221611fd066af01491f41600e32dff76f3c4107a46a50587",
+            "sha256": "1b0d4f9eb8c83354b1754823beb976f71fba374c15ddb41d66e704f83c0b2179",
             "signature": {
               "status": "unsigned"
             }
@@ -1407,7 +1419,7 @@
             "platform": "windows",
             "architecture": "x86_64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip",
-            "sha256": "4f29158f135d142fe28dc9ad788bd0b66592c717f1d93fccbc178d38a012602f",
+            "sha256": "b32ddbc375fc4e20897f518269b023b21bbbbe6414205b9e21b0262369aa6675",
             "signature": {
               "status": "unsigned"
             }

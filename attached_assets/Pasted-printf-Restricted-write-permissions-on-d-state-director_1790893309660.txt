@@ -1,0 +1,46 @@
+printf "Restricted write permissions on %d state directories; files untouched.\n",
+  scalar @dirs;
+PERL
+Restricted write permissions on 2 state directories; files untouched.
+kojie@Kojies-MacBook-Pro ~ % perl "$HOME/GuardianPosseHub-fresh/scripts/offline/migrate-mac-hub-state.pl" \
+  --source "$HOME/GuardianPosseHub" \
+  --destination "$HOME/GuardianPosseHub-fresh" \
+  --expected-source-commit "6c595022fa0875974e757991d1794e63bccf64c5"
+Preflight note: com.guardianposse.hub is loaded; apply requires it to be fully unloaded.
+Preflight note: com.guardianposse.tray is loaded; apply requires it to be fully unloaded.
+encoder: MATCH
+decoder: MATCH
+{"ok":false,"service":"api","port":18080,"status":"occupied","listeners":["pid":"2087"]}
+{"ok":false,"service":""name":"2087"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"nucleus-encoder","port":7340,"status":"occupied","listeners":["pid":"1230"]}
+{"ok":false,"service":""name":"1230"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"nucleus-decoder","port":7341,"status":"occupied","listeners":["pid":"1231"]}
+{"ok":false,"service":""name":"1231"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"guardian-qs","port":5173,"status":"occupied","listeners":["pid":"2229"]}
+{"ok":false,"service":""name":"2229"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"forward-plan-engine","port":5174,"status":"occupied","listeners":["pid":"2238"]}
+{"ok":false,"service":""name":"2238"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"atombeam-grid","port":5176,"status":"occupied","listeners":["pid":"2299"]}
+{"ok":false,"service":""name":"2299"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"guardian-crm","port":5177,"status":"occupied","listeners":["pid":"2289"]}
+{"ok":false,"service":""name":"2289"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"verified-legal-ai","port":5178,"status":"occupied","listeners":["pid":"2316"]}
+{"ok":false,"service":""name":"2316"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"ai-governance-evidence","port":5179,"status":"occupied","listeners":["pid":"2326"]}
+{"ok":false,"service":""name":"2326"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"kojie-tools","port":5180,"status":"occupied","listeners":["pid":"2338"]}
+{"ok":false,"service":""name":"2338"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"kojie-talent-scout","port":5181,"status":"occupied","listeners":["pid":"2346"]}
+{"ok":false,"service":""name":"2346"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"sovereign-wl-composer","port":5182,"status":"occupied","listeners":["pid":"2373"]}
+{"ok":false,"service":""name":"2373"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"lsoa-desktop-agent","port":5183,"status":"occupied","listeners":["pid":"2386"]}
+{"ok":false,"service":""name":"2386"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"service":"autospec","port":5184,"status":"occupied","listeners":["pid":"2392"]}
+{"ok":false,"service":""name":"2392"","port":,"status":"occupied","listeners":[]}
+{"ok":false,"error":"occupied listeners will not be adopted or stopped; stop only the verified owning Hub unit, then retry"}
+Preflight note: one or more configured ports are occupied; apply is blocked.
+Read-only preflight completed; no state was copied and no service was stopped.
+Observed old-source Git identity: 66c163fe0898bf34fc20f5e7a13d394c2d1ff248; tracked source state: modified (observation only; old code is not copied or trusted).
+Expected destination Git pin: 6c595022fa0875974e757991d1794e63bccf64c5.
+Apply only after independent backup and isolated restore; operator attestation is not proof.

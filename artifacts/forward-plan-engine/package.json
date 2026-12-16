@@ -1,6 +1,7 @@
 {
   "name": "@workspace/forward-plan-engine",
   "version": "0.0.0",
+  "engines": { "node": "22.x" },
   "private": true,
   "type": "module",
   "scripts": {
@@ -81,5 +82,8 @@
     "vitest": "4.1.12",
     "wouter": "^3.3.5",
     "zod": "catalog:"
+  },
+  "dependencies": {
+    "@workspace/jacob-shell": "workspace:*"
   }
 }

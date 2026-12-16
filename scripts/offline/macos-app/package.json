@@ -1,20 +1,19 @@
 {
   "name": "guardian-posse-offline",
-  "version": "1.0.0",
-  "description": "Guardian Posse — Offline Local-Model Edition",
+  "version": "1.1.0",
+  "description": "Jacob — full unified desktop and local agent",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test test-transient-load.cjs managed-hub.test.cjs release-gate.test.mjs mas-client.test.mjs mas-client.behavior.test.cjs release-flow.test.mjs",
+    "test": "node --test test-transient-load.cjs managed-hub.test.cjs release-gate.test.mjs",
+    "release-gate": "node release-gate.mjs",
     "prebuild": "node release-gate.mjs",
     "build": "bash ../build-macos-app.sh",
     "build:dmg": "bash ../build-macos-app.sh",
-    "build:mas": "node mas-build.mjs",
-    "release-flow": "node release-flow.mjs",
-    "build:win": "electron-builder --win nsis --config electron-builder.json",
-    "build:all": "echo 'Build signed macOS and Windows artifacts through their separate controlled release workflows.' >&2; exit 1",
-    "mas-gate": "node mas-gate.mjs"
+    "build:mas": "echo 'Mac App Store packaging is unsupported for the offline installer.' >&2; exit 1",
+    "build:win": "echo 'Use the controlled Jacob desktop workflow with reviewed complete runtime inputs and Azure signing.' >&2; exit 1",
+    "build:all": "echo 'Build signed macOS and Windows artifacts through their separate controlled release workflows.' >&2; exit 1"
   },
   "dependencies": {},
   "devDependencies": {

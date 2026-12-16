@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import fs from "node:fs";
@@ -6,7 +7,7 @@ import test from "node:test";
 import { build } from "esbuild";
 
 const result = await build({
-  entryPoints: [new URL("../../../artifacts/lsoa-desktop-agent/src/lib/subject-grounding.ts", import.meta.url).pathname],
+  entryPoints: [fileURLToPath(new URL("../../../artifacts/lsoa-desktop-agent/src/lib/subject-grounding.ts", import.meta.url))],
   bundle: true, platform: "browser", format: "cjs", write: false,
 });
 function browserModule() {

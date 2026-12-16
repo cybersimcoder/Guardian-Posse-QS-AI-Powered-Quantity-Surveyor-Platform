@@ -88,14 +88,33 @@ describe("HTTP audit lifecycle capture", () => {
     expect(stores.deliver).not.toHaveBeenCalled();
     expect(req.log.error.mock.calls[0]![0].phase).toBe("terminal");
   });
+  it.each(["admission", "terminal", "delivery-pending"] as const)(
+    "preserves %s warning and adds sanitized connection diagnostics", async phase => {
+      const store = phase === "admission" ? stores.begin : phase === "terminal" ? stores.retain : stores.deliver;
+      store.mockRejectedValueOnce(Object.assign(Error("private tenant and database URL"), { code: "ECONNRESET" }));
+      const { req, res } = request(); res.emit("finish"); await settled();
+      expect(req.log.error).toHaveBeenCalledWith(expect.objectContaining({
+        phase, failureClass: "connection-unavailable",
+        diagnosticScope: "current-process-at-failure-not-incident-root-cause",
+      }), expect.any(String));
+      expect(JSON.stringify(req.log.error.mock.calls)).not.toContain("private");
+    });
   it("reports pending delivery without falling back to an unjournaled duplicate", async () => {
     stores.deliver.mockRejectedValueOnce(new Error("private receipt failure"));
     const { req, res } = request(); res.emit("finish"); await settled();
     expect(req.log.error.mock.calls[0]![0].phase).toBe("delivery-pending");
     expect(stores.direct).not.toHaveBeenCalled();
   });
-  it("preserves direct collection when journal activation has not been approved", async () => {
+  it("journals automatically when no activation flag is configured", async () => {
     vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "");
+    const { res } = request(); res.emit("finish"); await settled();
+    expect(stores.begin).toHaveBeenCalledOnce();
+    expect(stores.retain).toHaveBeenCalledOnce();
+    expect(stores.deliver).toHaveBeenCalledOnce();
+    expect(stores.direct).not.toHaveBeenCalled();
+  });
+  it("preserves direct collection only when journal delivery is explicitly disabled", async () => {
+    vi.stubEnv("GP_API_AUDIT_JOURNAL_ENABLED", "0");
     const { res } = request(); res.emit("close"); await settled();
     expect(stores.begin).not.toHaveBeenCalled(); expect(stores.direct).toHaveBeenCalledOnce();
     expect(stores.direct.mock.calls[0]![0]).toMatchObject({ completion: "interrupted", statusCode: null });
