@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "verification-enclave-source-sbom",
-  "documentNamespace": "urn:kojie:sbom:source:1797256677904",
+  "documentNamespace": "urn:kojie:sbom:source:1797438909196",
   "creationInfo": {
-    "created": "2026-12-14T13:57:57.904Z",
+    "created": "2026-12-16T16:35:09.196Z",
     "creators": [
       "Tool: enclave-source-sbom"
     ],
