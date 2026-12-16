@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "02995b91b090fed17e042cdaff6c05443a5519ee",
+  "workspaceCommit": "3f83f0ca43d5df651f73eefce6c9db0fb7de180d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "d7b1edcb506b29771acf2f6759fa42e572952f4f70aabb69aa27fd30a340c1b8",
+  "inventorySha256": "f7d97d808aeb25555e213944318e73a1c2416f98e1cf84c039db9c9c5fc9e36b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -14034,7 +14034,7 @@
       "path": "artifacts/autospec/package.json",
       "mode": "100644",
       "bytes": 3306,
-      "sha256": "909c43aa4145340dc4e1915a8ae80c45b445b40efc06f9f3155ecd49ffaf63c6"
+      "sha256": "1896810986d5ac6285271c396bd5ff8f7e8744b0a71fe5bed8cd1330da97abf4"
     },
     {
       "path": "artifacts/autospec/public/favicon.svg",
@@ -14274,7 +14274,7 @@
       "path": "artifacts/guardian-qs/package.json",
       "mode": "100644",
       "bytes": 5685,
-      "sha256": "e2401b3453eb75b3b99b151f48d97e7eb7c5d5ad0704b05c4937d7e5742cd86b"
+      "sha256": "a16816825bde2846fcc42a3e81738f10e021a5dd0d5c82b5c3b652c667dd2052"
     },
     {
       "path": "artifacts/guardian-qs/public/brown-federal-mark.svg",
@@ -22794,7 +22794,7 @@
       "path": "artifacts/kojie-tools/package.json",
       "mode": "100644",
       "bytes": 4077,
-      "sha256": "a617ac2a51a4db3178c281e19291ac33a0cc53b9051ae3cebbd69ebc9c874ade"
+      "sha256": "e28f7da095bd2c27ca0d5b7e31a30ec414b2615d9513811d7a8f6bc248de59ce"
     },
     {
       "path": "artifacts/kojie-tools/public/blog-4-20ma-loop.jpg",
@@ -35004,7 +35004,7 @@
       "path": "lib/jacob-autospec/package.json",
       "mode": "100644",
       "bytes": 3299,
-      "sha256": "048dbf58868ba925f6924b0a787b6d1332abb61289f4fef9e328e077b62ecd10"
+      "sha256": "ff1beaacac445642ba09d5dd8da0ab5d6fd3ec305283883457c109b93dbe4644"
     },
     {
       "path": "lib/jacob-autospec/src/App.tsx",
@@ -44520,7 +44520,7 @@
       "path": "lib/jacob-kojie-tools/package.json",
       "mode": "100644",
       "bytes": 3992,
-      "sha256": "b0d9161b3fe11490c3d3a8b531e841f32e8d975758cbf81e41602a827b3f47dd"
+      "sha256": "950568033492ee963191ca62d8262e57fded0cff8d63e38700edd55dbddf3558"
     },
     {
       "path": "lib/jacob-kojie-tools/src/App.tsx",
@@ -53898,7 +53898,7 @@
       "path": "pnpm-lock.yaml",
       "mode": "100644",
       "bytes": 730964,
-      "sha256": "ca0629d9dddedba0c3ee4ab3846bac7e9e55ff9737d4f01c01529d590f34a08c"
+      "sha256": "3eeab33fa322e634f1bd72a61acdcf716f32d7063a564f3f419baf5bed6f9505"
     },
     {
       "path": "pnpm-workspace.yaml",
