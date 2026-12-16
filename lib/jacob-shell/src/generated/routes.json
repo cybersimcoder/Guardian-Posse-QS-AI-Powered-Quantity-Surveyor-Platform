@@ -223,6 +223,12 @@
   },
   {
     "module": "ai-governance-evidence",
+    "href": "/ai-governance-evidence/jacob",
+    "label": "Jacob",
+    "contextRequired": false
+  },
+  {
+    "module": "ai-governance-evidence",
     "href": "/ai-governance-evidence/live-evidence",
     "label": "Live Evidence",
     "contextRequired": false
@@ -3532,6 +3538,12 @@
     "href": "/kojie-talent-scout/app/morning-brief",
     "label": "Morning Brief",
     "contextRequired": false
+  },
+  {
+    "module": "kojie-talent-scout",
+    "href": "/kojie-talent-scout/app/my-funnel/:view",
+    "label": "My Funnel",
+    "contextRequired": true
   },
   {
     "module": "kojie-talent-scout",

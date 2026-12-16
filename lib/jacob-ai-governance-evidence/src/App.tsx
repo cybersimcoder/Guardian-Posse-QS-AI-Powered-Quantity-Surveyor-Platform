@@ -68,6 +68,7 @@ import ConnectionFabric from '@/pages/ConnectionFabric';
 import EvidenceOrientation from '@/pages/EvidenceOrientation';
 import EvidenceWorkspace from '@/pages/EvidenceWorkspace';
 import PlatformReadiness from '@/pages/PlatformReadiness';
+import JacobEvidence from '@/pages/JacobEvidence';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -993,6 +994,9 @@ function Router({ clerkMode = false }: { clerkMode?: boolean }) {
         <Route path="/geospatial-integration" component={GeospatialIntegration} />
         <Route path="/connection-fabric">
           {() => <AuthRoute clerk={clerkMode} component={ConnectionFabric} />}
+        </Route>
+        <Route path="/jacob">
+          {() => <AuthRoute clerk={clerkMode} component={JacobEvidence} />}
         </Route>
         <Route path="/about" component={About} />
         <Route component={NotFound} />
