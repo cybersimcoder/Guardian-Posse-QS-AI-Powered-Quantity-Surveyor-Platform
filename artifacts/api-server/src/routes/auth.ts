@@ -9,6 +9,7 @@ import { clerkClient } from '@clerk/express';
 import { getCloudSession as getAuth } from '../lib/cloudSession.js';
 import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
 import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
+import { logger } from '../lib/logger.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -17,7 +18,7 @@ const router = Router();
 const TRIAL_DAYS = 14;
 const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
 if (!ADMIN_KEY) {
-  console.error('[auth] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
+  logger.error({ event: 'auth_admin_key_missing' }, '[auth] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
 }
 
 function computeTrialStatus(trialStartedAt: Date | null): { trialActive: boolean; trialDaysLeft: number } {
@@ -42,7 +43,7 @@ const MAX_ATTEMPTS = 5;
 import { backgroundInterval } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) backgroundInterval(() => {
   return db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
-    .catch(err => console.error('OTP purge failed (non-fatal):', err));
+    .catch(err => logger.error({ err, event: 'otp_purge_failed' }, 'OTP purge failed (non-fatal)'));
 }, 5 * 60 * 1000).unref();
 
 function generateOtp(): string {
@@ -125,7 +126,7 @@ function logSession(payload: {
     utmSource:       payload.utmSource ?? null,
     utmMedium:       payload.utmMedium ?? null,
     utmCampaign:     payload.utmCampaign ?? null,
-  }).catch(err => console.error('Session log failed (non-fatal):', err));
+  }).catch(err => logger.error({ err, event: 'session_log_failed' }, 'Session log failed (non-fatal)'));
 }
 
 // ── POST /auth/signup ─────────────────────────────────────────────────────
@@ -172,7 +173,7 @@ router.post('/auth/signup', async (req, res) => {
     });
 
     sendWelcomeEmail(normalizedEmail, trimmedName || 'there').catch(err =>
-      console.error('Welcome email failed (non-fatal):', err)
+      logger.error({ err, event: 'welcome_email_failed' }, 'Welcome email failed (non-fatal)')
     );
   }
 
@@ -198,7 +199,7 @@ router.post('/auth/signup', async (req, res) => {
       await sendOtpEmail(normalizedEmail, code);
       otpRequested = true;
     } catch (err) {
-      console.error('OTP email failed on signup (non-fatal):', err);
+      logger.error({ err, event: 'otp_email_signup_failed' }, 'OTP email failed on signup (non-fatal)');
       await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     }
   } else {
@@ -247,7 +248,7 @@ async function ensureLeadWithTrial(normalizedEmail: string, req: any): Promise<D
   // Welcome email only on actual new-row insert (createdAt within last minute).
   if (row?.createdAt && (Date.now() - row.createdAt.getTime()) < 60_000) {
     sendWelcomeEmail(normalizedEmail, 'there').catch(err =>
-      console.error('Welcome email failed (non-fatal):', err)
+      logger.error({ err, event: 'welcome_email_failed' }, 'Welcome email failed (non-fatal)')
     );
   }
   return trialStartedAt;
@@ -291,7 +292,7 @@ router.post('/auth/send-otp', async (req, res) => {
     logSession({ email: normalizedEmail, eventType: 'otp_sent', success: true, isAdmin: false, hasSubscription: false, req });
     return res.json({ sent: true });
   } catch (err) {
-    console.error('OTP email failed:', err);
+    logger.error({ err, event: 'otp_email_failed' }, 'OTP email failed');
     await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     logSession({ email: normalizedEmail, eventType: 'otp_send_failed', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(500).json({ error: 'Failed to send verification code. Please try again.' });

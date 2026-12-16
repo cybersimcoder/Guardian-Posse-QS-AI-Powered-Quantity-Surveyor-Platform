@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "07f0a9cfb80eda5282042f20c520f4d441ca517a",
+  "workspaceCommit": "73f08a3754b751e441ab81493850f225115a0b08",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "b6e92a6e6f1c6aa3d7158daa56e208fc5646db1bd04922a895654139671cbf36",
+  "inventorySha256": "77453f1889514881b886e3b4075b65c39059ec5a2b8b70e8f1dd0e7321a4e87e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -581,8 +581,8 @@
     {
       "path": "artifacts/api-server/src/app.ts",
       "mode": "100644",
-      "bytes": 55198,
-      "sha256": "d004d063e07a4d7ac4101c8ff596e9073c36ef7f169afd6c763087549463ba9e"
+      "bytes": 55595,
+      "sha256": "8255859624988f8de896894cfcca756cf50924a3e6c68cc83979c7ffd855a953"
     },
     {
       "path": "artifacts/api-server/src/assets/edge-hosted-presence.cjs",
@@ -1827,10 +1827,16 @@
       "sha256": "4e2fffec96ff1f53d068f20ff1446065885387fb013aa5931c0a50a4f1255d04"
     },
     {
+      "path": "artifacts/api-server/src/lib/logger.test.ts",
+      "mode": "100644",
+      "bytes": 3046,
+      "sha256": "9185f4d7c2610b6e44ebafc94436ce1fd24583b975644daa6cb9cf95ed0f2546"
+    },
+    {
       "path": "artifacts/api-server/src/lib/logger.ts",
       "mode": "100644",
-      "bytes": 193,
-      "sha256": "95248b772d495830f06c0b7b7b2213c170bee946705a8e73dda4905723a226ae"
+      "bytes": 1051,
+      "sha256": "db84f445c7f7962c8a9b930178b679018ece8e69ef9b37f43c3028877a887065"
     },
     {
       "path": "artifacts/api-server/src/lib/lsoaNativeIngress.test.ts",
@@ -3455,8 +3461,8 @@
     {
       "path": "artifacts/api-server/src/routes/auth.ts",
       "mode": "100644",
-      "bytes": 24674,
-      "sha256": "64854c06318a0eee846238451b5d3d3ad2cd6c173a8d3bb034e0e3dbb427b54e"
+      "bytes": 24944,
+      "sha256": "0b93585c5b121c3b998558fb55aba744933a964a158f5f50fe226ae69bc8638f"
     },
     {
       "path": "artifacts/api-server/src/routes/authentia-bridge.smoke.test.ts",
@@ -7241,8 +7247,8 @@
     {
       "path": "artifacts/api-server/src/routes/platform-auth.ts",
       "mode": "100644",
-      "bytes": 24233,
-      "sha256": "5648f5fbd969d6e969341d0587a25068896e443ed754f780fc13e8aa85a15b77"
+      "bytes": 24626,
+      "sha256": "a5ea755f2eff4753dd49f7c86d59028428a00aa521c1e1f40fd88a9b745b7568"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.test.ts",
