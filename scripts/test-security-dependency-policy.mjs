@@ -138,6 +138,6 @@ test("workspace test runners resolve together without an application Vite major 
   ]) {
     const runner = dependency(fromWorkspace(relative), "vitest");
     assert.equal(runner.manifest.version, "4.1.12", relative);
-    assert.equal(dependency(runner.require, "vite").manifest.version, "7.3.7", relative);
+    assert.equal(dependency(runner.require, "vite").manifest.version, "7.3.8", relative);
   }
 });

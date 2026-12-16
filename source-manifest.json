@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "075eb08234048669a7a8b5676cc9446c27933918",
+  "workspaceCommit": "07f0a9cfb80eda5282042f20c520f4d441ca517a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "ae3eeba5bd2a7f39fffa7cb54a53d4dbb21d2c4acc50ead9cdc6d22fbafb1e2e",
+  "inventorySha256": "b6e92a6e6f1c6aa3d7158daa56e208fc5646db1bd04922a895654139671cbf36",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -53892,19 +53892,19 @@
       "path": "package.json",
       "mode": "100644",
       "bytes": 11421,
-      "sha256": "015446b6dfd1538641bc89a1e21252402a97cacee3257fc7faf74a33a19c2d88"
+      "sha256": "2a46527412a9d2b46be52b2efe2aa640a90ea4e5945fa872b4d252d62936fc84"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
       "bytes": 730767,
-      "sha256": "0da6c82f76ef21ccd16d13da2473fc423471ebc7298229b255daf49e295a5363"
+      "sha256": "a0558bc34ebfe6a2f31afc3cdf478eed5b0ab0a2d3042e467beaf74f43863e1e"
     },
     {
       "path": "pnpm-workspace.yaml",
       "mode": "100644",
       "bytes": 5029,
-      "sha256": "db07000e5bc2788e1f6c713da0ecb6cc494cbb6d4405375647fd5f2b203f6494"
+      "sha256": "1d4e23fe8882891c9fd416679cecb8a9c5cddc2d4c21cc0b6538abea4b8c014e"
     },
     {
       "path": "scripts/arc/certify-pi-node.sh",
@@ -61530,7 +61530,7 @@
       "path": "scripts/qualification/picomatch-prototype/prototype.test.mjs",
       "mode": "100644",
       "bytes": 11240,
-      "sha256": "1cc4fd5cfed8a30aa9f8d34a19e12307e1c2d0efe4a556ef088eef0f5fc930d4"
+      "sha256": "95ca5e8ad3793617dcc1036aed91085fdf2f0f238cdcdee898ed115771d415fb"
     },
     {
       "path": "scripts/qualification/picomatch-prototype/README.md",
@@ -62478,7 +62478,7 @@
       "path": "scripts/test-security-dependency-policy.mjs",
       "mode": "100644",
       "bytes": 7795,
-      "sha256": "4a602db86c5e603bf585aabf10f51efa252738da5597cf7becc08d9813845f5d"
+      "sha256": "220209a79886d092afd5ba8225ebbe5389171eb9cfea73ff1a40fbfc30c0eef2"
     },
     {
       "path": "scripts/test-stage-api-production-runtime.mjs",
