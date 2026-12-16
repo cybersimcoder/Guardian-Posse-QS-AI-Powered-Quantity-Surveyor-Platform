@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "3f83f0ca43d5df651f73eefce6c9db0fb7de180d",
+  "workspaceCommit": "075eb08234048669a7a8b5676cc9446c27933918",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f7d97d808aeb25555e213944318e73a1c2416f98e1cf84c039db9c9c5fc9e36b",
+  "inventorySha256": "ae3eeba5bd2a7f39fffa7cb54a53d4dbb21d2c4acc50ead9cdc6d22fbafb1e2e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -204,7 +204,7 @@
       "path": "artifacts/api-server/package.json",
       "mode": "100644",
       "bytes": 5004,
-      "sha256": "f7fb0b016f0f045dd49ec671133b1583f84a2f306b98382e6ee7e5024bf47708"
+      "sha256": "aa01fc0dbe08b28a932ce21126b2a620ba8078c28aa5db7942c536d490d3fb45"
     },
     {
       "path": "artifacts/api-server/qualification/cloudColdBoot.qualification.ts",
@@ -53891,14 +53891,14 @@
     {
       "path": "package.json",
       "mode": "100644",
-      "bytes": 11394,
-      "sha256": "8616e6959f9132fe4035f28b7a80845e450ee4f7b4dfdceaf8ffdba2a04f7b2a"
+      "bytes": 11421,
+      "sha256": "015446b6dfd1538641bc89a1e21252402a97cacee3257fc7faf74a33a19c2d88"
     },
     {
       "path": "pnpm-lock.yaml",
       "mode": "100644",
-      "bytes": 730964,
-      "sha256": "3eeab33fa322e634f1bd72a61acdcf716f32d7063a564f3f419baf5bed6f9505"
+      "bytes": 730767,
+      "sha256": "0da6c82f76ef21ccd16d13da2473fc423471ebc7298229b255daf49e295a5363"
     },
     {
       "path": "pnpm-workspace.yaml",
@@ -62981,8 +62981,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 22333,
-      "sha256": "886c60362626727c227745701162231a24d35e05e47f74da916573883ec53d88"
+      "bytes": 21941,
+      "sha256": "393dc11b36fca7dafc09a169d4027e8d9ff1bd7a3849cc8e86e076206496a43d"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",
