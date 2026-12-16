@@ -6074,7 +6074,7 @@
   {
     "module": "guardian-qs",
     "href": "/pentest-pi",
-    "label": "Pentest Pi",
+    "label": "Hub Pentest Pi",
     "contextRequired": false
   },
   {

@@ -340,8 +340,8 @@ import NetworkNucleus from "@/pages/NetworkNucleus";
 import GuardianConnectionFabric from "@/pages/GuardianConnectionFabric";
 import DesktopConnect from "@/pages/DesktopConnect";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
-import { PentestPi, PentestHub, PcapAnalyzer } from "@workspace/kojie-tools/pi-pages";
-import { HubPiEnclave, HubPiCalculatorBridge } from "@/pages/HubPiTools";
+import { PentestHub, PcapAnalyzer } from "@workspace/kojie-tools/pi-pages";
+import { HubPentestPi, HubPiEnclave, HubPiCalculatorBridge } from "@/pages/HubPiTools";
 
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
@@ -961,7 +961,7 @@ function workspaceRoutes() {
             <Route path="/spiderclaw-v2" component={SpiderclawV2} />
             <Route path="/vcg-trade-governance" component={VcgTradeGovernance} />
             <Route path="/sovereign-pi-demo" component={SovereignPiDemo} />
-            <Route path="/pentest-pi" component={PentestPi} />
+            <Route path="/pentest-pi" component={HubPentestPi} />
             <Route path="/pentest-hub" component={PentestHub} />
             <Route path="/pi-enclave" component={HubPiEnclave} />
             <Route path="/pi-calculator-bridge" component={HubPiCalculatorBridge} />

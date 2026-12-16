@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "c0151350ad066ca7adfaca4deb773d27e83034b9",
+  "workspaceCommit": "3f83f0ca43d5df651f73eefce6c9db0fb7de180d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a44d624ebc44a0c3fcb03e8554631de9955d402683f0efd2320ce86379b3106e",
+  "inventorySha256": "f7d97d808aeb25555e213944318e73a1c2416f98e1cf84c039db9c9c5fc9e36b",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -14471,8 +14471,8 @@
     {
       "path": "artifacts/guardian-qs/src/App.tsx",
       "mode": "100644",
-      "bytes": 77132,
-      "sha256": "eb4eb5304c0dc7de4c4320c3c4215c4f3ade2e2d2e310d80f7cf93dcaca2e59a"
+      "bytes": 77138,
+      "sha256": "d60aa6ebdb6f3490948b3570d2a50a0e3a385c65c4724b7d6fdab817ffe7bf77"
     },
     {
       "path": "artifacts/guardian-qs/src/assets/guardian-posse-overwatch.webp",
@@ -17339,8 +17339,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hub-tool-navigation.test.ts",
       "mode": "100644",
-      "bytes": 3691,
-      "sha256": "ef2b6a6ed2b575679d1cf756a4706a6e5e6364e32f47601be037fc5e065f6bbb"
+      "bytes": 3694,
+      "sha256": "ba60e77b7ba04557afdf2a3719f025a7e0b6c6d9728fd34553a9d3968395795d"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/__tests__/hubAgentEvidenceClient.test.ts",
@@ -19139,8 +19139,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/HubPiTools.test.tsx",
       "mode": "100644",
-      "bytes": 1317,
-      "sha256": "64335ab07fc4f34d5e6c93fdc8a60ef6270e6d2ba1f38f384eda97b0192c1626"
+      "bytes": 3384,
+      "sha256": "fa133320ed0e3b3c63e23c17f8e25944eb2f3fb2c3f0836b012baddcb5afbea6"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/intelligence.smoke.test.tsx",
@@ -21035,8 +21035,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/HubPiTools.tsx",
       "mode": "100644",
-      "bytes": 1222,
-      "sha256": "2d7194942b39f0b4204688c318b5e4efb2d3631ab532089e3dcd47d6fed91c68"
+      "bytes": 2099,
+      "sha256": "0f33e4e195fa48182d03033fa3f9684758d372e7ab5e6c4f294c2bfff1675e63"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/HubProvisionPanel.tsx",
@@ -44763,6 +44763,18 @@
       "sha256": "7fa0770987a137e05b70051ec5c997288d7b3bfdd2e3ae4c9e017413b0dc9644"
     },
     {
+      "path": "lib/jacob-kojie-tools/src/components/Pi2PresencePanel.test.tsx",
+      "mode": "100644",
+      "bytes": 10652,
+      "sha256": "693426d4aa6d279fc6571110dd2bee9403e336aa73c49f011e81d2656411d0d8"
+    },
+    {
+      "path": "lib/jacob-kojie-tools/src/components/Pi2PresencePanel.tsx",
+      "mode": "100644",
+      "bytes": 10754,
+      "sha256": "4fa990363622201a96c831679b26251ae4816a66b806f14c7cb11255dcd6fe59"
+    },
+    {
       "path": "lib/jacob-kojie-tools/src/components/Pi2ReadinessPanel.tsx",
       "mode": "100644",
       "bytes": 51172,
@@ -45403,6 +45415,18 @@
       "mode": "100644",
       "bytes": 11229,
       "sha256": "10ef2d36054d881ed3a85ce4c9f8d8e96358519f9a7daa3c4ad0f69a43ea13da"
+    },
+    {
+      "path": "lib/jacob-kojie-tools/src/lib/piFleetPresence.test.ts",
+      "mode": "100644",
+      "bytes": 3616,
+      "sha256": "384b82c599b9894a678a9a3edf2f9813f167c6824fb0e286c44cb2c02de067a7"
+    },
+    {
+      "path": "lib/jacob-kojie-tools/src/lib/piFleetPresence.ts",
+      "mode": "100644",
+      "bytes": 4913,
+      "sha256": "7d5b27b305d924d05f19649c1831ecb81cf647877af8a5723da4a52834883acf"
     },
     {
       "path": "lib/jacob-kojie-tools/src/lib/platform.ts",
@@ -46871,8 +46895,8 @@
     {
       "path": "lib/jacob-kojie-tools/src/pages/__tests__/PentestPi.smoke.test.tsx",
       "mode": "100644",
-      "bytes": 33552,
-      "sha256": "ea623d1a46baa8d94d415b43160480d37db1666822a61dada81b0cf47cf65763"
+      "bytes": 33566,
+      "sha256": "1172114c80dbc9bf4cd4f4e2f908d886377ab65543607f96253c4b5812a0f7d2"
     },
     {
       "path": "lib/jacob-kojie-tools/src/pages/__tests__/PhysicsInformedAi.smoke.test.tsx",
@@ -49103,8 +49127,8 @@
     {
       "path": "lib/jacob-kojie-tools/src/pages/PentestPi.tsx",
       "mode": "100644",
-      "bytes": 119849,
-      "sha256": "3f6e549b04ce6a8c3a46f406137e14befa2e4745fab0573436c5607b046e279e"
+      "bytes": 110241,
+      "sha256": "3b2e5314ed3ef88030c9a3bf40937bd2ee05adc41c53f31c1550e2dbb611bd73"
     },
     {
       "path": "lib/jacob-kojie-tools/src/pages/PhysicsInformedAi.tsx",
@@ -50411,8 +50435,8 @@
     {
       "path": "lib/jacob-shell/src/generated/routes.json",
       "mode": "100644",
-      "bytes": 176970,
-      "sha256": "1dbfa17a6b79ada172965253834c86a32a31378fef451fce0f63e6c213374880"
+      "bytes": 176974,
+      "sha256": "9fd5d0c4122090383e3887bad8bf26ee3f76efe38fd8e360877b599e4721b0e8"
     },
     {
       "path": "lib/jacob-shell/src/index.ts",
@@ -54125,8 +54149,8 @@
     {
       "path": "scripts/check-hub-pi-navigation.mjs",
       "mode": "100644",
-      "bytes": 2366,
-      "sha256": "205fced3658755becf44bc26ff578d0eee122079cf026b367fedfb5226db8a03"
+      "bytes": 2369,
+      "sha256": "66313d96feb43e183db4be96fe4b3798f68d5de4ae45dc41bbbb3fc83a7d8aaa"
     },
     {
       "path": "scripts/check-pi-bundle-freshness.sh",

@@ -37,7 +37,7 @@ describe("Hub-owned tool navigation", () => {
     const hub = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
     const gated = hub.slice(0, hub.indexOf("function Router()"));
     for (const [path, component] of Object.entries({
-      "/sovereign-pi-demo": "SovereignPiDemo", "/pentest-pi": "PentestPi",
+      "/sovereign-pi-demo": "SovereignPiDemo", "/pentest-pi": "HubPentestPi",
       "/pentest-hub": "PentestHub", "/pi-enclave": "HubPiEnclave",
       "/pi-calculator-bridge": "HubPiCalculatorBridge", "/pcap-analyzer": "PcapAnalyzer",
     })) expect(gated).toContain(`<Route path="${path}" component={${component}} />`);

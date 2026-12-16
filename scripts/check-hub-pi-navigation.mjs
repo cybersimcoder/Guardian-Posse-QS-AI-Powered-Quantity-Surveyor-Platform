@@ -8,7 +8,7 @@ const hub = readFileSync(resolve(root, "artifacts/guardian-qs/src/App.tsx"), "ut
 const legacy = readFileSync(resolve(root, "artifacts/kojie-tools/src/App.tsx"), "utf8");
 const destinations = {
   "/sovereign-pi-demo": "SovereignPiDemo",
-  "/pentest-pi": "PentestPi",
+  "/pentest-pi": "HubPentestPi",
   "/pentest-hub": "PentestHub",
   "/pi-enclave": "HubPiEnclave",
   "/pi-calculator-bridge": "HubPiCalculatorBridge",
