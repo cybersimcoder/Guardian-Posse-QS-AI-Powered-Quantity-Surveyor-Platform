@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "8d1562b4e50eb16af9aab3022bc6c743129398c7",
+  "workspaceCommit": "07f0a9cfb80eda5282042f20c520f4d441ca517a",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "bd6eaf660cd31e9cbb190c2c92be2edc0769c261d3ab22f32cf442585c6fed14",
+  "inventorySha256": "b6e92a6e6f1c6aa3d7158daa56e208fc5646db1bd04922a895654139671cbf36",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -61530,7 +61530,7 @@
       "path": "scripts/qualification/picomatch-prototype/prototype.test.mjs",
       "mode": "100644",
       "bytes": 11240,
-      "sha256": "1cc4fd5cfed8a30aa9f8d34a19e12307e1c2d0efe4a556ef088eef0f5fc930d4"
+      "sha256": "95ca5e8ad3793617dcc1036aed91085fdf2f0f238cdcdee898ed115771d415fb"
     },
     {
       "path": "scripts/qualification/picomatch-prototype/README.md",
