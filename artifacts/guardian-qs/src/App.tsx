@@ -212,7 +212,7 @@ import KnowledgeGraph from "@/pages/knowledge-graph";
 import ProjectToolLauncher from "@/pages/ProjectToolLauncher";
 import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
-import JacobEntry from "@/pages/JacobEntry";
+import JacobEntry, { JillEntry } from "@/pages/JacobEntry";
 import JacobWelcome from "@/pages/JacobWelcome";
 import JacobCmmcBoundary from "@/pages/JacobCmmcBoundary";
 import JacobTools from "@/pages/JacobTools";
@@ -837,6 +837,7 @@ function workspaceRoutes() {
             <Route path="/dashboard" component={Dashboard} />
             <Route path="/projects" component={Dashboard} />
             <Route path="/jacob" component={JacobEntry} />
+            <Route path="/jill" component={JillEntry} />
             <Route path="/cmmc-desktop-boundary" component={JacobCmmcBoundary} />
             <Route path="/jacob/tools" component={JacobTools} />
             <Route path="/cybersecurity-responses" component={CybersecurityResponses} />
@@ -1047,6 +1048,8 @@ function workspaceRoutes() {
             <Route path="/crta-certificates" component={CrtaCertificates} />
             <Route path="/local-account" component={LocalHubAccess} />
             <Route path="/sign-in">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
+            <Route path="/login">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
+            <Route path="/setup">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
             <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
             <Route path="/hub-token-authority" component={HubTokenAuthorityPanel} />

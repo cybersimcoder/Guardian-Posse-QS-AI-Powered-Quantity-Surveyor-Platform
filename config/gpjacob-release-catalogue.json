@@ -41,22 +41,30 @@
           "label": "macOS",
           "os": "darwin",
           "architectures": ["arm64"],
-          "version": "1.1.0",
-          "sourceIdentity": "hub-shell-1.1.0 / native-agent-0.1.0",
-          "deliveryType": "native-package-candidate",
-          "availability": "candidate_guidance",
-          "availabilityLabel": "Candidate · Apple Silicon guide",
-          "downloadUrl": null,
+          "version": "0.1.1",
+          "sourceIdentity": "desktop/lsoa-agent-0.1.1 (lsoa-macos-v0.1.1)",
+          "deliveryType": "signed-notarized-dmg",
+          "availability": "released",
+          "availabilityLabel": "v0.1.1 · Apple-notarized DMG",
+          "downloadUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-macos-v0.1.1/GuardianPosse-LSOA-0.1.0-mac-arm64.dmg",
+          "downloads": [
+            {
+              "arch": "arm64",
+              "label": "macOS Apple Silicon (.dmg)",
+              "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-macos-v0.1.1/GuardianPosse-LSOA-0.1.0-mac-arm64.dmg",
+              "sha256": "83b03d9311c3d0a2e189fd6ee3cec839682184a5cace93483b04b147018b85f6"
+            }
+          ],
           "setupPath": "/lsoa-desktop-agent/?platform=macos#install",
           "integrity": {
             "algorithm": "sha256",
-            "value": null,
-            "status": "pending-signed-build"
+            "value": "83b03d9311c3d0a2e189fd6ee3cec839682184a5cace93483b04b147018b85f6",
+            "status": "published-sha256-and-apple-notarized"
           },
           "publisherVerification": {
             "method": "Apple Developer ID Application + notarization",
-            "verified": false,
-            "note": "Apple Silicon candidate; signed and notarized full-app package is pending native release acceptance."
+            "verified": true,
+            "note": "Published Apple Developer ID signed, notarized, and stapled Apple Silicon DMG (lsoa-macos-v0.1.1). Includes one-click Keychain re-seal recovery and bundled Ollama + default model setup script."
           }
         },
         {
@@ -64,22 +72,38 @@
           "label": "Linux",
           "os": "linux",
           "architectures": ["x64", "arm64"],
-          "version": "0.1.0",
-          "sourceIdentity": "desktop/lsoa-agent-0.1.0 (dist:linux:x64 / dist:linux:arm64)",
-          "deliveryType": "source-packaging-path",
-          "availability": "source_packaging_path",
-          "availabilityLabel": "Source packaging · guide",
-          "downloadUrl": null,
+          "version": "0.1.1",
+          "sourceIdentity": "desktop/lsoa-agent-0.1.1 (lsoa-linux-v0.1.1)",
+          "deliveryType": "signed-archive",
+          "availability": "released",
+          "availabilityLabel": "v0.1.1 · GPG-signed download",
+          "downloadUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-linux-v0.1.1/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz",
+          "downloads": [
+            {
+              "arch": "x64",
+              "label": "Linux x86_64 (.tar.gz)",
+              "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-linux-v0.1.1/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz",
+              "sha256": "f02ba27639877f6c41586cde220f102354e3c45cf5f5942bfdcf686cc0ad3ea9",
+              "signatureUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-linux-v0.1.1/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz.asc"
+            },
+            {
+              "arch": "arm64",
+              "label": "Linux ARM64 (.tar.gz)",
+              "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-linux-v0.1.1/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz",
+              "sha256": "372118f6b6e6409b00240746a02972f816238d3361b133cf6eafb601e08325b9",
+              "signatureUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/lsoa-linux-v0.1.1/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz.asc"
+            }
+          ],
           "setupPath": "/lsoa-desktop-agent/?platform=linux#install",
           "integrity": {
             "algorithm": "sha256",
-            "value": null,
-            "status": "pending-qualified-build"
+            "value": "f02ba27639877f6c41586cde220f102354e3c45cf5f5942bfdcf686cc0ad3ea9",
+            "status": "published-sha256-and-gpg"
           },
           "publisherVerification": {
             "method": "SHA-256 manifest + detached GPG signature",
-            "verified": false,
-            "note": "Source tar.gz packaging scripts exist for x64 and arm64; no released Linux desktop binary is published yet."
+            "verified": true,
+            "note": "Published GPG-signed Linux x86_64 and ARM64 tar.gz archives (lsoa-linux-v0.1.1). Includes Keychain re-seal recovery and bundled Ollama + default model setup script."
           }
         }
       ]
@@ -95,23 +119,31 @@
           "label": "macOS (Apple Silicon)",
           "os": "darwin",
           "architectures": ["arm64"],
-          "version": "1.1.0-candidate.1",
-          "sourceIdentity": "jacob-suite-1.1.0-candidate.1",
-          "deliveryType": "source-installer-tools",
-          "availability": "source_installer_tools",
-          "availabilityLabel": "Primary Hub · installer tools & guide",
-          "downloadUrl": null,
+          "version": "1.1.0",
+          "sourceIdentity": "gpjacob-hub-v1.1.0 (scripts/offline/macos-app)",
+          "deliveryType": "signed-notarized-dmg",
+          "availability": "released",
+          "availabilityLabel": "v1.1.0 · Apple-notarized DMG",
+          "downloadUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/gpjacob-hub-v1.1.0/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg",
+          "downloads": [
+            {
+              "arch": "arm64",
+              "label": "macOS Apple Silicon Hub (.dmg)",
+              "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/gpjacob-hub-v1.1.0/GuardianPosse-GPJacob-Hub-1.1.0-mac-arm64.dmg",
+              "sha256": "fd209c7a345aa77a38f9d33b8614f1ad6f6cfc0871725b6196ae432813bd583c"
+            }
+          ],
           "setupPath": "/full-hub-install?platform=macos",
           "deliveryEndpoint": "/api/kojie/full-hub",
           "integrity": {
             "algorithm": "sha256",
-            "value": null,
-            "status": "per-file-source-checksums"
+            "value": "fd209c7a345aa77a38f9d33b8614f1ad6f6cfc0871725b6196ae432813bd583c",
+            "status": "published-sha256-and-apple-notarized"
           },
           "publisherVerification": {
-            "method": "Apple Developer ID Installer + notarization",
-            "verified": false,
-            "note": "Primary Reporting Hub target. Current delivery endpoint supplies 3 source-installer tools requiring a reviewed checkout, not a signed standalone Hub package."
+            "method": "Apple Developer ID Application + notarization",
+            "verified": true,
+            "note": "Published Apple Developer ID signed, notarized, and stapled Apple Silicon Hub DMG (gpjacob-hub-v1.1.0). First launch guides PostgreSQL and Ollama setup."
           }
         },
         {
@@ -142,22 +174,31 @@
           "label": "Linux",
           "os": "linux",
           "architectures": ["x64", "arm64"],
-          "version": "1.1.0-candidate.1",
-          "sourceIdentity": "jacob-suite-1.1.0-candidate.1",
-          "deliveryType": "generic-source-setup",
-          "availability": "source_setup_only",
-          "availabilityLabel": "Generic source setup · guide",
-          "downloadUrl": null,
+          "version": "1.1.0",
+          "sourceIdentity": "gpjacob-hub-v1.1.0 (scripts/offline/install.sh)",
+          "deliveryType": "signed-archive",
+          "availability": "released",
+          "availabilityLabel": "v1.1.0 · GPG-signed bundle",
+          "downloadUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/gpjacob-hub-v1.1.0/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz",
+          "downloads": [
+            {
+              "arch": "x64",
+              "label": "Linux Hub Bundle (.tar.gz)",
+              "url": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/gpjacob-hub-v1.1.0/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz",
+              "sha256": "d3a009a3756c6814a7db79f179520185e4330798cf320746dc65536e3466b89c",
+              "signatureUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/releases/download/gpjacob-hub-v1.1.0/GuardianPosse-GPJacob-Hub-1.1.0-linux.tar.gz.asc"
+            }
+          ],
           "setupPath": "/full-hub-install?platform=linux",
           "integrity": {
             "algorithm": "sha256",
-            "value": null,
-            "status": "source-pin-required"
+            "value": "d3a009a3756c6814a7db79f179520185e4330798cf320746dc65536e3466b89c",
+            "status": "published-sha256-and-gpg"
           },
           "publisherVerification": {
-            "method": "Reviewed source commit",
-            "verified": false,
-            "note": "Maintained generic offline source setup; not an equivalent qualified full-platform Reporting Hub."
+            "method": "SHA-256 manifest + detached GPG signature",
+            "verified": true,
+            "note": "Published GPG-signed Linux Hub bundle (gpjacob-hub-v1.1.0). Verify the detached .asc signature with GUARDIAN-POSSE-RELEASE-KEY.asc, extract, and run bash scripts/offline/install.sh."
           }
         }
       ]

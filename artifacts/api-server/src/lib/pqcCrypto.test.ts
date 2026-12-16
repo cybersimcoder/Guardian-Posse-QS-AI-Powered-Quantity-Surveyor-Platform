@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import {
   PQC_KEM_ALG,
   PQC_SIG_ALG,
@@ -10,6 +10,13 @@ import {
   sigVerify,
   toHex,
   fromHex,
+  getActivePqcProvider,
+  registerPqcProvider,
+  resetPqcProviderForTests,
+  assertPqcFipsPolicy,
+  pqcProviderAttestation,
+  PqcProviderPolicyError,
+  type PqcProvider,
 } from "./pqcCrypto.js";
 
 describe("pqcCrypto — ML-KEM-768 / ML-DSA-65 (FIPS 203/204)", () => {
@@ -75,5 +82,68 @@ describe("pqcCrypto — ML-KEM-768 / ML-DSA-65 (FIPS 203/204)", () => {
   it("toHex/fromHex round-trip", () => {
     const bytes = new Uint8Array([0, 1, 2, 254, 255]);
     expect(fromHex(toHex(bytes))).toEqual(bytes);
+  });
+});
+
+describe("pqcCrypto FIPS-module provider seam", () => {
+  const prevProvider = process.env.PQC_PROVIDER;
+  const prevRequire = process.env.ENCLAVE_REQUIRE_FIPS_PQC;
+
+  afterEach(() => {
+    if (prevProvider === undefined) delete process.env.PQC_PROVIDER;
+    else process.env.PQC_PROVIDER = prevProvider;
+    if (prevRequire === undefined) delete process.env.ENCLAVE_REQUIRE_FIPS_PQC;
+    else process.env.ENCLAVE_REQUIRE_FIPS_PQC = prevRequire;
+    resetPqcProviderForTests();
+  });
+
+  it("defaults to noble-js with honest non-FIPS attestation (cmvpValidated=false)", () => {
+    delete process.env.PQC_PROVIDER;
+    delete process.env.ENCLAVE_REQUIRE_FIPS_PQC;
+    const att = pqcProviderAttestation();
+    expect(att.providerId).toBe("noble-js");
+    expect(att.fipsValidatedCapable).toBe(false);
+    expect(att.cmvpValidated).toBe(false);
+    expect(att.algorithms).toEqual(["ML-KEM-768", "ML-DSA-65"]);
+  });
+
+  it("fails closed when ENCLAVE_REQUIRE_FIPS_PQC=1 on non-FIPS noble-js", () => {
+    delete process.env.PQC_PROVIDER;
+    process.env.ENCLAVE_REQUIRE_FIPS_PQC = "1";
+    expect(() => assertPqcFipsPolicy()).toThrow(PqcProviderPolicyError);
+  });
+
+  it("fails closed on unknown PQC_PROVIDER (never silently downgrades to noble-js)", () => {
+    process.env.PQC_PROVIDER = "missing-hsm-provider";
+    expect(() => getActivePqcProvider()).toThrow(PqcProviderPolicyError);
+  });
+
+  it("routes signing & satisfies ENCLAVE_REQUIRE_FIPS_PQC when a FIPS-capable provider is registered", () => {
+    const base = getActivePqcProvider();
+    let signCalls = 0;
+    const mockHsm: PqcProvider = {
+      id: "test-fips-hsm",
+      label: "Test FIPS 140-3 HSM adapter",
+      fipsValidatedCapable: true,
+      kemGenerateKeyPair: (s) => base.kemGenerateKeyPair(s),
+      kemEncapsulate: (pk) => base.kemEncapsulate(pk),
+      kemDecapsulate: (ct, sk) => base.kemDecapsulate(ct, sk),
+      sigGenerateKeyPair: (s) => base.sigGenerateKeyPair(s),
+      sigSign: (m, sk) => { signCalls++; return base.sigSign(m, sk); },
+      sigVerify: (m, sig, pk) => base.sigVerify(m, sig, pk),
+    };
+    registerPqcProvider(mockHsm, true);
+    process.env.ENCLAVE_REQUIRE_FIPS_PQC = "1";
+    expect(() => assertPqcFipsPolicy()).not.toThrow();
+    const att = pqcProviderAttestation();
+    expect(att.providerId).toBe("test-fips-hsm");
+    expect(att.fipsValidatedCapable).toBe(true);
+    expect(att.cmvpValidated).toBe(false);
+
+    const kp = sigGenerateKeyPair();
+    const msg = new TextEncoder().encode("hsm-routed-pqcb");
+    const sig = sigSign(msg, kp.secretKey);
+    expect(signCalls).toBe(1);
+    expect(sigVerify(msg, sig, kp.publicKey)).toBe(true);
   });
 });

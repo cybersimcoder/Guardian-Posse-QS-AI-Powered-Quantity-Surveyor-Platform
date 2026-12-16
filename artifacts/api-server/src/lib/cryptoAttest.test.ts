@@ -10,12 +10,16 @@ import {
 
 describe("crypto attestation", () => {
   const prev = process.env.ENCLAVE_REQUIRE_FIPS;
+  const prevPqc = process.env.ENCLAVE_REQUIRE_FIPS_PQC;
   beforeEach(() => {
     delete process.env.ENCLAVE_REQUIRE_FIPS;
+    delete process.env.ENCLAVE_REQUIRE_FIPS_PQC;
   });
   afterEach(() => {
     if (prev === undefined) delete process.env.ENCLAVE_REQUIRE_FIPS;
     else process.env.ENCLAVE_REQUIRE_FIPS = prev;
+    if (prevPqc === undefined) delete process.env.ENCLAVE_REQUIRE_FIPS_PQC;
+    else process.env.ENCLAVE_REQUIRE_FIPS_PQC = prevPqc;
   });
 
   it("reports an honest, non-overclaiming attestation", () => {
@@ -27,6 +31,9 @@ describe("crypto attestation", () => {
     expect(typeof a.fipsModeActive).toBe("boolean");
     // The active flag must match the runtime probe (not a hard-coded claim).
     expect(a.fipsModeActive).toBe(fipsModeActive());
+    expect(a.pqc.providerId).toBe("noble-js");
+    expect(a.pqc.cmvpValidated).toBe(false);
+    expect(a.pqc.algorithms).toEqual(["ML-KEM-768", "ML-DSA-65"]);
     expect(a.note.length).toBeGreaterThan(0);
   });
 

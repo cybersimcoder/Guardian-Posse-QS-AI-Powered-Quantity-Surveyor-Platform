@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getApiBase } from "@/lib/api";
+import { getApiBase, getStoredToken } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { AlertTriangle, Plus, Pencil, Trash2, ShieldAlert, ClipboardList, CheckC
 import { useToast } from "@/hooks/use-toast";
 
 const API = () => `${getApiBase()}/api/ai-risk-register`;
-const tok = () => `Bearer ${localStorage.getItem("gp_token") ?? ""}`;
+const tok = () => `Bearer ${getStoredToken() ?? ""}`;
 const hdrs = () => ({ "Content-Type": "application/json", Authorization: tok() });
 
 // ── Types ─────────────────────────────────────────────────────────────────────

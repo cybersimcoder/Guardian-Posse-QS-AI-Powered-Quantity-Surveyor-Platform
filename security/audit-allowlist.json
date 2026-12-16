@@ -523,6 +523,15 @@
       "addedAt": "2026-12-02",
       "reviewedAt": "2026-12-02",
       "expires": "2027-03-01"
+    },
+    {
+      "id": "GHSA-2mw9-3rwf-qwcg",
+      "package": "tedious",
+      "severity": "high",
+      "reason": "Transitive dependency of mssql (tedious@19.2.1). Fixed only in tedious@20.4.1, a major upgrade to be tested separately. Time-boxed risk acceptance, not a safety determination.",
+      "addedAt": "2026-12-15",
+      "reviewedAt": "2026-12-15",
+      "expires": "2027-03-15"
     }
   ]
 }
