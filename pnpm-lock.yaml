@@ -444,6 +444,9 @@ importers:
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
+      '@workspace/cmmc-l2-practices':
+        specifier: workspace:*
+        version: link:../../lib/cmmc-l2-practices
       '@workspace/cyber-overwatch':
         specifier: workspace:*
         version: link:../../lib/cyber-overwatch
@@ -556,7 +559,7 @@ importers:
         specifier: 5.3.2
         version: 5.3.2
       ws:
-        specifier: 8.23.1
+        specifier: ^8.23.1
         version: 8.23.1
       zod:
         specifier: 4.6.7

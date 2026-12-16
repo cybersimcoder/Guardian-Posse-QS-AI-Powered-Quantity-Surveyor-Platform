@@ -12,10 +12,16 @@
  */
 import { pool } from "@workspace/db";
 
-export type ActivityActor = "You" | "Jacob" | "SpiderClaw" | "Agent" | "System";
+export type ActivityActor = "You" | "Jacob" | "SpiderClaw" | "Pi 1" | "Nucleus" | "Agent" | "System";
 export type ActivityResult = "succeeded" | "failed" | "rejected" | "recorded";
 export type ActivityApproval = "requested" | "not-shown";
-export type ActivitySourceId = "account-audit" | "account-receipts" | "spiderclaw-receipts" | "jacob-evidence";
+export type ActivitySourceId =
+  | "account-audit"
+  | "account-receipts"
+  | "spiderclaw-receipts"
+  | "jacob-evidence"
+  | "pi1-governance"
+  | "nucleus-field-receipts";
 export type ActivitySourceState = "connected" | "not_connected" | "unavailable";
 
 export interface ActivityRecordLink { label: string; app: "qs" | "grid" | "evidence"; path: string }
@@ -50,6 +56,21 @@ export interface AuditRow { id: number; eventType: string; createdAt: string; me
 export interface ReceiptRow { id: number; serial: number; eventType: string; resourceId: string | null; issuedAt: string; outcome: string | null }
 export interface SpiderClawRow { id: number; platformId: string; platformName: string | null; eventType: string; createdAt: string }
 export interface JacobEvidenceRow { id: number; track: string; topicId: string; questionFingerprint: string; sourceIds: string[]; reviewStatus: string; createdAt: string }
+export interface Pi1GovernanceRow {
+  id: string;
+  kind: "receipt" | "incident";
+  nodeLabel: string;
+  status: string;
+  occurredAt: string;
+}
+export interface NucleusReceiptRow {
+  receiptId: string;
+  nodeId: string;
+  type: string;
+  blockCount: number;
+  chainValid: boolean;
+  createdAt: string;
+}
 
 /** Routine request/page-view rows are counted, not listed, so real actions stay readable. */
 export const ROUTINE_EVENT_TYPES = ["api_request", "nav"] as const;
@@ -148,12 +169,49 @@ export function describeJacobEvidenceAnswer(row: JacobEvidenceRow): ActivityEntr
   };
 }
 
+export function describePi1GovernanceEvent(row: Pi1GovernanceRow): ActivityEntry {
+  if (row.kind === "incident") {
+    const isOpen = row.status === "open";
+    return {
+      id: `pi1-incident:${row.id}`, sourceId: "pi1-governance", occurredAt: row.occurredAt, actor: "Pi 1",
+      sentence: isOpen
+        ? `Pi 1 node ${row.nodeLabel} missed its signed heartbeat window (incident open).`
+        : `Pi 1 node ${row.nodeLabel} governance incident is ${row.status}.`,
+      result: isOpen ? "failed" : "succeeded",
+      approval: "not-shown",
+      record: { label: `Pi 1 incident #${row.id}`, app: "grid", path: "/pi-fleet" },
+    };
+  }
+  return {
+    id: `pi1-receipt:${row.id}`, sourceId: "pi1-governance", occurredAt: row.occurredAt, actor: "Pi 1",
+    sentence: `Pi 1 node ${row.nodeLabel} recorded a signed governance telemetry packet.`,
+    result: "succeeded",
+    approval: "not-shown",
+    record: { label: `Pi 1 receipt #${row.id}`, app: "grid", path: "/pi-fleet" },
+  };
+}
+
+export function describeNucleusReceipt(row: NucleusReceiptRow): ActivityEntry {
+  const blocks = row.blockCount === 1 ? "1 block" : `${row.blockCount} blocks`;
+  return {
+    id: `nucleus:${row.receiptId}`, sourceId: "nucleus-field-receipts", occurredAt: row.createdAt, actor: "Nucleus",
+    sentence: row.chainValid
+      ? `Nucleus node ${row.nodeId} signed a “${humanize(row.type)}” receipt (${blocks}, chain valid).`
+      : `Nucleus node ${row.nodeId} recorded a “${humanize(row.type)}” receipt (${blocks}, chain check failed).`,
+    result: row.chainValid ? "succeeded" : "failed",
+    approval: "not-shown",
+    record: { label: `Nucleus receipt on ${row.nodeId}`, app: "grid", path: "/nucleus-telemetry" },
+  };
+}
+
 // ── Loaders (each fails independently) ───────────────────────────────────────
 export interface ActivityLoaders {
   audit(email: string): Promise<{ rows: AuditRow[]; routineCount24h: number }>;
   receipts(email: string): Promise<ReceiptRow[]>;
   spiderclaw(): Promise<SpiderClawRow[]>;
   jacobEvidence(email: string): Promise<JacobEvidenceRow[]>;
+  pi1Governance?: () => Promise<Pi1GovernanceRow[]>;
+  nucleusReceipts?: () => Promise<NucleusReceiptRow[]>;
 }
 
 const isMissingTable = (error: unknown) => (error as { code?: string } | null)?.code === "42P01";
@@ -196,6 +254,48 @@ export const pgActivityLoaders: ActivityLoaders = {
       createdAt: iso(r.created_at),
     }));
   },
+  async pi1Governance() {
+    const [packets, incidents] = await Promise.all([
+      pool.query(`SELECT p.id::text AS id, COALESCE(k.public_node_id, p.node_id) AS node_label, p.received_at
+        FROM pi_telemetry_packets p
+        LEFT JOIN pi_telemetry_node_keys k ON k.key_id = p.key_id AND k.node_id = p.node_id AND k.owner_id = p.owner_id
+        WHERE p.accepted = TRUE AND p.crypto_status = 'verified'
+        ORDER BY p.received_at DESC, p.id DESC LIMIT 20`),
+      pool.query(`SELECT i.id::text AS id, COALESCE(k.public_node_id, i.node_id) AS node_label, i.status,
+          COALESCE(i.recovered_at, i.retired_at, i.opened_at) AS occurred_at
+        FROM pi_telemetry_incidents i
+        LEFT JOIN pi_telemetry_node_keys k ON k.key_id = i.key_id AND k.node_id = i.node_id AND k.owner_id = i.owner_id
+        ORDER BY COALESCE(i.recovered_at, i.retired_at, i.opened_at) DESC, i.id DESC LIMIT 10`).catch(() => ({ rows: [] })),
+    ]);
+    return [
+      ...packets.rows.map(r => ({
+        id: String(r.id),
+        kind: "receipt" as const,
+        nodeLabel: String(r.node_label),
+        status: "verified",
+        occurredAt: iso(r.received_at),
+      })),
+      ...incidents.rows.map(r => ({
+        id: String(r.id),
+        kind: "incident" as const,
+        nodeLabel: String(r.node_label),
+        status: String(r.status),
+        occurredAt: iso(r.occurred_at),
+      })),
+    ];
+  },
+  async nucleusReceipts() {
+    const result = await pool.query(`SELECT receipt_id::text AS receipt_id, node_id, type, block_count, chain_valid, created_at
+      FROM nucleus_field_receipts ORDER BY created_at DESC LIMIT 20`);
+    return result.rows.map(r => ({
+      receiptId: String(r.receipt_id),
+      nodeId: String(r.node_id),
+      type: String(r.type),
+      blockCount: Number(r.block_count ?? 0),
+      chainValid: Boolean(r.chain_valid),
+      createdAt: iso(r.created_at),
+    }));
+  },
 };
 
 type Settled<T> = { ok: true; value: T } | { ok: false; missing: boolean };
@@ -212,17 +312,23 @@ function status(id: ActivitySourceId, label: string, scope: string, s: Settled<u
 
 export async function buildActivityFeed(email: string, loaders: ActivityLoaders = pgActivityLoaders, now = new Date()): Promise<ActivityFeed> {
   const owner = email.trim().toLowerCase();
-  const [audit, receipts, spiderclaw, jacobEvidence] = await Promise.all([
+  const pi1Loader = loaders.pi1Governance ?? (loaders === pgActivityLoaders ? pgActivityLoaders.pi1Governance : undefined);
+  const nucleusLoader = loaders.nucleusReceipts ?? (loaders === pgActivityLoaders ? pgActivityLoaders.nucleusReceipts : undefined);
+  const [audit, receipts, spiderclaw, jacobEvidence, pi1Gov, nucleus] = await Promise.all([
     settle(() => loaders.audit(owner)),
     settle(() => loaders.receipts(owner)),
     settle(() => loaders.spiderclaw()),
     settle(() => loaders.jacobEvidence(owner)),
+    pi1Loader ? settle(() => pi1Loader()) : Promise.resolve(null),
+    nucleusLoader ? settle(() => nucleusLoader()) : Promise.resolve(null),
   ]);
   const entries: ActivityEntry[] = [
     ...(audit.ok ? audit.value.rows.map(describeAuditEvent) : []),
     ...(receipts.ok ? receipts.value.map(describeReceipt) : []),
     ...(spiderclaw.ok ? spiderclaw.value.map(describeSpiderClawReceipt) : []),
     ...(jacobEvidence.ok ? jacobEvidence.value.map(describeJacobEvidenceAnswer) : []),
+    ...(pi1Gov?.ok ? pi1Gov.value.map(describePi1GovernanceEvent) : []),
+    ...(nucleus?.ok ? nucleus.value.map(describeNucleusReceipt) : []),
   ].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, 60);
 
   return {
@@ -234,6 +340,8 @@ export async function buildActivityFeed(email: string, loaders: ActivityLoaders 
       status("account-receipts", "Your data-access receipts", "Your account only", receipts, receipts.ok ? receipts.value.length : 0, "Connected. No receipts issued yet."),
       status("spiderclaw-receipts", "SpiderClaw platform receipts", "Whole deployment", spiderclaw, spiderclaw.ok ? spiderclaw.value.length : 0, "Connected. No SpiderClaw platform has reported yet."),
       status("jacob-evidence", "Jacob evidence answers", "Your account only", jacobEvidence, jacobEvidence.ok ? jacobEvidence.value.length : 0, "Connected. No evidence answers drafted yet."),
+      ...(pi1Gov ? [status("pi1-governance", "Pi 1 governance & telemetry", "Whole deployment", pi1Gov, pi1Gov.ok ? pi1Gov.value.length : 0, "Connected. No signed Pi 1 governance packets recorded yet.")] : []),
+      ...(nucleus ? [status("nucleus-field-receipts", "Nucleus field receipts", "Whole deployment", nucleus, nucleus.ok ? nucleus.value.length : 0, "Connected. No signed Nucleus field receipts recorded yet.")] : []),
     ],
     limitation: "Read-only. Each line is a stored record. Receipts listed here are not re-verified by this feed; open the linked record to verify it.",
   };

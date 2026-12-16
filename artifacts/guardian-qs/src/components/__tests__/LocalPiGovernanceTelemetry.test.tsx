@@ -25,6 +25,26 @@ describe("native Pi governance requests", () => {
     }));
     expect(fetchMock.mock.calls.every(([, options]) => !options.method)).toBe(true);
   });
+  it("renders Pi 1 staleness incidents, signed Nucleus receipts, and cyber findings alongside Pi receipts", async () => {
+    const now = new Date().toISOString();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        capturedAt: now,
+        freshnessSeconds: 150,
+        events: [
+          { sourceClass: "pi1_telemetry_incident", recordId: "inc-1", recordedAt: now, trust: "server_recorded_staleness_incident", publicNodeId: "pi1-sovereign" },
+          { sourceClass: "pi1_nucleus_receipt", recordId: "nuc-1", recordedAt: now, trust: "ed25519_signed_nucleus_receipt", nodeId: "pi1-encoder", receiptHash: "b".repeat(64) },
+          { sourceClass: "cyber_finding", recordId: "cf-1", recordedAt: now, trust: "project_owner_cyber_finding" },
+        ],
+        gaps: [],
+      }),
+    }));
+    render(<LocalPiGovernanceTelemetry />);
+    expect(await screen.findByText(/pi1_telemetry_incident/)).toBeTruthy();
+    expect(screen.getByText(/pi1_nucleus_receipt/)).toBeTruthy();
+    expect(screen.getByText(/· cyber_finding/)).toBeTruthy();
+  });
   it("distinguishes denied or unavailable requests from an empty receipt history", async () => {
     for (const status of [401, 403, 404, 503]) {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status }));

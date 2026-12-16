@@ -451,6 +451,34 @@ router.get("/telemetry/governance-chain/mine", requirePiTelemetryOwner, async (r
       }
     };
     await Promise.all([
+      readOptionalSource("pi1_telemetry_incident", () => pool.query<GovernanceSourceRow>(
+        `SELECT i.id::text AS record_id, i.node_id AS scoped_node_id,
+                k.public_node_id, k.public_key_id, i.key_id,
+                COALESCE(i.recovered_at, i.retired_at, i.opened_at) AS recorded_at,
+                i.opened_at AS reported_at,
+                i.status AS stage, i.reason AS action, i.status AS outcome,
+                'server_recorded_staleness_incident' AS trust
+         FROM pi_telemetry_incidents i
+         LEFT JOIN pi_telemetry_node_keys k
+           ON k.key_id=i.key_id AND k.node_id=i.node_id AND k.owner_id=i.owner_id
+         WHERE i.owner_id=$1
+         ORDER BY COALESCE(i.recovered_at, i.retired_at, i.opened_at) DESC, i.id DESC LIMIT 100`,
+        [ownerId],
+      )),
+      readOptionalSource("pi1_nucleus_receipt", () => pool.query<GovernanceSourceRow>(
+        `SELECT r.receipt_id::text AS record_id, r.node_id,
+                r.hub_chain_tag AS receipt_hash, r.chain_head AS payload_hash,
+                r.previous_hub_tag AS predecessor_hash,
+                r.created_at AS recorded_at, r.event_ts AS reported_at,
+                r.type AS stage,
+                CASE WHEN r.chain_valid THEN 'chain_valid' ELSE 'chain_invalid' END AS outcome,
+                'ed25519_signed_nucleus_receipt' AS trust
+         FROM nucleus_field_receipts r
+         JOIN nucleus_field_nodes n ON n.node_id=r.node_id
+         WHERE n.owner_id=$1
+         ORDER BY r.created_at DESC, r.sequence DESC LIMIT 100`,
+        [ownerId],
+      )),
       readOptionalSource("pi2_campaign_authorization", () => pool.query<GovernanceSourceRow>(
         `SELECT c.campaign_id AS record_id, c.campaign_id, c.created_at AS recorded_at,
                 c.status AS stage, c.status AS authorization_status,
@@ -490,19 +518,32 @@ router.get("/telemetry/governance-chain/mine", requirePiTelemetryOwner, async (r
           });
           return;
         }
-        await readOptionalSource("governor_receipt", () => pool.query<GovernanceSourceRow>(
-          `SELECT r.id::text AS record_id, r.project_id::text AS project_id,
-                  r.proposal_id, r.receipt_hash, r.created_at AS recorded_at,
-                  r.event_type AS stage, r.detail, r.outcome, r.action,
-                  r.agent_id AS agent, r.tool_id AS tool,
-                  r.policy_digest, r.policy_version, r.payload_hash, r.predecessor_hash,
-                  'project_owner_governor_receipt' AS trust
-           FROM guardian_governor_receipts r
-           JOIN qs_projects p ON p.id=r.project_id
-           WHERE lower(p.owner_email)=lower($1)
-           ORDER BY r.created_at DESC, r.id DESC LIMIT 100`,
-          [clerkIdentity.email],
-        ));
+        await Promise.all([
+          readOptionalSource("governor_receipt", () => pool.query<GovernanceSourceRow>(
+            `SELECT r.id::text AS record_id, r.project_id::text AS project_id,
+                    r.proposal_id, r.receipt_hash, r.created_at AS recorded_at,
+                    r.event_type AS stage, r.detail, r.outcome, r.action,
+                    r.agent_id AS agent, r.tool_id AS tool,
+                    r.policy_digest, r.policy_version, r.payload_hash, r.predecessor_hash,
+                    'project_owner_governor_receipt' AS trust
+             FROM guardian_governor_receipts r
+             JOIN qs_projects p ON p.id=r.project_id
+             WHERE lower(p.owner_email)=lower($1)
+             ORDER BY r.created_at DESC, r.id DESC LIMIT 100`,
+            [clerkIdentity.email],
+          )),
+          readOptionalSource("cyber_finding", () => pool.query<GovernanceSourceRow>(
+            `SELECT f.id::text AS record_id, f.project_id::text AS project_id,
+                    f.created_at AS recorded_at, f.severity AS stage,
+                    f.category AS action, f.status AS outcome,
+                    'project_owner_cyber_finding' AS trust
+             FROM cyber_findings f
+             JOIN qs_projects p ON p.id=f.project_id
+             WHERE lower(p.owner_email)=lower($1)
+             ORDER BY f.created_at DESC, f.id DESC LIMIT 100`,
+            [clerkIdentity.email],
+          )),
+        ]);
       })(),
     ]);
     events.sort((a, b) => Date.parse(String(b.recordedAt)) - Date.parse(String(a.recordedAt)));

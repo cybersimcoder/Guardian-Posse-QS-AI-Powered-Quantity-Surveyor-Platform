@@ -72,9 +72,12 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
   function setup(
     data: {
       pi?: Record<string, unknown>[];
+      incidents?: Record<string, unknown>[];
+      nucleus?: Record<string, unknown>[];
       campaigns?: Record<string, unknown>[];
       evidence?: Record<string, unknown>[];
       governor?: Record<string, unknown>[];
+      cyberFindings?: Record<string, unknown>[];
     } = {},
     expectedOwner = "clerk:alice",
   ) {
@@ -88,6 +91,17 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
         expect(sql).toContain("p.accepted=TRUE");
         expect(sql).toContain("p.crypto_status='verified'");
         return { rows: data.pi ?? [] };
+      }
+      if (sql.includes("FROM pi_telemetry_incidents i")) {
+        expect(values).toEqual([expectedOwner]);
+        expect(sql).toContain("WHERE i.owner_id=$1");
+        return { rows: data.incidents ?? [] };
+      }
+      if (sql.includes("FROM nucleus_field_receipts r")) {
+        expect(values).toEqual([expectedOwner]);
+        expect(sql).toContain("JOIN nucleus_field_nodes n ON n.node_id=r.node_id");
+        expect(sql).toContain("WHERE n.owner_id=$1");
+        return { rows: data.nucleus ?? [] };
       }
       if (sql.includes("FROM pi2_campaign_owner_bindings b")) {
         expect(values).toEqual([expectedOwner]);
@@ -107,6 +121,12 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
         expect(sql).toContain("JOIN qs_projects");
         expect(sql).toContain("lower(p.owner_email)=lower($1)");
         return { rows: data.governor ?? [] };
+      }
+      if (sql.includes("FROM cyber_findings f")) {
+        expect(values).toEqual(["alice@example.test"]);
+        expect(sql).toContain("JOIN qs_projects");
+        expect(sql).toContain("lower(p.owner_email)=lower($1)");
+        return { rows: data.cyberFindings ?? [] };
       }
       throw new Error(`unexpected governance query: ${sql}`);
     });
@@ -252,7 +272,52 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
         provenanceStatus: "no_evidence_available_in_this_view",
       }),
     ]));
-    expect(query).toHaveBeenCalledTimes(5);
+    expect(query).toHaveBeenCalledTimes(8);
+  });
+
+  it("captures owner-scoped Pi 1 staleness incidents, signed Nucleus field receipts, and cyber findings", async () => {
+    const recent = new Date().toISOString();
+    setup({
+      incidents: [{
+        record_id: "inc-42",
+        scoped_node_id: "scoped-pi:1",
+        public_node_id: "pi1-sovereign",
+        public_key_id: "key-pi1",
+        key_id: "key-pi1",
+        recorded_at: recent,
+        reported_at: recent,
+        stage: "open",
+        action: "signed_receipt_stale",
+        outcome: "open",
+        trust: "server_recorded_staleness_incident",
+      }],
+      nucleus: [{
+        record_id: "rcpt-uuid-1",
+        node_id: "pi1-encoder",
+        receipt_hash: "c".repeat(64),
+        payload_hash: "d".repeat(64),
+        predecessor_hash: "e".repeat(64),
+        recorded_at: recent,
+        reported_at: recent,
+        stage: "compression_batch",
+        outcome: "chain_valid",
+        trust: "ed25519_signed_nucleus_receipt",
+      }],
+      cyberFindings: [{
+        record_id: "cf-7",
+        project_id: "99",
+        recorded_at: recent,
+        stage: "high",
+        action: "network",
+        outcome: "open",
+        trust: "project_owner_cyber_finding",
+      }],
+    });
+    const response = await get();
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    const sources = body.events.map((e: any) => e.sourceClass).sort();
+    expect(sources).toEqual(["cyber_finding", "pi1_nucleus_receipt", "pi1_telemetry_incident"]);
   });
 
   it("uses only the verified primary Clerk email for project-owned Governor receipts", async () => {

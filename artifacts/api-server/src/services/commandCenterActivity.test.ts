@@ -5,6 +5,8 @@ import {
   buildActivityFeed,
   describeAuditEvent,
   describeJacobEvidenceAnswer,
+  describeNucleusReceipt,
+  describePi1GovernanceEvent,
   describeReceipt,
   describeSpiderClawReceipt,
   type ActivityLoaders,
@@ -103,5 +105,27 @@ describe("command center activity feed", () => {
     expect(feed.entries.map(e => e.id)).toEqual(["jacob-evidence:9", "aur:2", "audit:1"]);
     expect(feed.sources.find(s => s.id === "jacob-evidence")?.state).toBe("connected");
     expect(feed.sources.find(s => s.id === "jacob-evidence")?.count).toBe(1);
+  });
+
+  it("wires Pi 1 governance packets, staleness incidents, and signed Nucleus field receipts into the feed", async () => {
+    const loaders: ActivityLoaders = {
+      audit: async () => ({ rows: [], routineCount24h: 0 }),
+      receipts: async () => [],
+      spiderclaw: async () => [],
+      jacobEvidence: async () => [],
+      pi1Governance: async () => [
+        { id: "101", kind: "receipt", nodeLabel: "pi1-sovereign", status: "verified", occurredAt: "2026-12-16T12:00:00.000Z" },
+        { id: "102", kind: "incident", nodeLabel: "pi1-sovereign", status: "open", occurredAt: "2026-12-16T12:05:00.000Z" },
+      ],
+      nucleusReceipts: async () => [
+        { receiptId: "rcpt-1", nodeId: "pi1-encoder", type: "compression_batch", blockCount: 4, chainValid: true, createdAt: "2026-12-16T12:10:00.000Z" },
+      ],
+    };
+    const feed = await buildActivityFeed("Owner@Example.test", loaders);
+    expect(feed.entries.map(e => e.id)).toEqual(["nucleus:rcpt-1", "pi1-incident:102", "pi1-receipt:101"]);
+    expect(describePi1GovernanceEvent({ id: "102", kind: "incident", nodeLabel: "pi1-sovereign", status: "open", occurredAt: "2026-12-16T12:05:00.000Z" }).result).toBe("failed");
+    expect(describeNucleusReceipt({ receiptId: "rcpt-1", nodeId: "pi1-encoder", type: "compression_batch", blockCount: 4, chainValid: true, createdAt: "2026-12-16T12:10:00.000Z" }).record.path).toBe("/nucleus-telemetry");
+    expect(feed.sources.find(s => s.id === "pi1-governance")?.state).toBe("connected");
+    expect(feed.sources.find(s => s.id === "nucleus-field-receipts")?.state).toBe("connected");
   });
 });

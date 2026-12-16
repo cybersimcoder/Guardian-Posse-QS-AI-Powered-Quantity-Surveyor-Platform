@@ -18,7 +18,14 @@ const envelope = z.object({
   events: z.array(event).max(100),
   gaps: z.array(z.object({ sourceClass: z.string().max(128), detail: z.string().max(4000) })).max(100),
 });
-const piSources = new Set(["pi_crypto_receipt", "pi2_signed_evidence", "pi2_campaign_authorization"]);
+const piSources = new Set([
+  "pi_crypto_receipt",
+  "pi1_telemetry_incident",
+  "pi1_nucleus_receipt",
+  "pi2_signed_evidence",
+  "pi2_campaign_authorization",
+  "cyber_finding",
+]);
 type Snapshot = z.infer<typeof envelope>;
 
 /** Historical governance records, never a substitute for fresh signed presence. */
