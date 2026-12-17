@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "e799d7b721edb620801308db0e15361c8f34acd2",
+  "workspaceCommit": "c1171e83c631e971c0f3ffab0e7fe66850a140e2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "92c9191bddf3ceaa1e8b255858fd1e9d963b4bb62d6fca187b0c85efae6ccbb8",
+  "inventorySha256": "292a37701669da2b6f42b5a472e1ef433bff09d3c07111f236a22d26ea4036dd",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -21557,8 +21557,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/project/enclave.tsx",
       "mode": "100644",
-      "bytes": 38872,
-      "sha256": "14346cf309093b51b345215eb4496b6a37f46f14413f9b7177d4b5034e4d9edc"
+      "bytes": 40715,
+      "sha256": "ef02fa3d2ea07b8798c106fe1341c0811c55aa13b55e95a4b0c9754450e09dc0"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/project/fssr.tsx",
@@ -50685,6 +50685,12 @@
       "sha256": "69a1fb896a7579753982e0f9eb9ecade06b8062582e4212cc7bde66e601e0c05"
     },
     {
+      "path": "lib/jacob-sovereign-wl-composer/src/components/ReadinessGateSwitch.tsx",
+      "mode": "100644",
+      "bytes": 7022,
+      "sha256": "d227feccc4889654d7bab7f6726f1984bee945845fe9213f5a2057d852825346"
+    },
+    {
       "path": "lib/jacob-sovereign-wl-composer/src/components/ui/accordion.tsx",
       "mode": "100644",
       "bytes": 2013,
@@ -51341,8 +51347,8 @@
     {
       "path": "lib/jacob-sovereign-wl-composer/src/pages/setup.tsx",
       "mode": "100644",
-      "bytes": 26502,
-      "sha256": "e0701e3944ee77feed36c7662af58741a740a1864ce057e4760a8e14f519c1a3"
+      "bytes": 28334,
+      "sha256": "6820f75f36c7e292e211cdb6801b2e221f346d60303c437a3827d09f15bcbfcb"
     },
     {
       "path": "lib/jacob-sovereign-wl-composer/src/workspace-main.tsx",
