@@ -490,7 +490,22 @@ add("GET",    /^\/api\/projects\/(\d+)\/photos\/?$/,    ({ params }) => {
   const seed = pid === 1 ? ELK_CREEK_SEED_PHOTOS : [];
   return [...DEMO_UPLOADED_PHOTOS.filter(p => p.projectId === pid), ...seed];
 });
-add("GET",    /^\/api\/projects\/(\d+)\/photosets\/?$/, () => []);
+add("GET",    /^\/api\/projects\/(\d+)\/photosets\/?$/, ({ params }) => {
+  const pid = Number(params[0]);
+  if (pid === 2) {
+    return [
+      { id: 41, projectId: 2, captureDate: new Date(daysAgo(120)).toISOString(), floor: "Slab", area: "Bldg 100", photoCount: 312, building: "Bldg 100" },
+      { id: 42, projectId: 2, captureDate: new Date(daysAgo(60)).toISOString(),  floor: "Slab", area: "Bldg 200", photoCount: 287, building: "Bldg 200" },
+      { id: 43, projectId: 2, captureDate: new Date(daysAgo(15)).toISOString(),  floor: "Yard", area: "Perimeter", photoCount: 294, building: "Site" },
+    ];
+  }
+  return [
+    { id: 41, projectId: 1, captureDate: new Date(daysAgo(140)).toISOString(), floor: "Grade", area: "Aux Bldg L1", photoCount: 312, building: "Aux Building" },
+    { id: 42, projectId: 1, captureDate: new Date(daysAgo(95)).toISOString(),  floor: "−12",   area: "Spent Fuel",  photoCount: 198, building: "Reactor Bldg" },
+    { id: 43, projectId: 1, captureDate: new Date(daysAgo(50)).toISOString(),  floor: "Grade", area: "Turbine Hall", photoCount: 421, building: "Turbine Bldg" },
+    { id: 44, projectId: 1, captureDate: new Date(daysAgo(10)).toISOString(),  floor: "Roof",  area: "Containment",  photoCount: 316, building: "Reactor Bldg" },
+  ];
+});
 
 // ── Recommend calculators ───────────────────────────────────────────────────
 add("POST",   /^\/api\/projects\/(\d+)\/recommend-calculators\/?$/, () => RECOMMEND_CALCULATORS);
@@ -543,7 +558,49 @@ add("POST",   /^\/api\/intake\/parse\/?$/,              () => ({
 add("POST",   /^\/api\/reg-assist\/?$/,                 ({ body }) => ({ ...REG_ASSIST_RESPONSE, question: body?.question ?? REG_ASSIST_RESPONSE.question }));
 
 // ── Documents (knowledge bank — parse routes handled in dedicated section) ──
-add("GET",    /^\/api\/documents\/knowledge\/?$/,       () => []);
+add("GET",    /^\/api\/documents\/knowledge\/?$/,       () => ({
+  count: 2,
+  entries: [
+    {
+      id: "kb-demo-1",
+      filename: "Elk_Creek_MARSSIM_Characterization_Rev4.pdf",
+      fileType: "pdf",
+      parsedAt: new Date(daysAgo(12)).toISOString(),
+      documentCategory: "MARSSIM Survey Plan",
+      keyFindings: [
+        "84 survey units across Aux, Reactor, and Turbine buildings",
+        "Predominant residual nuclides: C-14, H-3, and localized Co-60 in Room 3017",
+        "Class 1 DCGL_W screening value set at 5,000 dpm/100cm²",
+      ],
+      summary: "Synthetic characterization plan defining Class 1–3 survey units and instrumentation sensitivity targets for Elk Creek.",
+    },
+    {
+      id: "kb-demo-2",
+      filename: "Elk_Creek_LLW_Shipment_Schedule_Q2.xlsx",
+      fileType: "excel",
+      parsedAt: new Date(daysAgo(4)).toISOString(),
+      documentCategory: "Waste Logistics",
+      keyFindings: [
+        "8,400 CY low-level waste baseline; 22% packaged and manifested",
+        "Clive disposal slot reserved through 2027-Q2",
+      ],
+      summary: "Synthetic low-level waste packaging and rail-manifest schedule reconciled with BOQ line 13-900.",
+    },
+  ],
+  consolidated: {
+    summary: "2 synthetic demo documents loaded: Elk_Creek_MARSSIM_Characterization_Rev4.pdf and Elk_Creek_LLW_Shipment_Schedule_Q2.xlsx.",
+    keyFindings: [
+      "84 survey units across Aux, Reactor, and Turbine buildings",
+      "Predominant residual nuclides: C-14, H-3, and localized Co-60 in Room 3017",
+      "8,400 CY low-level waste baseline; 22% packaged and manifested",
+    ],
+    documentCategory: "MARSSIM Survey Plan, Waste Logistics",
+    address: "Elk Creek Generating Station (Synthetic Demo Site)",
+    clientName: "Elk Creek Decommissioning Trust (Synthetic)",
+    projectType: "Nuclear Decommissioning",
+    suggestedName: ELK_CREEK.name,
+  },
+}));
 add("DELETE", /^\/api\/documents\/knowledge(\/[^/]+)?\/?$/, () => ({ ok: true }));
 add("POST",   /^\/api\/documents\/parse-(csv|pdf|word|excel)\/?$/, ({ body, url }) => synthDocAnalysis(body?.filename ?? url.searchParams.get("filename") ?? "document", body?.mimeType ?? "application/octet-stream", 16_000));
 add("POST",   /^\/api\/parse-universal\/?$/,            () => ({ ok: true, atoms: ATOMS_LIST }));
@@ -598,9 +655,94 @@ add("GET",    /^\/api\/projects\/(\d+)\/dose-records\/?$/, ({ params }) => DOSE_
 add("POST",   /^\/api\/projects\/(\d+)\/dose-records\/?$/, () => ({ ok: true, id: Math.floor(Math.random() * 100000) }));
 add("DELETE", /^\/api\/projects\/(\d+)\/dose-records\/[^/]+\/?$/, () => ({ ok: true }));
 
-// ── Misc list endpoints used across project pages (silence stub warnings) ──
-add("GET",    /^\/api\/projects\/(\d+)\/issues\/?$/,        () => []);
-add("GET",    /^\/api\/projects\/(\d+)\/claims\/?$/,        () => []);
+// ── Misc list endpoints used across project pages ───────────────────────────
+add("GET",    /^\/api\/projects\/(\d+)\/issues\/?$/,        ({ params }) => {
+  const pid = Number(params[0]);
+  if (pid === 2) {
+    return [
+      {
+        id: 201,
+        issueRef: "ISS-PIN-004",
+        title: "Elevated Th-232 re-survey hold on Bldg 100 slab",
+        description: "Units SU-PIN-138 and SU-PIN-139 exceeded 12.0 pCi/g DCGL_W on initial Class 1 FSS pass.",
+        category: "regulatory",
+        severity: "medium",
+        status: "investigating",
+        linkedRiskId: "p2-r-1",
+        rootCause: "Residual sub-slab joint dust along former plating trench.",
+        correctiveAction: "Scabble 6 mm concrete surface and repeat Class 1 scan + smear grid.",
+        owner: "K. Suarez, RSO",
+        dueDate: "2026-06-20",
+        closedDate: "",
+        closingEvidence: "",
+        costImpact: 85_000,
+        scheduleImpact: 14,
+        raisedBy: "FSS Team Lead (Synthetic)",
+        createdAt: new Date(daysAgo(21)).toISOString(),
+        updatedAt: new Date(daysAgo(2)).toISOString(),
+      },
+    ];
+  }
+  return [
+    {
+      id: 101,
+      issueRef: "ISS-EC-019",
+      title: "Room 3017 Co-60 hot spot blocks Class 1 turnover",
+      description: "Localized 1.4x DCGL_W reading at floor drain sump requires targeted scabbling prior to final status survey.",
+      category: "safety",
+      severity: "high",
+      status: "action_required",
+      linkedRiskId: "r-1",
+      rootCause: "Legacy primary coolant sample line drip into unlined floor drain.",
+      correctiveAction: "Isolate drain, remediate contaminated concrete, and verify with independent HP survey.",
+      owner: "M. Vance, HP Lead",
+      dueDate: "2026-05-30",
+      closedDate: "",
+      closingEvidence: "",
+      costImpact: 145_000,
+      scheduleImpact: 10,
+      raisedBy: "Site RSO (Synthetic)",
+      createdAt: new Date(daysAgo(14)).toISOString(),
+      updatedAt: new Date(daysAgo(1)).toISOString(),
+    },
+    {
+      id: 102,
+      issueRef: "ISS-EC-022",
+      title: "Rail cask carrier turnaround delay (2 weeks)",
+      description: "Intermodal rail carrier rescheduled 6 LLW gondola spots from Aux Bldg load-out pad.",
+      category: "schedule",
+      severity: "medium",
+      status: "open",
+      linkedRiskId: "r-2",
+      rootCause: "Regional rail siding maintenance window.",
+      correctiveAction: "Stage filled intermodals in Pad B buffer and lock alternate carrier slot.",
+      owner: "D. Patel, Logistics",
+      dueDate: "2026-06-12",
+      closedDate: "",
+      closingEvidence: "",
+      costImpact: 42_000,
+      scheduleImpact: 7,
+      raisedBy: "Waste Coordinator (Synthetic)",
+      createdAt: new Date(daysAgo(9)).toISOString(),
+      updatedAt: new Date(daysAgo(2)).toISOString(),
+    },
+  ];
+});
+add("GET",    /^\/api\/projects\/(\d+)\/claims\/?$/,        ({ params }) => {
+  const pid = Number(params[0]);
+  if (pid === 2) {
+    return [
+      { id: 21, claimNumber: 11, periodStart: new Date(daysAgo(60)).toISOString(), periodEnd: new Date(daysAgo(30)).toISOString(), value: 4_900_000, status: "approved",  hash: "4b8e21a90c7f5d3e1a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f", trancheMilestone: "Bldg 100 & 200 Remediation" },
+      { id: 22, claimNumber: 12, periodStart: new Date(daysAgo(30)).toISOString(), periodEnd: new Date(daysAgo(1)).toISOString(),  value: 5_200_000, status: "submitted", hash: null, trancheMilestone: "Class 1 FSS Closeout Package" },
+    ];
+  }
+  return [
+    { id: 11, claimNumber: 7,  periodStart: new Date(daysAgo(120)).toISOString(), periodEnd: new Date(daysAgo(90)).toISOString(), value: 18_400_000, status: "approved",  hash: "9f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8", trancheMilestone: "Aux Bldg Characterization & Decon" },
+    { id: 12, claimNumber: 8,  periodStart: new Date(daysAgo(90)).toISOString(),  periodEnd: new Date(daysAgo(60)).toISOString(), value: 21_900_000, status: "approved",  hash: "1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d", trancheMilestone: "Spent Fuel Pool Segmentation" },
+    { id: 13, claimNumber: 9,  periodStart: new Date(daysAgo(60)).toISOString(),  periodEnd: new Date(daysAgo(30)).toISOString(), value: 19_800_000, status: "approved",  hash: "7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f", trancheMilestone: "Class 1 FSS Mobilization" },
+    { id: 14, claimNumber: 10, periodStart: new Date(daysAgo(30)).toISOString(),  periodEnd: new Date(daysAgo(1)).toISOString(),  value: 22_500_000, status: "submitted", hash: null, trancheMilestone: "LLW Rail Shipment Batch 04" },
+  ];
+});
 add("GET",    /^\/api\/projects\/(\d+)\/measurements\/?$/,  ({ params }) => Number(params[0]) === 1 ? MARSSIM_SCANS : []);
 
 // Timeline view aggregator — shape consumed by ProjectTimeline:
@@ -665,8 +807,40 @@ add("GET",    /^\/api\/projects\/(\d+)\/timeline\/?$/, ({ params }) => {
     ],
   };
 });
-add("GET",    /^\/api\/projects\/(\d+)\/phases\/?$/, () => []);
-add("GET",    /^\/api\/marssim\/surveys\/(\d+)\/units\/?$/, () => []);
+add("GET",    /^\/api\/projects\/(\d+)\/phases\/?$/, ({ params }) => {
+  const pid = Number(params[0]);
+  if (pid === 2) {
+    return [
+      { id: "pin-ph-1", projectId: 2, phaseName: "Site Characterization & Survey Design", phaseType: "characterization", color: "#38bdf8", plannedStart: "2024-03-01", plannedEnd: "2024-11-30", actualStart: "2024-03-04", actualEnd: "2024-11-22", completionPct: 100, owner: "K. Suarez, RSO", description: "Historical site assessment and MARSSIM classification.", sortOrder: 1 },
+      { id: "pin-ph-2", projectId: 2, phaseName: "Bldg 100/200 Concrete Remediation",     phaseType: "decontamination",  color: "#f59e0b", plannedStart: "2024-12-01", plannedEnd: "2026-02-28", actualStart: "2024-12-02", actualEnd: "2026-02-18", completionPct: 100, owner: "R. Morales", description: "Targeted soil and slab removal.", sortOrder: 2 },
+      { id: "pin-ph-3", projectId: 2, phaseName: "Class 1 & 2 Final Status Survey",       phaseType: "fss",              color: "#10b981", plannedStart: "2026-01-15", plannedEnd: "2026-07-31", actualStart: "2026-01-20", actualEnd: null, completionPct: 95, owner: "K. Suarez, RSO", description: "138 of 142 Class 1 units passing; 4 units in targeted re-survey.", sortOrder: 3 },
+      { id: "pin-ph-4", projectId: 2, phaseName: "License Termination Submittal",         phaseType: "license_termination", color: "#a855f7", plannedStart: "2026-07-01", plannedEnd: "2026-10-15", actualStart: null, actualEnd: null, completionPct: 35, owner: "Regulatory Lead", description: "Final FSSR and NRC Region II release package.", sortOrder: 4 },
+    ];
+  }
+  return [
+    { id: "ec-ph-1", projectId: 1, phaseName: "Characterization & LTP Baseline",        phaseType: "characterization", color: "#38bdf8", plannedStart: "2025-01-15", plannedEnd: "2025-09-30", actualStart: "2025-01-15", actualEnd: "2025-09-24", completionPct: 100, owner: "M. Vance, HP Lead", description: "Multi-building radiological baseline and DCGL modeling.", sortOrder: 1 },
+    { id: "ec-ph-2", projectId: 1, phaseName: "Aux & Reactor Decontamination",          phaseType: "decontamination",  color: "#f59e0b", plannedStart: "2025-10-01", plannedEnd: "2026-11-30", actualStart: "2025-10-06", actualEnd: null, completionPct: 58, owner: "J. Lindholm", description: "Component segmentation, drain remediation, and LLW packaging.", sortOrder: 2 },
+    { id: "ec-ph-3", projectId: 1, phaseName: "MARSSIM Class 1–3 Final Status Survey",  phaseType: "fss",              color: "#10b981", plannedStart: "2026-03-01", plannedEnd: "2027-05-31", actualStart: "2026-03-10", actualEnd: null, completionPct: 28, owner: "M. Vance, HP Lead", description: "84 survey units across Aux, Reactor, and Turbine buildings.", sortOrder: 3 },
+    { id: "ec-ph-4", projectId: 1, phaseName: "NRC License Termination & Restoration",  phaseType: "license_termination", color: "#a855f7", plannedStart: "2027-04-01", plannedEnd: "2027-09-30", actualStart: null, actualEnd: null, completionPct: 0, owner: "Program Director", description: "Final status survey report approval and unrestricted site release.", sortOrder: 4 },
+  ];
+});
+add("GET",    /^\/api\/marssim\/surveys\/(\d+)\/units\/?$/, ({ params }) => {
+  const sid = Number(params[0]);
+  if (sid >= 20) {
+    return [
+      { id: 201, unitName: "SU-PIN-001", classification: "class_1", unitType: "structure", status: "passing",       location: "Bldg 100 North Slab", minSampleCount: 7, actualSampleCount: 18, areaM2: 420 },
+      { id: 202, unitName: "SU-PIN-138", classification: "class_1", unitType: "structure", status: "investigation", location: "Bldg 100 Plating Trench", minSampleCount: 7, actualSampleCount: 16, areaM2: 310 },
+      { id: 203, unitName: "SU-PIN-201", classification: "class_2", unitType: "land",      status: "passing",       location: "Bldg 200 Apron", minSampleCount: 5, actualSampleCount: 8, areaM2: 1450 },
+    ];
+  }
+  return [
+    { id: 101, unitName: "SU-2007-01", classification: "class_1", unitType: "structure", status: "passing",       location: "Aux Bldg Room 2007", minSampleCount: 7, actualSampleCount: 12, areaM2: 185 },
+    { id: 102, unitName: "SU-3017-02", classification: "class_1", unitType: "structure", status: "investigation", location: "Aux Bldg Room 3017 Drain", minSampleCount: 7, actualSampleCount: 14, areaM2: 140 },
+    { id: 103, unitName: "SU-2013-01", classification: "class_1", unitType: "structure", status: "passing",       location: "Aux Bldg Room 2013", minSampleCount: 7, actualSampleCount: 10, areaM2: 210 },
+    { id: 104, unitName: "SU-2014-01", classification: "class_2", unitType: "structure", status: "passing",       location: "Turbine Hall North Bay", minSampleCount: 5, actualSampleCount: 6, areaM2: 890 },
+    { id: 105, unitName: "SU-COR-01",  classification: "class_3", unitType: "land",      status: "passing",       location: "South Perimeter Corridor", minSampleCount: 4, actualSampleCount: 5, areaM2: 3200 },
+  ];
+});
 
 // ── Audit / no-op endpoints (silently succeed) ──────────────────────────────
 add("POST",   /^\/api\/audit\/.*$/,                     () => ({ ok: true }));
@@ -935,6 +1109,130 @@ add("GET", /^\/api\/projects\/(\d+)\/ncr-events\/?$/,      ({ params }) => Numbe
 add("GET", /^\/api\/projects\/(\d+)\/evm-snapshots\/?$/,   ({ params }) => Number(params[0]) === 2 ? PINELLAS_EVM_SNAPSHOTS : ELK_CREEK_EVM_SNAPSHOTS);
 add("GET", /^\/api\/projects\/(\d+)\/boq\/?$/,             ({ params }) => Number(params[0]) === 2 ? PINELLAS_BOQ : ELK_CREEK_BOQ);
 add("GET", /^\/api\/projects\/(\d+)\/marssim\/surveys\/?$/, ({ params }) => Number(params[0]) === 2 ? PINELLAS_MARSSIM_SURVEYS : ELK_CREEK_MARSSIM_SURVEYS);
+
+// ── Synthetic SpiderClaw, Hub & Pi Reporting fixtures (?demo=1 only) ────────
+// Strictly mirrors the live Zod schemas (including fail-closed NOT_VERIFIED
+// literals) so cloud demos show realistic fleet & audit data without ever
+// claiming verified production admission.
+const DEMO_INFERENCE_ROWS = [
+  { id: 4018, event_id: "evt-demo-sc-4018", source_kind: "local-ollama", outcome: "completed", model: "llama3.1:8b", duration_ms: 842, tokens: 614, created_at: new Date(Date.now() - 4 * 60_000).toISOString() },
+  { id: 4017, event_id: "evt-demo-sc-4017", source_kind: "deterministic-calc", outcome: "completed", model: "wrs-deterministic-v2", duration_ms: 12, tokens: 0, created_at: new Date(Date.now() - 19 * 60_000).toISOString() },
+  { id: 4016, event_id: "evt-demo-sc-4016", source_kind: "local-ollama", outcome: "completed", model: "llama3.1:8b", duration_ms: 915, tokens: 702, created_at: new Date(Date.now() - 47 * 60_000).toISOString() },
+];
+
+add("GET", /^\/api\/spiderclaw\/jill\/networking\/reporting-status\/?$/, () => ({
+  capturedAt: new Date().toISOString(),
+  source: "current-api-configuration",
+  approvedOrigins: [
+    "https://demo.guardianposse.example",
+    "https://hub.elkcreek.example",
+  ],
+  jacobProductionOrigin: "https://demo.guardianposse.example",
+  receiverAdmission: "NOT_VERIFIED",
+  audit: {
+    authority: "elk-creek-synthetic-governance-ca",
+    configured: true,
+    qualification: "NOT_VERIFIED",
+    historicalUnsignedRewritten: false,
+  },
+}));
+
+add("GET", /^\/api\/telemetry\/signed-fleet\/mine\/?$/, () => {
+  const now = Date.now();
+  return {
+    capturedAt: new Date(now).toISOString(),
+    freshnessSeconds: 900,
+    nodes: [
+      {
+        nodeId: "pi-enclave-elkcreek-01",
+        keyId: "ed25519-elkcreek-pi1-demo",
+        role: "enclave-sensor",
+        status: "online",
+        lastReceivedAt: new Date(now - 45_000).toISOString(),
+        lastIssuedAt: new Date(now - 48_000).toISOString(),
+        receiptHash: "a3f9c2e174b08d65e21094c8b7f63a1d4e8029c5f1b37d6a90e4c8b215f7a301",
+      },
+      {
+        nodeId: "pi-pentest-elkcreek-02",
+        keyId: "ed25519-elkcreek-pi2-demo",
+        role: "pentest-observer",
+        status: "online",
+        lastReceivedAt: new Date(now - 48 * 60_000).toISOString(),
+        lastIssuedAt: new Date(now - 49 * 60_000).toISOString(),
+        receiptHash: "7b1d4e9023c6f8a51092e7d3c4b8a6f19023e5d7c8a1b4f6209e3d7c5a18b4e2",
+      },
+    ],
+  };
+});
+
+add("GET", /^\/api\/pi-telemetry\/sovereignpi-fleet\/?$/, () => {
+  const now = Date.now();
+  return {
+    generatedAt: new Date(now).toISOString(),
+    fleet: [
+      {
+        receiptType: "heartbeat-v1",
+        label: "Elk Creek Enclave Pi 1 (synthetic)",
+        nodeId: "pi-enclave-elkcreek-01",
+        lastSeen: new Date(now - 90_000).toISOString(),
+        stale: false,
+        neverSeen: false,
+      },
+      {
+        receiptType: "field-relay-v1",
+        label: "Elk Creek Field Relay Pi 3 (synthetic)",
+        nodeId: "pi-field-relay-03",
+        lastSeen: new Date(now - 3 * 3600_000).toISOString(),
+        stale: true,
+        neverSeen: false,
+      },
+    ],
+  };
+});
+
+add("GET", /^\/api\/spiderclaw\/agent\/inference-audit\/?$/, ({ url }) => {
+  const verifyId = url.searchParams.get("verifyId");
+  if (verifyId) {
+    const idNum = Number(verifyId) || 4018;
+    const row = DEMO_INFERENCE_ROWS.find((r) => r.id === idNum) ?? DEMO_INFERENCE_ROWS[0];
+    return {
+      id: row.id,
+      eventId: row.event_id,
+      bindingValid: true,
+      governance: "AUTHENTICATED",
+      receiverAdmission: "NOT_VERIFIED",
+      explanation: "Synthetic demo readback: record hash binding and governance signature matched locally; receiver admission remains NOT_VERIFIED until admitted via VeriGate.",
+    };
+  }
+  const limit = Math.max(1, Math.min(20, Number(url.searchParams.get("limit")) || 10));
+  return {
+    rows: DEMO_INFERENCE_ROWS.slice(0, limit),
+    total: 142,
+    logging: "automatic-on-execution",
+    rawContentRetained: false,
+    receiverAdmission: "NOT_VERIFIED",
+    provider: { isLocal: true, model: "llama3.1:8b" },
+    stats: {
+      total_records: "142",
+      total_inferences: "98",
+      deterministic_outputs: "44",
+      unique_models: "2",
+      avg_duration_ms: "618",
+      total_tokens: "62410",
+    },
+  };
+});
+
+add("GET", /^\/api\/spiderclaw\/agent\/checklist\/?$/, () => ({
+  ts: new Date().toISOString(),
+  readiness: "partial",
+  items: [
+    { id: "ollama", label: "Local model runtime (llama3.1:8b)", status: "ready", detail: "Synthetic demo: local runtime healthy on loopback." },
+    { id: "audit", label: "Inference audit hash-chain", status: "ready", detail: "Synthetic demo: 142 metadata-only records retained, 0 raw prompts." },
+    { id: "pi-fleet", label: "Signed Pi telemetry fleet", status: "partial", detail: "Synthetic demo: 1 of 2 enrolled Pi nodes inside freshness window." },
+    { id: "receiver", label: "VeriGate receiver admission", status: "not-ready", detail: "Synthetic demo: receiver admission remains NOT_VERIFIED until all gates pass." },
+  ],
+}));
 
 // ── Various counters used by sidebar/nav badges ─────────────────────────────
 add("GET", /^\/api\/leads\/count\/?$/,                     () => ({ count: 0 }));

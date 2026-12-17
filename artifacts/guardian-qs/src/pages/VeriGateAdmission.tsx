@@ -2,7 +2,18 @@ import { Link } from "wouter";
 import { VERIGATE_ADMISSION_STAGES, classifyNativeReceiptForAdmission } from "@/data/verigate-admission";
 import { useNativeBridgeResults, type NativeResultsState } from "@/hooks/use-native-bridge-results";
 import { LocalHubOperatorSession } from "@/components/LocalHubOperatorSession";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
 import { isOfflineMode } from "@/lib/authContext";
+
+const VERIGATE_GATES: readonly ReadinessGateStep[] = VERIGATE_ADMISSION_STAGES.map((stage) => ({
+  id: stage.id,
+  label: stage.title,
+  requirement: stage.evidence,
+  evidenceSource: `gate:${stage.gate} · VeriGate stage ${stage.id}`,
+  fieldKey: stage.id,
+  unmetValue: "UNMET",
+  metValue: "EVIDENCED_SIMULATED",
+}));
 
 export const ADMISSION_ROW_LIMIT = 10;
 export const READ_AGE_MS = 60_000;
@@ -81,6 +92,12 @@ export function AdmissionView({ review }: { review?: React.ReactNode }) {
       <div className="mx-auto max-w-4xl space-y-4">
         <h1 className="text-2xl font-bold">VeriGate Admission Preparation</h1>
         <span className="rounded border border-amber-700/60 px-2 py-0.5 text-xs text-amber-200" data-testid="admission-not-ready">NOT_READY</span>
+        <ReadinessGateSwitch
+          id="verigate-admission"
+          kind="NOT_READY"
+          subject="VeriGate admission preparation"
+          gates={VERIGATE_GATES}
+        />
         <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300" data-testid="admission-boundaries">
           <li>Read-only source preparation. No acceptance, approval or execution actions exist here, and no host actions are taken.</li>
           <li>A VeriGate receipt candidate is not an accepted receiver admission.</li>

@@ -1,4 +1,44 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const RECEIVER_ADMISSION_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "binding-valid",
+    label: "Record binding checksum valid",
+    requirement: "Verify the retained audit record checksum matches its stored metadata with zero raw prompt retention.",
+    evidenceSource: "GET /api/spiderclaw/agent/inference-audit?verifyId=<id> → bindingValid: true",
+    fieldKey: "bindingValid",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "governance-authenticated",
+    label: "Governance chain record authenticated",
+    requirement: "Confirm the linked governance record is cryptographically signed by an active authority.",
+    evidenceSource: "GET /api/spiderclaw/agent/inference-audit?verifyId=<id> → governance: AUTHENTICATED",
+    fieldKey: "governance",
+    unmetValue: "UNVERIFIED",
+    metValue: "AUTHENTICATED",
+  },
+  {
+    id: "receiver-key-enrolled",
+    label: "Receiver public key & policy admitted",
+    requirement: "Enroll the receiving endpoint key and policy through the separate VeriGate admission workflow.",
+    evidenceSource: "VeriGate admission → receiverPolicyAdmitted: true",
+    fieldKey: "receiverPolicyAdmitted",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "chain-freshness",
+    label: "End-to-end chain continuity & freshness",
+    requirement: "Re-verify parent hash linkage and receipt timestamp inside the receiver freshness window.",
+    evidenceSource: "Receiver readback → receiverAdmission: VERIFIED",
+    fieldKey: "receiverAdmission",
+    unmetValue: "NOT_VERIFIED",
+    metValue: "VERIFIED_SIMULATED",
+  },
+];
 
 type HubTab = "status" | "briefing" | "audit";
 
@@ -294,6 +334,13 @@ export default function SpiderclawInferenceWorkflow({ runningOnHub, request, onO
           )}
         </Step>
       </ol>
+
+      <ReadinessGateSwitch
+        id="spiderclaw-receiver-admission"
+        kind="NOT_VERIFIED"
+        subject="SpiderClaw receiver admission"
+        gates={RECEIVER_ADMISSION_GATES}
+      />
 
       <footer className={`${panel} flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-xs text-muted-foreground`}>
         <span>Receiver admission is a separate, manual workflow. Nothing is handed off automatically.</span>

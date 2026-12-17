@@ -4,6 +4,46 @@ import {
   type MacHubNetworkStatus, type MacHubNetworkBaseline, type MacHubNetworkDraft,
 } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/authContext";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const MAC_NETWORK_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "native-hub-session",
+    label: "Native macOS Hub session",
+    requirement: "Run on the installed macOS Hub host instead of the hosted cloud origin.",
+    evidenceSource: "GET /api/mac-hub/network/status → nativeHost: true",
+    fieldKey: "nativeHost",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "admin-local-token",
+    label: "Active local admin authentication",
+    requirement: "Authenticated local Hub administrator session with verified bearer token.",
+    evidenceSource: "Authorization: Bearer <local-session-token> (HTTP 200)",
+    fieldKey: "adminSessionVerified",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "baseline-observation",
+    label: "Fresh read-only network baseline",
+    requirement: "Observe non-management macOS interfaces with zero observation gaps and fresh digest.",
+    evidenceSource: "POST /api/mac-hub/network/observe → digest + gaps: []",
+    fieldKey: "observedDigest",
+    unmetValue: null,
+    metValue: "sha256:7f4c9a12b8e3...9d01",
+  },
+  {
+    id: "signed-approval-rollback",
+    label: "Signed approval & rollback qualification",
+    requirement: "Pair networking authority, sign the draft change, and qualify host rollback.",
+    evidenceSource: "POST /api/mac-hub/network/draft → signed: true, rollback.qualified: true",
+    fieldKey: "rollbackQualified",
+    unmetValue: false,
+    metValue: true,
+  },
+];
 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 function isDnsIp(value: string) {
@@ -32,6 +72,13 @@ function HostedView() {
         <li>Regulatory applicability: UNCONFIGURED.</li>
         <li>Networking authority: NOT_PAIRED.</li>
       </ul>
+      <ReadinessGateSwitch
+        id="mac-hub-network"
+        kind="NOT_READY"
+        subject="Mac Hub network control"
+        gates={MAC_NETWORK_GATES}
+        className="mt-3"
+      />
     </section>
   );
 }

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "73f08a3754b751e441ab81493850f225115a0b08",
+  "workspaceCommit": "e799d7b721edb620801308db0e15361c8f34acd2",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "77453f1889514881b886e3b4075b65c39059ec5a2b8b70e8f1dd0e7321a4e87e",
+  "inventorySha256": "92c9191bddf3ceaa1e8b255858fd1e9d963b4bb62d6fca187b0c85efae6ccbb8",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15003,6 +15003,12 @@
       "sha256": "68fb00c5c629e3c243a049df9d490fd0be86162f71967deb3948a03677ad7023"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/__tests__/ReadinessGateSwitch.test.tsx",
+      "mode": "100644",
+      "bytes": 3309,
+      "sha256": "2c90b9904f87d842c7824fa51a84d8ec0d55a8b855d8820d931eb048d1858978"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/__tests__/RecruitingNav.smoke.test.tsx",
       "mode": "100644",
       "bytes": 566,
@@ -15887,8 +15893,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/JillPiReportingStatus.tsx",
       "mode": "100644",
-      "bytes": 13612,
-      "sha256": "f33a7ac3a3cb7dc0a435ab28dfbce11176911044905f96b212a64454213fb90d"
+      "bytes": 15528,
+      "sha256": "ce0c29dc01b197bd7ff486a6949b3f3a76e579d5b591f9cf5f47ce654a885861"
     },
     {
       "path": "artifacts/guardian-qs/src/components/JillSpiderclawChannel.css",
@@ -16079,8 +16085,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/MacHubNetworkControl.tsx",
       "mode": "100644",
-      "bytes": 11324,
-      "sha256": "eac302535445219f33d71ee4d215e90a3249d2a8b6e818543b5d0fb33736d85c"
+      "bytes": 13072,
+      "sha256": "2e3dc638e54ce406c6163b5760e4e839167044c2b260580cc930c3693f7a494a"
     },
     {
       "path": "artifacts/guardian-qs/src/components/MacPublisherEnrollment.test.tsx",
@@ -16341,6 +16347,12 @@
       "sha256": "5a289982a9a1df929a3578405e6cc744543369c23a12b072d900e45bf18bc08e"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/ReadinessGateSwitch.tsx",
+      "mode": "100644",
+      "bytes": 7734,
+      "sha256": "eacede85e1e3a09bc2c603c4be5774505363feced8fd52228747f1e60fb1b46e"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/ReceiptDestinationsPanel.test.tsx",
       "mode": "100644",
       "bytes": 1016,
@@ -16487,8 +16499,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/SpiderclawInferenceWorkflow.tsx",
       "mode": "100644",
-      "bytes": 15860,
-      "sha256": "07f8d294c55aa3ff50c35e219369da1a06a053f070e2e0bce188fd75944fc9be"
+      "bytes": 17744,
+      "sha256": "a1bc264bbd119692961c1fa4b2efdf0db9554fc42ca4ece56a92658d53a2ffbc"
     },
     {
       "path": "artifacts/guardian-qs/src/components/SpiderclawOperatorGuide.tsx",
@@ -17717,8 +17729,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/demo-api.ts",
       "mode": "100644",
-      "bytes": 85448,
-      "sha256": "2ed319428ee2881418a8783bd99e6163678a7607f2c7a1ba2c98ae4b705ab300"
+      "bytes": 102859,
+      "sha256": "cc6b9bbfb12b19d06f4f917937e62913bd153c5e0872c83038ea2324ec2dcbdd"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/demo-data.ts",
@@ -22253,8 +22265,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/VeriGateAdmission.tsx",
       "mode": "100644",
-      "bytes": 8552,
-      "sha256": "e80a4fe17ca092840d5ab47a91de7f4f16b9847ecc64531cd80469ebac2732f7"
+      "bytes": 9155,
+      "sha256": "2d19e4e525808221d5a790a645dfa70b9be9d92324fcad8d7804146e5c5689b7"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/VeriGateSovereignBridge.tsx",
