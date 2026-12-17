@@ -14,6 +14,46 @@ import {
 import { EMPTY, GUIDES, formKey as makeFormKey, nativeInstallCommand, parseForm, progressKey, type Form, type Guide } from '@/components/customer-setup/setup-logic';
 import { useCanonicalCatalog, useManifest } from '@/components/customer-setup/use-setup-data';
 import WorkspacePackage from '@/components/customer-setup/workspace-package';
+import { ReadinessGateSwitch, type ReadinessGateStep } from '@/components/ReadinessGateSwitch';
+
+const COMPOSER_READINESS_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: 'launch-approved',
+    label: 'Workspace deployment launch approved',
+    requirement: 'Approve the saved deployment profile and target list in the Launch workflow.',
+    evidenceSource: 'Saved deployment configuration → approved: true',
+    fieldKey: 'launchApproved',
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: 'signed-release-media',
+    label: 'Signed release media & checksum verified',
+    requirement: 'Verify exact SHA-256 package hashes and publisher signatures before installation.',
+    evidenceSource: 'Release manifest + signature check → signedMediaVerified: true',
+    fieldKey: 'signedMediaVerified',
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: 'native-install-receipt',
+    label: 'Native target installation & live receipt readback',
+    requirement: 'Install on the native Hub/Pi target and record an immutable installation receipt.',
+    evidenceSource: 'InstallationReceipts → verified native receipt hash',
+    fieldKey: 'nativeInstallReceipt',
+    unmetValue: null,
+    metValue: 'sha256:4e91c8b2...a7f3',
+  },
+  {
+    id: 'receiver-chain-acceptance',
+    label: 'Receiver admission & governance chain verified',
+    requirement: 'Pass VeriGate receiver admission and verify end-to-end receipt chain continuity.',
+    evidenceSource: 'VeriGate admission + chain verifier → liveReadiness: VERIFIED',
+    fieldKey: 'liveReadiness',
+    unmetValue: 'NOT_VERIFIED',
+    metValue: 'VERIFIED_SIMULATED',
+  },
+];
 
 const guideFor = (s: SetupStep): Guide | undefined => GUIDES[s.id] ?? (s.offeringId ? {
   target: `Activation boundary for ${s.offeringId}.`, expected: 'Written confirmation of license and delivery channel.',
@@ -161,6 +201,13 @@ export default function SetupPage() {
           <a href="#workspace-package" className="inline-block text-xs mt-2 text-accent underline">Inspect workspace package and activation handoff</a>
         </div>
       </section>
+
+      <ReadinessGateSwitch
+        id="composer-live-readiness"
+        kind="NOT_VERIFIED"
+        subject="WL Composer live readiness"
+        gates={COMPOSER_READINESS_GATES}
+      />
 
       <section aria-labelledby="jacob-handoff-title" className="rounded-xl border border-border bg-card p-5">
         <h2 id="jacob-handoff-title" className="text-lg font-semibold">Jacob · Sovereign Desktop Agent</h2>
