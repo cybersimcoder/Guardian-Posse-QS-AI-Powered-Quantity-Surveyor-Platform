@@ -936,6 +936,130 @@ add("GET", /^\/api\/projects\/(\d+)\/evm-snapshots\/?$/,   ({ params }) => Numbe
 add("GET", /^\/api\/projects\/(\d+)\/boq\/?$/,             ({ params }) => Number(params[0]) === 2 ? PINELLAS_BOQ : ELK_CREEK_BOQ);
 add("GET", /^\/api\/projects\/(\d+)\/marssim\/surveys\/?$/, ({ params }) => Number(params[0]) === 2 ? PINELLAS_MARSSIM_SURVEYS : ELK_CREEK_MARSSIM_SURVEYS);
 
+// ── Synthetic SpiderClaw, Hub & Pi Reporting fixtures (?demo=1 only) ────────
+// Strictly mirrors the live Zod schemas (including fail-closed NOT_VERIFIED
+// literals) so cloud demos show realistic fleet & audit data without ever
+// claiming verified production admission.
+const DEMO_INFERENCE_ROWS = [
+  { id: 4018, event_id: "evt-demo-sc-4018", source_kind: "local-ollama", outcome: "completed", model: "llama3.1:8b", duration_ms: 842, tokens: 614, created_at: new Date(Date.now() - 4 * 60_000).toISOString() },
+  { id: 4017, event_id: "evt-demo-sc-4017", source_kind: "deterministic-calc", outcome: "completed", model: "wrs-deterministic-v2", duration_ms: 12, tokens: 0, created_at: new Date(Date.now() - 19 * 60_000).toISOString() },
+  { id: 4016, event_id: "evt-demo-sc-4016", source_kind: "local-ollama", outcome: "completed", model: "llama3.1:8b", duration_ms: 915, tokens: 702, created_at: new Date(Date.now() - 47 * 60_000).toISOString() },
+];
+
+add("GET", /^\/api\/spiderclaw\/jill\/networking\/reporting-status\/?$/, () => ({
+  capturedAt: new Date().toISOString(),
+  source: "current-api-configuration",
+  approvedOrigins: [
+    "https://demo.guardianposse.example",
+    "https://hub.elkcreek.example",
+  ],
+  jacobProductionOrigin: "https://demo.guardianposse.example",
+  receiverAdmission: "NOT_VERIFIED",
+  audit: {
+    authority: "elk-creek-synthetic-governance-ca",
+    configured: true,
+    qualification: "NOT_VERIFIED",
+    historicalUnsignedRewritten: false,
+  },
+}));
+
+add("GET", /^\/api\/telemetry\/signed-fleet\/mine\/?$/, () => {
+  const now = Date.now();
+  return {
+    capturedAt: new Date(now).toISOString(),
+    freshnessSeconds: 900,
+    nodes: [
+      {
+        nodeId: "pi-enclave-elkcreek-01",
+        keyId: "ed25519-elkcreek-pi1-demo",
+        role: "enclave-sensor",
+        status: "online",
+        lastReceivedAt: new Date(now - 45_000).toISOString(),
+        lastIssuedAt: new Date(now - 48_000).toISOString(),
+        receiptHash: "a3f9c2e174b08d65e21094c8b7f63a1d4e8029c5f1b37d6a90e4c8b215f7a301",
+      },
+      {
+        nodeId: "pi-pentest-elkcreek-02",
+        keyId: "ed25519-elkcreek-pi2-demo",
+        role: "pentest-observer",
+        status: "online",
+        lastReceivedAt: new Date(now - 48 * 60_000).toISOString(),
+        lastIssuedAt: new Date(now - 49 * 60_000).toISOString(),
+        receiptHash: "7b1d4e9023c6f8a51092e7d3c4b8a6f19023e5d7c8a1b4f6209e3d7c5a18b4e2",
+      },
+    ],
+  };
+});
+
+add("GET", /^\/api\/pi-telemetry\/sovereignpi-fleet\/?$/, () => {
+  const now = Date.now();
+  return {
+    generatedAt: new Date(now).toISOString(),
+    fleet: [
+      {
+        receiptType: "heartbeat-v1",
+        label: "Elk Creek Enclave Pi 1 (synthetic)",
+        nodeId: "pi-enclave-elkcreek-01",
+        lastSeen: new Date(now - 90_000).toISOString(),
+        stale: false,
+        neverSeen: false,
+      },
+      {
+        receiptType: "field-relay-v1",
+        label: "Elk Creek Field Relay Pi 3 (synthetic)",
+        nodeId: "pi-field-relay-03",
+        lastSeen: new Date(now - 3 * 3600_000).toISOString(),
+        stale: true,
+        neverSeen: false,
+      },
+    ],
+  };
+});
+
+add("GET", /^\/api\/spiderclaw\/agent\/inference-audit\/?$/, ({ url }) => {
+  const verifyId = url.searchParams.get("verifyId");
+  if (verifyId) {
+    const idNum = Number(verifyId) || 4018;
+    const row = DEMO_INFERENCE_ROWS.find((r) => r.id === idNum) ?? DEMO_INFERENCE_ROWS[0];
+    return {
+      id: row.id,
+      eventId: row.event_id,
+      bindingValid: true,
+      governance: "AUTHENTICATED",
+      receiverAdmission: "NOT_VERIFIED",
+      explanation: "Synthetic demo readback: record hash binding and governance signature matched locally; receiver admission remains NOT_VERIFIED until admitted via VeriGate.",
+    };
+  }
+  const limit = Math.max(1, Math.min(20, Number(url.searchParams.get("limit")) || 10));
+  return {
+    rows: DEMO_INFERENCE_ROWS.slice(0, limit),
+    total: 142,
+    logging: "automatic-on-execution",
+    rawContentRetained: false,
+    receiverAdmission: "NOT_VERIFIED",
+    provider: { isLocal: true, model: "llama3.1:8b" },
+    stats: {
+      total_records: "142",
+      total_inferences: "98",
+      deterministic_outputs: "44",
+      unique_models: "2",
+      avg_duration_ms: "618",
+      total_tokens: "62410",
+    },
+  };
+});
+
+add("GET", /^\/api\/spiderclaw\/agent\/checklist\/?$/, () => ({
+  ts: new Date().toISOString(),
+  readiness: "partial",
+  items: [
+    { id: "ollama", label: "Local model runtime (llama3.1:8b)", status: "ready", detail: "Synthetic demo: local runtime healthy on loopback." },
+    { id: "audit", label: "Inference audit hash-chain", status: "ready", detail: "Synthetic demo: 142 metadata-only records retained, 0 raw prompts." },
+    { id: "pi-fleet", label: "Signed Pi telemetry fleet", status: "partial", detail: "Synthetic demo: 1 of 2 enrolled Pi nodes inside freshness window." },
+    { id: "receiver", label: "VeriGate receiver admission", status: "not-ready", detail: "Synthetic demo: receiver admission remains NOT_VERIFIED until all gates pass." },
+  ],
+}));
+
 // ── Various counters used by sidebar/nav badges ─────────────────────────────
 add("GET", /^\/api\/leads\/count\/?$/,                     () => ({ count: 0 }));
 add("GET", /^\/api\/leads\/?$/,                            () => []);
