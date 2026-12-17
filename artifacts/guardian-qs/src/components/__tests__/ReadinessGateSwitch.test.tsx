@@ -26,7 +26,7 @@ const SAMPLE_GATES: readonly ReadinessGateStep[] = [
 ];
 
 describe("ReadinessGateSwitch", () => {
-  it("defaults to fail-closed live posture without rendering the walkthrough panel", () => {
+  it("defaults to fail-closed live posture with no button role and no walkthrough panel", () => {
     render(
       <ReadinessGateSwitch
         id="test-verify"
@@ -35,7 +35,8 @@ describe("ReadinessGateSwitch", () => {
         gates={SAMPLE_GATES}
       />,
     );
-    expect(screen.getByTestId("gate-switch-test-verify-live-note").textContent).toContain("NOT_VERIFIED");
+    expect(screen.getByTestId("gate-switch-test-verify-live-note").textContent).toContain("fail-closed live posture");
+    expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByTestId("gate-switch-test-verify-panel")).toBeNull();
   });
 
@@ -49,7 +50,8 @@ describe("ReadinessGateSwitch", () => {
       />,
     );
 
-    fireEvent.click(screen.getByTestId("gate-switch-test-verify-walkthrough"));
+    const toggle = screen.getByTestId("gate-switch-test-verify-toggle");
+    fireEvent.click(toggle);
     expect(screen.getByTestId("gate-switch-test-verify-status").textContent).toContain("NOT_VERIFIED · 0/2 gates");
 
     fireEvent.click(screen.getByTestId("gate-switch-test-verify-gate-key-enrolled"));
@@ -60,7 +62,8 @@ describe("ReadinessGateSwitch", () => {
     expect(payload.evidence.enrolledKeyId).toBe("ed25519-demo-k1");
     expect(payload.evidence.recentSignedReceipt).toBe(false);
 
-    fireEvent.click(screen.getByTestId("gate-switch-test-verify-satisfy-all"));
+    const satisfyAll = screen.getByTestId("gate-switch-test-verify-satisfy-all");
+    fireEvent.click(satisfyAll);
     expect(screen.getByTestId("gate-switch-test-verify-status").textContent).toContain(
       "SIMULATED VERIFIED · synthetic only (live remains NOT_VERIFIED)",
     );
@@ -69,10 +72,10 @@ describe("ReadinessGateSwitch", () => {
     expect(payload.simulatedStatus).toBe("SIMULATED_VERIFIED");
     expect(payload.missingGates).toEqual([]);
 
-    fireEvent.click(screen.getByTestId("gate-switch-test-verify-reset"));
+    fireEvent.click(satisfyAll);
     expect(screen.getByTestId("gate-switch-test-verify-status").textContent).toContain("NOT_VERIFIED · 0/2 gates");
 
-    fireEvent.click(screen.getByTestId("gate-switch-test-verify-live"));
+    fireEvent.click(toggle);
     expect(screen.queryByTestId("gate-switch-test-verify-panel")).toBeNull();
   });
 });

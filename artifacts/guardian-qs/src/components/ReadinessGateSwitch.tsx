@@ -25,7 +25,7 @@ export function ReadinessGateSwitch({
   gates,
   className = "",
 }: ReadinessGateSwitchProps) {
-  const [mode, setMode] = useState<"live" | "walkthrough">("live");
+  const [walkthrough, setWalkthrough] = useState(false);
   const [metIds, setMetIds] = useState<Record<string, boolean>>({});
 
   const targetState = kind === "NOT_READY" ? "READY" : "VERIFIED";
@@ -83,45 +83,28 @@ export function ReadinessGateSwitch({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-medium text-slate-300">
-          Transition inspector · {subject}
+          Transition switch · {subject}
         </span>
-        <div
-          role="group"
-          aria-label={`Readiness mode for ${subject}`}
-          className="inline-flex rounded border border-slate-700 bg-slate-900 p-0.5"
-        >
-          <button
-            type="button"
-            aria-pressed={mode === "live"}
-            onClick={() => setMode("live")}
-            data-testid={`gate-switch-${id}-live`}
-            className={`rounded px-2 py-1 text-[11px] font-medium transition ${
-              mode === "live"
-                ? "bg-amber-500/20 text-amber-200"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            Live posture ({kind})
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "walkthrough"}
-            onClick={() => setMode("walkthrough")}
-            data-testid={`gate-switch-${id}-walkthrough`}
-            className={`rounded px-2 py-1 text-[11px] font-medium transition ${
-              mode === "walkthrough"
-                ? "bg-cyan-500/20 text-cyan-200"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            How it turns {targetState}
-          </button>
-        </div>
+        <label className="inline-flex cursor-pointer items-center gap-2 select-none">
+          <span className="text-[11px] text-slate-300">
+            {walkthrough ? `Walkthrough: how it turns ${targetState}` : `Live posture · switch to see how it turns ${targetState}`}
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-checked={walkthrough}
+            aria-label={`Switch to synthetic walkthrough showing how ${subject} turns ${targetState}`}
+            checked={walkthrough}
+            onChange={(e) => setWalkthrough(e.target.checked)}
+            data-testid={`gate-switch-${id}-toggle`}
+            className="h-4 w-4 accent-cyan-400"
+          />
+        </label>
       </div>
 
-      {mode === "live" ? (
+      {!walkthrough ? (
         <p className="mt-2 text-[11px] text-slate-400" data-testid={`gate-switch-${id}-live-note`}>
-          Showing fail-closed live posture ({kind}). Switch to &ldquo;How it turns {targetState}&rdquo; to inspect the {gates.length} required gates and see the exact evidence payload that changes this state.
+          Showing fail-closed live posture. Flip the switch above to inspect the {gates.length} required gates and see the exact evidence payload that changes this state.
         </p>
       ) : (
         <div className="mt-3 space-y-3" data-testid={`gate-switch-${id}-panel`}>
@@ -129,24 +112,16 @@ export function ReadinessGateSwitch({
             <span className="text-[11px] text-cyan-100">
               Synthetic walkthrough only — live posture remains <strong>{kind}</strong>. No backend or host state is modified.
             </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setAll(true)}
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-emerald-600/60 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-200 select-none">
+              <input
+                type="checkbox"
+                checked={allMet}
+                onChange={(e) => setAll(e.target.checked)}
                 data-testid={`gate-switch-${id}-satisfy-all`}
-                className="rounded border border-emerald-600/60 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-200 hover:bg-emerald-500/20"
-              >
-                Satisfy all ({gates.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAll(false)}
-                data-testid={`gate-switch-${id}-reset`}
-                className="rounded border border-slate-600 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-800"
-              >
-                Reset
-              </button>
-            </div>
+                className="h-3.5 w-3.5 accent-emerald-500"
+              />
+              <span>Satisfy all ({gates.length})</span>
+            </label>
           </div>
 
           <div
