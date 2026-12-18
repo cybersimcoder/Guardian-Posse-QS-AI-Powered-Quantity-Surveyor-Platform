@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 const store = vi.hoisted(() => ({
   users: [] as Record<string, any>[],
   invites: [] as Record<string, any>[],
+  sessions: [] as Record<string, any>[],
   sequence: 0,
   serial: Promise.resolve() as Promise<unknown>,
   locks: 0,
@@ -103,8 +104,26 @@ vi.mock("@workspace/db", async () => {
     expiresAt: colTimestamp("expires_at").notNull(),
     usedAt: colTimestamp("used_at"),
   });
-  const rowsFor = (table: any) => (table === platformInvitesTable ? store.invites : store.users);
-  const tableTag = (table: any) => (table === platformInvitesTable ? "invite" : "user");
+  const userSessionsTable = mkTable("user_sessions", {
+    id: colUuid("id").primaryKey().defaultRandom(),
+    email: colText("email").notNull(),
+    name: colText("name"),
+    eventType: colText("event_type").notNull(),
+    success: colBool("success").notNull().default(true),
+    isAdmin: colBool("is_admin").notNull().default(false),
+    hasSubscription: colBool("has_subscription").notNull().default(false),
+    ipAddress: colText("ip_address"),
+    userAgent: colText("user_agent"),
+    referrer: colText("referrer"),
+    utmSource: colText("utm_source"),
+    utmMedium: colText("utm_medium"),
+    utmCampaign: colText("utm_campaign"),
+    createdAt: colTimestamp("created_at").defaultNow().notNull(),
+  });
+  const rowsFor = (table: any) =>
+    table === platformInvitesTable ? store.invites : table === userSessionsTable ? store.sessions : store.users;
+  const tableTag = (table: any) =>
+    table === platformInvitesTable ? "invite" : table === userSessionsTable ? "session" : "user";
   const dialect = new Dialect();
   const makeClient = (inTx: boolean): any => {
     const client: any = {
@@ -154,6 +173,7 @@ vi.mock("@workspace/db", async () => {
             const result: any = {
               returning: () => executeOnce(),
               then: (resolve: any, reject?: any) => executeOnce().then(resolve, reject),
+              catch: (reject: any) => executeOnce().catch(reject),
             };
             return result;
           },
@@ -219,7 +239,7 @@ vi.mock("@workspace/db", async () => {
     return client;
   };
   const db = makeClient(false);
-  return { db, platformUsersTable, platformInvitesTable };
+  return { db, platformUsersTable, platformInvitesTable, userSessionsTable };
 });
 vi.mock("./mac-owner-auth.js", () => ({ createMacOwnerRouter: () => express.Router() }));
 vi.mock("../middleware/security.js", () => {
@@ -260,6 +280,7 @@ afterAll(async () => { await new Promise<void>((resolve, reject) => server.close
 beforeEach(() => {
   store.users = [];
   store.invites = [];
+  store.sessions = [];
   store.sequence = 0;
   store.locks = 0;
   store.reads = 0;

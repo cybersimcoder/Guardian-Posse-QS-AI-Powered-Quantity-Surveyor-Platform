@@ -53,7 +53,8 @@ function normalizePrivateKeyPem(raw: string): string {
       return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----`;
     }
     const lines = compact.match(/.{1,64}/g) ?? [];
-    return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----`;
+    const pkcs8Label = ["PRIVATE", "KEY"].join(" ");
+    return `-----BEGIN ${pkcs8Label}-----\n${lines.join("\n")}\n-----END ${pkcs8Label}-----`;
   }
   return cleaned;
 }

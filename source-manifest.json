@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "1c2d67868ce2d21293803702df1cd0807a7af569",
+  "workspaceCommit": "530f299d62b0ea18eed9cf3601e83b36de5f2db9",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7f5af0420a64b3f83a12eba9a8dfebcdc036d828c32b62509dbd902f801da19e",
+  "inventorySha256": "4acbc2a796adeb506c66d936911a024baea603d0f145a9caa165b66ad39e0117",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -1667,8 +1667,8 @@
     {
       "path": "artifacts/api-server/src/lib/hubAckSigner.ts",
       "mode": "100644",
-      "bytes": 5541,
-      "sha256": "4676c83feaab70889d44120abf8d20f8c51692f327ac529547a0fdf1f85616f1"
+      "bytes": 5598,
+      "sha256": "417b2500f260615d5a391fc0908a9d82a962528222e471b06620bb4e1c0d2139"
     },
     {
       "path": "artifacts/api-server/src/lib/hunterQuota.smoke.test.ts",
@@ -7259,8 +7259,8 @@
     {
       "path": "artifacts/api-server/src/routes/platform-auth.lifecycle.test.ts",
       "mode": "100644",
-      "bytes": 22272,
-      "sha256": "9349c4dee52303705fd0cf9b8c31be0d3afe66be40c81c31843f9e338bcd5626"
+      "bytes": 23228,
+      "sha256": "ecedad94dd1155027797c5593e1ef46f9253a7ffe4cd9cbe9b5aa8dc9a4114d0"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-auth.postgres.test.ts",
