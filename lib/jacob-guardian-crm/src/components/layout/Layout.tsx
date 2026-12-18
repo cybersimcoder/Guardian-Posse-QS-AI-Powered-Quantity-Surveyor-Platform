@@ -29,9 +29,12 @@ import {
   Globe,
   FolderOpen,
   Menu,
+  User,
+  LogOut,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
+import { useCrmAccount } from "@/lib/crm-account-context";
 
 const dashboard = { name: "Dashboard", href: "/", icon: LayoutDashboard };
 
@@ -76,14 +79,153 @@ const navigationGroups = [
   },
 ];
 
+function useLogoutAction() {
+  const account = useCrmAccount();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (!account.onSignOut || signingOut) return;
+    setSigningOut(true);
+    try {
+      await account.onSignOut();
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const primaryLabel = account.status === "loading"
+    ? "Checking session…"
+    : account.status === "signed-in"
+      ? (account.displayName || account.email || "Signed in")
+      : "Not signed in";
+  const secondaryEmail = account.status === "signed-in" && account.displayName && account.email && account.displayName !== account.email
+    ? account.email
+    : null;
+
+  return { account, signingOut, handleSignOut, primaryLabel, secondaryEmail };
+}
+
+function CrmAccountHeaderControls() {
+  const { account, signingOut, handleSignOut, primaryLabel, secondaryEmail } = useLogoutAction();
+
+  return (
+    <div className="flex items-center gap-2 min-w-0">
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1 border border-border bg-background/60 text-xs min-w-0 max-w-[160px] sm:max-w-[240px]"
+        data-testid="crm-logged-in-user"
+        title={secondaryEmail ? `${primaryLabel} (${secondaryEmail})` : primaryLabel}
+      >
+        <User className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+        <span className="truncate text-foreground font-medium">{primaryLabel}</span>
+      </div>
+      {account.status === "signed-in" && account.onSignOut && (
+        <button
+          type="button"
+          onClick={() => { void handleSignOut(); }}
+          disabled={signingOut}
+          aria-label="Log out of Guardian CRM"
+          data-testid="button-crm-logout"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono border border-border bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-foreground transition-colors disabled:opacity-50 whitespace-nowrap"
+        >
+          <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{signingOut ? "Logging out…" : "Log out"}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function CrmAccountSidebarBlock() {
+  const { account, signingOut, handleSignOut, primaryLabel, secondaryEmail } = useLogoutAction();
+
+  return (
+    <div className="mb-3 pb-3 border-b border-border/70 space-y-2" data-testid="crm-sidebar-logged-in-user">
+      <div className="flex items-start gap-2 min-w-0">
+        <User className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <div className="text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
+            Signed in as
+          </div>
+          <div className="text-xs font-medium text-foreground truncate" title={primaryLabel}>
+            {primaryLabel}
+          </div>
+          {secondaryEmail && (
+            <div className="text-[11px] text-muted-foreground truncate" title={secondaryEmail}>
+              {secondaryEmail}
+            </div>
+          )}
+        </div>
+      </div>
+      {account.status === "signed-in" && account.onSignOut && (
+        <button
+          type="button"
+          onClick={() => { void handleSignOut(); }}
+          disabled={signingOut}
+          aria-label="Log out of Guardian CRM"
+          data-testid="button-crm-sidebar-logout"
+          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-mono border border-border bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-foreground transition-colors disabled:opacity-50"
+        >
+          <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{signingOut ? "Logging out…" : "Log out"}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function CrmHostedAccountBar() {
+  const { account, signingOut, handleSignOut, primaryLabel, secondaryEmail } = useLogoutAction();
+
+  return (
+    <div
+      className="border-b border-border bg-sidebar/60 px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2"
+      role="region"
+      aria-label="Guardian CRM session"
+    >
+      <div className="flex items-center gap-2 min-w-0" data-testid="crm-logged-in-user">
+        <User className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+        <span className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground shrink-0">
+          Signed in as
+        </span>
+        <span className="text-xs font-medium text-foreground truncate">{primaryLabel}</span>
+        {secondaryEmail && (
+          <span className="text-xs text-muted-foreground truncate hidden sm:inline">
+            ({secondaryEmail})
+          </span>
+        )}
+      </div>
+      {account.status === "signed-in" && account.onSignOut && (
+        <button
+          type="button"
+          onClick={() => { void handleSignOut(); }}
+          disabled={signingOut}
+          aria-label="Log out of Guardian CRM"
+          data-testid="button-crm-logout"
+          className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono border border-border bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-foreground transition-colors disabled:opacity-50 whitespace-nowrap"
+        >
+          <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{signingOut ? "Logging out…" : "Log out"}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   const hosted = useJacobHost();
   if (!hosted) return <LegacyLayout>{children}</LegacyLayout>;
-  return <div><JacobToolNavigation label="Business"><LegacyLayout>{null}</LegacyLayout></JacobToolNavigation>
-    <div className="p-4 md:p-8">{children}</div></div>;
+  return (
+    <div>
+      <JacobToolNavigation label="Business">
+        <LegacyLayout showAccountControls={false}>{null}</LegacyLayout>
+      </JacobToolNavigation>
+      <CrmHostedAccountBar />
+      <div className="p-4 md:p-8">{children}</div>
+    </div>
+  );
 }
 
-function LegacyLayout({ children }: { children: React.ReactNode }) {
+function LegacyLayout({ children, showAccountControls = true }: { children: React.ReactNode; showAccountControls?: boolean }) {
   const [location] = useLocation();
   const search = useSearch();
   const journeyCtx = navJourneyContext(location, search);
@@ -163,6 +305,7 @@ function LegacyLayout({ children }: { children: React.ReactNode }) {
       </nav>
 
       <div className="p-4 border-t border-border flex-shrink-0">
+        {showAccountControls && <CrmAccountSidebarBlock />}
         <div className="text-xs font-mono text-muted-foreground flex flex-col gap-1">
           <span className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" /> <span className="truncate">NETWORK: SECURE</span></span>
           <span className="truncate">GOV^RND: ACTIVE</span>
@@ -206,8 +349,9 @@ function LegacyLayout({ children }: { children: React.ReactNode }) {
               Ω = N·(Φ_W·R·Ψ_B·δ_A)
             </div>
           </div>
-          <div className="flex items-center gap-2 md:gap-4 shrink-0">
-            <div className="text-[10px] md:text-xs font-mono border border-primary/30 px-2 py-1 text-primary bg-primary/5 whitespace-nowrap">
+          <div className="flex items-center gap-2 md:gap-4 shrink-0 min-w-0">
+            {showAccountControls && <CrmAccountHeaderControls />}
+            <div className="hidden sm:block text-[10px] md:text-xs font-mono border border-primary/30 px-2 py-1 text-primary bg-primary/5 whitespace-nowrap">
               CLEARANCE: UNCLASSIFIED
             </div>
           </div>

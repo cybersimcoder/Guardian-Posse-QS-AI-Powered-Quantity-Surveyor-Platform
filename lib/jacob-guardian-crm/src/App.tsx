@@ -1,7 +1,7 @@
 import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ClerkProvider, useAuth, useUser } from "@clerk/react";
+import { ClerkProvider, useAuth, useClerk, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
 import { crmClerkConfig } from "@/lib/clerk-config";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,7 +9,16 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 import { CrmDataRoute } from "@/components/CrmDataRoute";
-import { getGpSessionToken, isConfirmedClerkActorChange, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
+import {
+  clearGpSession,
+  getGpSessionIdentity,
+  getGpSessionToken,
+  isConfirmedClerkActorChange,
+  setClerkAuthMode,
+  setClerkIdentityLoaded,
+  useGpAuthState,
+} from "@/lib/gp-auth";
+import { CrmAccountProvider, type CrmAccountInfo } from "@/lib/crm-account-context";
 import { setCrmSessionTokenProvider, LocalOperatorGate, isLocalOperatorAccessEnabled, CloudLocalAccountGate } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
@@ -131,6 +140,37 @@ function ClerkExchangeEffect() {
   return null;
 }
 
+function ClerkAccountBridge({ children }: { children: ReactNode }) {
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
+  const auth = useGpAuthState();
+  const tokenIdentity = auth.status === "ready" ? getGpSessionIdentity(auth.token) : null;
+  const isSignedIn = Boolean(user?.id) || auth.status === "ready";
+  const status: CrmAccountInfo["status"] = !isLoaded
+    ? "loading"
+    : isSignedIn
+      ? "signed-in"
+      : "signed-out";
+  const displayName = user?.fullName?.trim() || tokenIdentity?.name || null;
+  const email = user?.primaryEmailAddress?.emailAddress?.trim() || tokenIdentity?.email || null;
+  const role = tokenIdentity?.role || null;
+  const value: CrmAccountInfo = {
+    status,
+    displayName,
+    email,
+    role,
+    onSignOut: isSignedIn
+      ? async () => {
+          void queryClient.cancelQueries();
+          queryClient.clear();
+          clearGpSession();
+          await signOut({ redirectUrl: "/" });
+        }
+      : null,
+  };
+  return <CrmAccountProvider value={value}>{children}</CrmAccountProvider>;
+}
+
 function App() {
   const inner = (
     <QueryClientProvider client={queryClient}>
@@ -156,7 +196,7 @@ function App() {
       afterSignOutUrl="/"
     >
       <ClerkExchangeEffect />
-      {inner}
+      <ClerkAccountBridge>{inner}</ClerkAccountBridge>
     </ClerkProvider>
   );
 }

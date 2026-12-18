@@ -116,6 +116,45 @@ function decodePayload(token: string): Record<string, unknown> | null {
   }
 }
 
+export interface GpSessionIdentity {
+  email: string | null;
+  name: string | null;
+  role: string | null;
+  source: string | null;
+}
+
+/** Read display identity claims from an active session JWT (display only; never grants authority). */
+export function getGpSessionIdentity(token: string | null): GpSessionIdentity {
+  if (!token) return { email: null, name: null, role: null, source: null };
+  const payload = decodePayload(token);
+  if (!payload) return { email: null, name: null, role: null, source: null };
+  const str = (key: string) => {
+    const value = payload[key];
+    return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+  };
+  return {
+    email: str("email"),
+    name: str("name") ?? str("fullName"),
+    role: str("role"),
+    source: str("source"),
+  };
+}
+
+/** Clear the browser's Guardian CRM API session and notify listeners of sign-out. */
+export function clearGpSession(): void {
+  generation += 1;
+  cooldownUntil = 0;
+  activeController?.abort();
+  activeController = null;
+  clearTimers();
+  clearStoredToken();
+  platformSnapshot = null;
+  publish({ status: "signed-out", subject: null, token: null, error: null, retryAt: null });
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("gp-auth-signout-request"));
+  }
+}
+
 export function isGpTokenValidForSubject(token: string, subject: string): boolean {
   const payload = decodePayload(token);
   return payload?.source === "clerk"

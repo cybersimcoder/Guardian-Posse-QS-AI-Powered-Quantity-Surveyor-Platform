@@ -1,6 +1,8 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Layout } from './Layout';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { CrmAccountProvider } from '@/lib/crm-account-context';
+import { JacobHostProvider } from '@workspace/jacob-shell';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 
 const renderLayout = () => {
@@ -131,5 +133,82 @@ describe('Layout component responsive behavior', () => {
     }
     expect(dialog.textContent).not.toContain('Define the rules');
     expect(dialog.textContent).toContain('GP Platform Sync');
+  });
+
+  it('shows the signed-in user and triggers logout in standalone layout', async () => {
+    const onSignOut = vi.fn();
+    render(
+      <CrmAccountProvider
+        value={{
+          status: 'signed-in',
+          displayName: 'Kojie Collins',
+          email: 'kojie@guardianposse.com',
+          role: 'admin',
+          onSignOut,
+        }}
+      >
+        <Layout>
+          <div>CRM body</div>
+        </Layout>
+      </CrmAccountProvider>
+    );
+
+    expect(screen.getByTestId('crm-logged-in-user')).toHaveTextContent('Kojie Collins');
+    expect(screen.getByTestId('crm-sidebar-logged-in-user')).toHaveTextContent('kojie@guardianposse.com');
+
+    fireEvent.click(screen.getByTestId('button-crm-logout'));
+    await waitFor(() => {
+      expect(onSignOut).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('shows the signed-in user and logout button when hosted inside Jacob', async () => {
+    const onSignOut = vi.fn();
+    render(
+      <JacobHostProvider>
+        <CrmAccountProvider
+          value={{
+            status: 'signed-in',
+            displayName: 'Kojie Collins',
+            email: 'kojie@guardianposse.com',
+            role: 'admin',
+            onSignOut,
+          }}
+        >
+          <Layout>
+            <div>CRM body</div>
+          </Layout>
+        </CrmAccountProvider>
+      </JacobHostProvider>
+    );
+
+    expect(screen.getByTestId('crm-logged-in-user')).toHaveTextContent('Kojie Collins');
+    expect(screen.getByTestId('crm-logged-in-user')).toHaveTextContent('kojie@guardianposse.com');
+
+    fireEvent.click(screen.getByTestId('button-crm-logout'));
+    await waitFor(() => {
+      expect(onSignOut).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('shows signed-out status and hides the logout button when no user is signed in', () => {
+    render(
+      <CrmAccountProvider
+        value={{
+          status: 'signed-out',
+          displayName: null,
+          email: null,
+          role: null,
+          onSignOut: null,
+        }}
+      >
+        <Layout>
+          <div>CRM body</div>
+        </Layout>
+      </CrmAccountProvider>
+    );
+
+    expect(screen.getByTestId('crm-logged-in-user')).toHaveTextContent('Not signed in');
+    expect(screen.queryByTestId('button-crm-logout')).not.toBeInTheDocument();
   });
 });
