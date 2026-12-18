@@ -57,8 +57,8 @@ test("reports VPN reachability and candidate release guidance cleanly against ca
   const report = await runHubPreflight({
     hubUrl: "https://guardianposse.ai/api",
     currentVersion: "0.1.0",
-    platform: "darwin",
-    arch: "arm64",
+    platform: "win32",
+    arch: "x64",
     localModelOk: true,
     localModelSummary: "Ollama local ready (llama3.2)",
     now: () => "2026-12-07T15:00:00.000Z",

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5d6707b57fac83148589448002f6ad2c481a89a2",
+  "workspaceCommit": "1c2d67868ce2d21293803702df1cd0807a7af569",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "10f2444855de9e8cc42b1e21a5a84baa6fd8abb111fea1527a3a9359995b31d7",
+  "inventorySha256": "7f5af0420a64b3f83a12eba9a8dfebcdc036d828c32b62509dbd902f801da19e",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -24989,8 +24989,8 @@
     {
       "path": "desktop/lsoa-agent/test/hub-preflight.test.mjs",
       "mode": "100644",
-      "bytes": 5218,
-      "sha256": "24e2a8930e1f93df4ba08bbf8a7985be3fb2c590da683774de7822ba061a88b2"
+      "bytes": 5215,
+      "sha256": "f4d94d372b4c7cb16f18c7d1de9f5b0b75fbb577bc904cfd80de5d9449a13c27"
     },
     {
       "path": "desktop/lsoa-agent/test/jacob-network-browser.test.mjs",
