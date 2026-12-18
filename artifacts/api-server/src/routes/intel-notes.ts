@@ -308,7 +308,7 @@ Do NOT include generic filler — every sentence should contain actionable intel
           "Authorization": `Bearer ${endpoint.apiKey}`,
         },
         body: JSON.stringify(normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
-          model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
+          model: endpoint.isLocal ? endpoint.model : "gpt-6-luna",
           temperature: 0.3,
           max_tokens: 2000,
           messages: [{ role: "user", content: prompt }],

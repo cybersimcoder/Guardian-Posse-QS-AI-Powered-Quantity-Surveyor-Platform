@@ -28,7 +28,7 @@ router.post("/jill/networking/cloud-guidance", requireAuth, async (req, res): Pr
   const plan = JILL_NETWORK_PLANS.find(item => item.id === parsed.data.topic)!;
   const route = `sc-jill/networking/cloud/${plan.id}`;
   const request = {
-    model: "gpt-5-mini", max_completion_tokens: 8192, store: false as const, stream: false as const,
+    model: "gpt-6-luna", max_completion_tokens: 8192, store: false as const, stream: false as const,
     messages: [
       { role: "system" as const, content: [
         "You are Jill, Guardian Posse's networking and security assistant, working with SpiderClaw.",

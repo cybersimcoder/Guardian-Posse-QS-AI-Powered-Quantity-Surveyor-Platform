@@ -25,7 +25,7 @@ import { resolveOpenAICompatEndpoint, resolveLocalTimeoutMs } from "./localAiCon
 const openaiEndpoint = resolveOpenAICompatEndpoint();
 const OPENAI_BASE    = openaiEndpoint.baseUrl;
 const OPENAI_KEY     = openaiEndpoint.apiKey;
-const OPENAI_MODEL   = openaiEndpoint.isLocal ? openaiEndpoint.model : "gpt-5";
+const OPENAI_MODEL   = openaiEndpoint.isLocal ? openaiEndpoint.model : "gpt-6.1-sol";
 const XAI_BASE       = "https://api.x.ai/v1";
 const XAI_KEY        = process.env.XAI_API_KEY ?? "";
 const GEMINI_BASE    = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL    ?? "";

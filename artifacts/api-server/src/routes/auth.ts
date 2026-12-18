@@ -110,6 +110,7 @@ function logSession(payload: {
   isAdmin: boolean; hasSubscription: boolean; req: any;
   utmSource?: string; utmMedium?: string; utmCampaign?: string; referrer?: string;
 }) {
+  if (typeof (db as any)?.insert !== 'function') return Promise.resolve();
   const ip = (payload.req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim()
              ?? payload.req.socket?.remoteAddress ?? null;
   const ua = payload.req.headers['user-agent'] ?? null;
@@ -127,6 +128,26 @@ function logSession(payload: {
     utmMedium:       payload.utmMedium ?? null,
     utmCampaign:     payload.utmCampaign ?? null,
   }).catch(err => logger.error({ err, event: 'session_log_failed' }, 'Session log failed (non-fatal)'));
+}
+
+const recordedClerkSessions = new Map<string, number>();
+const CLERK_SESSION_LOG_TTL_MS = 12 * 60 * 60 * 1000;
+
+function shouldLogClerkSession(sessionId: string): boolean {
+  const now = Date.now();
+  const prev = recordedClerkSessions.get(sessionId);
+  if (prev && now - prev < CLERK_SESSION_LOG_TTL_MS) return false;
+  if (recordedClerkSessions.size >= 2000) {
+    for (const [k, ts] of recordedClerkSessions) {
+      if (now - ts >= CLERK_SESSION_LOG_TTL_MS) recordedClerkSessions.delete(k);
+    }
+    if (recordedClerkSessions.size >= 2000) {
+      const oldest = recordedClerkSessions.keys().next().value;
+      if (oldest) recordedClerkSessions.delete(oldest);
+    }
+  }
+  recordedClerkSessions.set(sessionId, now);
+  return true;
 }
 
 // ── POST /auth/signup ─────────────────────────────────────────────────────
@@ -386,8 +407,54 @@ router.post('/auth/verify-otp', async (req, res) => {
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────
 router.get('/admin/sessions', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
-  const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
-  return res.json(sessions);
+  const dbSessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
+
+  let clerkSignIns: Array<Record<string, unknown>> = [];
+  if (typeof clerkClient?.users?.getUserList === 'function') {
+    try {
+      const list = await clerkClient.users.getUserList({ orderBy: '-last_sign_in_at', limit: 100 });
+      const users = Array.isArray((list as any)?.data) ? (list as any).data : Array.isArray(list) ? list : [];
+      clerkSignIns = users
+        .filter((u: any) => typeof u?.lastSignInAt === 'number' && u.lastSignInAt > 0)
+        .map((u: any) => {
+          const { email, isAdmin } = resolveClerkEmailIdentity(u);
+          const fallbackEmail = u.emailAddresses?.[0]?.emailAddress?.trim().toLowerCase() ?? null;
+          const resolvedEmail = email ?? fallbackEmail;
+          if (!resolvedEmail) return null;
+          const createdAt = new Date(u.lastSignInAt);
+          const alreadyLogged = dbSessions.some(
+            s => s.email.toLowerCase() === resolvedEmail &&
+              Math.abs(new Date(s.createdAt).getTime() - createdAt.getTime()) < 60_000,
+          );
+          if (alreadyLogged) return null;
+          const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || null;
+          return {
+            id: `clerk-${u.id}`,
+            email: resolvedEmail,
+            name: fullName,
+            eventType: 'clerk_signin',
+            success: true,
+            isAdmin: isAdmin || isAdminEmail(resolvedEmail),
+            hasSubscription: isAdmin || isAdminEmail(resolvedEmail),
+            ipAddress: null,
+            userAgent: null,
+            referrer: null,
+            utmSource: 'clerk',
+            utmMedium: null,
+            utmCampaign: null,
+            createdAt: createdAt.toISOString(),
+          };
+        })
+        .filter(Boolean) as Array<Record<string, unknown>>;
+    } catch (err) {
+      console.warn('Clerk recent sign-ins lookup skipped (non-fatal):', (err as Error)?.message ?? err);
+    }
+  }
+
+  const merged = [...dbSessions, ...clerkSignIns]
+    .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 500);
+  return res.json(merged);
 });
 
 // ── GET /admin/leads ──────────────────────────────────────────────────────
@@ -463,6 +530,19 @@ router.post('/auth/clerk-exchange', async (req, res) => {
     if (user.id !== clerkUserId) return res.status(403).json({ error: 'clerk_identity_mismatch' });
     const { email, isAdmin } = resolveClerkEmailIdentity(user);
     if (!email) return res.status(403).json({ error: 'verified_email_required' });
+    if (shouldLogClerkSession(bearer.sessionId)) {
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || undefined;
+      logSession({
+        email,
+        name: fullName,
+        eventType: 'clerk_signin',
+        success: true,
+        isAdmin,
+        hasSubscription: isAdmin,
+        req,
+        utmSource: 'clerk',
+      });
+    }
     const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
     return res.json({ token, email, isAdmin, clerkUserId, clerkSessionId: bearer.sessionId });
   } catch (err: any) {

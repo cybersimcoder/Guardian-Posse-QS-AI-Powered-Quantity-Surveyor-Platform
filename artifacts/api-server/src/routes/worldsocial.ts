@@ -116,7 +116,7 @@ async function generateAiTip(category: string, tone: string): Promise<string> {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` },
         body: JSON.stringify(normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
-          model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
+          model: endpoint.isLocal ? endpoint.model : "gpt-6-luna",
           messages: [{ role: "user", content: prompt }],
           max_tokens: 300,
         }, endpoint))),

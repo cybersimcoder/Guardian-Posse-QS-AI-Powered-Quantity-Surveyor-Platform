@@ -37,7 +37,10 @@
 .dc-btn--off:hover { transform: none; border-color: hsl(var(--gp-forest-border)); }
 .dc-result { margin-top: .9rem; padding: .85rem 1rem; border-radius: .45rem; background: hsl(var(--gp-forest-base));
   border-left: 3px solid var(--gp-purple); animation: dc-in 220ms ease both; }
+.dc-result--connected { border-left-color: #22c55e; }
 .dc-tag { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: hsl(258 85% 80%); }
+.dc-tag--connected { color: #4ade80; font-weight: 700; }
+.dc-meta { font-size: .8rem !important; color: hsl(145 20% 82%) !important; margin: 0 0 .65rem !important; }
 .dc-addr { display: block; margin: .35rem 0 .7rem; font-size: .92rem !important; word-break: break-all; color: hsl(140 20% 96%) !important; user-select: all; }
 .dc-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .dc-copy { font-size: .8rem; color: hsl(var(--gp-forest-mint)); }

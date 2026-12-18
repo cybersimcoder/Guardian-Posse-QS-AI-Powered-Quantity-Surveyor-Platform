@@ -183,6 +183,21 @@ describe("Jacob entry", () => {
     const f = vi.fn(); vi.stubGlobal("fetch", f);
     mount();
     expect(screen.getByTestId("panel-onboarding")).toBeTruthy();
+    expect(screen.queryByTestId("link-admin-home-cta")).toBeNull();
     expect(f).not.toHaveBeenCalled();
+  });
+
+  it("shows the prominent Admin Panel logins banner only for signed-in admins", () => {
+    vi.stubGlobal("fetch", vi.fn(() => json([])));
+    setAuth("u1");
+    const { rerender } = mount();
+    expect(screen.queryByTestId("link-admin-home-cta")).toBeNull();
+
+    Object.assign(authState, { userEmail: "kojie@kojie.works" });
+    rerender();
+    const cta = screen.getByTestId("link-admin-home-cta");
+    expect(cta.getAttribute("href")).toBe("/admin?tab=sessions");
+    expect(cta.textContent).toContain("Admin Panel");
+    expect(cta.textContent).toContain("View logins");
   });
 });

@@ -1,4 +1,6 @@
-import { useNativeBridgeResults, type NativeBridgeJob } from "@/hooks/use-native-bridge-results";
+import { useState } from "react";
+import { useNativeBridgeResults, type NativeBridgeJob, type NativeResults } from "@/hooks/use-native-bridge-results";
+import { buildRepresentativeNativeResults } from "@/lib/hub-representative-preview";
 
 function outcome(j: NativeBridgeJob): { label: string; tone: string; note: string } {
   const approval = j.signatureVerified && !j.receiptHash
@@ -20,12 +22,29 @@ const short = (h: string | null) => (h ? `${h.slice(0, 12)}…` : "none");
 
 export function NativeBridgeResults({ title = "GP_RTOS native bridge results" }: { title?: string }) {
   const s = useNativeBridgeResults();
-  const d = s.data;
+  const [previewData, setPreviewData] = useState<NativeResults | null>(null);
+  const showingPreview = s.source === "hosted" && previewData !== null;
+  const d = showingPreview ? previewData : s.data;
   return (
     <section aria-labelledby="native-bridge-title" className="rounded border border-slate-700 bg-slate-900/60 p-4 text-slate-100" data-testid="native-bridge-results">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="native-bridge-title" className="text-sm font-bold">{title}</h2>
         <span className="rounded border border-amber-700/60 px-2 py-0.5 text-[10px] text-amber-200" data-testid="native-bridge-not-ready">NOT_READY</span>
+        {showingPreview && (
+          <span className="rounded border border-cyan-700/70 bg-cyan-950/50 px-2 py-0.5 font-mono text-[10px] text-cyan-200" data-testid="native-bridge-preview-badge">
+            REPRESENTATIVE PREVIEW — NOT LIVE HARDWARE
+          </span>
+        )}
+        {s.source === "hosted" && (
+          <button
+            type="button"
+            onClick={() => setPreviewData(prev => (prev ? null : buildRepresentativeNativeResults()))}
+            data-testid="native-bridge-preview-toggle"
+            className="ml-auto rounded border border-cyan-800 px-3 py-1 text-xs text-cyan-300 hover:bg-cyan-950/40"
+          >
+            {showingPreview ? "Hide Representative Data" : "Load Representative Data"}
+          </button>
+        )}
         {s.source === "local" && (
           <button type="button" onClick={s.refresh} disabled={s.loading} data-testid="native-bridge-refresh"
             className="ml-auto rounded border border-cyan-800 px-3 py-1 text-xs text-cyan-300 hover:bg-cyan-950/40 disabled:opacity-50">
@@ -33,21 +52,21 @@ export function NativeBridgeResults({ title = "GP_RTOS native bridge results" }:
           </button>
         )}
       </div>
-      {s.source === "hosted" && <p className="mt-2 text-xs text-slate-300" data-testid="native-bridge-hosted">
+      {s.source === "hosted" && !showingPreview && <p className="mt-2 text-xs text-slate-300" data-testid="native-bridge-hosted">
         Native source unavailable: this hosted Clerk session cannot read local Hub bridge results. Open the installed Guardian QS on the Hub and sign in with its local account.</p>}
       {s.source === "signed-out" && <p className="mt-2 text-xs text-slate-300" data-testid="native-bridge-signed-out">
         Sign in with the local Hub account to read native bridge results.</p>}
-      {s.source === "local" && (
+      {(s.source === "local" || showingPreview) && (
         <div className="mt-2 space-y-3" aria-live="polite">
-          {s.loading && !d && <div className="h-10 animate-pulse rounded bg-slate-800" data-testid="native-bridge-loading" role="status" aria-label="Loading native results" />}
-          {s.error && <p role="alert" className="rounded border border-red-800/60 bg-red-950/30 p-2 text-xs text-red-200" data-testid="native-bridge-error">
+          {!showingPreview && s.loading && !d && <div className="h-10 animate-pulse rounded bg-slate-800" data-testid="native-bridge-loading" role="status" aria-label="Loading native results" />}
+          {!showingPreview && s.error && <p role="alert" className="rounded border border-red-800/60 bg-red-950/30 p-2 text-xs text-red-200" data-testid="native-bridge-error">
             {s.error}{d ? " Showing previous data, which is stale." : ""}{" "}
             <button type="button" onClick={s.refresh} className="underline" data-testid="native-bridge-retry">Retry</button></p>}
           {d && (
             <>
               <p className="text-xs text-slate-300" data-testid="native-bridge-freshness">
-                <span className={s.stale ? "text-amber-300" : ""}>{s.stale ? "STALE" : "Current"}</span>
-                {" "}· captured {d.capturedAt}{s.lastFetchedAt ? ` · fetched ${new Date(s.lastFetchedAt).toISOString()}` : ""} · production ready: no
+                <span className={!showingPreview && s.stale ? "text-amber-300" : ""}>{showingPreview ? "Representative preview" : s.stale ? "STALE" : "Current"}</span>
+                {" "}· captured {d.capturedAt}{!showingPreview && s.lastFetchedAt ? ` · fetched ${new Date(s.lastFetchedAt).toISOString()}` : ""} · production ready: no
               </p>
               {d.status === "unconfigured" && <p className="text-xs text-slate-300" data-testid="native-bridge-unconfigured">
                 Native bridge unavailable: not configured on this Hub.{d.reason ? ` ${d.reason}` : ""}</p>}

@@ -29,7 +29,7 @@ function result(body: any) {
   return { topic: body.topic, plan: plans.find((plan) => plan.id === body.topic),
     answer: cloud ? "A cloud-model answer, not device evidence." : body.mode === "local-model" ? "A local-model answer, not device evidence." : "A reference response, not an inference.",
     source: cloud ? "cloud-model" : body.mode === "local-model" ? "local-model" : "reference-guide",
-    model: cloud ? "gpt-5-mini" : body.mode === "local-model" ? "synthetic-model" : null, generatedAt: "2026-12-02T12:00:00Z",
+    model: cloud ? "gpt-6-luna" : body.mode === "local-model" ? "synthetic-model" : null, generatedAt: "2026-12-02T12:00:00Z",
     deviceObserved: false, changesExecuted: false, rawContentRetained: false, evidence };
 }
 beforeEach(() => {
@@ -80,7 +80,7 @@ describe("Jill and SpiderClaw networking channel", () => {
     fireEvent.click(screen.getByTestId("checkbox-approved-non-cui"));
     fireEvent.click(screen.getByTestId("button-send-request"));
     expect((await screen.findByTestId("result-guidance")).textContent).toContain("A cloud-model answer");
-    expect(screen.getByTestId("result-guidance").textContent).toContain("gpt-5-mini");
+    expect(screen.getByTestId("result-guidance").textContent).toContain("gpt-6-luna");
     expect(screen.getByTestId("result-evidence")).toBeTruthy();
     expect(await screen.findByTestId("activity-row-42")).toBeTruthy();
     expect(s.request).toHaveBeenCalledWith("/jill/networking/cloud-guidance", expect.objectContaining({

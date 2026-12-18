@@ -24,7 +24,7 @@ import { API_BASE, LOCAL_HUB_API_PORT, LOCAL_HUB_MODE } from "../lib/api";
 import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./signedFleet";
 import { SignedFleetView } from "./SignedFleetView";
 import { FleetCapabilityBoard } from "./FleetCapabilityBoard";
-import { Pi1GovernancePanel } from "./Pi1GovernancePanel";
+import { Pi1GovernancePanel, type Pi1GovernanceTrail } from "./Pi1GovernancePanel";
 import { GovernanceBaselinePanel } from "./GovernanceBaselinePanel";
 import { ObserverBindingPreflightPanel } from "./ObserverBindingPreflightPanel";
 import { ObserverBindingRequestsPanel } from "./ObserverBindingRequestsPanel";
@@ -1145,6 +1145,22 @@ export function FleetDashboardContent({
     retry: false,
     enabled: !!activeOwner,
   });
+  const { data: pi1Trail } = useQuery<Pi1GovernanceTrail | null>({
+    queryKey: ["pi1-governance-trail", activeOwner],
+    queryFn: async () => {
+      try {
+        const headers = await authHeaders(getToken);
+        const r = await fetch(`${API_BASE}/telemetry/pi1-governance-trail/mine`, { headers, credentials: "include" });
+        if (!r.ok) return null;
+        return (await r.json()) as Pi1GovernanceTrail;
+      } catch {
+        return null;
+      }
+    },
+    refetchInterval: 30_000,
+    retry: false,
+    enabled: !!activeOwner,
+  });
 
   useEffect(() => {
     clearOtherFleetDashboardOwners(qc, activeOwner);
@@ -1251,6 +1267,7 @@ export function FleetDashboardContent({
           loading={!isLoaded || telemetryLoading || signedIdentitiesLoading}
           error={signedFleetError instanceof Error ? signedFleetError : null}
           identityError={signedIdentityQueryError instanceof Error ? signedIdentityQueryError : null}
+          trail={pi1Trail ?? null}
         />
 
         <SignedFleetView fleet={signedFleet} loading={telemetryLoading || !isLoaded} error={signedFleetError instanceof Error ? signedFleetError : null} onRetry={() => { void refetchTelemetry(); }} />

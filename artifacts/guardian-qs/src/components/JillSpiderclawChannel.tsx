@@ -58,6 +58,7 @@ function ActivityRow({ row }: { row: JillNetworkActivity }) {
 }
 
 function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
+  const auth = useAuth();
   const channel: ChannelHook = useJillSpiderclawChannel(runningOnHub);
   const {
     ready, plans, plan, topic, setTopic, mode, setMode, question, setQuestion,
@@ -102,7 +103,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
         <div className="jsc-notice jsc-notice--sandbox" data-testid="notice-sandbox">
           <span className="jsc-notice-mark">LAB</span>
           <div>
-            <strong>Ask Jill · GPT-5 mini networking guidance</strong>
+            <strong>Ask Jill · GPT-6 Luna networking guidance</strong>
             <p>Ask approved non-CUI questions about VLANs, routes, subnets, VPNs, firewalls and evidence collection. Jill uses OpenAI through Replit AI Integrations; usage is billed to Replit credits. Each completed exchange records the model and account-scoped audit hashes. Local device observations and operational actions stay on your installed Hub.</p>
             <a className="jsc-text-link" href="http://127.0.0.1:5173/spiderclaw-agent-hub" data-testid="link-open-installed-hub">
               Open installed SpiderClaw Hub
@@ -155,7 +156,35 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
                 ))}
               </div>
             )}
-            {!catalogLoading && !catalogError && plans.length === 0 && (
+            {!ready && (
+              <div className="jsc-empty" data-testid="text-catalog-auth-required">
+                <strong>
+                  {!auth.isLoaded || (auth.isSignedIn && auth.apiSessionStatus === "loading")
+                    ? "Connecting your authenticated session…"
+                    : !auth.isSignedIn
+                      ? "Sign in to load networking topics and ask Jill"
+                      : "API session unavailable — reconnect to load networking topics"}
+                </strong>
+                <p>
+                  {!auth.isSignedIn
+                    ? "Sign in first so Jill can load the guidance catalog and record your account-scoped audit receipt."
+                    : auth.apiSessionStatus === "error"
+                      ? "Your API session could not be verified. Reconnect below to enable Ask Jill."
+                      : "Waiting for your verified API session before loading the guidance catalog."}
+                </p>
+                {!auth.isSignedIn && auth.requestSignIn && (
+                  <button type="button" className="jsc-refresh" onClick={() => auth.requestSignIn?.()} data-testid="button-jill-signin">
+                    Sign in
+                  </button>
+                )}
+                {auth.isSignedIn && auth.apiSessionStatus === "error" && auth.reconnectApiSession && (
+                  <button type="button" className="jsc-refresh" onClick={() => auth.reconnectApiSession?.()} data-testid="button-jill-reconnect">
+                    Reconnect session
+                  </button>
+                )}
+              </div>
+            )}
+            {ready && !catalogLoading && !catalogError && plans.length === 0 && (
               <div className="jsc-empty" data-testid="text-catalog-empty"><strong>No guidance plans are available</strong><p>Nothing can be sent until a real catalog plan is supplied.</p></div>
             )}
 
@@ -167,7 +196,7 @@ function SessionChannel({ runningOnHub }: { runningOnHub: boolean }) {
                   <button type="button" aria-pressed={mode === "local-model"} onClick={() => setMode("local-model")} data-testid="button-mode-local-model">Local model</button>
                 </div>
               ) : (
-                <span className="jsc-fixed-source">Cloud AI · GPT-5 mini</span>
+                <span className="jsc-fixed-source">Cloud AI · GPT-6 Luna</span>
               )}
             </div>
 

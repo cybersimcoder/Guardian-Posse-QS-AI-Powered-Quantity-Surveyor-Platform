@@ -22,6 +22,7 @@ import {
   CodebookRecord
 } from "@/hooks/use-nucleus-codebooks";
 import { useAuth } from "@/lib/authContext";
+import { buildRepresentativeNucleusStatus } from "@/lib/hub-representative-preview";
 
 function FadeIn({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
   return (
@@ -58,8 +59,10 @@ function StatusBadge({ status, label }: { status: string; label?: string }) {
 }
 
 export default function NucleusEdgeSurface() {
-  const { data: status, isLoading, isError } = useNucleusStatus();
+  const { data: liveStatus, isLoading, isError } = useNucleusStatus();
   const { userEmail } = useAuth();
+  const [previewMode, setPreviewMode] = useState(false);
+  const status = previewMode ? buildRepresentativeNucleusStatus() : liveStatus;
 
   const submitCandidate = useSubmitCandidate();
   const approveCandidate = useApproveCandidate();
@@ -79,6 +82,7 @@ export default function NucleusEdgeSurface() {
   const [attestationSignatures, setAttestationSignatures] = useState<Record<string, string>>({});
 
   const handleUpload = () => {
+    if (previewMode) return;
     try {
       const parsed = JSON.parse(artifactJson);
       if (!signature.trim()) {
@@ -97,6 +101,7 @@ export default function NucleusEdgeSurface() {
   };
 
   const handleRevoke = (digest: string) => {
+    if (previewMode) return;
     if (!revokeReason.trim()) {
       alert("A reason is required to revoke an active codebook.");
       return;
@@ -115,6 +120,7 @@ export default function NucleusEdgeSurface() {
     || "";
 
   const handleAcceptanceRun = () => {
+    if (previewMode) return;
     if (!selectedAcceptanceDigest || !workloadPayload) return;
     runAcceptance.mutate({
       artifactDigest: selectedAcceptanceDigest,
@@ -139,11 +145,35 @@ export default function NucleusEdgeSurface() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          {previewMode && (
+            <span
+              data-testid="pcm4-preview-badge"
+              className="rounded border border-cyan-700/70 bg-cyan-950/50 px-2.5 py-1 font-mono text-[10px] text-cyan-200"
+            >
+              REPRESENTATIVE PREVIEW — NOT LIVE HARDWARE
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setPreviewMode(prev => !prev)}
+            data-testid="pcm4-preview-toggle"
+            className="rounded border border-cyan-800 px-3 py-1 text-[11px] font-medium text-cyan-300 hover:bg-cyan-950/40"
+          >
+            {previewMode ? "Hide Representative Data" : "Load Representative Data"}
+          </button>
           <div className="text-[10px] font-mono text-slate-500 bg-slate-900/50 border border-slate-800 px-3 py-1 rounded">
             Operator: <span className="text-slate-300">{userEmail || "Unauthenticated"}</span>
           </div>
         </div>
       </div>
+
+      {previewMode && (
+        <div className="max-w-7xl mx-auto px-6 mt-4">
+          <div className="rounded-lg border border-cyan-800/60 bg-cyan-950/30 px-4 py-2.5 text-xs text-cyan-100">
+            Showing schema-identical representative PCM⁴ codebook and acceptance records for cloud preview. Live lifecycle mutations remain disabled in preview mode and never write to production storage.
+          </div>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto px-6 mt-8 grid grid-cols-1 xl:grid-cols-12 gap-6">
 
@@ -160,7 +190,7 @@ export default function NucleusEdgeSurface() {
                 {isLoading && <RefreshCw className="w-3.5 h-3.5 text-slate-500 animate-spin" />}
               </div>
 
-              {isError ? (
+              {!previewMode && isError ? (
                 <div className="p-8 text-center text-rose-400/80 text-xs flex flex-col items-center">
                   <AlertTriangle className="w-8 h-8 mb-2 opacity-50" />
                   Unable to reach Nucleus appliance management plane.
@@ -213,12 +243,32 @@ export default function NucleusEdgeSurface() {
           {/* Active Codebook & Roster */}
           <FadeIn delay={0.1}>
             <div className="bg-[#050b16] border border-slate-800/80 rounded-xl overflow-hidden shadow-xl shadow-black/50 flex flex-col">
-              <div className="bg-slate-900/40 border-b border-slate-800/80 px-5 py-3 flex items-center justify-between">
+              <div className="bg-slate-900/40 border-b border-slate-800/80 px-5 py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-widest">
                   <Database className="w-4 h-4 text-cyan-500" /> Signed Codebook Ledger
                 </div>
+                <StatusBadge
+                  status={status?.trust.trustedPublicKeyConfigured ? "available" : "not_configured"}
+                  label={status?.trust.trustedPublicKeyConfigured ? "SIGNER TRUST CONFIGURED" : "TRUST ROOT UNCONFIGURED"}
+                />
+              </div>
 
-                <div className="border-t border-slate-800/70 pt-5 space-y-4">
+              <div className="p-5 flex-1 space-y-5">
+                {status && (!status.trust.trustedPublicKeyConfigured || !status.acceptance.trustedReviewerConfigured) && (
+                  <div className="bg-amber-950/20 border border-amber-800/40 rounded-lg p-3 text-[11px] text-amber-200/90 space-y-1">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-amber-400 font-bold">
+                      Ed25519 Public Trust Root Required Before Staging or Attesting Codebooks
+                    </div>
+                    <div className="text-slate-300">
+                      Codebook signer key: <span className="font-mono">{status.trust.trustedPublicKeyConfigured ? `Configured (${status.trust.trustedSignerFingerprint?.slice(0, 16)}…)` : "Not configured (set NUCLEUS_CODEBOOK_TRUSTED_PUBLIC_KEY_PEM or _PATH)"}</span>
+                    </div>
+                    <div className="text-slate-300">
+                      Independent reviewer key: <span className="font-mono">{status.acceptance.trustedReviewerConfigured ? `Configured (${status.acceptance.trustedReviewerFingerprint?.slice(0, 16)}…)` : "Not configured (set NUCLEUS_CODEBOOK_ACCEPTANCE_TRUSTED_PUBLIC_KEY_PEM or _PATH)"}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <div className="text-[11px] font-bold text-slate-200 uppercase tracking-wider">
@@ -363,9 +413,7 @@ export default function NucleusEdgeSurface() {
                     </div>
                   )}
                 </div>
-              </div>
 
-              <div className="p-5 flex-1 space-y-5">
                 {/* Submit New Candidate */}
                 <div className="bg-[#03060d] border border-cyan-900/40 rounded-lg p-4 space-y-3">
                   <div className="flex items-center gap-2 text-[11px] font-bold text-cyan-400 uppercase tracking-wider mb-2">

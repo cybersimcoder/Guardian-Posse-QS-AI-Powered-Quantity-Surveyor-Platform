@@ -24,7 +24,7 @@ import { generateLocalOperatorToken } from "../middleware/security.js";
 import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "@workspace/db";
-import { platformUsersTable, platformInvitesTable } from "@workspace/db";
+import { platformUsersTable, platformInvitesTable, userSessionsTable } from "@workspace/db";
 import { eq, count, and, gt, isNull } from "drizzle-orm";
 import { createMacOwnerRouter } from "./mac-owner-auth.js";
 import { guardCloudFirstAdmin } from "../middleware/cloudFirstAdminGuard.js";
@@ -182,6 +182,28 @@ router.post("/platform/login", async (req, res) => {
       .set({ lastLoginAt: new Date() })
       .where(eq(platformUsersTable.id, user.id))
       .catch(err => logger.error({ err, event: "platform_last_login_update_failed" }, "[platform-auth] lastLogin update failed"));
+
+    // Record session in user_sessions for Admin Panel visibility (non-blocking)
+    if (typeof (db as any)?.insert === "function") {
+      const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
+        ?? req.socket?.remoteAddress ?? null;
+      const ua = req.headers["user-agent"] ?? null;
+      const isAdminRole = user.role === "admin" || user.role === "super_admin";
+      db.insert(userSessionsTable).values({
+        email: user.email,
+        name: user.name ?? null,
+        eventType: "platform_signin",
+        success: true,
+        isAdmin: isAdminRole,
+        hasSubscription: isAdminRole,
+        ipAddress: ip,
+        userAgent: ua,
+        referrer: null,
+        utmSource: "platform",
+        utmMedium: null,
+        utmCampaign: null,
+      }).catch(e => console.error("[platform-auth] session log failed:", e));
+    }
 
     const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
     return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });

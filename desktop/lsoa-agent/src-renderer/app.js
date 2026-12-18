@@ -480,8 +480,15 @@ async function refresh() {
     $("hub-detail").textContent = status.hubConnected
       ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
       : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
-
-    updateResealKeyButton(status.hubConnected ? "" : (status.hubLastError || lastSealedKeyMismatchError));
+    const keychainErr = status.keychainError || config.keychainError || "";
+    if (keychainErr) {
+      const modelMsg = $("local-model-message");
+      if (modelMsg) {
+        modelMsg.textContent = keychainErr;
+        modelMsg.className = "form-message error";
+      }
+    }
+    updateResealKeyButton(keychainErr || (status.hubConnected ? "" : (status.hubLastError || lastSealedKeyMismatchError)));
     $("evidence-detail").textContent = status.receiptRecovery?.status === "needs-review"
       ? status.receiptRecovery.detail
       : status.evidenceValid
@@ -489,14 +496,16 @@ async function refresh() {
         : "Chain needs review.";
   } catch (error) {
     if (sequence !== refreshSequence) return;
+    const errText = cleanError(error) || "Could not read local status.";
     setDot("ollama-dot", false);
     renderLocalModels({}, {});
     $("config-model-fingerprint").textContent = "Unavailable";
     $("config-model-digest").textContent = "Unavailable";
     $("config-model-expected").textContent = "Unavailable";
     $("ollama-status").textContent = "Status unavailable";
-    $("ollama-detail").textContent = cleanError(error) || "Could not read local status.";
+    $("ollama-detail").textContent = errText;
     $("evidence-detail").textContent = "Chain verification status unavailable.";
+    updateResealKeyButton(errText);
     // A failed model-status read must not leave the other status cards stale.
     void refreshDashboardDetails(sequence);
     return;
@@ -601,34 +610,38 @@ async function exportEvidence() {
 let lastSealedKeyMismatchError = "";
 
 function isSealedKeyMismatch(text) {
-  return /OS_SEALED_KEY_MISMATCH|safeStorage\.decryptString/i.test(String(text || ""));
+  return /OS_SEALED_KEY_MISMATCH|safeStorage\.decryptString|Governed action ledger integrity failed|ledger rollback or head corruption/i.test(String(text || ""));
 }
 
 function updateResealKeyButton(errorText) {
-  const btn = $("hub-reseal-key");
-  if (!btn) return;
-  btn.hidden = !isSealedKeyMismatch(errorText);
+  const show = isSealedKeyMismatch(errorText);
+  const hubBtn = $("hub-reseal-key");
+  if (hubBtn) hubBtn.hidden = !show;
+  const modelBtn = $("local-model-reseal-key");
+  if (modelBtn) modelBtn.hidden = !show;
 }
 
 async function resealKeychainKey() {
   const message = $("hub-message");
-  message.textContent = "Awaiting confirmation to back up and re-seal Keychain key…";
-  message.className = "form-message";
+  const modelMsg = $("local-model-message");
+  const setRecoveryMsg = (text, cls) => {
+    if (message) { message.textContent = text; message.className = cls; }
+    if (modelMsg) { modelMsg.textContent = text; modelMsg.className = cls; }
+  };
+  setRecoveryMsg("Awaiting confirmation to back up and re-seal Keychain key…", "form-message");
   try {
     const res = await lsoaAgent.resealSkillKey();
     lastSealedKeyMismatchError = "";
     updateResealKeyButton("");
-    const backupNote = res?.backupName ? ` (old key backed up as ${res.backupName})` : "";
-    message.textContent = `Keychain key re-sealed${backupNote}.`;
-    message.className = "form-message success";
+    const backupNote = res?.backupName ? ` (old key & ledger backed up as ${res.backupName})` : "";
+    setRecoveryMsg(`Keychain key re-sealed${backupNote}. Select and approve your local model to continue.`, "form-message success");
     if ($("hub-url").value.trim()) {
       await connectHub();
     } else {
       await refresh();
     }
   } catch (error) {
-    message.textContent = cleanError(error) || "Keychain re-seal cancelled.";
-    message.className = "form-message error";
+    setRecoveryMsg(cleanError(error) || "Keychain re-seal cancelled.", "form-message error");
   }
 }
 
@@ -757,6 +770,7 @@ $("local-model-setup")?.addEventListener("click", async () => {
     if (detail) detail.textContent = cleanError(error) || "Could not launch dependency setup.";
   }
 });
+$("local-model-reseal-key")?.addEventListener("click", resealKeychainKey);
 $("overwatch-scan").addEventListener("click", scanOverwatch);
 $("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWatch(true));
 $("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));

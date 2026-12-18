@@ -1325,7 +1325,7 @@ Draft a formal ${notificationType === "confirmation" ? "Implementation Confirmat
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
       body: JSON.stringify(normalizeOpenAIChatBody({
-        model: "gpt-5.4-mini",
+        model: "gpt-6-luna",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1458,7 +1458,7 @@ Draft a formal ${notificationType === "status_update" ? "status update memorandu
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
       body: JSON.stringify(normalizeOpenAIChatBody({
-        model: "gpt-5.4-mini",
+        model: "gpt-6-luna",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1725,7 +1725,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
       body: JSON.stringify(normalizeOpenAIChatBody({
-        model: "gpt-5.4-mini",
+        model: "gpt-6-luna",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -1745,7 +1745,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
 
   // Mint CRMPL-CR — CRM Privacy Leak Prevention Receipt
   const timestamp = new Date().toISOString();
-  const crmplPayload = { contactId: id, companyDomain, fieldsAccessed, aiModel: "gpt-5.4-mini", timestamp };
+  const crmplPayload = { contactId: id, companyDomain, fieldsAccessed, aiModel: "gpt-6-luna", timestamp };
   const { hash } = await mintCrtaReceipt("brief.generated", crmplPayload);
   const crmplReceipt = {
     tag: "CRMPL-CR",
@@ -1753,7 +1753,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
     contactId: id,
     companyDomain,
     fieldsAccessed,
-    aiModel: "gpt-5.4-mini",
+    aiModel: "gpt-6-luna",
     generatedAt: timestamp,
     govCoSig: `GOV^RND|GP-#1245|${hash.slice(8, 24)}|data-privacy-attested`,
     description: "CRM Privacy Leak Prevention Receipt — records exactly which contact fields were accessed and which AI model processed them. No raw contact data leaves this receipt boundary.",
@@ -1907,7 +1907,7 @@ Produce formal Meeting Minutes from the above record.`;
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
       body: JSON.stringify(normalizeOpenAIChatBody({
-        model: "gpt-5.4-mini",
+        model: "gpt-6-luna",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt },
@@ -2064,7 +2064,7 @@ Return ONLY valid JSON:
       const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
       const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(120_000) : 40_000;
       const bodyObj = normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
-        model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
+        model: endpoint.isLocal ? endpoint.model : "gpt-6-luna",
         temperature: 0.2,
         max_tokens: 2500,
         messages: [{ role: "user", content: prompt }],

@@ -18,7 +18,7 @@ let server: Server, base: string, sequence = 0;
 const body = { workflow: "jacob", question: "Explain synthetic evidence review.", approvedNonCui: true };
 const trace = {
   schema: "gp.inference.execution.v1", runId: "00000000-0000-4000-8000-000000000001", attempt: 1,
-  workflow: "jacob", provider: "replit-openai", requestedModel: "gpt-5-mini", resolvedModel: "gpt-5-mini",
+  workflow: "jacob", provider: "replit-openai", requestedModel: "gpt-6-luna", resolvedModel: "gpt-6-luna",
   providerResponseId: "chatcmpl-synthetic", providerRequestId: "req-synthetic",
   startedAt: "2026-12-06T12:00:00.000Z", completedAt: "2026-12-06T12:00:00.100Z", durationMs: 100,
   providerInvoked: true, finishReason: "stop", inputBytes: 10, outputBytes: 20,
@@ -52,16 +52,16 @@ describe("Jacob cloud consultation boundary", () => {
   it.each(["jacob", "cmmc", "calculator-engineering", "calculator-nuclear"])("routes %s through the governed runner", async workflow => {
     state.run.mockImplementationOnce(async input => ({
       value: input.decode(workflow.startsWith("calculator-") ? '{"summary":"Synthetic review","findings":[]}' : "Synthetic answer"),
-      model: "gpt-5-mini", trace: { ...trace, workflow },
+      model: "gpt-6-luna", trace: { ...trace, workflow },
       evidence: { status: "RECORDED", governance: "LINKED", id: 12, receiverAdmission: "NOT_VERIFIED" },
     }));
     const response = await call({ ...body, workflow, calculator: "synthetic-tool", context: '{"inputs":{"a":1}}' });
     expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toMatchObject({ model: "gpt-5-mini", evidence: { id: 12 }, trace: { workflow } });
+    expect(await response.json()).toMatchObject({ model: "gpt-6-luna", evidence: { id: 12 }, trace: { workflow } });
     const input = state.run.mock.calls[0][0];
     expect(input).toMatchObject({ policyRoute: "sc-jacob/cloud-consult",
       executionRoute: `sc-jacob/cloud/${workflow}`, workflow, toolId: "synthetic-tool",
-      request: { model: "gpt-5-mini", max_completion_tokens: 8192, store: false, stream: false } });
+      request: { model: "gpt-6-luna", max_completion_tokens: 8192, store: false, stream: false } });
     expect(JSON.parse(input.request.messages[1].content)).toMatchObject({ approvedNonCui: true, approvedContext: '{"inputs":{"a":1}}' });
     if (workflow.startsWith("calculator-")) {
       expect(input.request.response_format).toEqual({ type: "json_object" });

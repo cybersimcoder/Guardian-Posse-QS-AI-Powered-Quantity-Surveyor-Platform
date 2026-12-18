@@ -18,11 +18,15 @@ test("OS sealed key mismatch recovery is human-confirmed, non-destructive, and d
   assert.match(skillNative, /Back up & re-seal key/);
   assert.match(skillNative, /skill-key\.os-sealed\.bak-\$\{Date\.now\(\)\}/);
   assert.match(skillNative, /fs\.rename\(file,\s*path\.join\(directory,\s*backupName\)\)/);
+  assert.match(skillNative, /ledger\.jsonl.*head\.json/);
 
   assert.match(mainTs, /ipc\.handle\("agent:skill-key:reseal"/);
+  assert.match(mainTs, /readModelConfigForStatus/);
   assert.match(preloadTs, /resealSkillKey:\s*\(\)\s*=>\s*ipcRenderer\.invoke\("agent:skill-key:reseal"\)/);
   assert.match(indexHtml, /id="hub-reseal-key"[^>]*hidden/);
+  assert.match(indexHtml, /id="local-model-reseal-key"[^>]*hidden/);
   assert.match(appJs, /OS_SEALED_KEY_MISMATCH\|safeStorage\\\.decryptString/);
+  assert.match(appJs, /Governed action ledger integrity failed/);
   assert.match(appJs, /lsoaAgent\.resealSkillKey\(\)/);
   assert.match(appJs, /selectLocalModel[\s\S]{0,600}updateResealKeyButton\(errText\)/);
   assert.match(appJs, /async function connectHub\(\)[\s\S]{0,900}updateResealKeyButton\(errText\)/);

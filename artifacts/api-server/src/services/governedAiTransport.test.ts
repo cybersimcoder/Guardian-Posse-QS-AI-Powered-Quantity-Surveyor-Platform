@@ -15,7 +15,7 @@ vi.mock("../middleware/security.js", () => ({
   localOperatorTokenRequestAllowed: state.localAllowed,
 }));
 const messages = [{ role: "user", content: "Synthetic approved sources only." }];
-const body = JSON.stringify({ model: "gpt-5", max_completion_tokens: 12, messages, response_format: { type: "json_object" } });
+const body = JSON.stringify({ model: "gpt-6.1-sol", max_completion_tokens: 12, messages, response_format: { type: "json_object" } });
 function req(actor = "clerk:alpha", projectId: number | null = null): Request {
   return { headers: { authorization: `Bearer ${actor}`, "synthetic-email": `${actor}@example.test` },
     params: {}, body: { projectId, approvedNonCui: true, approvedSourcesHash: inferenceFingerprint(JSON.stringify(messages)) },
@@ -55,7 +55,7 @@ describe("governed shared fetch adapters", () => {
     expect(state.log.mock.calls[0][0]).toMatchObject({
       userLabel: "clerk:alpha", route: "synthetic/document/section", prompt: body, outcome: "succeeded",
       response: '{"ok":true}', tokenCount: 12,
-      execution: { providerInvoked: true, requestedModel: "gpt-5", resolvedModel: "resolved-synthetic",
+      execution: { providerInvoked: true, requestedModel: "gpt-6.1-sol", resolvedModel: "resolved-synthetic",
         providerResponseId: "completion-synthetic", providerRequestId: "request-synthetic",
         inputTokens: 8, outputTokens: 4, reasoningTokens: 2, cachedTokens: 3,
         approvedNonCui: true, sourceRefs: ["synthetic-document"], inputHash: inferenceFingerprint(body),
@@ -63,7 +63,7 @@ describe("governed shared fetch adapters", () => {
     });
     const trace = state.log.mock.calls[0][0].execution;
     expect(JSON.parse(trace.parametersJson)).toEqual({
-      request: { model: "gpt-5", max_completion_tokens: 12, response_format: { type: "json_object" } },
+      request: { model: "gpt-6.1-sol", max_completion_tokens: 12, response_format: { type: "json_object" } },
       transport: { timeoutMs: 1000, maxRetries: 0, redirect: "error" },
     });
     expect(Date.parse(trace.completedAt)).toBeGreaterThanOrEqual(Date.parse(trace.startedAt));

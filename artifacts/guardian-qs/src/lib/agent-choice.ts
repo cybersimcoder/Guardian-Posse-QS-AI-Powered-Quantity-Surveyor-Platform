@@ -1,16 +1,22 @@
 import { useSyncExternalStore } from "react";
 
-/** Appearance only: never an account, permission, model, or project selector. */
-export type AgentChoice = "jacob" | "jill";
+/** Appearance & workspace mode preference: never an account or permission bypass. */
+export type AgentChoice = "jacob" | "jill" | "gp";
 export const AGENT_CHOICE_KEY = "gp.agent-appearance";
 const CHANGE_EVENT = "gp:agent-appearance";
 let temporaryChoice: AgentChoice | null = null;
 let persistenceError: string | null = null;
 
+function parseAgentChoice(raw: string | null): AgentChoice {
+  if (raw === "jill") return "jill";
+  if (raw === "gp") return "gp";
+  return "jacob";
+}
+
 export function getAgentChoice(): AgentChoice {
   if (temporaryChoice) return temporaryChoice;
   try {
-    return window.localStorage.getItem(AGENT_CHOICE_KEY) === "jill" ? "jill" : "jacob";
+    return parseAgentChoice(window.localStorage.getItem(AGENT_CHOICE_KEY));
   } catch {
     return "jacob";
   }
@@ -50,5 +56,6 @@ function subscribe(listener: () => void) {
 export function useAgentChoice() {
   const agent = useSyncExternalStore(subscribe, getAgentChoice, () => "jacob" as AgentChoice);
   const error = useSyncExternalStore(subscribe, () => persistenceError, () => null);
-  return { agent, name: agent === "jill" ? "Jill" : "Jacob", chooseAgent, error };
+  const name = agent === "gp" ? "GP" : agent === "jill" ? "Jill" : "Jacob";
+  return { agent, name, chooseAgent, error };
 }

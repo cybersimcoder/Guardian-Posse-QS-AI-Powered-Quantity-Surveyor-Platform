@@ -28,6 +28,7 @@ const surveyFile = path.join(surveyDirectory, "measurements.json");
 const keyFile = path.join(root, "identity-ed25519.pem");
 const stateFile = path.join(root, "chain.json");
 const spool = path.join(root, "spool");
+const codebookCacheFile = path.join(root, "codebooks", "active-codebook-v2.json");
 const deliveryFile = path.join(root, "delivery.json");
 const sendLockFile = path.join(root, "sendOnce.lock");
 const sendLockRecoveryFile = path.join(root, "sendOnce.lock-recovery");
@@ -808,6 +809,210 @@ export function encodePiTelemetryBytes(src) {
     : { strategy: "packed", bytes: Buffer.from(out) };
 }
 
+const VALID_PIPELINE_MODES = new Set(["on", "passthrough", "off"]);
+
+export function sanitizePipelineControl(raw, fallback = null) {
+  if (!raw || typeof raw !== "object") return fallback;
+  const mode = typeof raw.mode === "string" ? raw.mode.trim().toLowerCase() : "";
+  if (!VALID_PIPELINE_MODES.has(mode)) return fallback;
+  const source = raw.source === "node_override" || raw.source === "fleet_master" || raw.source === "default"
+    ? raw.source : "fleet_master";
+  const receiptHash = typeof raw.receiptHash === "string" && raw.receiptHash.length <= 128
+    ? raw.receiptHash : "unknown";
+  const updatedAt = typeof raw.updatedAt === "string" && raw.updatedAt.length <= 64
+    ? raw.updatedAt : new Date().toISOString();
+  return {
+    mode,
+    source,
+    receiptHash,
+    updatedAt,
+    receivedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Cryptographically verify a Hub-signed Ed25519 acknowledgement envelope against
+ * a pinned Hub public key PEM (`hubAckPublicKeyPem` in agent.json).
+ */
+export function verifyHubAckEnvelope(hubAck, publicKeyPem, expected) {
+  try {
+    if (!hubAck || hubAck.schema !== "gp.hub.ack.v1" || hubAck.algorithm !== "Ed25519") return false;
+    if (!publicKeyPem || typeof publicKeyPem !== "string") return false;
+    const expectedFp = crypto.createHash("sha256").update(publicKeyPem).digest("hex");
+    if (hubAck.hubKeyFingerprint !== expectedFp) return false;
+    const p = hubAck.payload;
+    if (!p || p.nodeId !== expected.nodeId || p.epochSeq !== expected.epochSeq ||
+        p.receiptHash !== expected.receiptHash || p.accepted !== true) {
+      return false;
+    }
+    const signingBytes = Buffer.from(`GP-HUB-ACK-v1\0${canonicalJson(p)}`, "utf8");
+    return crypto.verify(null, signingBytes, publicKeyPem, Buffer.from(hubAck.signature, "base64"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Verify a Hub-distributed PCM4 Codebook Full v2 bundle locally on Pi 1 using
+ * the node's independently pinned `codebookSignerPublicKeyPem` (Ed25519 SPKI).
+ * Fail-closed: rejects unsigned, tampered, wrong-signer, or non-v2 artifacts.
+ */
+export function verifySyncedCodebookRecord(record, signerPublicKeyPem) {
+  try {
+    if (!record || typeof record !== "object") return { ok: false, reason: "missing_record" };
+    if (!signerPublicKeyPem || typeof signerPublicKeyPem !== "string" || /PRIVATE KEY/i.test(signerPublicKeyPem)) {
+      return { ok: false, reason: "invalid_pinned_public_key" };
+    }
+    if (!/^[a-f0-9]{64}$/.test(record.artifactDigest ?? "")) return { ok: false, reason: "invalid_digest" };
+    if (record.state !== "active_evaluation" && record.state !== "production") {
+      return { ok: false, reason: "ineligible_state" };
+    }
+    if (record.artifact?.version !== "2" || !Array.isArray(record.artifact?.entries)) {
+      return { ok: false, reason: "invalid_v2_artifact" };
+    }
+    if (record.artifact.artifactDigest !== record.artifactDigest) {
+      return { ok: false, reason: "artifact_digest_mismatch" };
+    }
+    const key = crypto.createPublicKey(signerPublicKeyPem.trim());
+    if (key.asymmetricKeyType !== "ed25519") return { ok: false, reason: "non_ed25519_key" };
+    const der = key.export({ type: "spki", format: "der" });
+    const expectedFp = crypto.createHash("sha256").update(der).digest("hex");
+    if (expectedFp !== record.signerFingerprint) {
+      return { ok: false, reason: "signer_fingerprint_mismatch" };
+    }
+    const rawSig = String(record.signature ?? "").trim();
+    const sigBytes = /^[a-f0-9]{128}$/i.test(rawSig)
+      ? Buffer.from(rawSig, "hex")
+      : Buffer.from(rawSig, "base64");
+    if (sigBytes.byteLength !== 64) return { ok: false, reason: "invalid_signature_length" };
+    const message = Buffer.from(`nucleus-codebook-v2:${record.artifactDigest}`, "utf8");
+    if (!crypto.verify(null, message, key, sigBytes)) {
+      return { ok: false, reason: "signature_verification_failed" };
+    }
+    return {
+      ok: true,
+      summary: {
+        artifactDigest: record.artifactDigest,
+        codebookId: String(record.codebookId ?? record.artifact.codebookId ?? "unknown"),
+        algorithm: String(record.algorithm ?? record.artifact.algorithm ?? "nucleus-full-v2"),
+        state: record.state,
+        signerFingerprint: expectedFp,
+        entryCount: record.artifact.entries.length,
+        verifiedLocally: true,
+      },
+    };
+  } catch {
+    return { ok: false, reason: "verification_exception" };
+  }
+}
+
+async function reconcilePiCodebookSync(c, prevSync, hint) {
+  if (c.role !== "sovereign") return prevSync ?? null;
+  const pinnedPem = typeof c.codebookSignerPublicKeyPem === "string" ? c.codebookSignerPublicKeyPem.trim() : "";
+  if (!pinnedPem) return prevSync ?? null;
+
+  const revoked = Array.isArray(hint?.revokedDigests) ? hint.revokedDigests : [];
+  const currentDigest = prevSync?.artifactDigest ?? null;
+  if (hint && (hint.activeDigest === null || (currentDigest && revoked.includes(currentDigest)))) {
+    try { if (fs.existsSync(codebookCacheFile)) fs.unlinkSync(codebookCacheFile); } catch {}
+    return {
+      status: currentDigest && revoked.includes(currentDigest) ? "revoked_fallback_nc2" : "none_active_nc2",
+      artifactDigest: null,
+      verifiedLocally: false,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  const targetDigest = typeof hint?.activeDigest === "string" ? hint.activeDigest : null;
+  if (!targetDigest) return prevSync ?? null;
+  if (prevSync?.status === "synced" && currentDigest === targetDigest && fs.existsSync(codebookCacheFile)) {
+    return prevSync;
+  }
+
+  try {
+    const res = await fetch(endpoint(c.apiBaseUrl, "/api/telemetry/codebook-sync"), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return prevSync ?? null;
+    const bundle = await res.json();
+    if (!bundle?.active) return prevSync ?? null;
+    const check = verifySyncedCodebookRecord(bundle.active, pinnedPem);
+    if (!check.ok) {
+      return {
+        status: "rejected_untrusted",
+        reason: check.reason,
+        artifactDigest: null,
+        verifiedLocally: false,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    safeDir(path.dirname(codebookCacheFile));
+    atomic(codebookCacheFile, `${JSON.stringify(bundle.active, null, 2)}\n`);
+    return {
+      status: "synced",
+      ...check.summary,
+      syncedAt: new Date().toISOString(),
+    };
+  } catch {
+    return prevSync ?? null;
+  }
+}
+
+const ALLOWED_SENSOR_KEYS = [
+  "sensor_value", "dose_rate_mr_hr", "cpm", "temp_c",
+  "voltage_v", "pressure_kpa", "vibration_g", "rssi_dbm",
+];
+
+/**
+ * Bounded, real-hardware sensor pulse collector for Sovereign Pi 1.
+ * Reads Linux thermal zone + memory/CPU utilization plus optional local drop-file
+ * (`PI_FLEET_SENSOR_FILE` or `/var/lib/pi-fleet/sensors/latest.json`) for external
+ * radiation/environmental probes. Never fabricates readings.
+ */
+export function readPiSensorPulses() {
+  const pulses = {};
+  try {
+    if (fs.existsSync("/sys/class/thermal/thermal_zone0/temp")) {
+      const raw = Number(fs.readFileSync("/sys/class/thermal/thermal_zone0/temp", "utf8").trim());
+      if (Number.isFinite(raw) && raw > 0 && raw < 150_000) {
+        pulses.cpu_temp_c = Number((raw / 1000).toFixed(2));
+      }
+    }
+  } catch { /* thermal sysfs unavailable on container/non-Pi host */ }
+
+  const totalMem = piTelemetryOS.totalmem();
+  const freeMem = piTelemetryOS.freemem();
+  if (totalMem > 0) {
+    pulses.mem_percent = Number((((totalMem - freeMem) / totalMem) * 100).toFixed(2));
+  }
+  const load1 = piTelemetryOS.loadavg()?.[0];
+  const cpuCount = Math.max(1, piTelemetryOS.cpus()?.length || 1);
+  if (typeof load1 === "number" && Number.isFinite(load1)) {
+    pulses.cpu_percent = Number(Math.min(100, (load1 / cpuCount) * 100).toFixed(2));
+  }
+
+  const sensorFile = process.env.PI_FLEET_SENSOR_FILE || path.join(root, "sensors", "latest.json");
+  try {
+    if (fs.existsSync(sensorFile)) {
+      const stat = fs.statSync(sensorFile);
+      if (stat.isFile() && stat.size <= 16_384 && Date.now() - stat.mtimeMs <= 5 * 60_000) {
+        const parsed = JSON.parse(fs.readFileSync(sensorFile, "utf8"));
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          for (const key of ALLOWED_SENSOR_KEYS) {
+            if (typeof parsed[key] === "number" && Number.isFinite(parsed[key])) {
+              pulses[key] = parsed[key];
+            }
+          }
+        }
+      }
+    }
+  } catch { /* ignore unreadable/stale drop-file */ }
+
+  return pulses;
+}
+
 export function compressPiOwnTelemetry(payload) {
   if (payload.role !== "sovereign") throw Error("sovereign_pi_telemetry_required");
   // Survey/instrument data is not host telemetry and retains its separate
@@ -815,8 +1020,20 @@ export function compressPiOwnTelemetry(payload) {
   const { calculatorMeasurements, ...ownTelemetry } = payload;
   const input = Buffer.from(canonicalJson(ownTelemetry), "utf8");
   const encoded = encodePiTelemetryBytes(input);
+  const compressionPct = input.length > 0
+    ? Number((((input.length - encoded.bytes.length) / input.length) * 100).toFixed(2))
+    : 0;
+  const sensorScalars = {};
+  for (const k of ["cpu_temp_c", "mem_percent", "cpu_percent", ...ALLOWED_SENSOR_KEYS]) {
+    if (typeof payload[k] === "number" && Number.isFinite(payload[k])) {
+      sensorScalars[k] = payload[k];
+    }
+  }
   return {
     role: payload.role, label: payload.label, health: payload.health,
+    ...sensorScalars,
+    compression_pct: compressionPct,
+    original_bytes: input.length,
     ...(calculatorMeasurements ? { calculatorMeasurements } : {}),
     nucleusTelemetry: {
       schema: "gp.pi1.telemetry.nc2.v1", profile: "nc2-lz77-v2-binary",
@@ -847,16 +1064,31 @@ async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
+  const activePipeline = sanitizePipelineControl(state.pipelineControl, null);
+  const effectiveMode = activePipeline?.mode ?? "on";
+  const pipelineModeAck = activePipeline
+    ? { mode: effectiveMode, source: activePipeline.source, policyReceiptHash: activePipeline.receiptHash }
+    : undefined;
   const ownObservation = payload === undefined;
+  if (ownObservation && c.role === "sovereign" && effectiveMode === "off") {
+    payload = {
+      role: c.role,
+      label: c.label,
+      health: "suspended",
+      pipelineModeAck,
+    };
+  }
   payload ??= { role: c.role, label: c.label, health: "ok",
     networkGovernance: networkGovernanceObservation,
     ...(c.homeId ? { homeId: c.homeId } : {}),
+    ...(pipelineModeAck ? { pipelineModeAck } : {}),
     ...(c.role === "sovereign" ? {
       ...(c.includeHostDiagnostics === true ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" }),
       ...pendingMarssimSurvey(state.lastSurveyDigest),
     } : {}) };
-  if (ownObservation && c.role === "sovereign") {
+  if (ownObservation && c.role === "sovereign" && effectiveMode !== "off") {
     if (process.platform !== "linux") throw Error("pi1_linux_source_required_no_mac_payload_forwarding");
+    Object.assign(payload, readPiSensorPulses());
     payload.sourceNodeObservation = {
       schema: "gp.pi1.agent-host-observation.v1",
       source: "agent-host-os-observation", observedAt: new Date().toISOString(),
@@ -881,10 +1113,27 @@ async function sendOnceWithLock(payload) {
     }
   } else {
     assertSpoolCapacity(spool);
-    // Compress every new Pi 1 self-observation before signing. Existing queued
-    // bytes replay unchanged. Pi 2 and explicit callers retain their own paths.
-    receipt = makeReceipt(c, id, state, ownObservation && c.role === "sovereign"
-      ? compressPiOwnTelemetry(payload) : payload);
+    // Compress every new Pi 1 self-observation when Master Switch mode is "on".
+    // In "passthrough", send raw uncompressed telemetry with signed PCM receipt.
+    // In "off", send only the minimal suspended heartbeat so the node can resume.
+    const activeCodebookSync = state.codebookSync?.status === "synced" && fs.existsSync(codebookCacheFile)
+      ? {
+          artifactDigest: state.codebookSync.artifactDigest,
+          codebookId: state.codebookSync.codebookId,
+          state: state.codebookSync.state,
+          signerFingerprint: state.codebookSync.signerFingerprint,
+          entryCount: state.codebookSync.entryCount,
+          verifiedLocally: true,
+        }
+      : undefined;
+    const finalPayload = ownObservation && c.role === "sovereign" && effectiveMode === "on"
+      ? {
+          ...compressPiOwnTelemetry(payload),
+          ...(pipelineModeAck ? { pipelineModeAck } : {}),
+          ...(activeCodebookSync ? { activeCodebookSync } : {}),
+        }
+      : payload;
+    receipt = makeReceipt(c, id, state, finalPayload);
     receiptBytes = `${JSON.stringify(receipt)}\n`;
     assertSpoolCapacity(spool, Buffer.byteLength(receiptBytes));
     file = path.join(spool, `${String(receipt.epochSeq).padStart(20, "0")}.json`);
@@ -916,10 +1165,30 @@ async function sendOnceWithLock(payload) {
       throw new Error("Mac Hub did not confirm exact restoration of this Pi 1 telemetry");
     }
     const hash = verification.receiptHash;
+    let hubAckVerified = false;
+    if (typeof c.hubAckPublicKeyPem === "string" && c.hubAckPublicKeyPem.trim()) {
+      const ok = verifyHubAckEnvelope(result.hubAck, c.hubAckPublicKeyPem.trim(), {
+        nodeId: receipt.nodeId,
+        epochSeq: receipt.epochSeq,
+        receiptHash: hash,
+      });
+      if (!ok) {
+        throw new Error("Hub Ed25519 acknowledgement signature verification failed (fail-closed)");
+      }
+      hubAckVerified = true;
+    }
+    const desiredFromReply = hubAckVerified
+      ? result.hubAck?.payload?.desiredPipelineMode
+      : result.desiredPipelineMode;
+    const nextPipelineControl = sanitizePipelineControl(desiredFromReply, activePipeline);
+    const nextCodebookSync = await reconcilePiCodebookSync(c, state.codebookSync ?? null, result.activeCodebookHint ?? null);
     atomic(stateFile, JSON.stringify({
       epochSeq: receipt.epochSeq,
       receiptHash: hash,
+      hubAckVerified,
       lastSurveyDigest: receipt.payload.calculatorMeasurements?.source?.sha256 ?? state.lastSurveyDigest ?? null,
+      ...(nextPipelineControl ? { pipelineControl: nextPipelineControl } : {}),
+      ...(nextCodebookSync ? { codebookSync: nextCodebookSync } : {}),
       lastAcceptedHeartbeat: {
         apiBaseUrl: c.apiBaseUrl,
         confirmedAt: new Date().toISOString(),
@@ -1287,6 +1556,30 @@ export function localEvidenceStatus(now = Date.now()) {
       : "Reported acceptance over unauthenticated HTTP; not proof of Hub acceptance.",
     chainJournal: journal.journalStatus,
     chainTip: journal.chain,
+    pipelineControl: (() => {
+      try {
+        const s = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : null;
+        return s?.pipelineControl ?? { mode: "on", source: "default" };
+      } catch {
+        return { mode: "unknown", source: "unavailable" };
+      }
+    })(),
+    hubAckVerified: (() => {
+      try {
+        const s = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : null;
+        return s?.hubAckVerified === true;
+      } catch {
+        return false;
+      }
+    })(),
+    codebookSync: (() => {
+      try {
+        const s = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : null;
+        return s?.codebookSync ?? { status: "nc2_baseline_only", verifiedLocally: false };
+      } catch {
+        return { status: "unavailable", verifiedLocally: false };
+      }
+    })(),
     reportedAcceptance: journal.lastAccepted,
     reportedAcceptanceFresh: acceptedFreshness.fresh && journal.freshForMigration !== false,
     spool: { receipts: receipts.length, bytes: spoolBytes },
@@ -1320,7 +1613,7 @@ dt{color:#a8c0ca;margin-top:.8rem}dd{margin:.15rem 0 0;overflow-wrap:anywhere}
 <button id="refresh" type="button">Refresh now</button>
 <section id="evidence" class="card" aria-live="polite">Loading local evidence…</section>
 <script>
-const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Reported acceptance fresh","reportedAcceptanceFresh"],["Spool","spool"],["Most recent retry (historical)","lastRetry"],["Latest retained network observation","network"],["Governance boundary","governance"]];
+const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Master Pipeline Mode","pipelineControl"],["PCM4 Codebook Full v2","codebookSync"],["Hub Ed25519 Ack Verified","hubAckVerified"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Reported acceptance fresh","reportedAcceptanceFresh"],["Spool","spool"],["Most recent retry (historical)","lastRetry"],["Latest retained network observation","network"],["Governance boundary","governance"]];
 const get=(obj,key)=>key.split(".").reduce((value,part)=>value?.[part],obj);
 let pending=false, stopped=false, timer, controller, lastSuccess=null;
 async function refresh(){

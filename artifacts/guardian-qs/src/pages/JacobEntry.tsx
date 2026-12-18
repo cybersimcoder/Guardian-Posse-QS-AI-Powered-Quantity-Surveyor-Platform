@@ -3,8 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
 import {
   ArrowRight, CircleAlert, FolderOpen, Lock, MessageSquareText, Network,
-  Plus, RefreshCw, Ruler, FileText, History, Gauge, MonitorCog, Settings2,
+  Plus, RefreshCw, Ruler, FileText, History, Gauge, MonitorCog, Settings2, Shield,
 } from "lucide-react";
+import { isAdminEmail } from "@workspace/admin-emails";
 import { useGetJacobRelease, getGetJacobReleaseQueryKey, type GetJacobRelease200 } from "@workspace/api-client-react";
 import { NewProjectModal } from "@/components/NewProjectModal";
 import { JacobDesktopFlow } from "@/components/JacobDesktopFlow";
@@ -16,6 +17,7 @@ import jillArtwork from "@/assets/jill-companion.webp";
 import { useAgentChoice } from "@/lib/agent-choice";
 import { isOfflineHub } from "@/lib/hubUrl";
 import JillSpiderclawChannel from "@/components/JillSpiderclawChannel";
+import { GpCloudAgentPanel } from "@/components/GpCloudAgentPanel";
 import "./JacobEntry.css";
 import "./JacobCmmcBoundary.css";
 
@@ -84,6 +86,7 @@ export default function JacobEntry() {
   const entryRoute = location.startsWith("/jill") ? "/jill" : "/jacob";
 
   const ready = auth.isSignedIn && auth.apiSessionStatus === "ready" && !!auth.userId;
+  const isAdmin = ready && (auth.authSource === "platform" || isAdminEmail(auth.userEmail));
   const identity = [auth.userId ?? null, auth.authSource ?? null, auth.apiSessionEpoch ?? null] as const;
   const identityKey = JSON.stringify(identity);
   const currentIdentity = useRef<string | null>(identityKey);
@@ -165,10 +168,12 @@ export default function JacobEntry() {
             )}
             <span>Engineering AI tools for the field</span>
           </p>
-          <h1 className="jx-title">{name}. Your {agent === "jill" ? "networking and security" : "engineering"} workspace.</h1>
-          <p className="jx-lede">{agent === "jill"
-            ? "Layer 2 and Layer 3 networking, firewall review and platform guidance with SpiderClaw. Help organize source-bound evidence for Jacob’s CMMC readiness work, with the same full toolset and human review."
-            : "Engineering AI tools for the field. Compliance auditing and software-driven compliance, with evidence you can review. Connect your desktop, choose a project and follow the steps."}</p>
+          <h1 className="jx-title">{name}. Your {agent === "gp" ? "cloud compression, GP_RTOS & Overwatch" : agent === "jill" ? "networking and security" : "engineering"} workspace.</h1>
+          <p className="jx-lede">{agent === "gp"
+            ? "Stay completely in the cloud — no offline desktop install required. Use all connected cloud models configured for Nucleus compression, GP_RTOS with PCM, and cybersecurity & Overwatch metrics grounded in NIST SP 800-171 Rev. 2 and NIST SP 800-160."
+            : agent === "jill"
+              ? "Layer 2 and Layer 3 networking, firewall review and platform guidance with SpiderClaw. Help organize source-bound evidence for Jacob’s CMMC readiness work, with the same full toolset and human review."
+              : "Engineering AI tools for the field. Compliance auditing and software-driven compliance, with evidence you can review. Connect your desktop, choose a project and follow the steps."}</p>
           <ol className="jx-steps" aria-label={`${name} workflow`}>
             {STEPS.map((s, i) => (
               <li key={s.href}>
@@ -179,6 +184,21 @@ export default function JacobEntry() {
         </div>
       </header>
 
+      {isAdmin && (
+        <Link href="/admin?tab=sessions" className="jx-admin-cta" data-testid="link-admin-home-cta">
+          <span className="jx-admin-cta__lead">
+            <Shield size={16} aria-hidden="true" />
+            <span>
+              <strong>Admin Panel</strong> · See who has logged in, user sessions, leads, and platform stats.
+            </span>
+          </span>
+          <span className="jx-admin-cta__action">
+            View logins <ArrowRight size={15} aria-hidden="true" />
+          </span>
+        </Link>
+      )}
+
+      {agent === "gp" && <GpCloudAgentPanel />}
       {agent === "jill" && <JillSpiderclawChannel runningOnHub={isOfflineHub()} />}
 
       <Link href={selectedId ? `/cmmc-desktop-boundary?project=${selectedId}` : "/cmmc-desktop-boundary"} className="jx-cmmc-cta" data-testid="link-cmmc-boundary">

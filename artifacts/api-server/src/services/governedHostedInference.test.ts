@@ -15,13 +15,13 @@ import { HostedInferenceError, runGovernedHostedInference } from "./governedHost
 import { InferencePolicyError } from "../lib/spiderclawInferencePolicy.js";
 
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
-const request = { model: "gpt-5-mini", max_completion_tokens: 8192, store: false as const,
+const request = { model: "gpt-6-luna", max_completion_tokens: 8192, store: false as const,
   stream: false as const, messages: [{ role: "user" as const, content: "Synthetic approved question." }] };
 const input = { actor: "platform:synthetic-governed-cloud", policyRoute: "sc-jacob/cloud-consult" as const,
   executionRoute: "sc-jacob/cloud/cmmc", workflow: "cmmc", request,
   context: "Synthetic evidence only.", decode: (text: string) => text };
 const completion = () => ({
-  data: { id: "chatcmpl-synthetic", model: "gpt-5-mini-2025-08-07", created: 1700000000,
+  data: { id: "chatcmpl-synthetic", model: "gpt-6-luna-2025-08-07", created: 1700000000,
     choices: [{ message: { content: "Organize approved evidence by practice and review objective." }, finish_reason: "stop" }],
     usage: { prompt_tokens: 30, completion_tokens: 20, total_tokens: 50,
       prompt_tokens_details: { cached_tokens: 10 }, completion_tokens_details: { reasoning_tokens: 5 } } },
@@ -37,7 +37,7 @@ describe("governed hosted execution", () => {
     const result = await runGovernedHostedInference(input);
     expect(result.trace).toMatchObject({
       schema: "gp.inference.execution.v1", attempt: 1, providerInvoked: true,
-      requestedModel: "gpt-5-mini", resolvedModel: "gpt-5-mini-2025-08-07",
+      requestedModel: "gpt-6-luna", resolvedModel: "gpt-6-luna-2025-08-07",
       providerResponseId: "chatcmpl-synthetic", providerRequestId: "req-synthetic-1",
       inputHash: sha(JSON.stringify(request)), outputHash: sha(result.text),
       contextHash: sha(input.context), inputTokens: 30, outputTokens: 20, totalTokens: 50,
@@ -46,7 +46,7 @@ describe("governed hosted execution", () => {
     expect(result.trace.inputBytes).toBe(Buffer.byteLength(JSON.stringify(request)));
     expect(result.trace.outputBytes).toBe(Buffer.byteLength(result.text));
     expect(JSON.parse(result.trace.parametersJson)).toEqual({
-      request: { model: "gpt-5-mini", max_completion_tokens: 8192, store: false, stream: false },
+      request: { model: "gpt-6-luna", max_completion_tokens: 8192, store: false, stream: false },
       transport: { timeoutMs: 45000, maxRetries: 0 },
     });
     expect(result.trace.parametersJson).not.toContain("Synthetic approved question");

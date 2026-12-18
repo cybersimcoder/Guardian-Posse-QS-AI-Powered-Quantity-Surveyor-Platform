@@ -92,8 +92,8 @@ function cfg(provider: AiProvider): ProviderConfig {
       return {
         baseUrl: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1",
         apiKey:  process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? process.env.OPENAI_API_KEY ?? "",
-        model:   process.env.OPENAI_MODEL ?? "gpt-5",
-        label:   "gpt-5",
+        model:   process.env.OPENAI_MODEL ?? "gpt-6.1-sol",
+        label:   "gpt-6.1-sol",
       };
   }
 }

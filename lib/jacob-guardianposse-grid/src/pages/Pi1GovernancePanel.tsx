@@ -1,12 +1,58 @@
 import { effectiveSignedStatus, type SignedFleet, type SignedFleetNode } from "./signedFleet";
 import type { SignedNodeIdentity } from "./PiFleetDashboard";
 
+export interface Pi1GovernanceTrail {
+  nodeId: string | null;
+  assignment: {
+    confirmed: boolean;
+    nodeId: string;
+    keyId: string;
+    operatorLabel: string;
+    assignedBy: string;
+    assignedAt: string;
+    assignmentDigest: string;
+  } | null;
+  policyEvaluation: {
+    status: string;
+    mode: string;
+    source: string;
+    receiptHash: string;
+    updatedAt: string;
+  } | null;
+  governanceDecision: {
+    status: string;
+    targetId: string;
+    action: string;
+    mode: string;
+    reason: string;
+    receiptHash: string;
+    decidedAt: string;
+  } | null;
+  humanReview: {
+    status: string;
+    reviewer: string;
+    reason: string;
+    reviewedAt: string;
+    receiptHash: string;
+  } | null;
+  actionOutcome: {
+    status: string;
+    latestEpochSeq: number;
+    reportedMode: string | null;
+    policyReceiptHashAcked: string | null;
+    nucleusCompressed: boolean;
+    receiptHash: string | null;
+    verifiedAt: string | null;
+  } | null;
+}
+
 interface Props {
   fleet: SignedFleet | undefined;
   identities: SignedNodeIdentity[];
   loading: boolean;
   error: Error | null;
   identityError: Error | null;
+  trail?: Pi1GovernanceTrail | null;
 }
 
 export function pi1GovernanceNodes(
@@ -41,26 +87,49 @@ function Stage({ title, value, detail }: { title: string; value: string; detail?
   );
 }
 
-function UnavailableGovernanceStages() {
+function GovernanceStages({ trail }: { trail?: Pi1GovernanceTrail | null }) {
+  const pol = trail?.policyEvaluation ?? null;
+  const dec = trail?.governanceDecision ?? null;
+  const rev = trail?.humanReview ?? null;
+  const out = trail?.actionOutcome ?? null;
   return (
     <>
-      <Stage title="Governance decision" value="Unavailable" detail="No decision record is exposed by this telemetry API." />
-      <Stage title="Policy evaluation" value="Unavailable" detail="No policy evaluation record is exposed by this telemetry API." />
-      <Stage title="Human review" value="Unavailable" detail="No human approval record is exposed by this telemetry API." />
-      <Stage title="Action / outcome" value="Unavailable" detail="No governed action or outcome record is exposed by this telemetry API." />
+      <Stage
+        title="Governance decision"
+        value={dec ? `${dec.action} · mode ${dec.mode.toUpperCase()}` : "Unavailable"}
+        detail={dec ? `Target ${dec.targetId} · ${dec.reason || "Operator decision recorded"} · SHA-256 ${dec.receiptHash.slice(0, 16)}…` : "No decision record is exposed by this telemetry API."}
+      />
+      <Stage
+        title="Policy evaluation"
+        value={pol ? `Active · ${pol.mode.toUpperCase()} (${pol.source})` : "Unavailable"}
+        detail={pol ? `Updated ${pol.updatedAt} · SHA-256 ${pol.receiptHash.slice(0, 16)}…` : "No policy evaluation record is exposed by this telemetry API."}
+      />
+      <Stage
+        title="Human review"
+        value={rev ? `Attested by ${rev.reviewer}` : "Unavailable"}
+        detail={rev ? `${rev.reason || "Operator review recorded"} · ${rev.reviewedAt}` : "No human approval record is exposed by this telemetry API."}
+      />
+      <Stage
+        title="Action / outcome"
+        value={out ? (out.status === "converged" ? `Converged · Pi 1 confirmed ${out.reportedMode?.toUpperCase()}` : out.status === "pending_convergence" ? `Pending · Pi 1 reported ${out.reportedMode?.toUpperCase()}` : "Receipt observed · no mode ack yet") : "Unavailable"}
+        detail={out ? `Epoch ${out.latestEpochSeq} · Nucleus NC2 ${out.nucleusCompressed ? "active" : "inactive"}${out.receiptHash ? ` · SHA-256 ${out.receiptHash.slice(0, 16)}…` : ""}` : "No governed action or outcome record is exposed by this telemetry API."}
+      />
     </>
   );
 }
 
-export function Pi1GovernancePanel({ fleet, identities, loading, error, identityError }: Props) {
+export function Pi1GovernancePanel({ fleet, identities, loading, error, identityError, trail }: Props) {
   const nodes = pi1GovernanceNodes(fleet, identities);
   const unavailableReason = error?.message ?? identityError?.message;
+  const operatorAssigned = trail?.assignment?.confirmed === true;
 
   return (
     <section aria-labelledby="pi1-governance-title" className="rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.035] p-5">
       <div className="mb-1 flex flex-wrap items-center gap-2">
         <h2 id="pi1-governance-title" className="text-base font-bold">Sovereign Pi telemetry evidence trail</h2>
-        <span className="rounded-full border border-cyan-500/30 px-2 py-0.5 font-mono text-[9px] uppercase text-cyan-300">Pi 1 assignment unconfirmed</span>
+        <span className={`rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase ${operatorAssigned ? "border-emerald-500/35 text-emerald-300" : "border-cyan-500/30 text-cyan-300"}`}>
+          {operatorAssigned ? `Operator-bound Pi 1 · ${trail?.assignment?.operatorLabel}` : "Pi 1 assignment unconfirmed"}
+        </span>
       </div>
       <p className="mb-4 text-xs text-muted-foreground">
         Owner-scoped signed sovereign-role telemetry shows receipt delivery through this dashboard. The role is reported by the signed device, not an operator-bound Pi 1 assignment. It does not establish a governance decision or full end-to-end verification.
@@ -86,7 +155,7 @@ export function Pi1GovernancePanel({ fleet, identities, loading, error, identity
           <Stage title="Verified identity" value="Unavailable · API read failed" />
           <Stage title="Receipt chain" value="Unavailable · API read failed" />
           <Stage title="3 · Dashboard visibility" value="Unavailable · API read failed" />
-          <UnavailableGovernanceStages />
+          <GovernanceStages trail={null} />
         </ol>
       ) : nodes.length === 0 ? (
         <ol className="grid gap-2 sm:grid-cols-2">
@@ -96,7 +165,7 @@ export function Pi1GovernancePanel({ fleet, identities, loading, error, identity
           <Stage title="Verified identity" value="Unavailable" />
           <Stage title="Receipt chain" value="Unavailable" />
           <Stage title="3 · Dashboard visibility" value="No receipt visible" />
-          <UnavailableGovernanceStages />
+          <GovernanceStages trail={trail} />
         </ol>
       ) : (
       <div className="space-y-4">
@@ -150,7 +219,7 @@ export function Pi1GovernancePanel({ fleet, identities, loading, error, identity
                   value={hasReceipt ? "Visible in this owner-scoped dashboard" : "No receipt visible"}
                   detail={fleet?.capturedAt ? `API snapshot ${new Date(fleet.capturedAt).toISOString()}` : undefined}
                 />
-                <UnavailableGovernanceStages />
+                <GovernanceStages trail={trail} />
               </ol>
             </article>
           );
