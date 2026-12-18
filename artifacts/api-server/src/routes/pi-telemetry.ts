@@ -1274,7 +1274,46 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
         },
       };
       broadcast({ type: "packet", ...receipt }, verified.ownerId);
-      res.json({ ok: true, receipt });
+      const [{ getEffectivePipelineMode }, { signHubAck }, { pcm4CodebookRegistry }] = await Promise.all([
+        import("./nucleus-pipeline-control.js"),
+        import("../lib/hubAckSigner.js"),
+        import("../services/pcm4CodebookRegistry.js"),
+      ]);
+      const [desiredPipelineMode, codebookSyncBundle] = await Promise.all([
+        getEffectivePipelineMode(verified.ownerId, nodeId),
+        pcm4CodebookRegistry.activeSyncBundle().catch(() => null),
+      ]);
+      const activeCodebookHint = codebookSyncBundle
+        ? {
+            activeDigest: codebookSyncBundle.active?.artifactDigest ?? null,
+            codebookId: codebookSyncBundle.active?.codebookId ?? null,
+            state: codebookSyncBundle.active?.state ?? null,
+            revokedDigests: codebookSyncBundle.revokedDigests,
+          }
+        : null;
+      const hubAck = signHubAck({
+        nodeId,
+        epochSeq,
+        receiptHash: verified.receiptHash,
+        accepted: true,
+        verifiedAt: verified.verifiedAt,
+        desiredPipelineMode: desiredPipelineMode
+          ? {
+              mode: desiredPipelineMode.mode,
+              source: desiredPipelineMode.source,
+              receiptHash: desiredPipelineMode.receiptHash,
+              updatedAt: desiredPipelineMode.updatedAt,
+            }
+          : null,
+        nucleusRestoredSha256: nucleus?.observation?.restoredSha256 ?? null,
+      });
+      res.json({
+        ok: true,
+        receipt,
+        ...(desiredPipelineMode ? { desiredPipelineMode } : {}),
+        ...(activeCodebookHint ? { activeCodebookHint } : {}),
+        hubAck,
+      });
       return;
     }
 

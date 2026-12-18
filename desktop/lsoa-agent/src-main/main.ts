@@ -309,6 +309,29 @@ async function readModelConfig(): Promise<Config> {
   return selectedModel ? { ...config, model: selectedModel.model.name, selectedModel } : config;
 }
 
+function isRecoverableKeychainError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /OS_SEALED_KEY_MISMATCH|safeStorage\.decryptString|Governed action ledger integrity failed|ledger rollback or head corruption|OS-protected key storage is unavailable/i.test(msg);
+}
+
+/**
+ * Read-only config helper for status/config display only.
+ * Never used for inference or governed execution — those always call strict readModelConfig().
+ */
+async function readModelConfigForStatus(): Promise<{ config: Config; keychainError?: string }> {
+  const config = await readConfig();
+  if (config.approvedModel) return { config };
+  try {
+    const selectedModel = await skills.runtime.selectedLocalModel();
+    return { config: selectedModel ? { ...config, model: selectedModel.model.name, selectedModel } : config };
+  } catch (error) {
+    if (isRecoverableKeychainError(error)) {
+      return { config, keychainError: error instanceof Error ? error.message : String(error) };
+    }
+    throw error;
+  }
+}
+
 function isAllowedHubUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
@@ -915,7 +938,7 @@ async function localChat(instruction: string, original?: { sourceActionId: strin
 }
 
 async function publicConfig() {
-  const config = await readModelConfig();
+  const { config, keychainError } = await readModelConfigForStatus();
   const state = await readState();
   const p = paths();
   const pack = await loadRegulationPack();
@@ -936,11 +959,12 @@ async function publicConfig() {
     platform: process.platform === "darwin" && process.arch === "arm64" ? "macOS Apple Silicon" : process.platform,
     regulationPackVersion: pack.packVersion,
     regulationPackHash: pack.packHash,
+    ...(keychainError ? { keychainError } : {}),
   };
 }
 
 async function publicStatus() {
-  const config = await readModelConfig();
+  const { config, keychainError } = await readModelConfigForStatus();
   const state = await readState();
   const ollama = await getOllamaStatus(config);
   const evidence = await readReceipts();
@@ -956,6 +980,7 @@ async function publicStatus() {
     hubLastConfirmedAt: state.hubLastConfirmedAt,
     localOnly: !config.hubEnabled || !hubFresh(state),
     regulationPack: { version: pack.packVersion, hash: pack.packHash, sourceCount: pack.sources.length },
+    ...(keychainError ? { keychainError } : {}),
   };
 }
 

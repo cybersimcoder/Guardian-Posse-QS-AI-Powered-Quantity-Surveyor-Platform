@@ -39,7 +39,7 @@ describe("localAiConfig", () => {
       delete process.env.AI_PROVIDER_DEFAULT;
       const endpoint = resolveOpenAICompatEndpoint();
       expect(endpoint.isLocal).toBe(false);
-      expect(endpoint.model).toBe(process.env.OPENAI_MODEL ?? "gpt-5");
+      expect(endpoint.model).toBe(process.env.OPENAI_MODEL ?? "gpt-6.1-sol");
     });
 
     it("resolves to Ollama defaults when AI_PROVIDER_DEFAULT=local with no overrides", () => {

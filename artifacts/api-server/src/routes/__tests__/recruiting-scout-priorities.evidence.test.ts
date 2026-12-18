@@ -232,7 +232,7 @@ const validPlanResponse = {
       evidenceRefs: ["scout:1"], ownerAction: "Recruiter reviews the supplied evidence.",
     })),
   },
-  provider: "openai", model: "gpt-5", content: "{}",
+  provider: "openai", model: "gpt-6.1-sol", content: "{}",
 };
 async function startPendingGeneration() {
   const board = await (await fetch(`${base}/api/recruiting/agent/scout-priorities`, { headers: auth() })).json();
@@ -278,7 +278,7 @@ describe("scout priority source-evidence route regression", () => {
           evidenceRefs: ["scout:1"], ownerAction: "Recruiter reviews the supplied evidence.",
         })),
       },
-      provider: "openai", model: "gpt-5", content: "{}",
+      provider: "openai", model: "gpt-6.1-sol", content: "{}",
     } as any);
     installDatabase();
   });

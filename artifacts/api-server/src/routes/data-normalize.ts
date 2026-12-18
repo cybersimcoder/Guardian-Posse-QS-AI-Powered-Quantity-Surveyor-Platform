@@ -152,7 +152,7 @@ ${preview}`;
       // compliance-review.ts and other column/category detection routes.
       // Previous value "gpt-5.2" is not a valid OpenAI model id and caused
       // the AI column detector to silently fall through to {} (manual map).
-      model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
+      model: endpoint.isLocal ? endpoint.model : "gpt-6-luna",
       max_tokens: 1024,
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },

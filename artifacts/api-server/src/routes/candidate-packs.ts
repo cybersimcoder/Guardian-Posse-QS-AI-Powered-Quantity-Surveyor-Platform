@@ -201,7 +201,7 @@ The bio should:
 Return ONLY the bio text, nothing else.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5.6-terra",
+    model: "gpt-6.1-sol",
     max_completion_tokens: 200,
     messages: [
       { role: "system", content: "You write concise, professional candidate bios for recruiter presentation packages. Third-person only. No fluff. Return only the bio text." },

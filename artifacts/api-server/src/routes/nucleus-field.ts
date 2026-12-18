@@ -5,6 +5,7 @@ import { pool } from "@workspace/db";
 import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 import { requirePiTelemetryOwner } from "./pi-telemetry.js";
+import { getEffectivePipelineMode } from "./nucleus-pipeline-control.js";
 
 const router = Router();
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -299,7 +300,14 @@ async function heartbeat(req: Request, res: Response): Promise<Response | void> 
     await client.query("UPDATE nucleus_field_nodes SET last_heartbeat_sequence=$2,last_heartbeat_at=$3,node_label=$4,uptime_ms=$5,sessions_total=$6,blocks_total=$7,last_chain_head=$8,last_heartbeat_signature=$9,last_heartbeat_event_digest=$10 WHERE node_id=$1",
       [body.nodeId, body.sequence, body.ts, body.nodeLabel, body.uptimeMs, body.sessionsTotal, body.blocksTotal, body.lastChainHead ?? null, body.signature, eventDigest]);
     await client.query("COMMIT");
-    return res.json({ ok: true, acknowledged: new Date().toISOString() });
+    const desiredPipelineMode = row.owner_id
+      ? await getEffectivePipelineMode(String(row.owner_id), String(body.nodeId))
+      : null;
+    return res.json({
+      ok: true,
+      acknowledged: new Date().toISOString(),
+      ...(desiredPipelineMode ? { desiredPipelineMode } : {}),
+    });
   } catch {
     await rollback(client);
     return dbUnavailable(res, "heartbeat");

@@ -11,6 +11,7 @@
  */
 
 import { NativeBridgeResults } from "@/components/NativeBridgeResults";
+import { GpRtosLivePanel } from "@/components/GpRtosLivePanel";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -129,7 +130,10 @@ function StackNode({ label, sub, color, Icon }: {
 export default function GpRtosAiSovereignty() {
   return (
     <div className="min-h-screen" style={{ background: BG, color: "#fff" }}>
-      <div className="max-w-5xl mx-auto px-6 pt-4"><NativeBridgeResults /></div>
+      <div className="max-w-5xl mx-auto px-6 pt-4 space-y-4">
+        <NativeBridgeResults />
+        <GpRtosLivePanel />
+      </div>
 
       {/* ── Hero ── */}
       <div className="relative overflow-hidden border-b" style={{ borderColor: BORDER }}>

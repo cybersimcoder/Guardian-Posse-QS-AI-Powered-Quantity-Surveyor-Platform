@@ -792,7 +792,7 @@ router.post("/photos/compare", async (req, res) => {
 
     const openaiBase = endpoint.baseUrl;
     const openaiKey  = endpoint.apiKey || (endpoint.isLocal ? "local" : "");
-    const openaiModel = endpoint.isLocal ? endpoint.model : "gpt-5";
+    const openaiModel = endpoint.isLocal ? endpoint.model : "gpt-6.1-sol";
     const xaiKey     = process.env.XAI_API_KEY ?? "";
 
     const [sentinelRaw, oracleRaw, wizardRaw, chiefRaw] = await Promise.all([
@@ -838,7 +838,7 @@ router.post("/photos/compare", async (req, res) => {
     const agents = [
       {
         agentName: "SecuritySentinel",
-        model: useXai ? "Grok-2 Vision" : "GPT-5 Vision",
+        model: useXai ? "Grok-2 Vision" : "GPT-6.1 Sol Vision",
         color: "orange",
         confidence: sentinelRaw?.confidence ?? null,
         aiAvailable: sentinelRaw != null,
@@ -853,7 +853,7 @@ router.post("/photos/compare", async (req, res) => {
       },
       {
         agentName: "AiOracle",
-        model: "GPT-5 Vision",
+        model: "GPT-6.1 Sol Vision",
         color: "blue",
         confidence: oracleRaw?.confidence ?? null,
         aiAvailable: oracleRaw != null,
@@ -866,7 +866,7 @@ router.post("/photos/compare", async (req, res) => {
       },
       {
         agentName: "DataWizard",
-        model: "GPT-5 (Statistical)",
+        model: "GPT-6.1 Sol (Statistical)",
         color: "teal",
         confidence: wizardRaw?.confidence ?? null,
         aiAvailable: wizardRaw != null,
@@ -881,7 +881,7 @@ router.post("/photos/compare", async (req, res) => {
       },
       {
         agentName: "ComplianceChief",
-        model: "GPT-5 (Compliance)",
+        model: "GPT-6.1 Sol (Compliance)",
         color: "violet",
         confidence: chiefRaw?.confidence ?? null,
         aiAvailable: chiefRaw != null,

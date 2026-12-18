@@ -350,7 +350,7 @@ router.post("/reg-assist", async (req, res) => {
 
     return res.json({
       ...parsed,
-      _model: "gpt-5",
+      _model: "gpt-6.1-sol",
       _question: question.trim(),
     });
   } catch (err: any) {

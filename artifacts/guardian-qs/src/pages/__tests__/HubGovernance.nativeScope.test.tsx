@@ -43,6 +43,12 @@ vi.mock("@/components/LocalHubFleetView", () => ({
 vi.mock("@/components/LocalPiGovernanceTelemetry", () => ({
   LocalPiGovernanceTelemetry: () => <div data-testid="pi-local-governance" />,
 }));
+vi.mock("@/components/NucleusPipelineSwitch", () => ({
+  NucleusPipelineSwitch: () => <div data-testid="nucleus-pipeline-switch-view" />,
+}));
+vi.mock("@/components/SensorOscilloscopePanel", () => ({
+  SensorOscilloscopePanel: () => <div data-testid="sensor-oscilloscope-view" />,
+}));
 afterEach(() => { cleanup(); mode.offline = true; });
 describe("native operator source separation", () => {
   it("mounts the separately owned local project path without inferring Clerk/email ownership", () => {
@@ -55,6 +61,8 @@ describe("native operator source separation", () => {
     expect(screen.getByTestId("project-governor-view")).toBeTruthy();
     expect(screen.getByTestId("gp-read-only-view")).toBeTruthy();
     expect(screen.getByTestId("verigate-operational-view")).toBeTruthy();
+    expect(screen.getByTestId("nucleus-pipeline-switch-view")).toBeTruthy();
+    expect(screen.getByTestId("sensor-oscilloscope-view")).toBeTruthy();
     expect(screen.getByTestId("pi-local-fleet")).toBeTruthy();
     expect(screen.getByTestId("pi-local-governance")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Hub telemetry and governance destinations" })).toBeTruthy();

@@ -35,7 +35,7 @@ router.post("/cloud/consultation", requireAuth, async (req, res): Promise<void> 
     const data = parsed.data;
     const calculator = data.workflow.startsWith("calculator-");
     const request = {
-      model: "gpt-5-mini", max_completion_tokens: 8192, store: false as const, stream: false as const,
+      model: "gpt-6-luna", max_completion_tokens: 8192, store: false as const, stream: false as const,
       ...(calculator ? { response_format: { type: "json_object" as const } } : {}),
       messages: [
         { role: "system" as const, content: [

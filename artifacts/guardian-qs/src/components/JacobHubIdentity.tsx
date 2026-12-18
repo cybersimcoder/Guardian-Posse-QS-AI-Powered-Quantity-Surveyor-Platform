@@ -49,7 +49,21 @@ export function JacobHubIdentity({
           <Link href="/jacob" className="jacob-hub-id__link" data-testid="link-jacob-entry">
             Jacob entry
           </Link>
-          <Link href="/lsoa-dashboard" className="jacob-hub-id__link" aria-current={current === "monitor" ? "page" : undefined} data-testid="link-jacob-monitor">
+          <Link
+            href="/lsoa-dashboard"
+            className="jacob-hub-id__link"
+            aria-current={current === "monitor" ? "page" : undefined}
+            data-testid="link-jacob-monitor"
+            onClick={(event) => {
+              if (current === "monitor") {
+                const target = document.getElementById("lsoa-monitor-workspace");
+                if (target) {
+                  event.preventDefault();
+                  target.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }
+            }}
+          >
             Desktop Agent Monitor
           </Link>
         </nav>

@@ -2,8 +2,9 @@
  * Admin Panel — restricted to kojie@kojie.works
  * Tracks every user session, lead with scoring, and platform stats.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearch } from "wouter";
 import {
   Users, Activity, TrendingUp, Shield, Mail, Building2, Star,
   Download, RefreshCw, ChevronDown, ChevronUp, Filter,
@@ -54,10 +55,23 @@ export default function AdminPanel() {
   return <HostedAdminPanel />;
 }
 
+function parseAdminTab(search: string): "sessions" | "leads" | "stats" {
+  const value = new URLSearchParams(search).get("tab");
+  if (value === "sessions" || value === "leads" || value === "stats") return value;
+  return "stats";
+}
+
 function HostedAdminPanel() {
   const auth = useAuth();
   const { userEmail } = auth;
-  const [tab, setTab] = useState<"sessions" | "leads" | "stats">("stats");
+  const search = useSearch();
+  const [tab, setTab] = useState<"sessions" | "leads" | "stats">(() => parseAdminTab(search));
+  useEffect(() => {
+    const requested = new URLSearchParams(search).get("tab");
+    if (requested === "sessions" || requested === "leads" || requested === "stats") {
+      setTab(requested);
+    }
+  }, [search]);
   const [sessionFilter, setSessionFilter] = useState("");
   const [leadFilter, setLeadFilter] = useState("");
 
@@ -261,6 +275,8 @@ function HostedAdminPanel() {
                       <td className="px-4 py-3">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase font-bold ${
                           s.eventType === "signup" ? "bg-primary/10 text-primary" :
+                          s.eventType === "clerk_signin" ? "bg-emerald-500/10 text-emerald-400" :
+                          s.eventType === "platform_signin" ? "bg-cyan-500/10 text-cyan-400" :
                           s.eventType === "signin" ? "bg-blue-500/10 text-blue-400" :
                           "bg-muted/40 text-muted-foreground"}`}>{s.eventType}</span>
                       </td>

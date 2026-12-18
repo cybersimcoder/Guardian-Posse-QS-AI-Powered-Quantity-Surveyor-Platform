@@ -129,7 +129,7 @@ Fieldglass description rules:
 - Example: "Meals & Entertainment expense at Marriott Restaurant on 2026-07-24. Team working lunch (4 attendees). Purpose: project kickoff. Total: $87.42"`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5.6-terra",
+    model: "gpt-6.1-sol",
     max_completion_tokens: 2048,
     messages: [
       { role: "system", content: systemPrompt },
@@ -394,7 +394,7 @@ router.get("/expense/status", (_req, res) => {
   res.json({
     sheet_configured: !!process.env[EXPENSE_SHEET_ID_ENV],
     openai_ready:     !!process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-    model:            "gpt-5.6-terra (vision)",
+    model:            "gpt-6.1-sol (vision)",
     fieldglass_types: Object.values(FIELDGLASS_TYPE_MAP),
   });
 });

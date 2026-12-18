@@ -47,6 +47,20 @@ function trustedPublicKeyPath(): string | null {
   return configured || null;
 }
 
+function normalizePublicKeyPem(raw: string): string {
+  const cleaned = raw.trim().replace(/^["']|["']$/g, "").replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+  if (/PRIVATE KEY/i.test(cleaned)) {
+    throw new Error("PCM4 acceptance trust root must be a PUBLIC key PEM, never a private key");
+  }
+  const match = cleaned.match(/-----BEGIN PUBLIC KEY-----([\s\S]*?)-----END PUBLIC KEY-----/);
+  if (match) {
+    const body = match[1].replace(/\s+/g, "");
+    const lines = body.match(/.{1,64}/g) ?? [];
+    return `-----BEGIN PUBLIC KEY-----\n${lines.join("\n")}\n-----END PUBLIC KEY-----`;
+  }
+  return cleaned;
+}
+
 function sha256(value: string | Buffer | Uint8Array): string {
   return crypto.createHash("sha256").update(value).digest("hex");
 }
@@ -59,8 +73,15 @@ function requireActor(value: string): string {
 
 function publicKey(): { key: crypto.KeyObject; fingerprint: string } | null {
   const configuredPath = trustedPublicKeyPath();
-  if (!configuredPath || !fs.existsSync(configuredPath)) return null;
-  const key = crypto.createPublicKey(fs.readFileSync(configuredPath));
+  const configuredPem = process.env.NUCLEUS_CODEBOOK_ACCEPTANCE_TRUSTED_PUBLIC_KEY_PEM?.trim();
+  let pemBytes: Buffer | string | null = null;
+  if (configuredPath && fs.existsSync(configuredPath)) {
+    pemBytes = fs.readFileSync(configuredPath);
+  } else if (configuredPem) {
+    pemBytes = normalizePublicKeyPem(configuredPem);
+  }
+  if (!pemBytes) return null;
+  const key = crypto.createPublicKey(pemBytes);
   if (key.asymmetricKeyType !== "ed25519") {
     throw new Error("The PCM4 acceptance attestation key must be Ed25519");
   }

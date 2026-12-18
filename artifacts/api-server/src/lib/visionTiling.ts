@@ -41,7 +41,7 @@ async function getSharp(): Promise<typeof SharpNS> {
 const tilingEndpoint = resolveOpenAICompatEndpoint();
 const OPENAI_BASE = tilingEndpoint.baseUrl;
 const OPENAI_KEY  = tilingEndpoint.apiKey;
-const OPENAI_MODEL = tilingEndpoint.isLocal ? tilingEndpoint.model : "gpt-5";
+const OPENAI_MODEL = tilingEndpoint.isLocal ? tilingEndpoint.model : "gpt-6.1-sol";
 
 // Resolved per-request (not once at module load) so an admin change to the
 // AI wait-time setting in Settings takes effect on the next request, with

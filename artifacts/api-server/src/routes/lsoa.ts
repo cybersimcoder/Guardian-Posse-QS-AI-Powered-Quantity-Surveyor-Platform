@@ -2321,7 +2321,7 @@ function getInstallScriptBash(): string {
   // /api-server sub-path in all Replit multi-artifact deployments.
   const apiBase = process.env.REPLIT_DOMAINS
     ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}/api-server`
-    : "https://kojie.works/api-server";
+    : "https://gpjacob.com";
   return `#!/usr/bin/env bash
 # Guardian Posse LSOA — Local Sovereign Operator Agent
 # Public Bootstrap Installer v1.0.0
@@ -2564,7 +2564,7 @@ echo ""
 function getInstallScriptPowershell(): string {
   const apiBase = process.env.REPLIT_DOMAINS
     ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}/api-server`
-    : "https://kojie.works/api-server";
+    : "https://gpjacob.com";
   return `# Guardian Posse LSOA — Windows Installer
 # Public Bootstrap Installer v1.0.0  |  https://guardianposse.com/lsoa
 #

@@ -74,4 +74,23 @@ describe("guided desktop setup", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy Hub address" }));
     expect(await screen.findByText(/Copy was blocked/)).toBeTruthy();
   });
+
+  it("connects to a Hub via POST /lsoa/session when the user explicitly clicks Connect to Hub", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (_url: string, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body ?? "{}")) as { sessionId?: string };
+      return new Response(JSON.stringify({
+        ok: true,
+        session: { session_id: payload.sessionId },
+        relayCredential: "A".repeat(43),
+      }), { status: 200 });
+    }));
+    render(<DesktopConnect />);
+    fireEvent.click(screen.getByTestId("button-use-this-hub"));
+    fireEvent.click(screen.getByTestId("button-connect-hub"));
+    expect(await screen.findByText("Connected to Hub")).toBeTruthy();
+    expect(screen.getByTestId("text-connected-details").textContent).toContain("Relay credential issued");
+    expect(screen.getByTestId("link-open-monitor").getAttribute("href")).toBe("/lsoa-dashboard");
+    fireEvent.click(screen.getByTestId("button-disconnect-hub"));
+    expect(screen.getByText("Pending, not connected")).toBeTruthy();
+  });
 });

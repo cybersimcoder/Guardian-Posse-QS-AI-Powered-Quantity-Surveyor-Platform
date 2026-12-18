@@ -5,7 +5,7 @@ import { z } from "zod/v4";
 import { appendCrmAuditLogInTransaction } from "./crmAuditLog.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
-export const SALES_AI_MODEL = "gpt-5.4-mini";
+export const SALES_AI_MODEL = "gpt-6-luna";
 export const SALES_AI_PREVIEW_TTL_MS = 10 * 60_000;
 export const SALES_AI_RESOLUTION_DELAY_MS = 2 * 60_000;
 const PROVIDER = "Replit AI Integrations / OpenAI";

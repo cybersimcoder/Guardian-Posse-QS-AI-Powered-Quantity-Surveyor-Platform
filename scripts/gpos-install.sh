@@ -10,7 +10,7 @@
 #    curl -fsSL https://deploy.guardianposse.com/gpos-install.sh | sudo bash
 #  Or with options:
 #    sudo bash gpos-install.sh \
-#      --hub-url=https://api.kojie.works \
+#      --hub-url=https://gpjacob.com \
 #      --api-key=YOUR_KOJIE_API_KEY \
 #      --node-tier=turbo \
 #      --model=phi3:mini \
@@ -50,7 +50,7 @@ STATE_DIR="/var/gpos/state"
 CERTS_DIR="/etc/gpos/certs"
 SERVICE_USER="gpos"
 
-HUB_URL="${HUB_URL:-https://api.kojie.works}"
+HUB_URL="${HUB_URL:-https://gpjacob.com}"
 API_KEY="${API_KEY:-}"
 NODE_TIER="${NODE_TIER:-standard}"   # standard | turbo
 DOMAIN="${DOMAIN:-generic}"          # nuclear | legal | financial | generic

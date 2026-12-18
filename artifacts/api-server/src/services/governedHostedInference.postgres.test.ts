@@ -9,7 +9,7 @@ vi.mock("@workspace/integrations-openai-ai-server", async importOriginal => {
   if (process.env.GOVERNED_CLOUD_LIVE_QUALIFICATION === "1") return importOriginal();
   return { openai: { chat: { completions: { create: () => ({
     withResponse: async () => ({
-      data: { id: "chatcmpl-disposable-fixture", model: "gpt-5-mini", created: 1700000000,
+      data: { id: "chatcmpl-disposable-fixture", model: "gpt-6-luna", created: 1700000000,
         choices: [{ message: { content: "Synthetic cloud governance qualification ready." }, finish_reason: "stop" }],
         usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } },
       response: { status: 200 }, request_id: "req-disposable-fixture",
@@ -34,7 +34,7 @@ describe("disposable PostgreSQL cloud inference receipts", () => {
     const actor = `legacy:synthetic-cloud-qualification:${randomUUID()}`;
     const result = await runGovernedHostedInference({
       actor, policyRoute: "sc-jacob/cloud-consult", executionRoute: "sc-jacob/cloud/jacob", workflow: "jacob",
-      request: { model: "gpt-5-mini", max_completion_tokens: 8192, stream: false, store: false,
+      request: { model: "gpt-6-luna", max_completion_tokens: 8192, stream: false, store: false,
         messages: [{ role: "user", content: "Approved non-CUI synthetic qualification. No customer data. Reply exactly: Synthetic cloud governance qualification ready." }] },
       decode: text => text,
     });
