@@ -41,27 +41,30 @@
   mask-image: radial-gradient(ellipse at center, #000 35%, transparent 82%);
 }
 
-.gw-stage-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.gw-silhouette {
+.gw-card-silhouette {
   position: absolute;
-  top: 4%;
-  width: clamp(220px, 26vw, 380px);
+  top: 10px;
   height: auto;
-  opacity: 0.55;
-  filter: drop-shadow(0 0 28px rgba(92, 238, 255, 0.1));
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 22px rgba(92, 238, 255, 0.12));
 }
-.gw-silhouette-left { left: -24px; }
-.gw-silhouette-right { right: -24px; }
+.gw-card-silhouette-jacob {
+  left: 6px;
+  width: clamp(148px, 46%, 215px);
+}
+.gw-card-silhouette-jill {
+  right: 8px;
+  width: clamp(132px, 42%, 190px);
+}
+.gw-card-silhouette-gp {
+  right: 6px;
+  width: clamp(144px, 46%, 205px);
+}
 
 .gw-inner {
-  width: min(100%, 960px);
+  width: min(100%, 1140px);
   margin: 0 auto;
   flex: 1;
   display: flex;
@@ -232,15 +235,23 @@
   font-size: 14.5px;
 }
 
-/* ---- Dual Agent Spotlight ---- */
+/* ---- Triple Agent Spotlight ---- */
 .gw-agents {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .gw-agents {
+    grid-template-columns: 1fr;
+  }
 }
 
 .gw-agent {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -257,6 +268,11 @@
     0 22px 46px -22px rgba(0, 0, 0, 0.95),
     0 0 32px -16px rgba(255, 207, 63, 0.4);
   transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gw-agent > :not(.gw-card-silhouette) {
+  position: relative;
+  z-index: 1;
 }
 
 .gw-agent::after {
@@ -284,6 +300,22 @@
   border-color: rgba(239, 99, 212, 0.18);
 }
 
+.gw-gp {
+  border-color: rgba(92, 238, 255, 0.46);
+  background:
+    radial-gradient(ellipse 80% 58% at 50% 24%, rgba(92, 238, 255, 0.22), transparent 72%),
+    linear-gradient(180deg, rgba(8, 38, 52, 0.92), rgba(4, 18, 26, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(195, 248, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.8),
+    0 22px 46px -22px rgba(0, 0, 0, 0.95),
+    0 0 34px -16px rgba(92, 238, 255, 0.46);
+}
+
+.gw-gp::after {
+  border-color: rgba(92, 238, 255, 0.18);
+}
+
 .gw-agent:hover,
 .gw-agent:focus-within {
   transform: translateY(-3px);
@@ -301,6 +333,25 @@
     inset 0 1px 0 rgba(255, 210, 250, 0.26),
     0 24px 50px -20px rgba(0, 0, 0, 0.95),
     0 0 42px -12px rgba(239, 99, 212, 0.6);
+}
+
+.gw-gp:hover,
+.gw-gp:focus-within {
+  border-color: rgba(126, 243, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(195, 248, 255, 0.28),
+    0 24px 50px -20px rgba(0, 0, 0, 0.95),
+    0 0 42px -12px rgba(92, 238, 255, 0.62);
+}
+
+.gw-gp-emblem {
+  display: grid;
+  place-items: center;
+}
+
+.gw-gp-emblem-svg {
+  width: 88%;
+  height: 88%;
 }
 
 /* Character + Neon Floor Ring Pedestal */
@@ -351,6 +402,12 @@
   box-shadow: 0 0 20px rgba(217, 92, 255, 0.72), inset 0 0 10px rgba(239, 99, 212, 0.5);
 }
 
+.gw-ring-gp {
+  border: 2px solid rgba(92, 238, 255, 0.88);
+  background: radial-gradient(ellipse at center, rgba(92, 238, 255, 0.32), transparent 70%);
+  box-shadow: 0 0 20px rgba(92, 238, 255, 0.72), inset 0 0 10px rgba(92, 238, 255, 0.45);
+}
+
 /* Agent Nameplate Capsule */
 .gw-badge {
   display: flex;
@@ -376,6 +433,12 @@
   box-shadow: inset 0 1px 0 rgba(255, 205, 248, 0.16), 0 0 18px -6px rgba(217, 92, 255, 0.45);
 }
 
+.gw-badge-gp {
+  border: 1.5px solid rgba(92, 238, 255, 0.56);
+  background: rgba(4, 21, 30, 0.78);
+  box-shadow: inset 0 1px 0 rgba(195, 248, 255, 0.16), 0 0 18px -6px rgba(92, 238, 255, 0.45);
+}
+
 .gw-badge-icon {
   flex: 0 0 auto;
   width: 34px;
@@ -387,6 +450,11 @@
 .gw-badge-jill .gw-badge-icon {
   color: #f393e6;
   filter: drop-shadow(0 0 8px rgba(239, 99, 212, 0.55));
+}
+
+.gw-badge-gp .gw-badge-icon {
+  color: #66efff;
+  filter: drop-shadow(0 0 8px rgba(92, 238, 255, 0.55));
 }
 
 .gw-badge-copy {
@@ -405,6 +473,10 @@
 
 .gw-jill .gw-agent-name {
   color: #ffa6e7;
+}
+
+.gw-gp .gw-agent-name {
+  color: #7ef3ff;
 }
 
 .gw-agent-focus {
@@ -452,6 +524,20 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     0 10px 24px -8px rgba(217, 92, 255, 0.75);
+}
+
+.gw-login-gp,
+.gw-login-gp:hover {
+  color: #031d28;
+  border-color: #aef7ff;
+  background: linear-gradient(180deg, #8ff6ff 0%, #4de0f5 55%, #1cb6d4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 10px 24px -8px rgba(92, 238, 255, 0.75);
+}
+
+.gw-gp a:focus-visible {
+  outline-color: #7ef3ff;
 }
 
 .gw-welcome a:focus-visible {

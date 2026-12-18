@@ -150,7 +150,7 @@ export async function executeRadiologicalAi(input: unknown): Promise<DemoAiRevie
     baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
     timeout: 60_000, maxRetries: 0,
   });
-  const model = "gpt-5.4-mini";
+  const model = "gpt-6-luna";
   const validIds = new Set([...fixture.inputs.reference, ...fixture.inputs.survey].map(row => row.recordId));
   const completion = await client.chat.completions.create({
     model, max_completion_tokens: 4000,

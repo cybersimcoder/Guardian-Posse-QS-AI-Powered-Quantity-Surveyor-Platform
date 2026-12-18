@@ -1,33 +1,51 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { VERIGATE_ADMISSION_STAGES, classifyNativeReceiptForAdmission } from "@/data/verigate-admission";
-import { useNativeBridgeResults, type NativeResultsState } from "@/hooks/use-native-bridge-results";
+import { useNativeBridgeResults, type NativeResults, type NativeResultsState } from "@/hooks/use-native-bridge-results";
+import { buildRepresentativeNativeResults } from "@/lib/hub-representative-preview";
 import { LocalHubOperatorSession } from "@/components/LocalHubOperatorSession";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
 import { isOfflineMode } from "@/lib/authContext";
+
+const VERIGATE_GATES: readonly ReadinessGateStep[] = VERIGATE_ADMISSION_STAGES.map((stage) => ({
+  id: stage.id,
+  label: stage.title,
+  requirement: stage.evidence,
+  evidenceSource: `gate:${stage.gate} · VeriGate stage ${stage.id}`,
+  fieldKey: stage.id,
+  unmetValue: "UNMET",
+  metValue: "EVIDENCED_SIMULATED",
+}));
 
 export const ADMISSION_ROW_LIMIT = 10;
 export const READ_AGE_MS = 60_000;
 
 export function CandidateReview({ s }: { s: NativeResultsState }) {
+  const [previewData, setPreviewData] = useState<NativeResults | null>(null);
+  const showingPreview = s.source === "hosted" && previewData !== null;
+  const effective: NativeResultsState = showingPreview
+    ? { source: "local", data: previewData, loading: false, error: null, stale: false, lastFetchedAt: Date.now(), refresh: () => setPreviewData(buildRepresentativeNativeResults()) }
+    : s;
   const box = "rounded border border-slate-800 bg-slate-900/50 p-3 text-xs text-slate-300";
   let body;
-  if (s.source === "hosted") body = <p data-testid="admission-hosted">Hosted session: native Hub receipt candidates are unavailable here. Open the installed Guardian QS on the Hub and sign in with its local account. Nothing is read from the cloud API about your Mac.</p>;
-  else if (s.source === "signed-out") body = <p data-testid="admission-signed-out">Sign in with the local Hub account to review receipt candidates.</p>;
-  else if (s.loading && !s.data) body = <div role="status" aria-label="Loading" className="h-10 animate-pulse rounded bg-slate-800" data-testid="admission-loading" />;
-  else if (s.error && !s.data) body = <p role="alert" data-testid="admission-unavailable">Unavailable: {s.error} <button type="button" className="underline" onClick={s.refresh}>Retry</button></p>;
-  else if (!s.data) body = <p data-testid="admission-no-data">No data.</p>;
+  if (effective.source === "hosted") body = <p data-testid="admission-hosted">Hosted session: native Hub receipt candidates are unavailable here. Open the installed Guardian QS on the Hub and sign in with its local account. Nothing is read from the cloud API about your Mac.</p>;
+  else if (effective.source === "signed-out") body = <p data-testid="admission-signed-out">Sign in with the local Hub account to review receipt candidates.</p>;
+  else if (effective.loading && !effective.data) body = <div role="status" aria-label="Loading" className="h-10 animate-pulse rounded bg-slate-800" data-testid="admission-loading" />;
+  else if (effective.error && !effective.data) body = <p role="alert" data-testid="admission-unavailable">Unavailable: {effective.error} <button type="button" className="underline" onClick={effective.refresh}>Retry</button></p>;
+  else if (!effective.data) body = <p data-testid="admission-no-data">No data.</p>;
   else {
-    const d = s.data;
+    const d = effective.data;
     const ts = (t: string) => { const n = Date.parse(t); return Number.isFinite(n) ? n : -Infinity; };
     const all = d.bridges.flatMap(b => b.jobs.map(j => ({ j, b }))).sort((x, y) => ts(y.j.timestamp) - ts(x.j.timestamp));
     const rows = all.slice(0, ADMISSION_ROW_LIMIT);
-    const age = s.lastFetchedAt === null ? Infinity : Date.now() - s.lastFetchedAt;
+    const age = effective.lastFetchedAt === null ? Infinity : Date.now() - effective.lastFetchedAt;
     const aged = age < 0 || age >= READ_AGE_MS;
-    const readStale = s.stale || !!s.error || aged;
+    const readStale = effective.stale || !!effective.error || aged;
     const bad = d.bridges.filter(b => b.state !== "available");
     body = (
       <div className="space-y-2">
-        <p data-testid="admission-freshness"><span className={readStale ? "text-amber-300" : ""}>{readStale ? "STALE READ" : "Current read"}</span> · captured {d.capturedAt}{s.error ? ` · ${s.error}` : ""}{aged ? " · last successful fetch is 60s or older" : ""}. Read freshness only; it is not execution time.</p>
-        {s.error && <button type="button" className="underline" data-testid="admission-retry" onClick={s.refresh}>Retry read</button>}
+        <p data-testid="admission-freshness"><span className={readStale ? "text-amber-300" : ""}>{showingPreview ? "Representative preview" : readStale ? "STALE READ" : "Current read"}</span> · captured {d.capturedAt}{effective.error ? ` · ${effective.error}` : ""}{aged ? " · last successful fetch is 60s or older" : ""}. Read freshness only; it is not execution time.</p>
+        {effective.error && <button type="button" className="underline" data-testid="admission-retry" onClick={effective.refresh}>Retry read</button>}
         {d.status === "unconfigured" && <p data-testid="admission-unconfigured">Native bridge not configured on this Hub.</p>}
         {d.bridges.length > 0 && (
           <ul data-testid="admission-bridges" className="space-y-1">
@@ -68,7 +86,27 @@ export function CandidateReview({ s }: { s: NativeResultsState }) {
   }
   return (
     <section aria-label="Native receipt candidate review" className={box} data-testid="admission-review">
-      <p className="mb-2 font-semibold">Native receipt candidates (read-only)</p>{body}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="font-semibold">Native receipt candidates (read-only)</p>
+          {showingPreview && (
+            <span className="rounded border border-cyan-700/70 bg-cyan-950/50 px-2 py-0.5 font-mono text-[10px] text-cyan-200" data-testid="admission-preview-badge">
+              REPRESENTATIVE PREVIEW — NOT LIVE HARDWARE
+            </span>
+          )}
+        </div>
+        {s.source === "hosted" && (
+          <button
+            type="button"
+            onClick={() => setPreviewData(prev => (prev ? null : buildRepresentativeNativeResults()))}
+            data-testid="admission-preview-toggle"
+            className="rounded border border-cyan-800 px-2.5 py-1 text-[11px] text-cyan-300 hover:bg-cyan-950/40"
+          >
+            {showingPreview ? "Hide Representative Data" : "Load Representative Data"}
+          </button>
+        )}
+      </div>
+      {body}
     </section>
   );
 }
@@ -81,6 +119,12 @@ export function AdmissionView({ review }: { review?: React.ReactNode }) {
       <div className="mx-auto max-w-4xl space-y-4">
         <h1 className="text-2xl font-bold">VeriGate Admission Preparation</h1>
         <span className="rounded border border-amber-700/60 px-2 py-0.5 text-xs text-amber-200" data-testid="admission-not-ready">NOT_READY</span>
+        <ReadinessGateSwitch
+          id="verigate-admission"
+          kind="NOT_READY"
+          subject="VeriGate admission preparation"
+          gates={VERIGATE_GATES}
+        />
         <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300" data-testid="admission-boundaries">
           <li>Read-only source preparation. No acceptance, approval or execution actions exist here, and no host actions are taken.</li>
           <li>A VeriGate receipt candidate is not an accepted receiver admission.</li>

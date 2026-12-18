@@ -14,9 +14,12 @@ import { getApiBase } from "@/lib/api";
 import { GpRelayTelemetry } from "@/components/GpRelayTelemetry";
 import { GovernedConnections } from "@/components/GovernedConnections";
 import { VerigateOperationalEvidencePanel } from "@/components/VerigateOperationalEvidencePanel";
+import { NucleusPipelineSwitch, type PipelineMode } from "@/components/NucleusPipelineSwitch";
+import { SensorOscilloscopePanel } from "@/components/SensorOscilloscopePanel";
 
 function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
   const [workspace, setWorkspace] = useState("telemetry");
+  const [pipelineMode, setPipelineMode] = useState<PipelineMode>("on");
   useEffect(() => {
     document.title = "Guardian Posse — Mac Hub Operator View";
   }, []);
@@ -83,6 +86,8 @@ function OperatorView({ localAccount = false }: { localAccount?: boolean }) {
           <TabsContent value="telemetry" forceMount hidden={workspace !== "telemetry"} className="space-y-4">
             <h2 className="text-lg font-semibold text-cyan-200">Telemetry &amp; retained observations</h2>
             <p className="text-sm text-slate-400">Nucleus compression, VeriGate operational evidence, local LSOA runtime and PCM relay readbacks. Connection state alone does not verify a complete governance chain.</p>
+            <NucleusPipelineSwitch onModeChange={setPipelineMode} />
+            <SensorOscilloscopePanel pipelineMode={pipelineMode} />
             <GpRelayTelemetry />
             <VerigateOperationalEvidencePanel />
             {localAccount && <MacHubEvidencePanel />}

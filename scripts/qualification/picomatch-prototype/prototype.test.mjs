@@ -83,7 +83,7 @@ test("unactivated repeated-extglob containment prototype in disposable copies", 
   });
   const modules = path.join(fixture, "node_modules");
   fs.mkdirSync(modules);
-  for (const [name, version] of [["vite", "7.3.7"], ["picomatch", "4.0.5"], ["tinyglobby", "0.2.16"], ["fdir", "6.5.0"]]) {
+  for (const [name, version] of [["vite", "7.3.8"], ["picomatch", "4.0.5"], ["tinyglobby", "0.2.16"], ["fdir", "6.5.0"]]) {
     const source = packageRoot(viteRequire, name);
     assert.equal(JSON.parse(fs.readFileSync(path.join(source, "package.json"))).version, version);
     fs.cpSync(source, path.join(modules, name), { recursive: true, force: false, errorOnExist: true });

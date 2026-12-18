@@ -20,6 +20,9 @@ describe("public Jacob welcome", () => {
     expect(screen.getByRole("heading", { name: "Jill", level: 2 })).toBeTruthy();
     expect(screen.getByText("Networking and Cybersecurity")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Jill workspace" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "GP", level: 2 })).toBeTruthy();
+    expect(screen.getByText("Cloud · Compression, GP_RTOS & PCM")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "GP cloud workspace" })).toBeTruthy();
     expect(screen.queryByText("Sign-in is not connected yet.")).toBeNull();
     expect(screen.queryByText("Guardian Posse Cyber Pi2")).toBeNull();
     expect(screen.getByAltText("Guardian Posse eagle emblem")).toBeTruthy();
@@ -28,7 +31,7 @@ describe("public Jacob welcome", () => {
     expect(screen.getByText("Guardian Posse Software")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Primary navigation" })).toBeTruthy();
     expect(screen.getByText("SDVOSB · Russellville, AR")).toBeTruthy();
-    for (const name of ["Choose Jacob", "Choose Jill", "Log in"]) {
+    for (const name of ["Choose Jacob", "Choose Jill", "Choose GP", "Log in"]) {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/sign-in?next=%2Fjacob");
     }
     expect(screen.getByRole("link", { name: "Desktop options" }).getAttribute("href")).toBe("/lsoa-desktop-agent/");
@@ -85,6 +88,14 @@ describe("public Jacob welcome", () => {
     document.addEventListener("click", (event) => event.preventDefault(), { once: true });
     fireEvent.click(screen.getByRole("link", { name: "Choose Jill" }));
     expect(localStorage.getItem(AGENT_CHOICE_KEY)).toBe("jill");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("remembers GP before handing off to the existing login", () => {
+    render(<JacobWelcome loginHref="/sign-in?next=%2Fjacob" />);
+    document.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    fireEvent.click(screen.getByRole("link", { name: "Choose GP" }));
+    expect(localStorage.getItem(AGENT_CHOICE_KEY)).toBe("gp");
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

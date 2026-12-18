@@ -16,6 +16,46 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { PqcEvidenceFreshness } from "@/components/PqcEvidenceFreshness";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const ENCLAVE_VERIFICATION_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "pqc-key-manifest",
+    label: "PQC key manifest initialized",
+    requirement: "Initialize ML-KEM-768 (FIPS 203) and ML-DSA-65 (FIPS 204) key metadata for this project.",
+    evidenceSource: "GET /api/projects/:id/enclave/status → initialized: true, keyId",
+    fieldKey: "keyManifestInitialized",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "enclave-seal-receipt",
+    label: "Enclave seal receipt recorded",
+    requirement: "Seal project enclave metadata and retain the signed seal receipt hash.",
+    evidenceSource: "POST /api/projects/:id/enclave/seal → sealed: true, sealReceipt",
+    fieldKey: "enclaveSealed",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "pcm-rtos-channel",
+    label: "Live PCM^RTOS channel encryption attested",
+    requirement: "Verify active AES-256-GCM / PQC transport handshake on the live edge-to-hub channel.",
+    evidenceSource: "Live channel attestation → pcmRtosChannelVerified: true",
+    fieldKey: "pcmRtosChannel",
+    unmetValue: "NOT_VERIFIED",
+    metValue: "VERIFIED_SIMULATED",
+  },
+  {
+    id: "asset-encryption-audit",
+    label: "Independent asset encryption & SIEM verification",
+    requirement: "Confirm storage-layer ciphertext verification and SIEM delivery outside metadata controls.",
+    evidenceSource: "SIEM webhook + storage verifier → assetEncryptionVerified: true",
+    fieldKey: "assetEncryptionVerified",
+    unmetValue: false,
+    metValue: true,
+  },
+];
 
 const API = () => getApiBase();
 
@@ -372,6 +412,13 @@ export default function ProjectEnclave() {
           sub="Live channel encryption not verified"
         />
       </div>
+
+      <ReadinessGateSwitch
+        id="project-enclave-channel"
+        kind="NOT_VERIFIED"
+        subject="Enclave PCM^RTOS channel & asset encryption"
+        gates={ENCLAVE_VERIFICATION_GATES}
+      />
 
       {/* ── 3-column main body ───────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

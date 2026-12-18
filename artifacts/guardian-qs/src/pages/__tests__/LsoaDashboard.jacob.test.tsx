@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import LsoaDashboard from "../LsoaDashboard";
 
 vi.mock("@/components/NativeBridgeResults", () => ({ NativeBridgeResults: () => null }));
@@ -41,5 +41,28 @@ describe("Jacob monitor integration", () => {
     expect(localStorage.getItem("lsoa_session_id")).toBe("synthetic-retained-session");
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url) === "/api/lsoa/session")).toBe(false);
     expect(vi.mocked(fetch).mock.calls.every(([, options]) => !options?.method || options.method === "GET")).toBe(true);
+  });
+
+  it("starts a session via /api/lsoa/session and scrolls when clicking the active Desktop Agent Monitor button", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (url === "/api/lsoa/session") return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      if (url === "/api/lsoa/relay/status") return new Response(JSON.stringify({ relayConnected: false, hubUrl: null, tokenHint: null }), { status: 200 });
+      return new Response(JSON.stringify({ total: 0, actions: [], valid: true, totalRecords: 0, brokenLinks: [], providers: [] }), { status: 200 });
+    }));
+    render(<LsoaDashboard />);
+    const workspace = document.getElementById("lsoa-monitor-workspace");
+    expect(workspace).toBeTruthy();
+    const scrollSpy = vi.fn();
+    workspace!.scrollIntoView = scrollSpy;
+    fireEvent.click(screen.getByTestId("link-jacob-monitor"));
+    expect(scrollSpy).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: /Start Monitoring/i }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith(
+      "/api/lsoa/session",
+      expect.objectContaining({ method: "POST" }),
+    ));
+    expect(await screen.findByRole("button", { name: "Disconnect" })).toBeTruthy();
+    expect(await screen.findByText(/Connect your agent to the hub/i)).toBeTruthy();
   });
 });

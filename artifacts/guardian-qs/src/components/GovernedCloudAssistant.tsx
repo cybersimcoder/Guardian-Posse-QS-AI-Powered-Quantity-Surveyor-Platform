@@ -82,7 +82,7 @@ function CloudAssistantForm({ workflow, title, calculator, context, scope }: Jac
   return <section className="space-y-4 rounded-lg border border-border bg-card p-4 text-foreground" aria-label={title ?? "Jacob cloud assistance"}>
     <header>
       <h2 className="text-lg font-semibold">{title ?? (workflow === "cmmc" ? "Ask Jacob · CMMC evidence guidance" : "Ask Jacob · Cloud AI")}</h2>
-      <p className="mt-1 text-xs font-semibold text-muted-foreground">GPT-5 mini · Cloud assistance · Governed execution records</p>
+      <p className="mt-1 text-xs font-semibold text-muted-foreground">GPT-6 Luna · Cloud assistance · Governed execution records</p>
       <p className="mt-2 text-sm text-muted-foreground">Questions and approved context are processed through Replit AI Integrations / OpenAI, billed to Replit credits. Each attempt records authorization, model identity, settings, fingerprints, usage and outcome.</p>
     </header>
     {!auth.isSignedIn ? <button disabled={!auth.requestSignIn} className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50" onClick={() => auth.requestSignIn?.()}>Sign in to ask Jacob</button>

@@ -1,6 +1,46 @@
 import { Link } from "wouter";
 import { useJillReportingStatus, isRecentSignedObservation } from "@/lib/jill-reporting";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
 import "./JillPiReportingStatus.css";
+
+const PI_SIGNING_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "authority-configured",
+    label: "Governance authority configured",
+    requirement: "Configure a governance signing authority on the current API origin.",
+    evidenceSource: "GET /api/spiderclaw/jill/networking/reporting-status → audit.configured: true",
+    fieldKey: "authorityConfigured",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "device-key-enrolled",
+    label: "Ed25519 Pi device key enrolled",
+    requirement: "Register the physical Pi public key ID under the owner account scope.",
+    evidenceSource: "GET /api/telemetry/signed-fleet/mine → nodes[].keyId",
+    fieldKey: "enrolledKeyId",
+    unmetValue: null,
+    metValue: "ed25519-pi-enclave-01-k1",
+  },
+  {
+    id: "fresh-signed-receipt",
+    label: "Signed receipt within freshness window",
+    requirement: "Receive a valid SHA-256 receipt signed by the enrolled key inside freshnessSeconds.",
+    evidenceSource: "GET /api/telemetry/signed-fleet/mine → receiptHash + lastReceivedAt",
+    fieldKey: "recentSignedReceipt",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "receiver-qualification",
+    label: "Explicit receiver admission & chain check",
+    requirement: "Complete independent receiver admission and verify full hash-chain continuity without rewriting unsigned history.",
+    evidenceSource: "VeriGate admission + historicalUnsignedRewritten: false",
+    fieldKey: "signingQualification",
+    unmetValue: "NOT_VERIFIED",
+    metValue: "VERIFIED_SIMULATED",
+  },
+];
 
 function dateLabel(value: string | null | undefined): string {
   if (!value) return "Not reported";
@@ -111,6 +151,13 @@ export default function JillPiReportingStatus() {
                 ) : (
                   <p className="jpr-caveat">Configuration exists, but signing qualification is NOT_VERIFIED. A configured key or authority is not proof of verified signing. Older unsigned history remains unchanged.</p>
                 )}
+                <ReadinessGateSwitch
+                  id="jill-pi-signing"
+                  kind="NOT_VERIFIED"
+                  subject="Pi signing qualification"
+                  gates={PI_SIGNING_GATES}
+                  className="mt-3"
+                />
               </div>
             </>
           ) : ready && loading ? <LoadingLines count={3} /> : (

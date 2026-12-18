@@ -189,7 +189,7 @@ export default function AiGovernanceSeal({
         {/* gate config lines */}
         <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 14 }}>
           {[
-            { k: "agents",   v: "gpt-5 · claude-opus-4 · gemini-2.5-flash · grok-4.3" },
+            { k: "agents",   v: "gpt-6.1-sol · claude-opus-4 · gemini-2.5-flash · grok-4.3" },
             { k: "gates",    v: "CV + Z-score + Fleiss-κ + quorum + sha256-chain" },
             { k: "family",   v: "FAM-AG2 (AGGR-CR / AGDV-CR / AGRV-CR / AG2SD-CR)" },
             { k: "standard", v: "EU AI Act Art.13/14/22 · NIST AI RMF 1.0 · ISO 42001" },

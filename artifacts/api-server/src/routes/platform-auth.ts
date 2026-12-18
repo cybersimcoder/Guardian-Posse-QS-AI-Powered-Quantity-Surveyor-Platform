@@ -24,10 +24,11 @@ import { generateLocalOperatorToken } from "../middleware/security.js";
 import { scrypt, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import { db } from "@workspace/db";
-import { platformUsersTable, platformInvitesTable } from "@workspace/db";
+import { platformUsersTable, platformInvitesTable, userSessionsTable } from "@workspace/db";
 import { eq, count, and, gt, isNull } from "drizzle-orm";
 import { createMacOwnerRouter } from "./mac-owner-auth.js";
 import { guardCloudFirstAdmin } from "../middleware/cloudFirstAdminGuard.js";
+import { logger } from "../lib/logger.js";
 import {
   generatePlatformToken,
   revokePlatformUserSessions,
@@ -92,7 +93,7 @@ router.get("/platform/setup-status", async (_req, res) => {
       deploymentName: process.env.DEPLOYMENT_NAME ?? "Guardian Posse Hub",
     });
   } catch (err) {
-    console.error("[platform-auth] setup-status error:", err);
+    logger.error({ err, event: "platform_setup_status_error" }, "[platform-auth] setup-status error");
     return res.status(500).json({ error: "database_unavailable" });
   }
 });
@@ -146,11 +147,11 @@ router.post("/platform/setup", guardCloudFirstAdmin, async (req, res) => {
     if (!user) return res.status(409).json({ error: "setup_already_complete" });
 
     const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
-    console.log(`[platform-auth] First superAdmin created: ${user.email}`);
+    logger.info({ event: "platform_first_superadmin_created", email: user.email }, "[platform-auth] First superAdmin created");
 
     return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (err) {
-    console.error("[platform-auth] setup error:", err);
+    logger.error({ err, event: "platform_setup_error" }, "[platform-auth] setup error");
     return res.status(500).json({ error: "setup_failed" });
   }
 });
@@ -180,12 +181,34 @@ router.post("/platform/login", async (req, res) => {
     db.update(platformUsersTable)
       .set({ lastLoginAt: new Date() })
       .where(eq(platformUsersTable.id, user.id))
-      .catch(e => console.error("[platform-auth] lastLogin update failed:", e));
+      .catch(err => logger.error({ err, event: "platform_last_login_update_failed" }, "[platform-auth] lastLogin update failed"));
+
+    // Record session in user_sessions for Admin Panel visibility (non-blocking)
+    if (typeof (db as any)?.insert === "function") {
+      const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
+        ?? req.socket?.remoteAddress ?? null;
+      const ua = req.headers["user-agent"] ?? null;
+      const isAdminRole = user.role === "admin" || user.role === "super_admin";
+      db.insert(userSessionsTable).values({
+        email: user.email,
+        name: user.name ?? null,
+        eventType: "platform_signin",
+        success: true,
+        isAdmin: isAdminRole,
+        hasSubscription: isAdminRole,
+        ipAddress: ip,
+        userAgent: ua,
+        referrer: null,
+        utmSource: "platform",
+        utmMedium: null,
+        utmCampaign: null,
+      }).catch(e => console.error("[platform-auth] session log failed:", e));
+    }
 
     const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
     return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (err) {
-    console.error("[platform-auth] login error:", err);
+    logger.error({ err, event: "platform_login_error" }, "[platform-auth] login error");
     return res.status(500).json({ error: "login_failed" });
   }
 });
@@ -287,7 +310,7 @@ router.post("/platform/accept-invite", async (req, res) => {
 
     const { user } = outcome;
     const jwtToken = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
-    console.log(`[platform-auth] Invite accepted: ${user.email} (role: ${user.role})`);
+    logger.info({ event: "platform_invite_accepted", email: user.email, role: user.role }, "[platform-auth] Invite accepted");
 
     return res.json({ ok: true, token: jwtToken, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (err) {
@@ -296,7 +319,7 @@ router.post("/platform/accept-invite", async (req, res) => {
     if (pgCode === "23505") {
       return res.status(409).json({ error: "email_already_registered" });
     }
-    console.error("[platform-auth] accept-invite error:", err);
+    logger.error({ err, event: "platform_accept_invite_error" }, "[platform-auth] accept-invite error");
     return res.status(500).json({ error: "accept_failed" });
   }
 });
@@ -453,7 +476,7 @@ router.post("/platform/invite", requirePlatformAuth, requirePlatformAdmin, async
 
     // Return the invite token — admin presents or emails this to the invitee.
     // The URL is constructed client-side so it works on any hostname/port.
-    console.log(`[platform-auth] Invite created for ${email} (role: ${role}) by ${adminEmail}`);
+    logger.info({ event: "platform_invite_created", email, role, createdBy: adminEmail }, "[platform-auth] Invite created");
     return res.json({
       ok: true,
       inviteToken: plainToken,
@@ -462,7 +485,7 @@ router.post("/platform/invite", requirePlatformAuth, requirePlatformAdmin, async
       expiresAt: expiresAt.toISOString(),
     });
   } catch (err) {
-    console.error("[platform-auth] invite error:", err);
+    logger.error({ err, event: "platform_invite_error" }, "[platform-auth] invite error");
     return res.status(500).json({ error: "invite_failed" });
   }
 });

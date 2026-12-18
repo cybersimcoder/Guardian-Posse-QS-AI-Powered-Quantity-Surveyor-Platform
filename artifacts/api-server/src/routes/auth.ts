@@ -9,6 +9,7 @@ import { clerkClient } from '@clerk/express';
 import { getCloudSession as getAuth } from '../lib/cloudSession.js';
 import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
 import { adminDashboardAccess } from '../middleware/adminDashboardAccess.js';
+import { logger } from '../lib/logger.js';
 
 import { isAdminEmail } from '@workspace/admin-emails';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -17,7 +18,7 @@ const router = Router();
 const TRIAL_DAYS = 14;
 const ADMIN_KEY = process.env.ADMIN_KEY ?? null;
 if (!ADMIN_KEY) {
-  console.error('[auth] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
+  logger.error({ event: 'auth_admin_key_missing' }, '[auth] CRITICAL: ADMIN_KEY env var is not set — admin routes will return 403 until it is configured.');
 }
 
 function computeTrialStatus(trialStartedAt: Date | null): { trialActive: boolean; trialDaysLeft: number } {
@@ -42,7 +43,7 @@ const MAX_ATTEMPTS = 5;
 import { backgroundInterval } from "../lib/applicationLifecycle.js";
 if (!CLOUD_PILOT_BUILD) backgroundInterval(() => {
   return db.delete(otpCodesTable).where(sql`${otpCodesTable.expiresAt} < NOW()`)
-    .catch(err => console.error('OTP purge failed (non-fatal):', err));
+    .catch(err => logger.error({ err, event: 'otp_purge_failed' }, 'OTP purge failed (non-fatal)'));
 }, 5 * 60 * 1000).unref();
 
 function generateOtp(): string {
@@ -109,6 +110,7 @@ function logSession(payload: {
   isAdmin: boolean; hasSubscription: boolean; req: any;
   utmSource?: string; utmMedium?: string; utmCampaign?: string; referrer?: string;
 }) {
+  if (typeof (db as any)?.insert !== 'function') return Promise.resolve();
   const ip = (payload.req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim()
              ?? payload.req.socket?.remoteAddress ?? null;
   const ua = payload.req.headers['user-agent'] ?? null;
@@ -125,7 +127,27 @@ function logSession(payload: {
     utmSource:       payload.utmSource ?? null,
     utmMedium:       payload.utmMedium ?? null,
     utmCampaign:     payload.utmCampaign ?? null,
-  }).catch(err => console.error('Session log failed (non-fatal):', err));
+  }).catch(err => logger.error({ err, event: 'session_log_failed' }, 'Session log failed (non-fatal)'));
+}
+
+const recordedClerkSessions = new Map<string, number>();
+const CLERK_SESSION_LOG_TTL_MS = 12 * 60 * 60 * 1000;
+
+function shouldLogClerkSession(sessionId: string): boolean {
+  const now = Date.now();
+  const prev = recordedClerkSessions.get(sessionId);
+  if (prev && now - prev < CLERK_SESSION_LOG_TTL_MS) return false;
+  if (recordedClerkSessions.size >= 2000) {
+    for (const [k, ts] of recordedClerkSessions) {
+      if (now - ts >= CLERK_SESSION_LOG_TTL_MS) recordedClerkSessions.delete(k);
+    }
+    if (recordedClerkSessions.size >= 2000) {
+      const oldest = recordedClerkSessions.keys().next().value;
+      if (oldest) recordedClerkSessions.delete(oldest);
+    }
+  }
+  recordedClerkSessions.set(sessionId, now);
+  return true;
 }
 
 // ── POST /auth/signup ─────────────────────────────────────────────────────
@@ -172,7 +194,7 @@ router.post('/auth/signup', async (req, res) => {
     });
 
     sendWelcomeEmail(normalizedEmail, trimmedName || 'there').catch(err =>
-      console.error('Welcome email failed (non-fatal):', err)
+      logger.error({ err, event: 'welcome_email_failed' }, 'Welcome email failed (non-fatal)')
     );
   }
 
@@ -198,7 +220,7 @@ router.post('/auth/signup', async (req, res) => {
       await sendOtpEmail(normalizedEmail, code);
       otpRequested = true;
     } catch (err) {
-      console.error('OTP email failed on signup (non-fatal):', err);
+      logger.error({ err, event: 'otp_email_signup_failed' }, 'OTP email failed on signup (non-fatal)');
       await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     }
   } else {
@@ -247,7 +269,7 @@ async function ensureLeadWithTrial(normalizedEmail: string, req: any): Promise<D
   // Welcome email only on actual new-row insert (createdAt within last minute).
   if (row?.createdAt && (Date.now() - row.createdAt.getTime()) < 60_000) {
     sendWelcomeEmail(normalizedEmail, 'there').catch(err =>
-      console.error('Welcome email failed (non-fatal):', err)
+      logger.error({ err, event: 'welcome_email_failed' }, 'Welcome email failed (non-fatal)')
     );
   }
   return trialStartedAt;
@@ -291,7 +313,7 @@ router.post('/auth/send-otp', async (req, res) => {
     logSession({ email: normalizedEmail, eventType: 'otp_sent', success: true, isAdmin: false, hasSubscription: false, req });
     return res.json({ sent: true });
   } catch (err) {
-    console.error('OTP email failed:', err);
+    logger.error({ err, event: 'otp_email_failed' }, 'OTP email failed');
     await db.delete(otpCodesTable).where(eq(otpCodesTable.email, normalizedEmail));
     logSession({ email: normalizedEmail, eventType: 'otp_send_failed', success: false, isAdmin: false, hasSubscription: false, req });
     return res.status(500).json({ error: 'Failed to send verification code. Please try again.' });
@@ -385,8 +407,54 @@ router.post('/auth/verify-otp', async (req, res) => {
 
 // ── GET /admin/sessions ───────────────────────────────────────────────────
 router.get('/admin/sessions', adminDashboardAccess(ADMIN_KEY), async (req, res) => {
-  const sessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
-  return res.json(sessions);
+  const dbSessions = await db.select().from(userSessionsTable).orderBy(desc(userSessionsTable.createdAt)).limit(500);
+
+  let clerkSignIns: Array<Record<string, unknown>> = [];
+  if (typeof clerkClient?.users?.getUserList === 'function') {
+    try {
+      const list = await clerkClient.users.getUserList({ orderBy: '-last_sign_in_at', limit: 100 });
+      const users = Array.isArray((list as any)?.data) ? (list as any).data : Array.isArray(list) ? list : [];
+      clerkSignIns = users
+        .filter((u: any) => typeof u?.lastSignInAt === 'number' && u.lastSignInAt > 0)
+        .map((u: any) => {
+          const { email, isAdmin } = resolveClerkEmailIdentity(u);
+          const fallbackEmail = u.emailAddresses?.[0]?.emailAddress?.trim().toLowerCase() ?? null;
+          const resolvedEmail = email ?? fallbackEmail;
+          if (!resolvedEmail) return null;
+          const createdAt = new Date(u.lastSignInAt);
+          const alreadyLogged = dbSessions.some(
+            s => s.email.toLowerCase() === resolvedEmail &&
+              Math.abs(new Date(s.createdAt).getTime() - createdAt.getTime()) < 60_000,
+          );
+          if (alreadyLogged) return null;
+          const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ').trim() || null;
+          return {
+            id: `clerk-${u.id}`,
+            email: resolvedEmail,
+            name: fullName,
+            eventType: 'clerk_signin',
+            success: true,
+            isAdmin: isAdmin || isAdminEmail(resolvedEmail),
+            hasSubscription: isAdmin || isAdminEmail(resolvedEmail),
+            ipAddress: null,
+            userAgent: null,
+            referrer: null,
+            utmSource: 'clerk',
+            utmMedium: null,
+            utmCampaign: null,
+            createdAt: createdAt.toISOString(),
+          };
+        })
+        .filter(Boolean) as Array<Record<string, unknown>>;
+    } catch (err) {
+      console.warn('Clerk recent sign-ins lookup skipped (non-fatal):', (err as Error)?.message ?? err);
+    }
+  }
+
+  const merged = [...dbSessions, ...clerkSignIns]
+    .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 500);
+  return res.json(merged);
 });
 
 // ── GET /admin/leads ──────────────────────────────────────────────────────
@@ -462,6 +530,19 @@ router.post('/auth/clerk-exchange', async (req, res) => {
     if (user.id !== clerkUserId) return res.status(403).json({ error: 'clerk_identity_mismatch' });
     const { email, isAdmin } = resolveClerkEmailIdentity(user);
     if (!email) return res.status(403).json({ error: 'verified_email_required' });
+    if (shouldLogClerkSession(bearer.sessionId)) {
+      const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || undefined;
+      logSession({
+        email,
+        name: fullName,
+        eventType: 'clerk_signin',
+        success: true,
+        isAdmin,
+        hasSubscription: isAdmin,
+        req,
+        utmSource: 'clerk',
+      });
+    }
     const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
     return res.json({ token, email, isAdmin, clerkUserId, clerkSessionId: bearer.sessionId });
   } catch (err: any) {

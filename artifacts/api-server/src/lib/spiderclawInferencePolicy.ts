@@ -46,7 +46,7 @@ export async function authorizeSpiderclawInference(input: {
   const hostedAdvice = input.route === "sc-jill/cloud-network-guide" || input.route === "sc-jacob/cloud-consult";
   const tokenLimit = hostedAdvice ? request.max_completion_tokens : request.max_tokens;
   if (hostedAdvice &&
-      (input.provider !== "configured-hosted" || request.model !== "gpt-5-mini" || request.max_tokens !== undefined ||
+      (input.provider !== "configured-hosted" || request.model !== "gpt-6-luna" || request.max_tokens !== undefined ||
        request.tools !== undefined || request.tool_choice !== undefined || request.store !== false ||
        (request.stream !== undefined && request.stream !== false) ||
        Object.keys(request).some(key => !["model", "max_completion_tokens", "messages", "store", "stream", "response_format"].includes(key)) ||

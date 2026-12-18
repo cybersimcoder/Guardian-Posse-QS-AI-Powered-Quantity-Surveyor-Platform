@@ -129,6 +129,7 @@ export function createNativeSkillGovernance(root: () => string) {
     if (!dirStat.isDirectory() || dirStat.isSymbolicLink()) throw new Error("Native key custody directory must be regular.");
     const file = path.join(directory, "skill-key.os-sealed");
     let backupName: string | null = null;
+    const backupStamp = Date.now();
     try {
       const existing = await fs.lstat(file);
       if (!existing.isFile() || existing.isSymbolicLink()) throw new Error("Native sealed key must be a regular file.");
@@ -136,6 +137,20 @@ export function createNativeSkillGovernance(root: () => string) {
       await fs.rename(file, path.join(directory, backupName));
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+    }
+    // Archive any prior HMAC-signed governance ledger/head alongside the old key
+    // (never deleted) so the fresh Keychain key starts a valid chain immediately.
+    const govDir = path.join(directory, "skill-governance");
+    for (const govFile of ["ledger.jsonl", "head.json"]) {
+      const fullPath = path.join(govDir, govFile);
+      try {
+        const st = await fs.lstat(fullPath);
+        if (st.isFile() && !st.isSymbolicLink()) {
+          await fs.rename(fullPath, path.join(govDir, `${govFile}.bak-${backupStamp}`));
+        }
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      }
     }
     keyPromise = undefined;
     await protectedKey();

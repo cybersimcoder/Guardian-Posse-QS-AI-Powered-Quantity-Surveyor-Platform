@@ -32,6 +32,36 @@
 .jws-agent-picker select:focus-visible { outline: 2px solid var(--jws-focus); outline-offset: 2px; }
 
 /* Scope appearance to the workspace, not customer brands or semantic status colors. */
+.jws[data-agent="gp"] {
+  --gp-forest-base: 198 62% 8%;
+  --gp-forest-panel: 198 54% 12%;
+  --gp-forest-border: 192 52% 32%;
+  --jws-base: #04131b;
+  --jws-panel: #08202d;
+  --jws-line: rgba(92, 238, 255, 0.34);
+  --jws-gold: #66efff;
+  --gp-forest-mint: 188 88% 72%;
+  --jws-mint: #7ef3ff;
+  --jws-nav: rgba(5, 24, 34, 0.94);
+  --jws-nav-ink: #ebfcff;
+  --jws-ink: #ebfcff;
+  --jws-soft: #b8dce6;
+  --jws-focus: #7ef3ff;
+  --background: 198 62% 8%;
+  --foreground: 190 80% 96%;
+  --card: 198 54% 12%;
+  --card-foreground: 190 80% 96%;
+  --primary: 188 92% 68%;
+  --primary-foreground: 198 62% 8%;
+  --muted: 198 40% 18%;
+  --muted-foreground: 192 40% 78%;
+  --border: 192 52% 32%;
+  background:
+    radial-gradient(52% 36% at 12% 0%, rgba(92, 238, 255, 0.14), transparent 65%),
+    radial-gradient(48% 36% at 90% 100%, rgba(28, 182, 212, 0.14), transparent 68%),
+    var(--jws-base);
+}
+
 .jws[data-agent="jill"] {
   --gp-forest-base: 274 35% 10%;
   --gp-forest-panel: 275 30% 15%;

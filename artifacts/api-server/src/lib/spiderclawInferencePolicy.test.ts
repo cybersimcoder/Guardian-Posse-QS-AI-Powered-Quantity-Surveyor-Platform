@@ -13,7 +13,7 @@ describe("bounded SpiderClaw provider policy", () => {
     await authorizeSpiderclawInference({
       ...input, route: "sc-jacob/cloud-consult", provider: "configured-hosted",
       executionRoute: "sc-jacob/cloud/calculator-nuclear",
-      requestBody: JSON.stringify({ model: "gpt-5-mini", max_completion_tokens: 8192, store: false,
+      requestBody: JSON.stringify({ model: "gpt-6-luna", max_completion_tokens: 8192, store: false,
         stream: false, response_format: { type: "json_object" }, messages: [{ role: "user", content: "Synthetic" }] }),
     });
     expect(append).toHaveBeenCalledWith(expect.objectContaining({
@@ -27,7 +27,7 @@ describe("bounded SpiderClaw provider policy", () => {
     "rejects hidden hosted request parameters %#", async extra => {
       await expect(authorizeSpiderclawInference({
         ...input, route: "sc-jacob/cloud-consult", provider: "configured-hosted",
-        requestBody: JSON.stringify({ model: "gpt-5-mini", max_completion_tokens: 8192, store: false,
+        requestBody: JSON.stringify({ model: "gpt-6-luna", max_completion_tokens: 8192, store: false,
           messages: [{ role: "user", content: "Synthetic" }], ...extra }),
       })).rejects.toMatchObject({ status: 403 });
     });
@@ -62,7 +62,7 @@ describe("bounded SpiderClaw provider policy", () => {
     expect(append).not.toHaveBeenCalled();
   });
   it("authorizes Jill's explicit cloud route without changing local-only policies", async () => {
-    const request = { model: "gpt-5-mini", max_completion_tokens: 8192, store: false, messages: [{ role: "user", content: "Explain synthetic VLANs." }] };
+    const request = { model: "gpt-6-luna", max_completion_tokens: 8192, store: false, messages: [{ role: "user", content: "Explain synthetic VLANs." }] };
     const cloud = { ...input, route: "sc-jill/cloud-network-guide" as const, provider: "configured-hosted" as const, requestBody: JSON.stringify(request) };
     await expect(authorizeSpiderclawInference(cloud)).resolves.toMatch(/:authorization$/);
     for (const override of [{ model: "unapproved" }, { store: true }, { tools: [] }, { max_tokens: 10 }])

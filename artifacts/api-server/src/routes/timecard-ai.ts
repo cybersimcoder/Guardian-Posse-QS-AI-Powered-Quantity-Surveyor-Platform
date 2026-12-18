@@ -70,7 +70,7 @@ Example: [{"employee_name":"Jane Smith","employee_id":"E001","week_ending":"2026
 If you cannot read the image clearly, return an empty array [].`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5.6-terra",
+    model: "gpt-6.1-sol",
     max_completion_tokens: 4096,
     messages: [
       { role: "system", content: systemPrompt },
@@ -315,7 +315,7 @@ router.get("/timecard/status", (_req, res) => {
     sheet_configured: !!process.env[SPREADSHEET_ID_ENV],
     sheet_id:         process.env[SPREADSHEET_ID_ENV] ? "****" + process.env[SPREADSHEET_ID_ENV].slice(-6) : null,
     openai_ready:     !!process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-    model:            "gpt-5.6-terra (vision)",
+    model:            "gpt-6.1-sol (vision)",
   });
 });
 

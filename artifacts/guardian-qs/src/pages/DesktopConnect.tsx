@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
+import { apiHeaders } from "@/lib/api";
 import "./DesktopConnect.css";
 
 export const DEFAULT_DESKTOP_HUB_URL = "http://127.0.0.1:8080/api";
+const SESSION_KEY = "lsoa_session_id";
 
 export type DesktopHubUrlResult =
   | { ok: true; url: string }
@@ -47,18 +49,112 @@ export function normalizeDesktopHubUrl(input: string): DesktopHubUrlResult {
 
 type CopyState = "idle" | "copied" | "failed";
 
+interface ConnectedHubState {
+  hubUrl: string;
+  sessionId: string;
+  confirmedAt: string;
+  relayIssued: boolean;
+}
+
+function makeSessionId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `lsoa-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function currentHubApiAddress(): string {
+  if (typeof window === "undefined") return DEFAULT_DESKTOP_HUB_URL;
+  const candidate = normalizeDesktopHubUrl(`${window.location.origin}/api`);
+  return candidate.ok ? candidate.url : DEFAULT_DESKTOP_HUB_URL;
+}
+
 export default function DesktopConnect() {
   const [value, setValue] = useState(DEFAULT_DESKTOP_HUB_URL);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [copy, setCopy] = useState<CopyState>("idle");
+  const [connecting, setConnecting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [connected, setConnected] = useState<ConnectedHubState | null>(null);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     const r = normalizeDesktopHubUrl(value);
     setCopy("idle");
+    setConnectError(null);
+    setConnected(null);
     if (r.ok) { setPending(r.url); setError(null); }
     else { setPending(null); setError(r.error); }
+  }
+
+  function onUseThisHub() {
+    const url = currentHubApiAddress();
+    setValue(url);
+    setPending(url);
+    setError(null);
+    setCopy("idle");
+    setConnectError(null);
+    setConnected(null);
+  }
+
+  async function onConnectHub() {
+    if (!pending || connecting) return;
+    setConnecting(true);
+    setConnectError(null);
+    try {
+      const target = new URL(pending);
+      const isSameOrigin = typeof window !== "undefined" && target.origin === window.location.origin;
+      const sessionId = makeSessionId();
+      const headers: Record<string, string> = isSameOrigin
+        ? { ...apiHeaders(), "Content-Type": "application/json" }
+        : { "Content-Type": "application/json" };
+
+      const response = await fetch(`${pending}/lsoa/session`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          sessionId,
+          agentVersion: "jacob-desktop-connect",
+          modelProvider: "ollama",
+          modelName: "llama3",
+          cloudFallbackEnabled: false,
+          os: typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "macos" : "linux",
+        }),
+      });
+      const data = await response.json().catch(() => ({})) as {
+        ok?: unknown;
+        error?: string;
+        session?: { session_id?: string };
+        sessionId?: string;
+        relayCredential?: string;
+      };
+      if (!response.ok || data.ok === false) {
+        throw new Error(data.error || `Hub returned HTTP ${response.status}.`);
+      }
+      const confirmedId = data.session?.session_id ?? data.sessionId ?? sessionId;
+      try { localStorage.setItem(SESSION_KEY, confirmedId); } catch { /* ignore storage errors */ }
+      setConnected({
+        hubUrl: pending,
+        sessionId: confirmedId,
+        confirmedAt: new Date().toISOString(),
+        relayIssued: typeof data.relayCredential === "string" && data.relayCredential.length > 0,
+      });
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "Could not reach the Hub API.";
+      const mixedContentHint = typeof window !== "undefined" && window.location.protocol === "https:" && pending.startsWith("http://")
+        ? " Browsers block HTTPS pages from calling local http://127.0.0.1 addresses directly — use 'Open installed Jacob' for a local Mac Hub, or click 'Use this Hub' to connect to this cloud Hub."
+        : "";
+      setConnectError(`${raw}${mixedContentHint}`);
+    } finally {
+      setConnecting(false);
+    }
+  }
+
+  function onDisconnect() {
+    setConnected(null);
+    setConnectError(null);
+    try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
   }
 
   async function onCopy() {
@@ -92,18 +188,39 @@ export default function DesktopConnect() {
                 <label htmlFor="dc-hub">Hub API address</label>
                 <div className="dc-row">
                   <input id="dc-hub" data-testid="input-hub-url" type="url" inputMode="url" spellCheck={false} autoComplete="off"
-                    value={value} onChange={e => { setValue(e.target.value); setPending(null); setCopy("idle"); setError(null); }}
+                    value={value} onChange={e => { setValue(e.target.value); setPending(null); setCopy("idle"); setError(null); setConnected(null); setConnectError(null); }}
                     aria-invalid={!!error} aria-describedby="dc-hub-help dc-hub-err" />
                   <button type="submit" className="dc-btn dc-btn--gold" data-testid="button-prepare-handoff">Prepare address</button>
+                  <button type="button" className="dc-btn" onClick={onUseThisHub} data-testid="button-use-this-hub">Use this Hub</button>
                 </div>
                 <p id="dc-hub-help" className="dc-help">This computer: <code>http://127.0.0.1:PORT/api</code>. Existing VPN: <code>https://hub.example/api</code>. A root address gets <code>/api</code> added.</p>
                 <p id="dc-hub-err" role="alert" className="dc-err" data-testid="text-hub-error">{error}</p>
               </form>
               {pending && (
-                <div className="dc-result" data-testid="panel-pending-address">
-                  <span className="dc-tag">Pending, not connected</span>
+                <div className={`dc-result${connected ? " dc-result--connected" : ""}`} data-testid="panel-pending-address">
+                  <span className={`dc-tag${connected ? " dc-tag--connected" : ""}`} data-testid="text-connection-status">
+                    {connected ? "Connected to Hub" : "Pending, not connected"}
+                  </span>
                   <code className="dc-addr" data-testid="text-normalized-address">{pending}</code>
+                  {connected && (
+                    <p className="dc-meta" data-testid="text-connected-details">
+                      Session <code>{connected.sessionId.slice(0, 8)}…</code> · {connected.relayIssued ? "Relay credential issued" : "Session active"} · Confirmed {new Date(connected.confirmedAt).toLocaleTimeString()}
+                    </p>
+                  )}
+                  {connectError && (
+                    <p role="alert" className="dc-err" data-testid="text-connect-error">{connectError}</p>
+                  )}
                   <div className="dc-actions">
+                    {!connected ? (
+                      <button type="button" className="dc-btn dc-btn--gold" onClick={() => void onConnectHub()} disabled={connecting} data-testid="button-connect-hub">
+                        {connecting ? "Connecting…" : "Connect to Hub"}
+                      </button>
+                    ) : (
+                      <>
+                        <Link href="/lsoa-dashboard" className="dc-btn dc-btn--gold" data-testid="link-open-monitor">Open Desktop Agent Monitor</Link>
+                        <button type="button" className="dc-btn" onClick={onDisconnect} data-testid="button-disconnect-hub">Disconnect</button>
+                      </>
+                    )}
                     <button type="button" className="dc-btn" onClick={onCopy} data-testid="button-copy-address">Copy Hub address</button>
                     <span role="status" className="dc-copy">
                       {copy === "copied" && "Copied to clipboard."}

@@ -78,7 +78,7 @@
     "jsonwebtoken": "^9.0.3",
     "mailparser": "^3.14.2",
     "mammoth": "^1.11.0",
-    "mssql": "^12.2.1",
+    "mssql": "^12.8.4",
     "multer": "^2.3.0",
     "mysql2": "^3.24.2",
     "nodemailer": "^10.3.1",

@@ -282,7 +282,7 @@ app.post(
       await WebhookHandlers.processWebhook(req.body as Buffer, sig);
       res.status(200).json({ received: true });
     } catch (error: any) {
-      console.error("Webhook error:", error.message);
+      logger.error({ err: error, route: "/api-server/api/stripe/webhook" }, "Stripe webhook processing error");
       res.status(400).json({ error: "Webhook processing error" });
     }
   },
@@ -299,7 +299,7 @@ app.post(
       await WebhookHandlers.processWebhook(req.body as Buffer, sig);
       res.status(200).json({ received: true });
     } catch (error: any) {
-      console.error("Webhook error:", error.message);
+      logger.error({ err: error, route: "/api/stripe/webhook" }, "Stripe webhook processing error");
       res.status(400).json({ error: "Webhook processing error" });
     }
   },
@@ -544,9 +544,9 @@ function checkPiBundleRateLimit(ip: string): { allowed: boolean; remaining: numb
     // Clone-detection alert: >3 unique IPs in the last hour
     const recentIps = new Set(piBundleIpTracker.filter((e) => e.ts >= cutoff).map((e) => e.ip));
     if (recentIps.size > 3) {
-      console.warn(
-        `[pi-bundle] CLONE ALERT: ${recentIps.size} unique IPs downloaded in the last hour — ` +
-        `IPs: ${[...recentIps].join(", ")}`
+      logger.warn(
+        { event: "pi_bundle_clone_alert", uniqueIpCount: recentIps.size, ips: [...recentIps] },
+        "[pi-bundle] CLONE ALERT: multiple unique IPs downloaded in the last hour",
       );
     }
     return { allowed: true, remaining: PI_BUNDLE_MAX_PER_HOUR - 1 };
@@ -582,7 +582,7 @@ for (const prefix of ["/api", "/api-server/api"]) {
       "unknown";
     const rl = checkPiBundleRateLimit(clientIp);
     if (!rl.allowed) {
-      console.warn(`[pi-bundle] rate-limit hit ip=${clientIp}`);
+      logger.warn({ event: "pi_bundle_rate_limit", ip: clientIp }, "[pi-bundle] rate-limit hit");
       res.status(429).json({
         error: "pi_bundle_rate_limit",
         message: "Too many Pi bundle downloads from this IP. Maximum 5 per hour.",
@@ -590,7 +590,7 @@ for (const prefix of ["/api", "/api-server/api"]) {
       });
       return;
     }
-    console.info(`[pi-bundle] download ip=${clientIp} remaining=${rl.remaining}`);
+    logger.info({ event: "pi_bundle_download", ip: clientIp, remaining: rl.remaining }, "[pi-bundle] download");
 
     try {
       const bundlePath = await getPiBundle();
@@ -611,9 +611,9 @@ for (const prefix of ["/api", "/api-server/api"]) {
       res.setHeader("X-Bundle-Size-Bytes", size);
       const rs = fs.createReadStream(bundlePath);
       rs.pipe(res);
-      rs.on("error", (e: Error) => console.error("[pi-bundle] read error:", e));
+      rs.on("error", (e: Error) => logger.error({ err: e, event: "pi_bundle_read_error" }, "[pi-bundle] read error"));
     } catch (err) {
-      console.error("[pi-bundle]", err);
+      logger.error({ err, event: "pi_bundle_error" }, "[pi-bundle] download error");
       if (!res.headersSent)
         res.status(503).json({ error: "Bundle unavailable — " + String(err) });
     }
@@ -1023,8 +1023,15 @@ app.use((_req, res) => {
 app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
   if (sendAdapterInferenceError(err, res)) return;
   if (err instanceof PromptInjectionError) {
-    console.warn(
-      `[SECURITY] Prompt injection blocked — field="${err.fieldName}" type="${err.attackType}" ip=${req.ip} ua="${req.headers["user-agent"]?.slice(0, 120)}"`,
+    logger.warn(
+      {
+        event: "prompt_injection_blocked",
+        field: err.fieldName,
+        attackType: err.attackType,
+        ip: req.ip,
+        userAgent: req.headers["user-agent"]?.slice(0, 120),
+      },
+      "[SECURITY] Prompt injection blocked",
     );
     return res.status(400).json({
       error: "invalid_input",
@@ -1032,7 +1039,7 @@ app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
     });
   }
   const { status, body } = apiErrorResponse(err);
-  console.error(`[API Error] ${status}`, err?.message ?? err);
+  logger.error({ err, status, path: req.path, method: req.method }, "[API Error]");
   res.status(status).json(body);
 });
 

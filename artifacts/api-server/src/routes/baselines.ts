@@ -386,7 +386,7 @@ Return ONLY valid JSON:
         const headers = { "Content-Type": "application/json", "Authorization": `Bearer ${endpoint.apiKey}` };
         const timeoutMs = endpoint.isLocal ? resolveLocalTimeoutMs(150_000) : 45_000;
         const body = normalizeOpenAIChatBody(adaptChatBodyForEndpoint({
-          model: endpoint.isLocal ? endpoint.model : "gpt-5.4-mini",
+          model: endpoint.isLocal ? endpoint.model : "gpt-6-luna",
           temperature: 0.2,
           max_tokens: 3000,
           messages: [{ role: "user", content: prompt }],

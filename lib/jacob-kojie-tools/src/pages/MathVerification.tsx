@@ -304,7 +304,7 @@ export default function MathVerification() {
   "quorum":    "4/4",
   "citations": ["10 CFR 20.1402"],
   "verdict":   "VERIFIED",
-  "agents":    ["gpt-5","claude-opus-4","gemini-2.5-flash","grok-4.3"],
+  "agents":    ["gpt-6.1-sol","claude-opus-4","gemini-2.5-flash","grok-4.3"],
   "parent":    "sha256:b1c8…e09f",
   "hash":      "sha256:7a2d…44b1"
 }`}

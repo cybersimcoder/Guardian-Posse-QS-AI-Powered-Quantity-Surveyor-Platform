@@ -15,7 +15,7 @@ import { projectInferenceTrace } from "@/lib/inference-trace";
 const trace = {
   schema: "gp.inference.execution.v1" as const, provider: "replit-openai" as const,
   runId: "00000000-0000-4000-8000-000000000001", attempt: 1, workflow: "cmmc",
-  requestedModel: "gpt-5-mini", resolvedModel: "gpt-5-mini-2025-08-07",
+  requestedModel: "gpt-6-luna", resolvedModel: "gpt-6-luna-2025-08-07",
   providerResponseId: "chatcmpl-synthetic", providerRequestId: "req-synthetic",
   startedAt: "2026-12-06T12:00:00.000Z", completedAt: "2026-12-06T12:00:00.100Z",
   durationMs: 100, providerInvoked: true, finishReason: "stop",
@@ -24,7 +24,7 @@ const trace = {
   parametersJson: '{"request":{"max_completion_tokens":8192,"store":false},"transport":{"maxRetries":0}}',
   contextHash: "c".repeat(64), approvedNonCui: true, errorCategory: null, httpStatus: 200,
 };
-const result = { answer: "Synthetic approved answer.", model: "gpt-5-mini-2025-08-07", trace,
+const result = { answer: "Synthetic approved answer.", model: "gpt-6-luna-2025-08-07", trace,
   evidence: { id: 9, status: "RECORDED", governance: "LINKED" } };
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
 function setup(props: React.ComponentProps<typeof GovernedCloudAssistant> = { workflow: "cmmc" }) {
@@ -54,7 +54,7 @@ describe("governed cloud assistance", () => {
     expect(JSON.parse(call?.[1].body)).toEqual({
       workflow: "cmmc", question: "Explain synthetic evidence review.", approvedNonCui: true,
     });
-    expect(screen.getByText(/Answered by gpt-5-mini-2025-08-07/)).toBeInTheDocument();
+    expect(screen.getByText(/Answered by gpt-6-luna-2025-08-07/)).toBeInTheDocument();
     expect(screen.getByText("req-synthetic")).toBeInTheDocument();
     expect(screen.getByText(/Inference execution details/)).toBeInTheDocument();
   });

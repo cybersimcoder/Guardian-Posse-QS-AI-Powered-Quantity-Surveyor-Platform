@@ -48,42 +48,6 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
     <main className="gw-welcome">
       <SiteMeta title="Jacob" description="Choose Jacob or Jill. Same tools, your choice of agent and colors." path="/" />
 
-      {/* Atmospheric dual-domain stage silhouettes (decorative only) */}
-      <div className="gw-stage-bg" aria-hidden="true">
-        <svg className="gw-silhouette gw-silhouette-left" viewBox="0 0 360 320" fill="none">
-          <path d="M52 320 C68 230 74 160 66 96 L146 96 C138 160 144 230 160 320 Z" fill="url(#gw-tower)" />
-          <path d="M168 320 C180 248 184 190 178 136 L242 136 C236 190 240 248 252 320 Z" fill="url(#gw-tower)" opacity="0.72" />
-          <ellipse cx="106" cy="96" rx="40" ry="6" fill="#ffcf3f" opacity="0.22" />
-          <ellipse cx="210" cy="136" rx="32" ry="5" fill="#66efff" opacity="0.18" />
-          <defs>
-            <linearGradient id="gw-tower" x1="0" y1="96" x2="0" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1b4942" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#04110f" stopOpacity="0.05" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <svg className="gw-silhouette gw-silhouette-right" viewBox="0 0 360 320" fill="none">
-          <rect x="130" y="34" width="76" height="270" rx="6" fill="url(#gw-rack)" stroke="#66efff" strokeOpacity="0.18" />
-          <rect x="220" y="18" width="90" height="290" rx="6" fill="url(#gw-rack)" stroke="#c77dff" strokeOpacity="0.22" />
-          {[64, 92, 120, 148, 176, 204, 232].map((y) => (
-            <g key={y}>
-              <rect x="144" y={y} width="48" height="8" rx="2" fill="#0d2a2f" />
-              <circle cx="152" cy={y + 4} r="2.2" fill="#66efff" opacity="0.7" />
-              <circle cx="162" cy={y + 4} r="2.2" fill="#ffcf3f" opacity="0.45" />
-              <rect x="236" y={y - 10} width="58" height="9" rx="2" fill="#18122b" />
-              <circle cx="245" cy={y - 5.5} r="2.2" fill="#d975ff" opacity="0.75" />
-              <circle cx="256" cy={y - 5.5} r="2.2" fill="#66efff" opacity="0.55" />
-            </g>
-          ))}
-          <defs>
-            <linearGradient id="gw-rack" x1="0" y1="18" x2="0" y2="308" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#12273a" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#04110f" stopOpacity="0.05" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
       <div className="gw-inner">
         <header className="gw-brandbar">
           <section aria-label="Guardian Posse Software" className="gw-overwatch">
@@ -117,6 +81,18 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
 
           <section aria-label="Choose your agent" className="gw-agents">
             <section aria-label="Jacob workspace" className="gw-agent gw-jacob">
+              <svg className="gw-card-silhouette gw-card-silhouette-jacob" viewBox="0 0 280 260" fill="none" aria-hidden="true" data-testid="jacob-reactor-silhouette">
+                <path d="M24 260 C40 178 46 118 38 56 L118 56 C110 118 116 178 132 260 Z" fill="url(#gw-tower)" />
+                <path d="M138 260 C150 192 154 138 148 92 L212 92 C206 138 210 192 222 260 Z" fill="url(#gw-tower)" opacity="0.76" />
+                <ellipse cx="78" cy="56" rx="40" ry="6" fill="#ffcf3f" opacity="0.28" />
+                <ellipse cx="180" cy="92" rx="32" ry="5" fill="#66efff" opacity="0.22" />
+                <defs>
+                  <linearGradient id="gw-tower" x1="0" y1="56" x2="0" y2="260" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#1f5c52" stopOpacity="0.72" />
+                    <stop offset="100%" stopColor="#061614" stopOpacity="0.08" />
+                  </linearGradient>
+                </defs>
+              </svg>
               <div className="gw-pedestal gw-pedestal-jacob">
                 <img src={jacobArtwork} alt="Jacob character" className="gw-character" width={288} height={288} fetchPriority="high" />
                 <span className="gw-ring gw-ring-jacob" aria-hidden="true" />
@@ -137,6 +113,26 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
             </section>
 
             <section aria-label="Jill workspace" className="gw-agent gw-jill">
+              <svg className="gw-card-silhouette gw-card-silhouette-jill" viewBox="0 0 240 280" fill="none" aria-hidden="true" data-testid="jill-rack-silhouette">
+                <rect x="28" y="28" width="76" height="240" rx="6" fill="url(#gw-rack)" stroke="#66efff" strokeOpacity="0.22" />
+                <rect x="116" y="14" width="90" height="256" rx="6" fill="url(#gw-rack)" stroke="#c77dff" strokeOpacity="0.28" />
+                {[54, 80, 106, 132, 158, 184, 210].map((y) => (
+                  <g key={y}>
+                    <rect x="42" y={y} width="48" height="8" rx="2" fill="#0d2a2f" />
+                    <circle cx="50" cy={y + 4} r="2.2" fill="#66efff" opacity="0.78" />
+                    <circle cx="60" cy={y + 4} r="2.2" fill="#ffcf3f" opacity="0.52" />
+                    <rect x="132" y={y - 10} width="58" height="9" rx="2" fill="#18122b" />
+                    <circle cx="141" cy={y - 5.5} r="2.2" fill="#d975ff" opacity="0.82" />
+                    <circle cx="152" cy={y - 5.5} r="2.2" fill="#66efff" opacity="0.62" />
+                  </g>
+                ))}
+                <defs>
+                  <linearGradient id="gw-rack" x1="0" y1="14" x2="0" y2="270" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#1b2b48" stopOpacity="0.72" />
+                    <stop offset="100%" stopColor="#100b21" stopOpacity="0.08" />
+                  </linearGradient>
+                </defs>
+              </svg>
               <div className="gw-pedestal gw-pedestal-jill">
                 <img src={jillArtwork} alt="Jill character" className="gw-character gw-jill-character" width={1024} height={1024} fetchPriority="high" />
                 <span className="gw-ring gw-ring-jill" aria-hidden="true" />
@@ -153,6 +149,52 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
                 </div>
               </div>
               <a href={loginHref} className="gw-login gw-login-jill" data-testid="link-choose-jill" onClick={(event) => enter(event, "jill")}>Choose Jill</a>
+            </section>
+
+            <section aria-label="GP cloud workspace" className="gw-agent gw-gp">
+              <svg className="gw-card-silhouette gw-card-silhouette-gp" viewBox="0 0 260 260" fill="none" aria-hidden="true" data-testid="gp-cloud-silhouette">
+                <path d="M52 152h152a36 36 0 0 0 4-71.8A54 54 0 0 0 104 68a42 42 0 0 0-52 84Z" fill="url(#gw-cloud)" stroke="#5ceeff" strokeOpacity="0.28" strokeWidth="1.5" />
+                <path d="M28 196h42l14-24 18 46 18-38 16 26 18-34 16 24h62" stroke="#5ceeff" strokeOpacity="0.48" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="84" cy="172" r="3" fill="#5ceeff" opacity="0.85" />
+                <circle cx="136" cy="206" r="3" fill="#ffcf3f" opacity="0.8" />
+                <circle cx="170" cy="196" r="3" fill="#5ceeff" opacity="0.85" />
+                <defs>
+                  <linearGradient id="gw-cloud" x1="130" y1="32" x2="130" y2="160" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#1b5d78" stopOpacity="0.72" />
+                    <stop offset="100%" stopColor="#051c26" stopOpacity="0.1" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="gw-pedestal gw-pedestal-gp">
+                <div className="gw-character gw-gp-emblem" role="img" aria-label="GP online cloud agent emblem">
+                  <svg viewBox="0 0 160 160" fill="none" className="gw-gp-emblem-svg" aria-hidden="true">
+                    <circle cx="80" cy="80" r="64" fill="url(#gw-gp-orb)" stroke="#5ceeff" strokeOpacity="0.65" strokeWidth="2" />
+                    <circle cx="80" cy="80" r="52" stroke="#5ceeff" strokeOpacity="0.25" strokeDasharray="5 5" strokeWidth="1.4" />
+                    <path d="M46 92h64a18 18 0 0 0 2-35.8A27 27 0 0 0 60 50a21 21 0 0 0-14 42Z" fill="#062230" stroke="#7ef3ff" strokeWidth="2.4" strokeLinejoin="round" />
+                    <path d="M56 108h14l7-12 9 20 9-16 8 8h13" stroke="#5ceeff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <text x="80" y="81" textAnchor="middle" fill="#e9fdff" fontFamily="monospace" fontSize="22" fontWeight="700" letterSpacing="2">GP</text>
+                    <defs>
+                      <radialGradient id="gw-gp-orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(80 56) rotate(90) scale(96)">
+                        <stop offset="0%" stopColor="#145873" />
+                        <stop offset="68%" stopColor="#072534" />
+                        <stop offset="100%" stopColor="#04131c" />
+                      </radialGradient>
+                    </defs>
+                  </svg>
+                </div>
+                <span className="gw-ring gw-ring-gp" aria-hidden="true" />
+              </div>
+              <div className="gw-badge gw-badge-gp">
+                <svg className="gw-badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6.5 18h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.5 4.2 4.2 0 0 0 6.5 18Z" />
+                  <path d="M9 14h2l1.2-2.5L13.5 16l1.2-2h1.3" />
+                </svg>
+                <div className="gw-badge-copy">
+                  <h2 className="gw-agent-name">GP</h2>
+                  <p className="gw-agent-focus">Cloud · Compression, GP_RTOS &amp; PCM</p>
+                </div>
+              </div>
+              <a href={loginHref} className="gw-login gw-login-gp" data-testid="link-choose-gp" onClick={(event) => enter(event, "gp")}>Choose GP</a>
             </section>
           </section>
 

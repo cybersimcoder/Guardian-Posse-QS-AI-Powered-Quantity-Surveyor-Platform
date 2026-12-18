@@ -11,10 +11,10 @@ export interface JacobWorkspaceShellProps {
   accountLabel?: string;
   onSignOut?: () => void;
   onSignIn?: () => void;
-  /** Presentation only. Does not change routes, skills or access controls. */
-  agent?: "jacob" | "jill";
+  /** Presentation & online-agent preference. Does not change routes or access controls. */
+  agent?: "jacob" | "jill" | "gp";
   agentArtwork?: string;
-  onAgentChange?: (agent: "jacob" | "jill") => void;
+  onAgentChange?: (agent: "jacob" | "jill" | "gp") => void;
 }
 
 const ALL_AREAS: readonly JacobArea[] = [...JACOB_AREAS, ...JACOB_ENGINEERING_CATALOGUE];
@@ -34,7 +34,7 @@ function bestMatch(rawPath: string): string | null {
 const slug = (href: string) => canonicalHref(href).replace(/\W+/g, "-").replace(/^-|-$/g, "") || "root";
 
 export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSignOut, onSignIn, agent = "jacob", agentArtwork, onAgentChange }: JacobWorkspaceShellProps) {
-  const agentName = agent === "jill" ? "Jill" : "Jacob";
+  const agentName = agent === "gp" ? "GP" : agent === "jill" ? "Jill" : "Jacob";
   const [location] = useLocation();
   const path = currentPath ?? location;
   const activeHref = bestMatch(path);
@@ -128,8 +128,17 @@ export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSig
             </ul>
             <div className="jws-identity">
               {onAgentChange && <label className="jws-agent-picker">Agent
-                <select aria-label="Choose your agent" value={agent} onChange={(event) => onAgentChange(event.target.value === "jill" ? "jill" : "jacob")}>
-                  <option value="jacob">Jacob</option><option value="jill">Jill</option>
+                <select
+                  aria-label="Choose your agent"
+                  value={agent}
+                  onChange={(event) => {
+                    const val = event.target.value;
+                    onAgentChange(val === "jill" ? "jill" : val === "gp" ? "gp" : "jacob");
+                  }}
+                >
+                  <option value="jacob">Jacob</option>
+                  <option value="jill">Jill</option>
+                  <option value="gp">GP (Cloud)</option>
                 </select>
               </label>}
               <Link href="/jacob/tools" className="jws-cta" data-testid="link-jacob-all-tools">All tools & controls</Link>

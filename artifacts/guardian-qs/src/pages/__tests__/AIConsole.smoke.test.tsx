@@ -44,7 +44,7 @@ describe("AIConsole — static smoke", () => {
     const C = await load();
     render(<C />);
     expect(screen.getByText("Jacob Cloud AI Console")).not.toBeNull();
-    expect(screen.getByText("GPT-5 mini · Cloud assistance · Governed execution records")).not.toBeNull();
+    expect(screen.getByText("GPT-6 Luna · Cloud assistance · Governed execution records")).not.toBeNull();
   });
   it("preserves the installed Hub's local setup instead of silently selecting cloud inference", async () => {
     runtime.localHub = true;

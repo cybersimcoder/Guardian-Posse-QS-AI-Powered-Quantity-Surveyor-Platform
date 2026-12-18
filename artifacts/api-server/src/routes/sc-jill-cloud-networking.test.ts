@@ -34,7 +34,7 @@ beforeEach(() => {
   s.authorize.mockReset().mockResolvedValue("synthetic:authorization");
   s.log.mockReset().mockResolvedValue({ status: "RECORDED", id: 42, eventId: "synthetic-event",
     receiptHash: "a".repeat(64), governance: "LINKED", receiverAdmission: "NOT_VERIFIED" });
-  s.provider.mockReset().mockResolvedValue({ model: "gpt-5-mini", choices: [{
+  s.provider.mockReset().mockResolvedValue({ model: "gpt-6-luna", choices: [{
     message: { content: "Compare intended forward and return routes on the authorized Hub." }, finish_reason: "stop",
   }], usage: { total_tokens: 100 } });
 });
@@ -58,10 +58,10 @@ describe("Jill cloud networking model", () => {
   it("uses the approved SDK model only after durable authorization and retains hash-audit inputs", async () => {
     const response = await call();
     expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({ source: "cloud-model", model: "gpt-5-mini",
+    expect(await response.json()).toMatchObject({ source: "cloud-model", model: "gpt-6-luna",
       deviceObserved: false, changesExecuted: false, rawContentRetained: false, evidence: { id: 42, status: "RECORDED" } });
     const authorized = JSON.parse(s.authorize.mock.calls[0][0].requestBody);
-    expect(authorized).toMatchObject({ model: "gpt-5-mini", max_completion_tokens: 8192, store: false });
+    expect(authorized).toMatchObject({ model: "gpt-6-luna", max_completion_tokens: 8192, store: false });
     expect(authorized).not.toHaveProperty("tools");
     expect(s.provider).toHaveBeenCalledWith(authorized, { timeout: 45_000, maxRetries: 0 });
     expect(s.authorize.mock.invocationCallOrder[0]).toBeLessThan(s.provider.mock.invocationCallOrder[0]);
