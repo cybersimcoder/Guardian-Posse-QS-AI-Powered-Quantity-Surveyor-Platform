@@ -13,7 +13,10 @@ vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Conten
 vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
 vi.mock("@/components/JacobDesktopFlow", () => ({ JacobDesktopFlow: () => null }));
 vi.mock("@/components/JillSpiderclawChannel", () => ({ default: () => <div data-testid="jill-network-channel">Jill networking</div> }));
-vi.mock("@/components/GpCloudAgentPanel", () => ({ default: () => <div data-testid="gp-cloud-panel">GP cloud agent</div> }));
+vi.mock("@/components/GpCloudAgentPanel", () => {
+  const GpCloudAgentPanel = () => <div data-testid="gp-cloud-panel">GP cloud agent</div>;
+  return { default: GpCloudAgentPanel, GpCloudAgentPanel };
+});
 vi.mock("@/components/NewProjectModal", () => ({ NewProjectModal: (props: any) => {
   modal.props = props;
   return props.open ? <div data-testid="new-project-dialog">New project</div> : null;
