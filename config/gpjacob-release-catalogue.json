@@ -1,7 +1,7 @@
 {
   "schema": "gp.gpjacob.release-catalogue.v1",
   "product": "GPJacob",
-  "agentChoices": ["jacob", "jill"],
+  "agentChoices": ["jacob", "jill", "gp"],
   "releaseId": "jacob-suite-1.1.0-candidate.1",
   "desktopRelease": "hub-shell-1.1.0",
   "nativeAgentVersion": "0.1.0",

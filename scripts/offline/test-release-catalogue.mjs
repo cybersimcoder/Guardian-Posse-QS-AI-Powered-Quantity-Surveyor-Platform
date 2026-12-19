@@ -13,7 +13,7 @@ const loadCatalogue = () => JSON.parse(fs.readFileSync(cataloguePath, "utf8"));
 test("canonical GPJacob release catalogue validates and separates roles cleanly", () => {
   const catalogue = validateReleaseCatalogue(loadCatalogue());
   assert.equal(catalogue.product, "GPJacob");
-  assert.deepEqual([...catalogue.agentChoices].sort(), ["jacob", "jill"]);
+  assert.deepEqual([...catalogue.agentChoices].sort(), ["gp", "jacob", "jill"]);
   assert.equal(catalogue.roles["gpjacob-hub"].primaryTarget, "macos");
   for (const roleId of ["jacob-desktop", "gpjacob-hub"]) {
     for (const platformId of ["windows", "macos", "linux"]) {

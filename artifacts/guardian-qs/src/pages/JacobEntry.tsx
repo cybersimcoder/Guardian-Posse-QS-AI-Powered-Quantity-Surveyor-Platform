@@ -147,12 +147,29 @@ export default function JacobEntry() {
       <SiteMeta title={`${name} | Engineering AI tools for the field`} description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path={entryRoute} />
       <header className="jx-hero">
         <div className="jx-hero__pedestal">
-          <img className="jx-hero__art" src={agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jill" ? 1024 : 478} height={agent === "jill" ? 1024 : 845} draggable={false} />
+          {agent === "gp" ? (
+            <div className="jx-hero__art jx-hero__gp-emblem" role="img" aria-label="GP, the Guardian Posse cloud compression, GP_RTOS, and Overwatch agent" data-testid="gp-hero-emblem">
+              <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+                <circle cx="80" cy="80" r="64" fill="#062230" stroke="#5ceeff" strokeOpacity="0.7" strokeWidth="2.2" />
+                <circle cx="80" cy="80" r="52" stroke="#5ceeff" strokeOpacity="0.28" strokeDasharray="5 5" strokeWidth="1.4" />
+                <path d="M46 92h64a18 18 0 0 0 2-35.8A27 27 0 0 0 60 50a21 21 0 0 0-14 42Z" fill="#093044" stroke="#7ef3ff" strokeWidth="2.4" strokeLinejoin="round" />
+                <path d="M56 108h14l7-12 9 20 9-16 8 8h13" stroke="#5ceeff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                <text x="80" y="81" textAnchor="middle" fill="#e9fdff" fontFamily="monospace" fontSize="22" fontWeight="700" letterSpacing="2">GP</text>
+              </svg>
+            </div>
+          ) : (
+            <img className="jx-hero__art" src={agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jill" ? 1024 : 478} height={agent === "jill" ? 1024 : 845} draggable={false} />
+          )}
           <span className="jx-hero__ring" aria-hidden="true" />
         </div>
         <div className="jx-hero__body">
           <p className="jx-eyebrow">
-            {agent === "jill" ? (
+            {agent === "gp" ? (
+              <svg className="jx-eyebrow__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6.5 18h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.5 4.2 4.2 0 0 0 6.5 18Z" />
+                <path d="M9 14h2l1.2-2.5L13.5 16l1.2-2h1.3" />
+              </svg>
+            ) : agent === "jill" ? (
               <svg className="jx-eyebrow__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 3 5 6v6c0 4.6 3 8.4 7 9.5 4-1.1 7-4.9 7-9.5V6l-7-3Z" />
                 <rect x="9.5" y="11" width="5" height="4" rx="1" />
@@ -166,7 +183,7 @@ export default function JacobEntry() {
                 <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" />
               </svg>
             )}
-            <span>Engineering AI tools for the field</span>
+            <span>{agent === "gp" ? "Cloud compression, GP_RTOS & Overwatch" : "Engineering AI tools for the field"}</span>
           </p>
           <h1 className="jx-title">{name}. Your {agent === "gp" ? "cloud compression, GP_RTOS & Overwatch" : agent === "jill" ? "networking and security" : "engineering"} workspace.</h1>
           <p className="jx-lede">{agent === "gp"

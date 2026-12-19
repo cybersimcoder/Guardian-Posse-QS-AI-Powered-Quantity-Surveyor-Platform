@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "530f299d62b0ea18eed9cf3601e83b36de5f2db9",
+  "workspaceCommit": "846d7f760f34c65cb10c20332aeb8de118902c44",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "4acbc2a796adeb506c66d936911a024baea603d0f145a9caa165b66ad39e0117",
+  "inventorySha256": "6aace57ef7cef906438386fa6f2bb28ce16c32b5d87660f860414a670ed3aba5",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -17561,8 +17561,8 @@
     {
       "path": "artifacts/guardian-qs/src/lib/agent-choice.test.tsx",
       "mode": "100644",
-      "bytes": 4211,
-      "sha256": "d2b8c4b9a9834bd77ad70ae610e82fe62367172b7264e10e87d32d113628fbdc"
+      "bytes": 5117,
+      "sha256": "bc6fd2f10e8a1e5ee89acd0755480ab10d578aea99fe14a753febe1274c0bd1a"
     },
     {
       "path": "artifacts/guardian-qs/src/lib/agent-choice.ts",
@@ -19259,8 +19259,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/JacobEntry.test.tsx",
       "mode": "100644",
-      "bytes": 10981,
-      "sha256": "455d3ae7ceb128e5a5f01129b612651d0d85eba913cc50b415c63590c13421c3"
+      "bytes": 11773,
+      "sha256": "6c584ba764daa88dc4f6ad61f3fc1d8e024dfc784c49cd9a9e3ec4e47eff8cd6"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/JacobWelcome.test.tsx",
@@ -21209,14 +21209,14 @@
     {
       "path": "artifacts/guardian-qs/src/pages/JacobEntry.css",
       "mode": "100644",
-      "bytes": 18008,
-      "sha256": "49222fa9b87fc541fa5a9db2eb423e656cad96441e1ec92ce7c0d20e0d68e2b2"
+      "bytes": 18291,
+      "sha256": "d4b55a13b3b60cce418ae8bd6dfb51dbe353ef140a6370ed084171b1dba516b2"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/JacobEntry.tsx",
       "mode": "100644",
-      "bytes": 25200,
-      "sha256": "515738bb06aeb519193a662361ca925aa7791fc69b53d043803c26f046301535"
+      "bytes": 26741,
+      "sha256": "3f2bbd3367afcd5925a29118f5d35a89053232d13e5808cc24c96da70c2c00c7"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/JacobTools.tsx",
@@ -22181,8 +22181,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/SpiderclawAgentHub.tsx",
       "mode": "100644",
-      "bytes": 50594,
-      "sha256": "0762d85b5409586744136b75150dfe9362c233c5dee9cb312d4ed417ec9f146b"
+      "bytes": 50706,
+      "sha256": "f103a9b64951275bff50741dfb3513f13061cabd8e2adbf8eaf10f47ebff000e"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/SpiderclawCmmcCoach.tsx",
@@ -24059,8 +24059,8 @@
     {
       "path": "config/gpjacob-release-catalogue.json",
       "mode": "100644",
-      "bytes": 10708,
-      "sha256": "68549e5cf96abf5317e804b3f5603586d74b436a776fc173d71a7cc2db3cdace"
+      "bytes": 10714,
+      "sha256": "8cae79d78a415bcd14e043895c52f830aa87ae10e2369904c367425a5751fd36"
     },
     {
       "path": "config/hub-installation-contract.json",
@@ -50549,8 +50549,8 @@
     {
       "path": "lib/jacob-shell/src/jacob-shell.css",
       "mode": "100644",
-      "bytes": 11302,
-      "sha256": "97b2a87e3f2779ef09d1eb2205db9c5955e6b1fbf73d0ddb97a69a4e9032c7ad"
+      "bytes": 11635,
+      "sha256": "ac17a16f602d6884759ec08c7a59387f9eb6a51ef20450e8dce9b47e21352d80"
     },
     {
       "path": "lib/jacob-shell/src/JacobToolNavigation.tsx",
@@ -50561,8 +50561,8 @@
     {
       "path": "lib/jacob-shell/src/JacobWorkspaceShell.tsx",
       "mode": "100644",
-      "bytes": 8565,
-      "sha256": "a576236b6933b5fcfb2008d4fbe14ab2901b7d4f51d81f92ee1b0a3bb0cbea26"
+      "bytes": 9251,
+      "sha256": "26a23e99914a20c1ee1463f51cb7f884787e1fee9299aebe07cefa0ddabb4fc8"
     },
     {
       "path": "lib/jacob-shell/src/useJacobDocumentModule.ts",
@@ -53027,8 +53027,8 @@
     {
       "path": "lib/verigate-contract/src/release-catalogue.mjs",
       "mode": "100644",
-      "bytes": 7398,
-      "sha256": "40256ab3603980120ad02987cb864b16d9f84e45cbaf94f280a9c639c0a9b007"
+      "bytes": 7409,
+      "sha256": "0f1c8f3ebe7de6464794a52455aaff2bccd432f056dbba251f6352cc1ce10522"
     },
     {
       "path": "lib/verigate-contract/src/ringBufferSequenceAttestation.test.ts",
@@ -60473,8 +60473,8 @@
     {
       "path": "scripts/offline/test-release-catalogue.mjs",
       "mode": "100644",
-      "bytes": 5281,
-      "sha256": "bd2fe10afeb637c4b9083742d9e9c81314e3f7d44eecef719b0f4fa162ccdeda"
+      "bytes": 5287,
+      "sha256": "bb14a18f1afdef6f7d4a4fee3cdd073c92c626c0c3a1589e28a1453d20032d95"
     },
     {
       "path": "scripts/offline/test-render-mac-hub-consolidated-review.cjs",
