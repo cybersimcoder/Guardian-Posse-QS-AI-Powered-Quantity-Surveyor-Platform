@@ -5,6 +5,7 @@ import { JACOB_MODULES, type JacobModuleId } from "@workspace/jacob-shell/areas"
 import { useAuth } from "@/lib/authContext";
 import { useAgentChoice } from "@/lib/agent-choice";
 import jillArtwork from "@/assets/jill-companion.webp";
+import gpArtwork from "@/assets/gp-companion.webp";
 import { LiveAgentActivity } from "@/components/LiveAgentActivity";
 import { renderGovernedCloudAssistant } from "@/components/GovernedCloudAssistant";
 import { hubAuth } from "@/lib/hub-auth-mode";
@@ -51,7 +52,7 @@ export function JacobModuleFrame({ moduleId, clerkProvided, clerkPublishableKey 
   return <JacobHostProvider clerkProvided={clerkProvided} clerkPublishableKey={clerkPublishableKey} identityKey={identityKey}
     renderCloudAssistant={hubAuth.local ? null : renderGovernedCloudAssistant}>
     <JacobWorkspaceShell currentPath={location} accountLabel={auth.userEmail}
-      agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}
+      agent={agent} agentArtwork={jillArtwork} gpArtwork={gpArtwork} onAgentChange={chooseAgent}
       onSignOut={auth.isSignedIn ? auth.signOut : undefined}
       onSignIn={!auth.isSignedIn ? auth.requestSignIn : undefined}>
       <LiveAgentActivity />

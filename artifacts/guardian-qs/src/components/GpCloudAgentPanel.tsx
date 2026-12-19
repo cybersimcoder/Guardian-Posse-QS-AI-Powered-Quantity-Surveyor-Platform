@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import gpArtwork from "@/assets/gp-companion.webp";
 
 interface GpCloudModel {
   id: string;
@@ -455,7 +456,16 @@ export function GpCloudAgentPanel() {
     >
       {/* Header */}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "0.75rem", marginBottom: "1rem" }}>
-        <div>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "0.9rem" }}>
+          <img
+            src={gpArtwork}
+            alt="GP Cloud Overwatch companion"
+            width={726}
+            height={1024}
+            data-testid="img-gp-overwatch-logo"
+            style={{ width: "3.25rem", height: "3.25rem", objectFit: "contain", flexShrink: 0, filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.6))" }}
+          />
+          <div>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "12px", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#7ef3ff" }}>
             <Cloud size={15} aria-hidden="true" />
             <span>GP · Online Cloud Overwatch Workspace · No Desktop Install Required</span>
@@ -466,6 +476,7 @@ export function GpCloudAgentPanel() {
           <p style={{ margin: 0, fontSize: "0.9rem", color: "#b8dce6", maxWidth: "66rem" }}>
             Everyday cloud operations in one place: launch Guardian CRM and Talent Scout, search all 110 NIST SP 800-171 Rev. 2 practices, run live Nucleus NC2 lossless compression benchmarks, and consult OpenAI, Anthropic Claude, and Google Gemini with automatic SHA-256 governance receipts.
           </p>
+          </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
           <button

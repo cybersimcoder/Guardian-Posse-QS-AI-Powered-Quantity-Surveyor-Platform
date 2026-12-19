@@ -9,6 +9,7 @@ import { jacobReturnPath } from "@/lib/jacob-navigation";
 import { useAuth } from "@/lib/authContext";
 import { useAgentChoice } from "@/lib/agent-choice";
 import jillArtwork from "@/assets/jill-companion.webp";
+import gpArtwork from "@/assets/gp-companion.webp";
 import "@/pages/JacobEntry.css";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
 import { VerificationBar } from "@/components/VerificationBar";
@@ -54,7 +55,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       renderCloudAssistant={hubAuth.local ? null : renderGovernedCloudAssistant}>
     <div className={`qs-forest-shell ${isPcmNuclearRoute(location) ? "gp-pcm-theme gp-pcm-calculators " : ""}bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary`}>
       <JacobWorkspaceShell currentPath={location} accountLabel={accountLabel}
-        agent={agent} agentArtwork={jillArtwork} onAgentChange={chooseAgent}
+        agent={agent} agentArtwork={jillArtwork} gpArtwork={gpArtwork} onAgentChange={chooseAgent}
         onSignOut={auth.isSignedIn ? auth.signOut : undefined}
         onSignIn={!auth.isSignedIn ? auth.requestSignIn : undefined}>
         {location !== "/" && location !== "/jacob" && <VerificationBar />}

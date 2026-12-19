@@ -14,6 +14,7 @@ export interface JacobWorkspaceShellProps {
   /** Presentation & online-agent preference. Does not change routes or access controls. */
   agent?: "jacob" | "jill" | "gp";
   agentArtwork?: string;
+  gpArtwork?: string;
   onAgentChange?: (agent: "jacob" | "jill" | "gp") => void;
 }
 
@@ -33,7 +34,7 @@ function bestMatch(rawPath: string): string | null {
 }
 const slug = (href: string) => canonicalHref(href).replace(/\W+/g, "-").replace(/^-|-$/g, "") || "root";
 
-export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSignOut, onSignIn, agent = "jacob", agentArtwork, onAgentChange }: JacobWorkspaceShellProps) {
+export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSignOut, onSignIn, agent = "jacob", agentArtwork, gpArtwork, onAgentChange }: JacobWorkspaceShellProps) {
   const agentName = agent === "gp" ? "GP" : agent === "jill" ? "Jill" : "Jacob";
   const [location] = useLocation();
   const path = currentPath ?? location;
@@ -91,13 +92,15 @@ export function JacobWorkspaceShell({ children, currentPath, accountLabel, onSig
             {agent === "jill"
               ? agentArtwork ? <img src={agentArtwork} alt="" aria-hidden="true" className="jws-brand__mark jws-agent-art" /> : <span aria-hidden="true">J</span>
               : agent === "gp"
-                ? (
-                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className="jws-brand__mark jws-agent-art" data-testid="img-gp-identity-bar">
-                    <circle cx="20" cy="20" r="18" fill="#062230" stroke="#5ceeff" strokeWidth="1.6" />
-                    <path d="M11 23h17a4.5 4.5 0 0 0 .5-8.95A6.8 6.8 0 0 0 14.8 12.5 5.2 5.2 0 0 0 11 23Z" fill="#0b364a" stroke="#7ef3ff" strokeWidth="1.3" strokeLinejoin="round" />
-                    <path d="M13 28h4l2-3.5 2.5 5.5 2.5-4.5 2 2.5h3" stroke="#5ceeff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )
+                ? gpArtwork
+                  ? <img src={gpArtwork} alt="" aria-hidden="true" className="jws-brand__mark jws-agent-art" data-testid="img-gp-identity-bar" />
+                  : (
+                    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className="jws-brand__mark jws-agent-art" data-testid="img-gp-identity-bar">
+                      <circle cx="20" cy="20" r="18" fill="#062230" stroke="#5ceeff" strokeWidth="1.6" />
+                      <path d="M11 23h17a4.5 4.5 0 0 0 .5-8.95A6.8 6.8 0 0 0 14.8 12.5 5.2 5.2 0 0 0 11 23Z" fill="#0b364a" stroke="#7ef3ff" strokeWidth="1.3" strokeLinejoin="round" />
+                      <path d="M13 28h4l2-3.5 2.5 5.5 2.5-4.5 2 2.5h3" stroke="#5ceeff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )
                 : <JacobIdentity size="2.5rem" className="jws-brand__mark" data-testid="img-jacob-identity-bar" />}
             <span><strong>{agentName}</strong><small>Guardian Posse <span>Software</span></small></span>
           </Link>
