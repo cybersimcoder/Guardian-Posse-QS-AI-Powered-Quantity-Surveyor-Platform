@@ -8,6 +8,7 @@ import SpiderclawInferenceWorkflow from "@/components/SpiderclawInferenceWorkflo
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import { modelDisplayName, modelFingerprintSentence } from "../../../../desktop/lsoa-agent/src-main/model-display";
 import { useAgentChoice } from "@/lib/agent-choice";
+import GpCloudAgentPanel from "@/components/GpCloudAgentPanel";
 import JillSpiderclawChannel from "@/components/JillSpiderclawChannel";
 
 const API = getApiBase();
@@ -804,6 +805,7 @@ function SpiderclawAgentHubContent() {
         </p>
       </div>
 
+      {agent === "gp" && <GpCloudAgentPanel />}
       {agent === "jill" && <JillSpiderclawChannel runningOnHub={runningOnHub} />}
       <div className="mb-6">
         <SpiderclawInferenceWorkflow runningOnHub={runningOnHub} request={agentRequest} onOpenTab={setTab} />

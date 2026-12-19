@@ -13,6 +13,7 @@ vi.mock("@/lib/api", () => ({ getApiBase: () => "", apiHeaders: () => ({ "Conten
 vi.mock("@/components/SiteMeta", () => ({ default: () => null }));
 vi.mock("@/components/JacobDesktopFlow", () => ({ JacobDesktopFlow: () => null }));
 vi.mock("@/components/JillSpiderclawChannel", () => ({ default: () => <div data-testid="jill-network-channel">Jill networking</div> }));
+vi.mock("@/components/GpCloudAgentPanel", () => ({ default: () => <div data-testid="gp-cloud-panel">GP cloud agent</div> }));
 vi.mock("@/components/NewProjectModal", () => ({ NewProjectModal: (props: any) => {
   modal.props = props;
   return props.open ? <div data-testid="new-project-dialog">New project</div> : null;
@@ -51,6 +52,16 @@ describe("Jacob entry", () => {
     mount();
     expect(screen.getByTestId("jill-network-channel")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("networking and security");
+    expect(screen.getByTestId("link-cmmc-boundary").getAttribute("href")).toBe("/cmmc-desktop-boundary");
+  });
+  it("shows GP cloud emblem and panel in GP's appearance without changing project routes", () => {
+    setAuth("u1"); vi.stubGlobal("fetch", vi.fn(() => json([])));
+    window.localStorage.setItem("gp.agent-appearance", "gp");
+    mount();
+    expect(screen.getByTestId("gp-hero-emblem")).toBeTruthy();
+    expect(screen.getByTestId("gp-cloud-panel")).toBeTruthy();
+    expect(screen.queryByTestId("jill-network-channel")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("cloud compression, GP_RTOS & Overwatch");
     expect(screen.getByTestId("link-cmmc-boundary").getAttribute("href")).toBe("/cmmc-desktop-boundary");
   });
   it("keeps Jacob's original workspace without Jill-only networking controls", () => {

@@ -30,6 +30,9 @@ describe("agent appearance, not account identity", () => {
     expect(getAgentChoice()).toBe("jill");
     expect(localStorage.length).toBe(1);
     expect(localStorage.getItem(AGENT_CHOICE_KEY)).toBe("jill");
+    expect(chooseAgent("gp")).toBe(true);
+    expect(getAgentChoice()).toBe("gp");
+    expect(localStorage.getItem(AGENT_CHOICE_KEY)).toBe("gp");
   });
 
   it("switches the shared shell without remounting work or changing navigation and tools", () => {
@@ -47,25 +50,34 @@ describe("agent appearance, not account identity", () => {
     expect((note as HTMLInputElement).value).toBe("Still reviewing");
     expect(screen.getAllByRole("link").map((item) => item.getAttribute("href"))).toEqual(links);
     expect(screen.getAllByRole("button").map((item) => item.textContent)).toEqual(buttons);
+    fireEvent.change(screen.getByRole("combobox", { name: "Choose your agent" }), { target: { value: "gp" } });
+    expect(screen.getByRole("heading", { name: "GP workspace" })).toBeTruthy();
+    expect(screen.getByTestId("jacob-shell").getAttribute("data-agent")).toBe("gp");
+    expect(screen.getByTestId("link-jacob-home").textContent).toContain("GP");
+    expect(screen.getByTestId("img-gp-identity-bar")).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Unfinished project note" })).toBe(note);
+    expect((note as HTMLInputElement).value).toBe("Still reviewing");
+    expect(screen.getAllByRole("link").map((item) => item.getAttribute("href"))).toEqual(links);
+    expect(screen.getAllByRole("button").map((item) => item.textContent)).toEqual(buttons);
     fireEvent.change(screen.getByRole("combobox", { name: "Choose your agent" }), { target: { value: "jacob" } });
     expect(screen.getByRole("heading", { name: "Jacob workspace" })).toBeTruthy();
     expect((note as HTMLInputElement).value).toBe("Still reviewing");
   });
 
   it("restores the choice on remount, including a different tool page", () => {
-    chooseAgent("jill");
+    chooseAgent("gp");
     const view = render(<Workspace />);
-    expect(screen.getByTestId("jacob-shell").getAttribute("data-agent")).toBe("jill");
+    expect(screen.getByTestId("jacob-shell").getAttribute("data-agent")).toBe("gp");
     view.unmount();
     render(<Workspace />);
-    expect(screen.getByRole("heading", { name: "Jill workspace" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "GP workspace" })).toBeTruthy();
   });
 
   it("responds to another tab changing the appearance", () => {
     render(<Workspace />);
-    localStorage.setItem(AGENT_CHOICE_KEY, "jill");
-    fireEvent(window, new StorageEvent("storage", { key: AGENT_CHOICE_KEY, newValue: "jill" }));
-    expect(screen.getByRole("heading", { name: "Jill workspace" })).toBeTruthy();
+    localStorage.setItem(AGENT_CHOICE_KEY, "gp");
+    fireEvent(window, new StorageEvent("storage", { key: AGENT_CHOICE_KEY, newValue: "gp" }));
+    expect(screen.getByRole("heading", { name: "GP workspace" })).toBeTruthy();
   });
 
   it("keeps current work usable and discloses a failed preference save", () => {
