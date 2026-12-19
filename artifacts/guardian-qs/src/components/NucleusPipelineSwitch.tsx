@@ -2,6 +2,37 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const NUCLEUS_PIPELINE_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "operator-control-session",
+    label: "Authorized control-plane session",
+    requirement: "Authenticated operator session with access to /api/nucleus/pipeline-control.",
+    evidenceSource: "GET /api/nucleus/pipeline-control",
+    fieldKey: "controlPlaneReachable",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "receipt-chain-valid",
+    label: "Pipeline receipt chain valid",
+    requirement: "Cryptographic hash chain across operator pipeline mode changes verifies intact.",
+    evidenceSource: "pipelineControl.chainValid",
+    fieldKey: "chainValid",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "governed-compression-on",
+    label: "Governed compression active",
+    requirement: "Fleet mode is set to ON with Nucleus compression, Codewords, PCM governance, and RTOS dispatch active.",
+    evidenceSource: "pipelineControl.fleet.mode",
+    fieldKey: "fleetMode",
+    unmetValue: "off",
+    metValue: "on",
+  },
+];
 
 export type PipelineMode = "on" | "passthrough" | "off";
 
@@ -381,6 +412,13 @@ export function NucleusPipelineSwitch({
           )}
         </>
       )}
+
+      <ReadinessGateSwitch
+        id="nucleus-pipeline-control"
+        kind="NOT_VERIFIED"
+        subject="Nucleus Pipeline Control"
+        gates={NUCLEUS_PIPELINE_GATES}
+      />
     </section>
   );
 }
