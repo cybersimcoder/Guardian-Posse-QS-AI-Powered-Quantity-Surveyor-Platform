@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "846d7f760f34c65cb10c20332aeb8de118902c44",
+  "workspaceCommit": "ba763881b66302f9a736ccb0a953dd00f4222295",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "6aace57ef7cef906438386fa6f2bb28ce16c32b5d87660f860414a670ed3aba5",
+  "inventorySha256": "f705c7014d6611d82ae44f365643558265a8798e49794045d01c9f65fd3dfd28",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -19259,8 +19259,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/JacobEntry.test.tsx",
       "mode": "100644",
-      "bytes": 11773,
-      "sha256": "6c584ba764daa88dc4f6ad61f3fc1d8e024dfc784c49cd9a9e3ec4e47eff8cd6"
+      "bytes": 11859,
+      "sha256": "57d2b6bf5c246f0ad93c95efdeabd42ef6046569dd2509b451207c91bf8e9ac6"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/__tests__/JacobWelcome.test.tsx",
