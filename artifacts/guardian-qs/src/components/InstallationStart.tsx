@@ -238,16 +238,17 @@ export function InstallationStart({ onOpenAdvanced, macFlow }: {
           approve a release, enroll a device or authorize an active pentest. If the required approved bundle is unavailable, stop rather than substituting a single script.</p>
       </section>
       <section aria-labelledby="operator-manual-heading" className="space-y-3 rounded-xl border border-emerald-600/60 bg-emerald-950/30 p-4" data-testid="primary-operator-manual">
-        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Start here · GP-OPS-001</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Start here · GP-OPS-001 · SSP Appendix A (GP-SSP-001)</p>
         <h3 id="operator-manual-heading" className="text-lg font-bold text-slate-100">Installation, Operations &amp; Work Instructions</h3>
-        <p className="text-sm text-slate-300">One complete operator manual for installation, daily procedures and tool work instructions.
+        <p className="text-sm text-slate-300">One complete operator manual for installation, daily procedures and tool work instructions, formally linked as Appendix A to the draft Guardian Posse System Security Plan (GP-SSP-001).
           Choose your installed profile in the manual. The engineering downloads below are supporting references, not additional installation sequences.</p>
         <div className="flex flex-wrap gap-4 text-sm">
           <a href="/guardianposse-grid/field-toolkit/Guardian-Posse-Operator-Manual.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-300 underline">Open the complete operator manual</a>
           <a href="/guardianposse-grid/field-toolkit/Guardian-Posse-Operator-Manual.html" className="text-emerald-300 underline" download>Download the canonical operator manual · all platforms</a>
+          <a href="/ai-governance-evidence/oscal-ssp" className="text-cyan-300 underline" data-testid="link-oscal-ssp">Open OSCAL SSP Generator (GP-SSP-001)</a>
         </div>
         <p className="text-xs text-slate-400">Keep the complete HTML file with the approved release for offline use.
-          Reading it does not install software or authorize changes to a working Hub.</p>
+          Reading it does not install software, complete site-specific SSP acceptance, or authorize changes to a working Hub.</p>
       </section>
       <div role="radiogroup" aria-label="Hub platform" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {PLATFORMS.map(p => (

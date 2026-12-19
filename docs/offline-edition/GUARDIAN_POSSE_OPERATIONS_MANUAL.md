@@ -1,6 +1,7 @@
 # Guardian Posse — Installation, Operations & Work Instructions
 
 **Document:** GP-OPS-001 · **Revision:** 2.3 · **Issued:** 2026-11-30
+**SSP Reference:** Supporting Operations & Work Instructions Appendix (Appendix A) to **GP-SSP-001** (`docs/governance/GUARDIAN_POSSE_SYSTEM_SECURITY_PLAN.md`)
 **Owner:** System administrator · **Status:** Controlled procedure; target acceptance not performed
 
 ## Where to find this manual
@@ -10,6 +11,14 @@ manual** or **Download the canonical operator manual**. Both use the same
 assembled, self-contained HTML document, including the installation engineering
 reference, daily SOPs and work instructions. Keep that complete file with the
 approved release for disconnected use.
+
+**SSP relationship:** This manual (`GP-OPS-001`) is formally incorporated as
+**Appendix A — Installation, Operations & Work Instructions** to the Guardian
+Posse System Security Plan (**GP-SSP-001**,
+`docs/governance/GUARDIAN_POSSE_SYSTEM_SECURITY_PLAN.md`) and pairs with the
+machine-readable NIST OSCAL 1.1.2 SSP export in AI Governance & Evidence
+(`/ai-governance-evidence/oscal-ssp`). Reading or referencing this manual does
+not by itself constitute a completed SSP or CMMC certification.
 
 This Markdown file is the maintained assembly source. Do not hand it out alone
 as the complete offline manual: its assembly markers are resolved by the

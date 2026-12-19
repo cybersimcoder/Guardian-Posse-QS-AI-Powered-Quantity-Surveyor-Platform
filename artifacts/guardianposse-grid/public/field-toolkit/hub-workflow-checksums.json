@@ -1,7 +1,7 @@
 {
   "kind": "checksums-not-signatures",
   "files": {
-    "Guardian-Posse-Operator-Manual.html": "a8f1c20277f4990e00aee4f428fce3ed7badae0bc484566964765b0e41c45df0",
+    "Guardian-Posse-Operator-Manual.html": "61eb4003d0d52e430095493f20f1daec8c08449c9135ad3c45d66d5f4a4957d2",
     "hub-workflow.mjs": "a2e1bfa7b6eb0be16f6917ebd02d9d1c365ce07d0db5875e5e99d7ec30c7bee1",
     "hub-lifecycle.mjs": "21be5d943b65a207efb1adfab612a3180810a1a6d868eb915ab8679fe970f0a1",
     "hub-installation-contract.json": "26ba6faeeae48d2a1e3f2b5992dc875acdf88af3e69c84ed501a2a918a153899",
