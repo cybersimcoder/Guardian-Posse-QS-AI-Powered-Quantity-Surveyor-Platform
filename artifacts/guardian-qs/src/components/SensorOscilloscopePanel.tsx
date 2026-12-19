@@ -11,6 +11,37 @@ import {
   type ScopeSample,
 } from "@/lib/sensor-oscilloscope";
 import type { PipelineMode } from "./NucleusPipelineSwitch";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const SENSOR_OSCILLOSCOPE_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "live-telemetry-source",
+    label: "Live telemetry source active",
+    requirement: "Oscilloscope is inspecting live packets from /api/telemetry/ingest rather than the synthetic simulator.",
+    evidenceSource: "GET /api/telemetry/ingest",
+    fieldKey: "sourceMode",
+    unmetValue: "diagnostic",
+    metValue: "live",
+  },
+  {
+    id: "minimum-pulse-window",
+    label: "Minimum pulse window received",
+    requirement: "At least 2 valid telemetry pulses are present on the selected sensor channel.",
+    evidenceSource: "sensorOscilloscope.sampleCount",
+    fieldKey: "sampleCount",
+    unmetValue: 0,
+    metValue: 12,
+  },
+  {
+    id: "zero-critical-faults",
+    label: "No critical bad-sensor faults",
+    requirement: "Channel passes flatline, pulse dropout, modulation spike (|Mi| > 3.5), and compression ratio checks.",
+    evidenceSource: "analyzeChannelHealth().faults",
+    fieldKey: "criticalFaultCount",
+    unmetValue: 1,
+    metValue: 0,
+  },
+];
 
 type ScopeSourceMode = "live" | "diagnostic";
 type TimebaseSec = 30 | 120 | 600;
@@ -543,6 +574,13 @@ export function SensorOscilloscopePanel({
           </ul>
         )}
       </div>
+
+      <ReadinessGateSwitch
+        id="sensor-oscilloscope"
+        kind="NOT_VERIFIED"
+        subject="Live Sensor Oscilloscope"
+        gates={SENSOR_OSCILLOSCOPE_GATES}
+      />
     </section>
   );
 }
