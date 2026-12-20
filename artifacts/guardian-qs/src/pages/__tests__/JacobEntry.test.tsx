@@ -29,7 +29,7 @@ vi.mock("@workspace/api-client-react", () => ({
   }),
 }));
 
-import JacobEntry from "../JacobEntry";
+import JacobEntry, { JillEntry } from "../JacobEntry";
 
 function json(body: unknown, status = 200) {
   return Promise.resolve(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
@@ -57,11 +57,11 @@ describe("Jacob entry", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("networking and security");
     expect(screen.getByTestId("link-cmmc-boundary").getAttribute("href")).toBe("/cmmc-desktop-boundary");
   });
-  it("shows GP cloud emblem and panel in GP's appearance without changing project routes", () => {
+  it("shows GP cloud companion and panel in GP's appearance without changing project routes", () => {
     setAuth("u1"); vi.stubGlobal("fetch", vi.fn(() => json([])));
     window.localStorage.setItem("gp.agent-appearance", "gp");
     mount();
-    expect(screen.getByTestId("gp-hero-emblem")).toBeTruthy();
+    expect(screen.getByAltText(/GP, the Guardian Posse cloud companion/)).toBeTruthy();
     expect(screen.getByTestId("gp-cloud-panel")).toBeTruthy();
     expect(screen.queryByTestId("jill-network-channel")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("cloud compression, GP_RTOS & Overwatch");
@@ -190,6 +190,19 @@ describe("Jacob entry", () => {
     expect(await screen.findByTestId("button-select-project-12")).toBeTruthy();
     expect(screen.queryByText("Reactor Hall")).toBeNull();
     expect(await screen.findByTestId("status-project-rejected")).toBeTruthy();
+  });
+
+  it("activates Jill's appearance when entering /jill and preserves /jill project selection", async () => {
+    setAuth("u1");
+    vi.stubGlobal("fetch", vi.fn((url: string) => url === "/api/projects" ? json([{ id: 7, name: "Reactor Hall" }]) : json({ status: [], claims: [] })));
+    const loc = memoryLocation({ path: "/jill", record: true });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><Router hook={loc.hook} searchHook={loc.searchHook}><JillEntry /></Router></QueryClientProvider>);
+    expect(screen.getByTestId("page-jacob").getAttribute("data-agent")).toBe("jill");
+    expect(screen.getByTestId("jill-network-channel")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("networking and security");
+    fireEvent.click(await screen.findByTestId("button-select-project-7"));
+    await waitFor(() => expect(loc.history?.at(-1)).toBe("/jill?project=7"));
   });
 
   it("shows onboarding without any network request when signed out", () => {

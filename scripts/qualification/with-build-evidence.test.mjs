@@ -12,8 +12,10 @@ test("configured build consumers prepare outside their approved execution budget
     const workflow = config.split("[[workflows.workflow]]")
       .find(section => section.includes(`name = "${name}"`));
     assert.ok(workflow, `missing workflow ${name}`);
-    const budget = name === "test" ? "--exclusive --run-seconds 3600 " : "";
-    assert.match(workflow, new RegExp(`args = "timeout --signal=TERM --kill-after=15s 6600s bash scripts/qualification/with-build-evidence\\.sh (?:--exclusive )?(?:--api-release )?bash scripts/qualification/with-validation-budget\\.sh ${budget}-- `));
+    const isShardedTest = name === "test";
+    const outerTimeout = isShardedTest ? "2400s" : "6600s";
+    const budget = isShardedTest ? "--exclusive --run-seconds 1500 " : "";
+    assert.match(workflow, new RegExp(`args = "timeout --signal=TERM --kill-after=15s ${outerTimeout} bash scripts/qualification/with-build-evidence\\.sh (?:--exclusive )?(?:--api-release )?bash scripts/qualification/with-validation-budget\\.sh ${budget}-- `));
     if (name === "test") assert.match(workflow, /--exclusive --api-release bash scripts\/qualification\/with-validation-budget.sh/);
   }
 });
