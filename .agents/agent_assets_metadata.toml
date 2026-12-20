@@ -6297,3 +6297,17 @@ mtime_ms = 1797802107270
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5be33ec6-0a63-4c16-8dfd-d9065468ede9/02fa0de9-1c17-4f4e-8a00-5a49088b5345"
 storage_version_token = "1797802152130611"
 content_type = "text/html"
+
+[[outputs]]
+id = "wE0cRUzrhHPtXrGgpDjHD"
+uri = "file://generated-artifacts/jacob-alderwake-18ch-training-candidate/review.html"
+type = "html"
+title = "Jacob Offline Training Candidate — Alderwake 18-Chapter Review Packet"
+description = "Review packet for the staged MLX-LM offline training candidate (136 train, 18 valid, 10 held-out eval, 18 full-chapter corpus records; status PREPARED_NOT_TRAINED_NOT_ACTIVATED)."
+logical_id = "7f57f757-9577-4d77-bf3c-279963ecb1df"
+content_hash = "sha256:be2e4eed78033542588b224275ea77899a86bef6b906b39a745077f231da5529"
+size = 2572
+mtime_ms = 1797802369701
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7f57f757-9577-4d77-bf3c-279963ecb1df/0a5f0ac3-9bab-45e1-9586-72669b573a2a"
+storage_version_token = "1797802383985455"
+content_type = "text/html"

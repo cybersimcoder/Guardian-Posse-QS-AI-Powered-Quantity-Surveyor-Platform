@@ -201,3 +201,21 @@ activation remain null. A checksum is not a signature or approval.
 See `docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md`,
 `docs/offline-edition/FINE_TUNING.md`, and the existing
 `desktop/lsoa-agent/src-main/training.ts` preparation gates.
+
+## Jacob 18-chapter Alderwake offline training candidate
+
+Stages the complete 18-chapter *The Last Lock at Alderwake* manuscript and its
+244-scene private provenance ledger (including all 146 extended Chapters 11–18
+Q&A records) into an MLX-LM compatible candidate packet (`train.jsonl`,
+`valid.jsonl`, `corpus.jsonl`, disjoint `evaluation-prompts.jsonl`,
+`evaluation-rubric.json`, `review.html`, and `manifest.json`) without running
+model training or activating weights.
+
+```sh
+node --test scripts/training/build-jacob-alderwake-training-candidate.test.mjs
+node scripts/training/build-jacob-alderwake-training-candidate.mjs jacob-alderwake-18ch-training-candidate
+```
+
+The candidate stays `PREPARED_NOT_TRAINED_NOT_ACTIVATED` until reviewed,
+approved, and executed locally on Apple Silicon via
+`scripts/offline/mlx-lora-finetune.sh` or `scripts/offline/prepare-discipline-model.sh`.
