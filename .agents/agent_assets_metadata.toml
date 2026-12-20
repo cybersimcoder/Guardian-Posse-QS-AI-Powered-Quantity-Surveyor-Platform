@@ -6255,3 +6255,45 @@ mtime_ms = 1796572665359
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:bd127d3b-bd17-4bc2-af39-18bd0f1b860a/8d20f551-0d76-4afd-ad61-ac2d3df1344c/96747dc5-4d92-46d9-8f72-680557c72015"
 storage_version_token = "1796572708534548"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "E1liNHGQusS_hU5yWTPUx"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-extended-chapters.pdf"
+type = "pdf"
+title = "The Last Lock at Alderwake — 18-Chapter PDF Edition"
+description = "Complete 18-chapter print-ready PDF (97 pages, 22,907 words, clickable Contents and outline)."
+logical_id = "0487d3d7-7d8b-4a48-a29e-937748660adb"
+content_hash = "sha256:bed6da557e1eb47c09b213664092603c559434d85c851b5df02f9125eb99c568"
+size = 396540
+mtime_ms = 1797802107862
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/0487d3d7-7d8b-4a48-a29e-937748660adb/5157dc46-d0d3-4f81-b019-159d8a93f5b4"
+storage_version_token = "1797802150371045"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "SxBM1fv4OZbQ4L6Xa62TQ"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-extended-chapters.docx"
+type = "word_document"
+title = "The Last Lock at Alderwake — 18-Chapter Word (DOCX) Edition"
+description = "Editable Microsoft Word manuscript (18 chapters, 22,907 words) with styled chapter headings and Contents."
+logical_id = "3deb06a3-dbd8-4ae6-a58e-0e065e733cde"
+content_hash = "sha256:bd7de2f926395877555a1fb82ea35635e31f0059aafc20b90646a00533dfc7ae"
+size = 92353
+mtime_ms = 1797802108054
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/3deb06a3-dbd8-4ae6-a58e-0e065e733cde/53fdd737-5492-4e78-aa45-48182880445b"
+storage_version_token = "1797802151520677"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "ND3-HqDysMWMNxPZkIoio"
+uri = "file://generated-artifacts/cmmc-story/the-last-lock-at-alderwake-extended-chapters.html"
+type = "html"
+title = "The Last Lock at Alderwake — 18-Chapter HTML Reader Edition"
+description = "Self-contained single-file HTML book edition (18 chapters, 22,907 words, print-styled)."
+logical_id = "5be33ec6-0a63-4c16-8dfd-d9065468ede9"
+content_hash = "sha256:e9477c0a8bb3de8df7363b514b41b35e63bacf19843d027218b29deafb63c33f"
+size = 171946
+mtime_ms = 1797802107270
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/5be33ec6-0a63-4c16-8dfd-d9065468ede9/02fa0de9-1c17-4f4e-8a00-5a49088b5345"
+storage_version_token = "1797802152130611"
+content_type = "text/html"
