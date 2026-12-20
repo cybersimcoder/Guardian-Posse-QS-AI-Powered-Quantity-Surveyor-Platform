@@ -6311,3 +6311,17 @@ mtime_ms = 1797802369701
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7f57f757-9577-4d77-bf3c-279963ecb1df/0a5f0ac3-9bab-45e1-9586-72669b573a2a"
 storage_version_token = "1797802383985455"
 content_type = "text/html"
+
+[[outputs]]
+id = "HhULroSBqGzbVcqlWuKjn"
+uri = "file://generated-artifacts/jacob-alderwake-18ch-training-candidate.zip"
+type = "unspecified"
+title = "Jacob Offline Training Candidate — Alderwake 18-Chapter Dataset (.zip)"
+description = "Downloadable archive containing train.jsonl, valid.jsonl, corpus.jsonl, evaluation-prompts.jsonl, evaluation-rubric.json, manifest.json, review.html, and pinned sources."
+logical_id = "9dadefb5-d758-476d-b126-2bf1d7cb1345"
+content_hash = "sha256:b17fd28819e7e45e66fed36790329f2d3a435a47d90ab39bb8413421dabd33c1"
+size = 211071
+mtime_ms = 1797802933996
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9dadefb5-d758-476d-b126-2bf1d7cb1345/f16024fd-ce2a-4390-87a9-52907ed7539b"
+storage_version_token = "1797802935209646"
+content_type = "application/octet-stream"
