@@ -415,6 +415,7 @@
   justify-content: center;
   gap: 12px;
   width: 100%;
+  min-height: 76px;
   padding: 10px 14px;
   margin-bottom: 14px;
   border-radius: 16px;
@@ -489,6 +490,7 @@
 /* Primary Agent Action Buttons */
 .gw-login {
   display: inline-flex;
+  margin-top: auto;
   width: min(100%, 240px);
   min-height: 48px;
   align-items: center;

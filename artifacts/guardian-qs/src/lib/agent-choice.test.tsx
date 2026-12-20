@@ -54,7 +54,7 @@ describe("agent appearance, not account identity", () => {
     expect(screen.getByRole("heading", { name: "GP workspace" })).toBeTruthy();
     expect(screen.getByTestId("jacob-shell").getAttribute("data-agent")).toBe("gp");
     expect(screen.getByTestId("link-jacob-home").textContent).toContain("GP");
-    expect(screen.getByTestId("img-gp-identity-bar")).toBeTruthy();
+    expect(screen.getByTestId("link-jacob-home").querySelector("img")?.getAttribute("src")).toBe("/jill.webp");
     expect(screen.getByRole("textbox", { name: "Unfinished project note" })).toBe(note);
     expect((note as HTMLInputElement).value).toBe("Still reviewing");
     expect(screen.getAllByRole("link").map((item) => item.getAttribute("href"))).toEqual(links);

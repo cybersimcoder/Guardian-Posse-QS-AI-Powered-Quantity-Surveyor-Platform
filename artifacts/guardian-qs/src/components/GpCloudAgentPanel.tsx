@@ -17,6 +17,8 @@ import {
   Users,
   Scale,
   Calculator,
+  Download,
+  PenLine,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -103,8 +105,11 @@ interface CmmcControlItem {
   level: "L1" | "L2";
   title: string;
   description: string;
+  sprsWeight: 5 | 3 | 1;
   status: "evidence_submitted" | "needs_evidence";
   evidenceDate: string | null;
+  evidenceType: string | null;
+  evidenceContent: string | null;
   highPriority: boolean;
 }
 
@@ -138,6 +143,11 @@ interface OverwatchSummaryPayload {
     covered: number;
     remaining: number;
     pct: number;
+    sprsScore: number;
+    maxSprsScore: number;
+    minSprsScore: number;
+    sprsDeductions: number;
+    sprsDisclaimer: string;
     domains: CmmcDomainSummary[];
     priorityGaps: CmmcControlItem[];
     controls: CmmcControlItem[];
@@ -321,10 +331,24 @@ export function GpCloudAgentPanel() {
   const [summaryLoading, setSummaryLoading] = useState<boolean>(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
 
-  // CMMC filter state
+  // CMMC filter & inline evidence state
   const [cmmcQuery, setCmmcQuery] = useState<string>("");
   const [cmmcDomain, setCmmcDomain] = useState<string>("ALL");
   const [cmmcFilter, setCmmcFilter] = useState<"all" | "needs_evidence" | "evidence_submitted">("all");
+  const [editingControlId, setEditingControlId] = useState<string | null>(null);
+  const [evidenceType, setEvidenceType] = useState<"operator_note" | "policy" | "procedure" | "config_export" | "screenshot_ref">("operator_note");
+  const [evidenceContent, setEvidenceContent] = useState<string>("");
+  const [evidenceSaving, setEvidenceSaving] = useState<boolean>(false);
+  const [evidenceFeedback, setEvidenceFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  // Pi1 Cloud Telemetry enrollment state
+  const [showPi1Enroll, setShowPi1Enroll] = useState<boolean>(false);
+  const [pi1NodeId, setPi1NodeId] = useState<string>("pi1-cloud-nucleus");
+  const [pi1NodeLabel, setPi1NodeLabel] = useState<string>("Sovereign Pi 1 Cloud Relay");
+  const [pi1CredId, setPi1CredId] = useState<string>("pi1-cloud-nucleus-ed25519-v1");
+  const [pi1PubKey, setPi1PubKey] = useState<string>("");
+  const [pi1Enrolling, setPi1Enrolling] = useState<boolean>(false);
+  const [pi1Feedback, setPi1Feedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   // Compression benchmark state
   const [benchLabel, setBenchLabel] = useState<string>(BENCHMARK_SAMPLES[0].label);
@@ -398,6 +422,106 @@ export function GpCloudAgentPanel() {
     });
   }, [summary, cmmcQuery, cmmcDomain, cmmcFilter]);
 
+  function openEvidenceEditor(ctrl: CmmcControlItem) {
+    setEditingControlId(ctrl.id);
+    setEvidenceType((ctrl.evidenceType as "operator_note" | "policy" | "procedure" | "config_export" | "screenshot_ref") || "operator_note");
+    setEvidenceContent(ctrl.evidenceContent ?? "");
+    setEvidenceFeedback(null);
+  }
+
+  async function handleSaveEvidence(event: React.FormEvent) {
+    event.preventDefault();
+    if (!ready || !editingControlId || evidenceContent.trim().length < 4 || evidenceSaving) return;
+    setEvidenceSaving(true);
+    setEvidenceFeedback(null);
+    try {
+      const res = await fetch(`${getApiBase()}/api/gp-cloud/cmmc-evidence`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          controlId: editingControlId,
+          evidenceType,
+          content: evidenceContent.trim(),
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; receiptHash?: string; error?: string };
+      if (!res.ok || !body.ok) {
+        throw new Error(body.error || `Could not save CMMC evidence (HTTP ${res.status}).`);
+      }
+      setEvidenceFeedback({
+        kind: "ok",
+        text: `Saved evidence for ${editingControlId} · receipt ${(body.receiptHash ?? "").slice(0, 14)}…`,
+      });
+      setEditingControlId(null);
+      setEvidenceContent("");
+      await loadSummary();
+    } catch (err) {
+      setEvidenceFeedback({
+        kind: "err",
+        text: err instanceof Error ? err.message : "Could not save CMMC evidence.",
+      });
+    } finally {
+      setEvidenceSaving(false);
+    }
+  }
+
+  function handleExportSspPoam() {
+    if (!summary) return;
+    const { cmmc, generatedAt } = summary;
+    const implemented = cmmc.controls.filter((c) => c.status === "evidence_submitted");
+    const openGaps = cmmc.controls
+      .filter((c) => c.status === "needs_evidence")
+      .sort((a, b) => b.sprsWeight - a.sprsWeight || a.id.localeCompare(b.id));
+
+    const lines: string[] = [
+      "# System Security Plan (SSP) & POA&M Readiness Package",
+      "",
+      `- **Generated:** ${generatedAt}`,
+      `- **Baseline:** NIST SP 800-171 Rev. 2 / CMMC Level 2 (110 Practices)`,
+      `- **Evidence Coverage:** ${cmmc.covered} / ${cmmc.total} practices (${cmmc.pct}%)`,
+      `- **Self-Assessment SPRS Estimate:** ${cmmc.sprsScore} / ${cmmc.maxSprsScore} (deductions: -${cmmc.sprsDeductions})`,
+      `- **Notice:** ${cmmc.sprsDisclaimer}`,
+      "",
+      "## Domain Coverage Summary",
+      "",
+      "| Domain | Name | Covered | Total | Coverage |",
+      "|---|---|---:|---:|---:|",
+      ...cmmc.domains.map((d) => `| ${d.domain} | ${d.domainFull} | ${d.covered} | ${d.total} | ${d.pct}% |`),
+      "",
+      `## Section 1 — Implemented Practices with Submitted Evidence (${implemented.length})`,
+      "",
+      ...(implemented.length === 0
+        ? ["_No practices have submitted evidence records yet._", ""]
+        : implemented.flatMap((c) => [
+            `### ${c.id} — ${c.title} (${c.sprsWeight}-pt weight)`,
+            `- **Domain:** ${c.domainFull}`,
+            `- **Evidence Type:** ${c.evidenceType ?? "operator_note"}`,
+            `- **Last Updated:** ${c.evidenceDate ?? "recorded"}`,
+            `- **Requirement:** ${c.description}`,
+            "",
+            c.evidenceContent ?? "",
+            "",
+          ])),
+      `## Section 2 — Open Plan of Action & Milestones (POA&M) Gaps (${openGaps.length})`,
+      "",
+      "| Priority Weight | Practice ID | Domain | Title | Requirement |",
+      "|---:|---|---|---|---|",
+      ...openGaps.map((c) => `| ${c.sprsWeight} pt | ${c.id} | ${c.domain} | ${c.title} | ${c.description.replace(/\|/g, "\\|")} |`),
+      "",
+    ];
+
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `gp-cmmc-ssp-poam-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function sendToGp(nextFocusArea: string, nextPrompt: string, nextContext?: string) {
     setFocusArea(nextFocusArea);
     setPrompt(nextPrompt);
@@ -434,6 +558,49 @@ export function GpCloudAgentPanel() {
       setError(err instanceof Error ? err.message : "Could not reach the GP cloud model.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleEnrollPi1(event: React.FormEvent) {
+    event.preventDefault();
+    if (!ready || !pi1PubKey.trim() || pi1Enrolling) return;
+    setPi1Enrolling(true);
+    setPi1Feedback(null);
+    try {
+      const res = await fetch(`${getApiBase()}/api/gp-cloud/enroll-field-node`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          nodeId: pi1NodeId.trim(),
+          nodeLabel: pi1NodeLabel.trim(),
+          credentialId: pi1CredId.trim(),
+          publicKey: pi1PubKey.trim(),
+          platform: "linux-arm64",
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        nodeId?: string;
+        publicKeyFingerprint?: string;
+        error?: string;
+      };
+      if (!res.ok || !body.ok) {
+        throw new Error(body.error || `Could not enroll Pi1 (HTTP ${res.status}).`);
+      }
+      setPi1Feedback({
+        kind: "ok",
+        text: `Enrolled ${body.nodeId} · key fingerprint ${(body.publicKeyFingerprint ?? "").slice(0, 16)}… — now run the send command on Pi1.`,
+      });
+      setPi1PubKey("");
+      await loadSummary();
+    } catch (err) {
+      setPi1Feedback({
+        kind: "err",
+        text: err instanceof Error ? err.message : "Could not enroll Pi1.",
+      });
+    } finally {
+      setPi1Enrolling(false);
     }
   }
 
@@ -582,12 +749,12 @@ export function GpCloudAgentPanel() {
       {/* Overwatch KPI Strip */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.65rem", marginBottom: "1.05rem" }}>
         <div style={{ padding: "0.7rem 0.85rem", borderRadius: "12px", border: "1px solid rgba(92, 238, 255, 0.2)", background: "rgba(3, 16, 24, 0.72)" }}>
-          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#8eeef9" }}>CMMC L2 Evidence</div>
+          <div style={{ fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#8eeef9" }}>CMMC L2 &amp; SPRS Estimate</div>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#ffffff", marginTop: "0.15rem" }}>
-            {summary ? `${summary.cmmc.covered} / ${summary.cmmc.total}` : "— / 110"}
+            {summary ? `${summary.cmmc.sprsScore} / ${summary.cmmc.maxSprsScore}` : "— / 110"}
           </div>
           <div style={{ fontSize: "0.76rem", color: "#9dc5d1" }}>
-            {summary ? `${summary.cmmc.pct}% practices with submitted evidence` : "Loading NIST 800-171 Rev. 2…"}
+            {summary ? `${summary.cmmc.covered}/${summary.cmmc.total} practices (${summary.cmmc.pct}%) · self-estimate` : "Loading NIST 800-171 Rev. 2…"}
           </div>
         </div>
 
@@ -901,13 +1068,39 @@ export function GpCloudAgentPanel() {
       {/* TAB 2: CMMC ASSESSMENT & CONTROL SEARCH */}
       {activeTab === "cmmc" && (
         <div data-testid="gp-cmmc-panel" style={{ display: "grid", gap: "0.9rem" }}>
-          {/* Progress bar + Priority Gaps */}
+          {/* Progress bar + SPRS + Export + Priority Gaps */}
           <div style={{ padding: "0.85rem 1rem", borderRadius: "14px", border: "1px solid rgba(92, 238, 255, 0.24)", background: "rgba(3, 16, 24, 0.78)" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.45rem", fontSize: "0.85rem" }}>
-              <strong>NIST SP 800-171 Rev. 2 / CMMC Level 2 Evidence Coverage</strong>
-              <span style={{ color: "#7ef3ff", fontWeight: 700 }}>
-                {summary ? `${summary.cmmc.covered} of ${summary.cmmc.total} practices (${summary.cmmc.pct}%)` : "Loading…"}
-              </span>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.6rem", marginBottom: "0.45rem", fontSize: "0.85rem" }}>
+              <div>
+                <strong>NIST SP 800-171 Rev. 2 / CMMC Level 2 Readiness</strong>
+                <div style={{ fontSize: "0.76rem", color: "#9dc5d1", marginTop: "0.15rem" }}>
+                  {summary
+                    ? `Self-Assessment SPRS Estimate: ${summary.cmmc.sprsScore} / 110 (${summary.cmmc.covered} of ${summary.cmmc.total} practices · ${summary.cmmc.pct}%) — not an official C3PAO score.`
+                    : "Loading…"}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleExportSspPoam}
+                disabled={!summary}
+                data-testid="gp-cmmc-export-ssp"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem",
+                  padding: "0.42rem 0.85rem",
+                  borderRadius: "999px",
+                  border: "1px solid #8ff6ff",
+                  background: "rgba(92, 238, 255, 0.14)",
+                  color: "#e6fcff",
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                  cursor: summary ? "pointer" : "default",
+                }}
+              >
+                <Download size={13} aria-hidden="true" />
+                <span>Download SSP &amp; POA&amp;M (.md)</span>
+              </button>
             </div>
             <div style={{ height: "9px", borderRadius: "999px", background: "rgba(92, 238, 255, 0.14)", overflow: "hidden" }}>
               <div
@@ -920,6 +1113,22 @@ export function GpCloudAgentPanel() {
                 }}
               />
             </div>
+            {evidenceFeedback && (
+              <div
+                role="status"
+                style={{
+                  marginTop: "0.65rem",
+                  padding: "0.5rem 0.75rem",
+                  borderRadius: "10px",
+                  border: evidenceFeedback.kind === "ok" ? "1px solid rgba(74, 222, 128, 0.45)" : "1px solid rgba(255, 118, 118, 0.5)",
+                  background: evidenceFeedback.kind === "ok" ? "rgba(12, 48, 28, 0.55)" : "rgba(74, 16, 22, 0.55)",
+                  color: evidenceFeedback.kind === "ok" ? "#bbf7d0" : "#ffd2d2",
+                  fontSize: "0.8rem",
+                }}
+              >
+                {evidenceFeedback.text}
+              </div>
+            )}
             {summary && summary.cmmc.priorityGaps.length > 0 && (
               <div style={{ marginTop: "0.75rem" }}>
                 <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#ffd875", marginBottom: "0.4rem" }}>
@@ -1023,60 +1232,180 @@ export function GpCloudAgentPanel() {
               <div
                 key={ctrl.id}
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.6rem",
+                  display: "grid",
+                  gap: "0.55rem",
                   padding: "0.65rem 0.85rem",
                   borderRadius: "12px",
                   border: "1px solid rgba(92, 238, 255, 0.18)",
                   background: "rgba(4, 19, 28, 0.82)",
                 }}
               >
-                <div style={{ flex: "1 1 320px", minWidth: 0 }}>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.4rem", marginBottom: "0.18rem" }}>
-                    <span style={{ fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 700, color: "#7ef3ff" }}>{ctrl.id}</span>
-                    <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>{ctrl.title}</strong>
-                    <span
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.6rem" }}>
+                  <div style={{ flex: "1 1 320px", minWidth: 0 }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.4rem", marginBottom: "0.18rem" }}>
+                      <span style={{ fontFamily: "monospace", fontSize: "0.8rem", fontWeight: 700, color: "#7ef3ff" }}>{ctrl.id}</span>
+                      <strong style={{ fontSize: "0.88rem", color: "#ffffff" }}>{ctrl.title}</strong>
+                      <span
+                        style={{
+                          fontSize: "0.68rem",
+                          padding: "0.08rem 0.42rem",
+                          borderRadius: "999px",
+                          border: "1px solid rgba(92, 238, 255, 0.3)",
+                          color: "#b8dce6",
+                        }}
+                      >
+                        {ctrl.sprsWeight} pt
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.7rem",
+                          padding: "0.1rem 0.45rem",
+                          borderRadius: "999px",
+                          border:
+                            ctrl.status === "evidence_submitted"
+                              ? "1px solid rgba(74, 222, 128, 0.45)"
+                              : "1px solid rgba(255, 207, 63, 0.4)",
+                          color: ctrl.status === "evidence_submitted" ? "#86efac" : "#ffe494",
+                        }}
+                      >
+                        {ctrl.status === "evidence_submitted" ? "Evidence Submitted" : "Needs Evidence"}
+                      </span>
+                    </div>
+                    <p style={{ margin: 0, fontSize: "0.8rem", color: "#a8cfda" }}>{ctrl.description}</p>
+                  </div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        editingControlId === ctrl.id ? setEditingControlId(null) : openEvidenceEditor(ctrl)
+                      }
                       style={{
-                        fontSize: "0.7rem",
-                        padding: "0.1rem 0.45rem",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.3rem",
+                        padding: "0.38rem 0.72rem",
                         borderRadius: "999px",
-                        border:
-                          ctrl.status === "evidence_submitted"
-                            ? "1px solid rgba(74, 222, 128, 0.45)"
-                            : "1px solid rgba(255, 207, 63, 0.4)",
-                        color: ctrl.status === "evidence_submitted" ? "#86efac" : "#ffe494",
+                        border: "1px solid rgba(255, 207, 63, 0.42)",
+                        background: "rgba(58, 44, 12, 0.35)",
+                        color: "#ffe9a8",
+                        fontSize: "0.76rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      {ctrl.status === "evidence_submitted" ? "Evidence Submitted" : "Needs Evidence"}
-                    </span>
+                      <PenLine size={12} aria-hidden="true" />
+                      <span>{ctrl.status === "evidence_submitted" ? "Edit Evidence" : "Record Evidence"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        sendToGp(
+                          "overwatch-cyber",
+                          `For CMMC practice ${ctrl.id} (${ctrl.title} — ${ctrl.domainFull}): "${ctrl.description}", provide: 1) plain-English assessor expectations (Examine, Interview, Test), 2) concrete evidence artifacts to collect, and 3) a concise SSP narrative draft.`,
+                        )
+                      }
+                      style={{
+                        padding: "0.38rem 0.75rem",
+                        borderRadius: "999px",
+                        border: "1px solid rgba(92, 238, 255, 0.36)",
+                        background: "rgba(92, 238, 255, 0.1)",
+                        color: "#ccf9ff",
+                        fontSize: "0.76rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      Ask GP →
+                    </button>
                   </div>
-                  <p style={{ margin: 0, fontSize: "0.8rem", color: "#a8cfda" }}>{ctrl.description}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    sendToGp(
-                      "overwatch-cyber",
-                      `For CMMC practice ${ctrl.id} (${ctrl.title} — ${ctrl.domainFull}): "${ctrl.description}", provide: 1) plain-English assessor expectations (Examine, Interview, Test), 2) concrete evidence artifacts to collect, and 3) a concise SSP narrative draft.`,
-                    )
-                  }
-                  style={{
-                    padding: "0.38rem 0.75rem",
-                    borderRadius: "999px",
-                    border: "1px solid rgba(92, 238, 255, 0.36)",
-                    background: "rgba(92, 238, 255, 0.1)",
-                    color: "#ccf9ff",
-                    fontSize: "0.76rem",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Ask GP →
-                </button>
+
+                {editingControlId === ctrl.id && (
+                  <form
+                    onSubmit={handleSaveEvidence}
+                    style={{
+                      display: "grid",
+                      gap: "0.55rem",
+                      padding: "0.7rem 0.8rem",
+                      borderRadius: "10px",
+                      border: "1px solid rgba(92, 238, 255, 0.28)",
+                      background: "rgba(3, 14, 21, 0.9)",
+                    }}
+                  >
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+                      <strong style={{ fontSize: "0.8rem", color: "#8eeef9" }}>Record Evidence for {ctrl.id}</strong>
+                      <select
+                        aria-label="Evidence type"
+                        value={evidenceType}
+                        onChange={(e) => setEvidenceType(e.target.value as typeof evidenceType)}
+                        style={{
+                          padding: "0.3rem 0.55rem",
+                          borderRadius: "8px",
+                          border: "1px solid rgba(92, 238, 255, 0.3)",
+                          background: "#04151f",
+                          color: "#f2feff",
+                          fontSize: "0.78rem",
+                        }}
+                      >
+                        <option value="operator_note">Operator Note / SSP Narrative</option>
+                        <option value="policy">Policy Document Reference</option>
+                        <option value="procedure">Standard Operating Procedure</option>
+                        <option value="config_export">Configuration Export Reference</option>
+                        <option value="screenshot_ref">Assessor Screenshot Reference</option>
+                      </select>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={evidenceContent}
+                      onChange={(e) => setEvidenceContent(e.target.value)}
+                      placeholder="Describe the verified implementation, system owner, and non-CUI artifact location (e.g., Clerk MFA enforced across all accounts; verified config export hash)..."
+                      style={{
+                        padding: "0.55rem 0.7rem",
+                        borderRadius: "8px",
+                        border: "1px solid rgba(92, 238, 255, 0.28)",
+                        background: "#03121b",
+                        color: "#f2feff",
+                        fontSize: "0.82rem",
+                        resize: "vertical",
+                      }}
+                    />
+                    <div style={{ display: "flex", gap: "0.5rem" }}>
+                      <button
+                        type="submit"
+                        disabled={evidenceSaving || evidenceContent.trim().length < 4}
+                        style={{
+                          padding: "0.38rem 0.85rem",
+                          borderRadius: "999px",
+                          border: "1px solid #aef7ff",
+                          background: "linear-gradient(180deg, #8ff6ff 0%, #4de0f5 55%, #1cb6d4 100%)",
+                          color: "#031d28",
+                          fontSize: "0.78rem",
+                          fontWeight: 700,
+                          cursor: evidenceSaving || evidenceContent.trim().length < 4 ? "not-allowed" : "pointer",
+                        }}
+                      >
+                        {evidenceSaving ? "Saving…" : "Save Evidence & Receipt"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingControlId(null)}
+                        style={{
+                          padding: "0.38rem 0.75rem",
+                          borderRadius: "999px",
+                          border: "1px solid rgba(92, 238, 255, 0.25)",
+                          background: "transparent",
+                          color: "#b8dce6",
+                          fontSize: "0.78rem",
+                          cursor: "pointer",
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             ))}
             {filteredControls.length === 0 && (
@@ -1096,16 +1425,137 @@ export function GpCloudAgentPanel() {
       {/* TAB 3: NUCLEUS COMPRESSION & GP_RTOS / PCM TELEMETRY */}
       {activeTab === "compression" && (
         <div data-testid="gp-compression-panel" style={{ display: "grid", gap: "1rem" }}>
-          {/* Field Telemetry Snapshot */}
-          <div style={{ padding: "0.85rem 1rem", borderRadius: "14px", border: "1px solid rgba(92, 238, 255, 0.24)", background: "rgba(3, 16, 24, 0.78)" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.4rem" }}>
-              <strong style={{ fontSize: "0.9rem" }}>Nucleus Field Node Telemetry</strong>
-              <span style={{ fontSize: "0.78rem", color: "#8eeef9" }}>
-                {summary?.compressionTelemetry.activeNodes
-                  ? `${summary.compressionTelemetry.activeNodes} active nodes · ${summary.compressionTelemetry.totalReceipts} receipts`
-                  : "No remote Edge/Pi field nodes reporting yet — live browser NC2 benchmark active below"}
-              </span>
+          {/* Field Telemetry Snapshot + Connect Pi1 */}
+          <div style={{ padding: "0.85rem 1rem", borderRadius: "14px", border: "1px solid rgba(92, 238, 255, 0.24)", background: "rgba(3, 16, 24, 0.78)", display: "grid", gap: "0.65rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+              <div>
+                <strong style={{ fontSize: "0.9rem" }}>Nucleus Field Node Telemetry</strong>
+                <div style={{ fontSize: "0.78rem", color: "#8eeef9", marginTop: "0.1rem" }}>
+                  {summary?.compressionTelemetry.activeNodes
+                    ? `${summary.compressionTelemetry.activeNodes} active nodes · ${summary.compressionTelemetry.totalReceipts} receipts · ${summary.compressionTelemetry.verifiedChains} verified chains`
+                    : "No remote Edge/Pi field nodes reporting yet — enroll Pi1 below or run the browser NC2 benchmark"}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPi1Enroll((v) => !v)}
+                data-testid="gp-pi1-enroll-toggle"
+                style={{
+                  padding: "0.38rem 0.8rem",
+                  borderRadius: "999px",
+                  border: "1px solid #8ff6ff",
+                  background: showPi1Enroll ? "rgba(92, 238, 255, 0.22)" : "rgba(92, 238, 255, 0.1)",
+                  color: "#e6fcff",
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {showPi1Enroll ? "Hide Pi1 Cloud Setup" : "Connect Pi1 to Cloud Telemetry"}
+              </button>
             </div>
+
+            {showPi1Enroll && (
+              <form
+                onSubmit={handleEnrollPi1}
+                data-testid="gp-pi1-enroll-form"
+                style={{
+                  display: "grid",
+                  gap: "0.65rem",
+                  padding: "0.85rem 0.95rem",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(92, 238, 255, 0.3)",
+                  background: "rgba(3, 13, 20, 0.9)",
+                }}
+              >
+                <div style={{ fontSize: "0.8rem", color: "#cdecf5", lineHeight: 1.5 }}>
+                  <strong>Runs alongside Pi1&apos;s existing Mac Hub connection</strong> (never modifies <code>/etc/pi-fleet-agent</code>):
+                  <div style={{ marginTop: "0.35rem", fontFamily: "monospace", fontSize: "0.75rem", color: "#8eeef9", background: "#020c12", padding: "0.5rem 0.65rem", borderRadius: "8px", overflowX: "auto" }}>
+                    <div>1) node scripts/pi-telemetry/pi1-cloud-nucleus-relay.mjs init</div>
+                    <div>2) Paste the printed Public Key below and click Enroll Pi1</div>
+                    <div>3) node scripts/pi-telemetry/pi1-cloud-nucleus-relay.mjs send --hub https://gpjacob.com --loop 30</div>
+                  </div>
+                </div>
+
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.55rem" }}>
+                  <label style={{ display: "grid", gap: "0.2rem", fontSize: "0.76rem", color: "#a5dae6" }}>
+                    <span>Node ID</span>
+                    <input
+                      type="text"
+                      value={pi1NodeId}
+                      onChange={(e) => setPi1NodeId(e.target.value)}
+                      style={{ padding: "0.4rem 0.6rem", borderRadius: "8px", border: "1px solid rgba(92, 238, 255, 0.28)", background: "#04151f", color: "#f2feff", fontSize: "0.82rem" }}
+                    />
+                  </label>
+                  <label style={{ display: "grid", gap: "0.2rem", fontSize: "0.76rem", color: "#a5dae6" }}>
+                    <span>Node Label</span>
+                    <input
+                      type="text"
+                      value={pi1NodeLabel}
+                      onChange={(e) => setPi1NodeLabel(e.target.value)}
+                      style={{ padding: "0.4rem 0.6rem", borderRadius: "8px", border: "1px solid rgba(92, 238, 255, 0.28)", background: "#04151f", color: "#f2feff", fontSize: "0.82rem" }}
+                    />
+                  </label>
+                  <label style={{ display: "grid", gap: "0.2rem", fontSize: "0.76rem", color: "#a5dae6" }}>
+                    <span>Credential ID</span>
+                    <input
+                      type="text"
+                      value={pi1CredId}
+                      onChange={(e) => setPi1CredId(e.target.value)}
+                      style={{ padding: "0.4rem 0.6rem", borderRadius: "8px", border: "1px solid rgba(92, 238, 255, 0.28)", background: "#04151f", color: "#f2feff", fontSize: "0.82rem" }}
+                    />
+                  </label>
+                </div>
+
+                <label style={{ display: "grid", gap: "0.2rem", fontSize: "0.76rem", color: "#a5dae6" }}>
+                  <span>Pi1 Ed25519 Public Key PEM</span>
+                  <textarea
+                    rows={4}
+                    value={pi1PubKey}
+                    onChange={(e) => setPi1PubKey(e.target.value)}
+                    placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"
+                    style={{ padding: "0.55rem 0.7rem", borderRadius: "8px", border: "1px solid rgba(92, 238, 255, 0.28)", background: "#020c12", color: "#d9fbff", fontFamily: "monospace", fontSize: "0.78rem", resize: "vertical" }}
+                  />
+                </label>
+
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.6rem" }}>
+                  <button
+                    type="submit"
+                    disabled={!ready || !pi1PubKey.trim() || pi1Enrolling}
+                    style={{
+                      padding: "0.42rem 0.95rem",
+                      borderRadius: "999px",
+                      border: "1px solid #aef7ff",
+                      background: "linear-gradient(180deg, #8ff6ff 0%, #4de0f5 55%, #1cb6d4 100%)",
+                      color: "#031d28",
+                      fontSize: "0.8rem",
+                      fontWeight: 700,
+                      cursor: !ready || !pi1PubKey.trim() || pi1Enrolling ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    {pi1Enrolling ? "Enrolling Pi1…" : "Enroll Pi1 for Cloud Telemetry"}
+                  </button>
+                  <span style={{ fontSize: "0.74rem", color: "#8fb7c4" }}>Admin sign-in required · Ed25519 signature verified on every frame</span>
+                </div>
+
+                {pi1Feedback && (
+                  <div
+                    role="status"
+                    style={{
+                      padding: "0.5rem 0.75rem",
+                      borderRadius: "8px",
+                      border: pi1Feedback.kind === "ok" ? "1px solid rgba(74, 222, 128, 0.45)" : "1px solid rgba(255, 118, 118, 0.5)",
+                      background: pi1Feedback.kind === "ok" ? "rgba(12, 48, 28, 0.55)" : "rgba(74, 16, 22, 0.55)",
+                      color: pi1Feedback.kind === "ok" ? "#bbf7d0" : "#ffd2d2",
+                      fontSize: "0.8rem",
+                    }}
+                  >
+                    {pi1Feedback.text}
+                  </div>
+                )}
+              </form>
+            )}
+
             {summary && summary.compressionTelemetry.recentFieldReceipts.length > 0 && (
               <div style={{ display: "grid", gap: "0.35rem", marginTop: "0.5rem", fontSize: "0.8rem" }}>
                 {summary.compressionTelemetry.recentFieldReceipts.map((r) => (

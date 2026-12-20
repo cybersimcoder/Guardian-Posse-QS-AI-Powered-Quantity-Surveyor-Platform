@@ -445,8 +445,6 @@
 .jx-tag { font-family: "Space Mono", monospace; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; padding: 0.14rem 0.48rem; border-radius: 999px; background: rgba(255, 207, 63, 0.16); color: var(--jx-amber); }
 .jx[data-agent="jill"] .jx-tag { background: rgba(239, 99, 212, 0.2); }
 .jx[data-agent="gp"] .jx-tag { background: rgba(92, 238, 255, 0.18); }
-.jx-hero__gp-emblem { display: grid; place-items: center; }
-.jx-hero__gp-emblem svg { width: 100%; height: auto; display: block; }
 
 .jx-side { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.4fr; gap: 1rem; }
 .jx-side .jx-links { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }

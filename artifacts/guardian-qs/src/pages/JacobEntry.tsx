@@ -13,6 +13,7 @@ import SiteMeta from "@/components/SiteMeta";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import jacobArtwork from "@/assets/jacob-nuclear-landing.png";
+import gpArtwork from "@/assets/gp-companion.png";
 import jillArtwork from "@/assets/jill-companion.webp";
 import { useAgentChoice } from "@/lib/agent-choice";
 import { isOfflineHub } from "@/lib/hubUrl";
@@ -147,19 +148,7 @@ export default function JacobEntry() {
       <SiteMeta title={`${name} | Engineering AI tools for the field`} description="Engineering AI tools for the field. Support compliance auditing and software-driven compliance with calculations, organized evidence and human-reviewed results." path={entryRoute} />
       <header className="jx-hero">
         <div className="jx-hero__pedestal">
-          {agent === "gp" ? (
-            <div className="jx-hero__art jx-hero__gp-emblem" role="img" aria-label="GP, the Guardian Posse cloud compression, GP_RTOS, and Overwatch agent" data-testid="gp-hero-emblem">
-              <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
-                <circle cx="80" cy="80" r="64" fill="#062230" stroke="#5ceeff" strokeOpacity="0.7" strokeWidth="2.2" />
-                <circle cx="80" cy="80" r="52" stroke="#5ceeff" strokeOpacity="0.28" strokeDasharray="5 5" strokeWidth="1.4" />
-                <path d="M46 92h64a18 18 0 0 0 2-35.8A27 27 0 0 0 60 50a21 21 0 0 0-14 42Z" fill="#093044" stroke="#7ef3ff" strokeWidth="2.4" strokeLinejoin="round" />
-                <path d="M56 108h14l7-12 9 20 9-16 8 8h13" stroke="#5ceeff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                <text x="80" y="81" textAnchor="middle" fill="#e9fdff" fontFamily="monospace" fontSize="22" fontWeight="700" letterSpacing="2">GP</text>
-              </svg>
-            </div>
-          ) : (
-            <img className="jx-hero__art" src={agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jill" ? 1024 : 478} height={agent === "jill" ? 1024 : 845} draggable={false} />
-          )}
+          <img className="jx-hero__art" src={agent === "gp" ? gpArtwork : agent === "jill" ? jillArtwork : jacobArtwork} alt={agent === "gp" ? "GP, the Guardian Posse cloud companion, in a green suit with a cloud emblem" : agent === "jill" ? "Jill, the Guardian Posse workstation companion, in purple workwear" : "Jacob, the Guardian Posse workstation companion, in yellow-and-navy workwear"} width={agent === "jacob" ? 478 : 1024} height={agent === "jacob" ? 845 : 1024} draggable={false} />
           <span className="jx-hero__ring" aria-hidden="true" />
         </div>
         <div className="jx-hero__body">
