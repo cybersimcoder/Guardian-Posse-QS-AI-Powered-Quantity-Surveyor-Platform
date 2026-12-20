@@ -1,6 +1,37 @@
 import { useCallback, useEffect, useState } from "react";
 import { Activity, Cpu, Play, RefreshCw } from "lucide-react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const GP_RTOS_LIVE_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "rtos-status-reachable",
+    label: "GP_RTOS Hub API reachable",
+    requirement: "GET /api/gp-rtos/status responds with ok: true from the POSIX proof runtime.",
+    evidenceSource: "GET /api/gp-rtos/status",
+    fieldKey: "rtosStatusOk",
+    unmetValue: false,
+    metValue: true,
+  },
+  {
+    id: "scheduler-tasks-loaded",
+    label: "Scheduler tasks registered",
+    requirement: "GET /api/gp-rtos/tasks returns at least one registered GP_RTOS task.",
+    evidenceSource: "GET /api/gp-rtos/tasks",
+    fieldKey: "taskCount",
+    unmetValue: 0,
+    metValue: 4,
+  },
+  {
+    id: "dispatch-crta-receipt",
+    label: "CRTA dispatch receipt verified",
+    requirement: "POST /api/gp-rtos/dispatch completes with a recorded CRTA hash receipt.",
+    evidenceSource: "POST /api/gp-rtos/dispatch",
+    fieldKey: "crtaHashPresent",
+    unmetValue: false,
+    metValue: true,
+  },
+];
 
 interface GpRtosStatus {
   ok: boolean;
@@ -211,6 +242,13 @@ export function GpRtosLivePanel() {
           </table>
         </div>
       )}
+
+      <ReadinessGateSwitch
+        id="gp-rtos-live"
+        kind="NOT_READY"
+        subject="GP_RTOS Hub Runtime"
+        gates={GP_RTOS_LIVE_GATES}
+      />
     </section>
   );
 }

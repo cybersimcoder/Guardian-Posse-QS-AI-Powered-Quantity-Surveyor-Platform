@@ -20,6 +20,37 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { ReadinessGateSwitch, type ReadinessGateStep } from "@/components/ReadinessGateSwitch";
+
+const GP_CLOUD_AGENT_GATES: readonly ReadinessGateStep[] = [
+  {
+    id: "operator-session",
+    label: "Authenticated operator session",
+    requirement: "Sign in so Clerk or local platform auth reaches ready status before calling GP cloud routes.",
+    evidenceSource: "useAuth().apiSessionStatus",
+    fieldKey: "apiSessionStatus",
+    unmetValue: "signed_out",
+    metValue: "ready",
+  },
+  {
+    id: "cloud-provider-configured",
+    label: "Connected cloud model configured",
+    requirement: "At least one governed cloud LLM provider is configured on /api/gp-cloud-agent/summary.",
+    evidenceSource: "GET /api/gp-cloud-agent/summary",
+    fieldKey: "configuredProviders",
+    unmetValue: 0,
+    metValue: 1,
+  },
+  {
+    id: "governance-receipt-recorded",
+    label: "SHA-256 governance receipt logged",
+    requirement: "A cloud consultation or Nucleus NC2 benchmark records an operator-scoped SHA-256 receipt.",
+    evidenceSource: "POST /api/gp-cloud-agent/consult",
+    fieldKey: "governanceReceiptsTotal",
+    unmetValue: 0,
+    metValue: 1,
+  },
+];
 
 interface GpCloudModel {
   id: string;
@@ -1321,6 +1352,13 @@ export function GpCloudAgentPanel() {
           )}
         </div>
       )}
+
+      <ReadinessGateSwitch
+        id="gp-cloud-agent"
+        kind="NOT_READY"
+        subject="GP Cloud Agent"
+        gates={GP_CLOUD_AGENT_GATES}
+      />
     </section>
   );
 }

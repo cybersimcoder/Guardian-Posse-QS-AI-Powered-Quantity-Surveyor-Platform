@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "ba763881b66302f9a736ccb0a953dd00f4222295",
+  "workspaceCommit": "d1937eae78e59c9db77917bc08f7eb3653996af6",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "f705c7014d6611d82ae44f365643558265a8798e49794045d01c9f65fd3dfd28",
+  "inventorySha256": "226fe5a293a81c321cf01b6ef478935462706e0358db7fe6bda0522a36978dc0",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -15677,8 +15677,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/GpCloudAgentPanel.tsx",
       "mode": "100644",
-      "bytes": 60703,
-      "sha256": "d59642544d7a0d25fec8cbbd6836216aa072a11a1db5c82294c2a5f7f69abe32"
+      "bytes": 62023,
+      "sha256": "43bce774cc8984ac7717cb4101c200dec6b5849a6df9b057fbe08ae674500114"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpPlatformMap.tsx",
@@ -15701,8 +15701,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/GpRtosLivePanel.tsx",
       "mode": "100644",
-      "bytes": 8915,
-      "sha256": "719dba496f6d97db35ab22dcf11259a885c9beae89177ddfed15fa1d264c9f60"
+      "bytes": 10121,
+      "sha256": "486dc3575eeb6fdc21b94c4a54e64e215890de3354edac9e594700c5c8a8be4c"
     },
     {
       "path": "artifacts/guardian-qs/src/components/GpStackModal.tsx",
@@ -16277,8 +16277,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/NucleusPipelineSwitch.tsx",
       "mode": "100644",
-      "bytes": 15217,
-      "sha256": "00efdc3388cbbbf6c91f071dfd46acc4c2fe5e40c25f1b45ca54116883c7a06e"
+      "bytes": 16526,
+      "sha256": "0943b0a3d97929255163bd915f5329784aa9dea622ed80097e0c87308dfba8f6"
     },
     {
       "path": "artifacts/guardian-qs/src/components/NucleusSessionRecovery.tsx",
@@ -16505,8 +16505,8 @@
     {
       "path": "artifacts/guardian-qs/src/components/SensorOscilloscopePanel.tsx",
       "mode": "100644",
-      "bytes": 20255,
-      "sha256": "94004c82fa31958dfe3291e91554750f213783c2379fbfca8ad5c94344d62e78"
+      "bytes": 21576,
+      "sha256": "8f5bea70459a7754f9e2bc192bdc3fea4933e74e47540912365806b9eec157ea"
     },
     {
       "path": "artifacts/guardian-qs/src/components/SiteMeta.tsx",
