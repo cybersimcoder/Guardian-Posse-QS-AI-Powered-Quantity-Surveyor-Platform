@@ -5,6 +5,7 @@ import { hubFetch } from "@/lib/hubToken";
 import { consumeTelemetryStream } from "@/lib/telemetryStream";
 import { GridPiBridge } from "@/components/GridPiBridge";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
+import { Pi2VerigatePostureCard } from "@/components/Pi2VerigatePostureCard";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
 import { GlobalFleetPanel } from "@/components/GlobalFleetPanel";
@@ -158,6 +159,7 @@ export default function PiTelemetry() {
   const { authSource, userId, apiSessionStatus, isSignedIn } = useAuth();
   return <>
     {authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry key={`${userId}:${isSignedIn}:${apiSessionStatus === "error"}`} />}
+    <Pi2VerigatePostureCard />
     <GridPiBridge />
   </>;
 }
