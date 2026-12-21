@@ -6339,3 +6339,17 @@ mtime_ms = 1797890246167
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8a485ab2-73b8-498a-885b-74e8a7149bc6/10ce6678-82dc-47d6-887e-fb35ef11243e"
 storage_version_token = "1797890255522339"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "MCUMxK5wgLZkV3-rIy9PO"
+uri = "file://generated-artifacts/hub-pi2-verigate-update.zip"
+type = "unspecified"
+title = "Mac Hub — Pi 2 VeriGate Forwarder & Posture UI Update (.zip)"
+description = "Drop-in update for /Users/kojie/GuardianPosseHub containing pi2VerigateForwarder.ts, pi-telemetry.ts, Pi2VerigatePostureCard.tsx, and PiTelemetry.tsx."
+logical_id = "e5817cce-5dda-489e-8771-f0ea1f17463d"
+content_hash = "sha256:4a86157a8d76289c38d97404df03af9a7d64bc0a107fdeb13692689e6fd4c838"
+size = 50934
+mtime_ms = 1797894031556
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e5817cce-5dda-489e-8771-f0ea1f17463d/c5944a22-6b27-4776-95a7-36057f4c62fa"
+storage_version_token = "1797894032476238"
+content_type = "application/octet-stream"
