@@ -6353,3 +6353,17 @@ mtime_ms = 1797894031556
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e5817cce-5dda-489e-8771-f0ea1f17463d/c5944a22-6b27-4776-95a7-36057f4c62fa"
 storage_version_token = "1797894032476238"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "HxDP3wOV_b6P3qU5a9ejD"
+uri = "file://generated-artifacts/hub-pi2-verigate-safe-patch.zip"
+type = "unspecified"
+title = "Mac Hub — Version-Safe Pi 2 VeriGate Patch (.zip)"
+description = "Restores original Mac Hub pi-telemetry.ts and surgically adds the Pi 2 VeriGate forwarder and posture route without newer-branch imports."
+logical_id = "f1eaff02-c426-4210-b215-d406c9c1c6a6"
+content_hash = "sha256:c988c9918437b4740001fca76ec7245009f76f0885386f80a4e2c45e0f28673c"
+size = 5737
+mtime_ms = 1797894873728
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1eaff02-c426-4210-b215-d406c9c1c6a6/b04ea95d-8479-4b58-aded-de2c5b3b1026"
+storage_version_token = "1797894875019968"
+content_type = "application/octet-stream"
