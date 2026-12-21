@@ -15,6 +15,7 @@ MODE="install"
 BIND_ADDR="0.0.0.0"
 PORT="7440"
 HUB_URL=""
+PI1_PUBKEY_FILE=""
 INSTALL_DIR="/opt/gp-pi2-verigate"
 STATE_DIR="/var/lib/gp-pi2-verigate"
 UNIT_PATH="/etc/systemd/system/gp-pi2-verigate-verifier.service"
@@ -27,8 +28,9 @@ while [[ $# -gt 0 ]]; do
     --bind) BIND_ADDR="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --hub-url) HUB_URL="$2"; shift 2 ;;
+    --pi1-pubkey-file) PI1_PUBKEY_FILE="$2"; shift 2 ;;
     -h|--help)
-      echo "Usage: sudo bash $0 [--check] [--bind ADDR] [--port PORT] [--hub-url URL]"
+      echo "Usage: sudo bash $0 [--check] [--bind ADDR] [--port PORT] [--hub-url URL] [--pi1-pubkey-file PATH]"
       exit 0
       ;;
     *)
@@ -74,6 +76,14 @@ install -m 0755 "$SRC_SCRIPT" "$INSTALL_DIR/pi2-verigate-verifier.mjs"
 EXEC_ARGS="--bind ${BIND_ADDR} --port ${PORT} --state-dir ${STATE_DIR}"
 if [[ -n "$HUB_URL" ]]; then
   EXEC_ARGS="${EXEC_ARGS} --hub-url ${HUB_URL}"
+fi
+if [[ -n "$PI1_PUBKEY_FILE" ]]; then
+  if [[ ! -f "$PI1_PUBKEY_FILE" ]]; then
+    echo "Error: Pi 1 public key file not found: $PI1_PUBKEY_FILE" >&2
+    exit 1
+  fi
+  install -m 0644 "$PI1_PUBKEY_FILE" "$STATE_DIR/pi1-public.pem"
+  EXEC_ARGS="${EXEC_ARGS} --pi1-pubkey-file ${STATE_DIR}/pi1-public.pem"
 fi
 
 cat > "$UNIT_PATH" <<EOF

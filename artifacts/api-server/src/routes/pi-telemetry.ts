@@ -1365,6 +1365,8 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
               restoredSha256: nucleus.observation.restoredSha256,
               originalLength: nucleus.observation.originalBytes,
               restoredLength: nucleus.observation.originalBytes,
+              signedPayload: receiptSigningPayload(signedReceipt),
+              signatureBase64: signedReceipt.signature,
             })
           )
           .catch(() => {});
@@ -3240,6 +3242,12 @@ router.get("/pi-telemetry/sovereignpi-fleet", requireTelemetryReadAccess, async 
     console.error("[pi-telemetry] sovereignpi-fleet error:", err);
     res.status(500).json({ error: "Fleet query failed" });
   }
+});
+
+router.get("/telemetry/verigate-pi2/posture", requirePiOperatorAdmin, async (_req: Request, res: Response) => {
+  const { fetchPi2VerigatePosture } = await import("../lib/pi2VerigateForwarder.js");
+  const result = await fetchPi2VerigatePosture();
+  res.json(result);
 });
 
 export default router;

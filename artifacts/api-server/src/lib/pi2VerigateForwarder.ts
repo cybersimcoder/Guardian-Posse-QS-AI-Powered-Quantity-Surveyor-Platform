@@ -5,12 +5,23 @@ export interface Pi2EnvelopeForwardInput {
   restoredSha256: string;
   originalLength: number;
   restoredLength: number;
+  signedPayload?: string;
+  signatureBase64?: string;
 }
 
 export interface Pi2EnvelopeForwardResult {
   forwarded: boolean;
   verdict?: string;
   receiptId?: string;
+  ed25519Verified?: boolean | null;
+  error?: string;
+}
+
+export interface Pi2PostureResponse {
+  configured: boolean;
+  reachable: boolean;
+  pi2Url: string | null;
+  posture: Record<string, unknown> | null;
   error?: string;
 }
 
@@ -31,8 +42,10 @@ function normalizePi2BaseUrl(raw: string | undefined): string | null {
  * Best-effort, fail-isolated forwarder from the Mac Hub NC2 decoder to the
  * independent Pi 2 VeriGate Verifier (`POST /api/verify/envelope`).
  *
- * Opt-in via `VERIGATE_PI2_URL` (e.g. `http://192.168.1.50:7440`).
- * Never throws and never blocks Pi 1 -> Hub ingest when Pi 2 is offline or unset.
+ * Opt-in via `VERIGATE_PI2_URL` (e.g. `http://100.118.119.65:7440`).
+ * Passes Pi 1's original canonical `signedPayload` + `signatureBase64` when
+ * present so Pi 2 can independently verify Pi 1's Ed25519 signature against
+ * its own pinned public key. Never throws and never blocks Pi 1 -> Hub ingest.
  */
 export async function forwardNucleusEnvelopeToPi2Verigate(
   input: Pi2EnvelopeForwardInput,
@@ -52,7 +65,7 @@ export async function forwardNucleusEnvelopeToPi2Verigate(
       signal: AbortSignal.timeout(timeoutMs),
     });
     const body = (await res.json().catch(() => null)) as {
-      receipt?: { verdict?: string; receiptId?: string };
+      receipt?: { verdict?: string; receiptId?: string; ed25519Verified?: boolean | null };
       error?: string;
     } | null;
 
@@ -61,6 +74,7 @@ export async function forwardNucleusEnvelopeToPi2Verigate(
         forwarded: false,
         verdict: body?.receipt?.verdict,
         receiptId: body?.receipt?.receiptId,
+        ed25519Verified: body?.receipt?.ed25519Verified ?? null,
         error: body?.error ?? `HTTP_${res.status}`,
       };
     }
@@ -69,11 +83,51 @@ export async function forwardNucleusEnvelopeToPi2Verigate(
       forwarded: true,
       verdict: body?.receipt?.verdict,
       receiptId: body?.receipt?.receiptId,
+      ed25519Verified: body?.receipt?.ed25519Verified ?? null,
     };
   } catch (err) {
     return {
       forwarded: false,
       error: err instanceof Error ? err.message : "FORWARD_FAILED",
+    };
+  }
+}
+
+/** Read-only posture probe from the Mac Hub to Pi 2 (`GET /api/posture`). */
+export async function fetchPi2VerigatePosture(options?: {
+  baseUrl?: string;
+  timeoutMs?: number;
+}): Promise<Pi2PostureResponse> {
+  const baseUrl = normalizePi2BaseUrl(options?.baseUrl ?? process.env.VERIGATE_PI2_URL);
+  if (!baseUrl) {
+    return { configured: false, reachable: false, pi2Url: null, posture: null };
+  }
+
+  const timeoutMs = options?.timeoutMs ?? 3000;
+  try {
+    const res = await fetch(`${baseUrl}/api/posture`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) {
+      return {
+        configured: true,
+        reachable: false,
+        pi2Url: baseUrl,
+        posture: null,
+        error: `HTTP_${res.status}`,
+      };
+    }
+    const posture = (await res.json()) as Record<string, unknown>;
+    return { configured: true, reachable: true, pi2Url: baseUrl, posture };
+  } catch (err) {
+    return {
+      configured: true,
+      reachable: false,
+      pi2Url: baseUrl,
+      posture: null,
+      error: err instanceof Error ? err.message : "UNREACHABLE",
     };
   }
 }
