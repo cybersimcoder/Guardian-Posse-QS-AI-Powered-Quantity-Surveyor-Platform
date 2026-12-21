@@ -6325,3 +6325,17 @@ mtime_ms = 1797802933996
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9dadefb5-d758-476d-b126-2bf1d7cb1345/f16024fd-ce2a-4390-87a9-52907ed7539b"
 storage_version_token = "1797802935209646"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "rUVf_EIagU_vjPgKRO8rY"
+uri = "file://generated-artifacts/pi2-verigate-verifier.zip"
+type = "unspecified"
+title = "Pi 2 Independent VeriGate Verifier (side-by-side bundle)"
+description = "Contains pi2-verigate-verifier.mjs and install-pi2-verigate-verifier.sh for installing VeriGate on Pi 2 (port 7440) without touching Pi 2's Pen Testing role."
+logical_id = "8a485ab2-73b8-498a-885b-74e8a7149bc6"
+content_hash = "sha256:d88e2373673707fa5e6565f54890a375ab4ae955a5d9c9fd72c1d859391d3b7f"
+size = 8381
+mtime_ms = 1797888046625
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8a485ab2-73b8-498a-885b-74e8a7149bc6/b6078bd5-fd94-4191-bc27-e7bc89db84e8"
+storage_version_token = "1797888047719494"
+content_type = "application/octet-stream"
