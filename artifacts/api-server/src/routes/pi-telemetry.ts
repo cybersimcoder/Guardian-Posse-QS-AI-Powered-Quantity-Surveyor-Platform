@@ -1355,6 +1355,20 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
         ...(activeCodebookHint ? { activeCodebookHint } : {}),
         hubAck,
       });
+      if (nucleus?.observation) {
+        void import("../lib/pi2VerigateForwarder.js")
+          .then(({ forwardNucleusEnvelopeToPi2Verigate }) =>
+            forwardNucleusEnvelopeToPi2Verigate({
+              nodeId,
+              profile: nucleus.observation.profile,
+              originalSha256: nucleus.observation.originalSha256,
+              restoredSha256: nucleus.observation.restoredSha256,
+              originalLength: nucleus.observation.originalBytes,
+              restoredLength: nucleus.observation.originalBytes,
+            })
+          )
+          .catch(() => {});
+      }
       return;
     }
 
