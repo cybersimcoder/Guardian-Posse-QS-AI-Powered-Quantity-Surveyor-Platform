@@ -37,4 +37,26 @@ describe("explicit Pi telemetry schema bootstrap", () => {
     await Promise.all([ensurePiTelemetrySchema(isolated), ensurePiTelemetrySchema(isolated)]);
     expect((await isolated.query("SELECT count(*)::int AS n FROM pi_telemetry_nodes")).rows[0].n).toBe(1);
   });
+  it("skips DDL and advisory locks when the schema is already present", async () => {
+    const freshPool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      options: `-c search_path=${schema}`,
+      max: 2,
+    });
+    const queries: string[] = [];
+    const origQuery = freshPool.query.bind(freshPool);
+    freshPool.query = ((sqlText: unknown, ...rest: unknown[]) => {
+      queries.push(String(typeof sqlText === "string" ? sqlText : (sqlText as { text?: string })?.text ?? ""));
+      return (origQuery as (...a: unknown[]) => unknown)(sqlText, ...rest);
+    }) as typeof freshPool.query;
+    try {
+      await ensurePiTelemetrySchema(freshPool);
+      expect(queries.length).toBe(1);
+      expect(queries[0]).not.toMatch(/ALTER TABLE|CREATE TABLE|UPDATE |pg_advisory_xact_lock/i);
+      await ensurePiTelemetrySchema(freshPool);
+      expect(queries.length).toBe(1);
+    } finally {
+      await freshPool.end();
+    }
+  });
 });

@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "012e527e50985afadd8b0916f5282e0957732e52",
+  "workspaceCommit": "0e17625a13975bea5d75c1ee6c93fd6efebc1a03",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "c37a0f8eb37d383b9e6cb6731798bf01430f31c764327a8581e162d34f1b9ac8",
+  "inventorySha256": "6b488e446655c25a6bd651a8dc518257ec9f7e83e3f9e9ddc8a93de5ec0156ac",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2061,6 +2061,18 @@
       "sha256": "270293c0f4a70c8ddba758c10faaf100f4d0649c2bd29a7135b45be075ee7a15"
     },
     {
+      "path": "artifacts/api-server/src/lib/pi2VerigateForwarder.test.ts",
+      "mode": "100644",
+      "bytes": 3569,
+      "sha256": "e9485071d47e673a7b817ae0a3d3a49236efd508d367fc5e39af52901a649cd7"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/pi2VerigateForwarder.ts",
+      "mode": "100644",
+      "bytes": 4045,
+      "sha256": "458778e2ef6c01cb9f48677ce0cf16c94cf0d821360b1fcb56c6e6ffa4588ba4"
+    },
+    {
       "path": "artifacts/api-server/src/lib/piBonjourDiscovery.test.ts",
       "mode": "100644",
       "bytes": 4891,
@@ -2105,14 +2117,14 @@
     {
       "path": "artifacts/api-server/src/lib/piTelemetrySchema.test.ts",
       "mode": "100644",
-      "bytes": 2291,
-      "sha256": "83a987e82c2636543ff20281500b782076e8c4b503e545e46f783c55acc3fe74"
+      "bytes": 3242,
+      "sha256": "c3082374b055a3aa0f6f795bd1c484a1146eebad23fccb7c2ac475a24041a15b"
     },
     {
       "path": "artifacts/api-server/src/lib/piTelemetrySchema.ts",
       "mode": "100644",
-      "bytes": 7640,
-      "sha256": "f5aaf3762ab948945cfdcda58af5806afe3a83cd7c5478a988701d74bd2cae63"
+      "bytes": 9284,
+      "sha256": "a44a50d01bf78e82283cd39b073d6905101150cf1b1b65855e95a399bb9950e7"
     },
     {
       "path": "artifacts/api-server/src/lib/piWebBuildProvenance.test.ts",
@@ -7115,8 +7127,8 @@
     {
       "path": "artifacts/api-server/src/routes/pi-telemetry.ts",
       "mode": "100644",
-      "bytes": 134037,
-      "sha256": "0ffe84ac004004f71050c4184ab7370b4faf9926b5e3393071880afb64b11551"
+      "bytes": 135031,
+      "sha256": "97c08456647cc666e8a3205eda68d28ccfa4323fcaef142bd5840aa6cb3ef98c"
     },
     {
       "path": "artifacts/api-server/src/routes/pi-upgrades-status.smoke.test.ts",
@@ -15009,6 +15021,12 @@
       "sha256": "95fa3c0e1db69e363bc38952328569e46d410df2847d27322eb12a203e01147c"
     },
     {
+      "path": "artifacts/guardian-qs/src/components/__tests__/Pi2VerigatePostureCard.test.tsx",
+      "mode": "100644",
+      "bytes": 2142,
+      "sha256": "c7a67d1e8bc3e264bafd96302c52e3909b13cd1bcf2589c5d2f38e6a599dff11"
+    },
+    {
       "path": "artifacts/guardian-qs/src/components/__tests__/PiEdgeAIModal.smoke.test.tsx",
       "mode": "100644",
       "bytes": 392,
@@ -16351,6 +16369,12 @@
       "mode": "100644",
       "bytes": 18579,
       "sha256": "cc1c1b4b0d79c59c3e06bbd0d13cc86fe4ec822548491a8f37b26bef65def6c7"
+    },
+    {
+      "path": "artifacts/guardian-qs/src/components/Pi2VerigatePostureCard.tsx",
+      "mode": "100644",
+      "bytes": 9362,
+      "sha256": "332a6e7d0812dae805a4f99ab3b877ac720d2965fa554abd67f5a48c64ff4469"
     },
     {
       "path": "artifacts/guardian-qs/src/components/PiEdgeAIModal.tsx",
@@ -21521,8 +21545,8 @@
     {
       "path": "artifacts/guardian-qs/src/pages/PiTelemetry.tsx",
       "mode": "100644",
-      "bytes": 60193,
-      "sha256": "37c257573ece602837d66d801052e5e4c8618bbc7e277bafaa68b29e5805e148"
+      "bytes": 60302,
+      "sha256": "5e5a6cdc7000800e3009610165a6a10e46eb144e3c617e0f6305765e53b8e411"
     },
     {
       "path": "artifacts/guardian-qs/src/pages/PqKeyRotationPanel.tsx",
@@ -61149,6 +61173,12 @@
       "sha256": "58ca4cd3be26b0a9ab772329d6b886cb67dee0a28a8ef63149ca23f0a9a19720"
     },
     {
+      "path": "scripts/pi-telemetry/install-pi2-verigate-verifier.sh",
+      "mode": "100755",
+      "bytes": 3379,
+      "sha256": "7d89665a32487f59b76603a799a714352d689d358d2782c1d56ddeb380c9781d"
+    },
+    {
       "path": "scripts/pi-telemetry/install-relay-agent.sh",
       "mode": "100644",
       "bytes": 12012,
@@ -61225,6 +61255,12 @@
       "mode": "100644",
       "bytes": 3679,
       "sha256": "949e97f6cd8c394dca2f4fba9f24851c904f5c9e2297237a4074e7d7f4b64f96"
+    },
+    {
+      "path": "scripts/pi-telemetry/pi2-verigate-verifier.mjs",
+      "mode": "100644",
+      "bytes": 21379,
+      "sha256": "a55bb1c55d118709712920f263fc070695e6cbe2f41d2191cb19674b56ca2f5e"
     },
     {
       "path": "scripts/pi-telemetry/PRODUCTION-HANDOFF.md",
@@ -61453,6 +61489,12 @@
       "mode": "100644",
       "bytes": 3389,
       "sha256": "67016d7b0efb629dee92355ec9578bd799634a7d25a51c84a086bd5ac7636f87"
+    },
+    {
+      "path": "scripts/pi-telemetry/test-pi2-verigate-verifier.mjs",
+      "mode": "100644",
+      "bytes": 6096,
+      "sha256": "ae5abf82a2e03d1def151a0805d0b1e3703308b7a7110647476fa38209e578f1"
     },
     {
       "path": "scripts/pi-telemetry/test-qualify-pi2-continuous-capture.py",
