@@ -105,7 +105,7 @@ export default function Home() {
         </nav>
       </div>
       <figure className="mx-auto flex flex-col items-center md:mx-0">
-        <JacobCharacter pose="nuclear" size={260} loading="eager" data-testid="img-jacob-hero" />
+        <JacobCharacter pose="introduce" size={260} loading="eager" data-testid="img-jacob-hero" />
         <figcaption className="mt-5 max-w-[16rem] rounded-xl border border-emerald-300/25 bg-emerald-300/[0.06] px-4 py-3 text-sm leading-relaxed text-white/80">
           "Hi, I'm Jacob. I'll help you work with your local model and understand the next step. You make the call."
         </figcaption>

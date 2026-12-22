@@ -41,7 +41,7 @@ export function JacobCharacter({
   className,
   "data-testid": testId,
 }: JacobCharacterProps) {
-  const s = SOURCES[pose];
+  const s = SOURCES[pose] ?? SOURCES.introduce;
   const label = alt ?? (pose === "wave"
     ? "Jacob, the Guardian Posse desktop companion, in yellow-and-navy workwear, greeting you"
     : "Jacob, the Guardian Posse desktop companion, in yellow-and-navy workwear, introducing himself");

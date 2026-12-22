@@ -408,8 +408,10 @@
   border: 1px solid hsl(var(--gp-jacob-teal) / .2); }
 .cc-step-n { position: absolute; left: .8rem; top: .8rem; width: 1.5rem; height: 1.5rem; border-radius: 999px; display: grid; place-items: center;
   font-size: .75rem; font-weight: 700; background: hsl(var(--gp-jacob-teal)); color: hsl(var(--gp-jacob-navy)); }
+.cc-hero-grid { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 1024px) { .cc-hero-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
 .cc-jacob { position: relative; margin: 0; }
 .cc-jacob::before { content: ""; position: absolute; inset: 8% 10%; border-radius: 999px;
   background: radial-gradient(circle, hsl(var(--gp-jacob-teal) / .28), transparent 70%); z-index: 0; }
-.cc-jacob img { position: relative; z-index: 1; }
+.cc-jacob img { position: relative; z-index: 1; display: block; width: 100%; max-width: 19rem; max-height: 24rem; height: auto; object-fit: contain; margin-inline: auto; }
 @media (max-width: 1023px) { .cc-jacob img { max-width: 8.5rem; margin-left: 0; } .cc-jacob::before { inset: 0 auto 0 0; width: 9rem; } }

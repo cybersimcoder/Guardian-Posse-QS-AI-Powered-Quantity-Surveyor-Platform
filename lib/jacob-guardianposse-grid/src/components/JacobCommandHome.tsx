@@ -42,7 +42,7 @@ export function JacobCommandHome() {
   return (
     <section className="cc-stage border-b border-[var(--gp-nuclear-rule)]" data-testid="jacob-command-home" aria-labelledby="cc-heading">
       <div className="mx-auto max-w-[76rem] px-5 sm:px-8 pt-10 md:pt-14 pb-12">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] items-center">
+        <div className="cc-hero-grid">
           <div className="min-w-0">
             <p className="gw-eyebrow mb-3" data-testid="text-hero-mode">
               {LOCAL_HUB_MODE ? "PCM RTOS · Local Hub" : "PCM RTOS · Command center"}
@@ -71,7 +71,12 @@ export function JacobCommandHome() {
             </div>
           </div>
           <figure className="cc-jacob order-first lg:order-none" aria-hidden="true">
-            <img src={`${BASE}jacob-wave.webp`} alt="" className="w-full max-w-[19rem] mx-auto" data-testid="img-jacob" />
+            <img
+              src={`${BASE}jacob-wave.webp`}
+              alt=""
+              className="w-full max-w-[19rem] mx-auto"
+              data-testid="img-jacob"
+            />
           </figure>
         </div>
 
