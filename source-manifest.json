@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "7c6e2cd1e5703b0aacb6d706e53d1597323532e1",
+  "workspaceCommit": "0a296b0a5970ab29a24a7a34bddaf2d20371296d",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "a6634ad1b40ea2786946af7364e466a3662835d77aa0c2a6f8c7d4d092cffe2e",
+  "inventorySha256": "cc292b3e9ba2c2664a29a97c713fdfdae714cfa5b21398fe09f5af12bd87c14d",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2153,8 +2153,8 @@
     {
       "path": "artifacts/api-server/src/lib/platformMfaSchema.ts",
       "mode": "100644",
-      "bytes": 3318,
-      "sha256": "1e6290d7ae62f7a8077dcf8e625bd27464449ba60ead777c63a775e9e786f590"
+      "bytes": 3425,
+      "sha256": "2946c605fe7ccc3ddbacbdff7eaa8d05f64c9943e12e50506a7274086515acc7"
     },
     {
       "path": "artifacts/api-server/src/lib/pqcCrypto.test.ts",
@@ -63185,8 +63185,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 23395,
-      "sha256": "f6fa0b5530757850837a2a04f0988666f5913e90d1b6c3c06e0b4a8913584bdf"
+      "bytes": 24196,
+      "sha256": "a1f0c7b328c827980c322d21644161de4ac178c6c5980614320e8732d7ef586e"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",

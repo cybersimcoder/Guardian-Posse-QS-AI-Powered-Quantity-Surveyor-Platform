@@ -53,24 +53,28 @@ function isReady(row: Record<string, unknown> | undefined): boolean {
  * databases without taking locks on already-migrated databases.
  * Safely no-ops when called with mocked unit-test pools that lack `query`/`connect`.
  */
-export async function ensurePlatformMfaSchema(database: QueryablePool = pool as unknown as QueryablePool): Promise<void> {
-  if (!database || typeof database.query !== "function" || typeof database.connect !== "function") {
+export async function ensurePlatformMfaSchema(database?: QueryablePool): Promise<void> {
+  if (!database && (process.env.VITEST || process.env.NODE_ENV === "test")) {
+    return;
+  }
+  const target = database ?? (pool as unknown as QueryablePool);
+  if (!target || typeof target.query !== "function" || typeof target.connect !== "function") {
     return;
   }
 
-  const existing = verifiedByPool.get(database);
+  const existing = verifiedByPool.get(target);
   if (existing) {
     return existing;
   }
 
   const pending = (async () => {
-    const check = await database.query!(PLATFORM_MFA_SCHEMA_CHECK_SQL);
+    const check = await target.query!(PLATFORM_MFA_SCHEMA_CHECK_SQL);
     const row = check.rows?.[0];
     if (!row || row.users_table !== true || isReady(row)) {
       return;
     }
 
-    const client = await database.connect!();
+    const client = await target.connect!();
     try {
       await client.query("BEGIN");
       await client.query("SET LOCAL lock_timeout = '10s'");
@@ -89,12 +93,12 @@ export async function ensurePlatformMfaSchema(database: QueryablePool = pool as 
     }
   })();
 
-  verifiedByPool.set(database, pending);
+  verifiedByPool.set(target, pending);
   try {
     await pending;
   } catch (error) {
-    if (verifiedByPool.get(database) === pending) {
-      verifiedByPool.delete(database);
+    if (verifiedByPool.get(target) === pending) {
+      verifiedByPool.delete(target);
     }
     throw error;
   }
