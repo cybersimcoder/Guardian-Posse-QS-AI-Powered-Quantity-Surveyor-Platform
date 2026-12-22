@@ -79,6 +79,7 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
     expectedOwner = "clerk:alice",
   ) {
     query.mockImplementation(async (sql: string, values?: unknown[]) => {
+      if (sql.includes("to_regclass('pi_telemetry_nodes')")) return { rows: [{ nodes: true }] };
       if (sql.includes("CREATE TABLE IF NOT EXISTS pi_telemetry_nodes")) return { rows: [] };
       if (sql.includes("FROM pi_telemetry_packets")) {
         expect(values).toEqual([expectedOwner]);
