@@ -38,7 +38,7 @@ vi.mock("@workspace/db", async () => {
     let val: unknown;
     for (const c of chunks) {
       if (c && typeof c === "object" && "name" in c && typeof c.name === "string") col = c.name;
-      if (c && typeof c === "object" && "value" in c && !("name" in c)) val = c.value;
+      if (c && typeof c === "object" && "value" in c && !("name" in c) && !Array.isArray(c.value)) val = c.value;
     }
     return { col, val };
   };
