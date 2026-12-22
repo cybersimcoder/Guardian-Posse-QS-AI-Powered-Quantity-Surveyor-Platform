@@ -2023,7 +2023,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
           <SdvosbBadge />
         </div>
         <p className="text-center text-xs text-muted-foreground">
-          Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72802 ·{" "}
+          Verified AI Systems · Guardian Posse, LLC · Russellville, AR 72801 ·{" "}
           <a href="mailto:kojie@guardianposse.com" className="text-primary hover:underline">kojie@guardianposse.com</a>
         </p>
       </div>
