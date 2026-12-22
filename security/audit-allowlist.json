@@ -577,6 +577,15 @@
       "addedAt": "2026-12-22",
       "reviewedAt": "2026-12-22",
       "expires": "2027-03-22"
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils",
+      "severity": "high",
+      "reason": "Pre-existing transitive dependency advisory published 2026-12-22, unrelated to PR #210 MFA work. Time-boxed 90-day risk acceptance pending lockfile upgrade, not a safety determination.",
+      "addedAt": "2026-12-22",
+      "reviewedAt": "2026-12-22",
+      "expires": "2027-03-22"
     }
   ]
 }
