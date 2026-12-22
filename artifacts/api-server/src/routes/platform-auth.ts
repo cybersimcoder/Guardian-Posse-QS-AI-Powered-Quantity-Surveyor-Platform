@@ -53,6 +53,7 @@ import {
   requiresPlatformMfaForRole,
   verifyTotpCode,
 } from "../lib/platformMfa.js";
+import { ensurePlatformMfaSchema } from "../lib/platformMfaSchema.js";
 
 const router = Router();
 router.use(createMacOwnerRouter());
@@ -119,6 +120,7 @@ router.get("/platform/setup-status", async (_req, res) => {
 // Creates the first superAdmin. Locked after any user exists.
 router.post("/platform/setup", guardCloudFirstAdmin, async (req, res) => {
   try {
+    await ensurePlatformMfaSchema();
     const rows = await db.select({ n: count() }).from(platformUsersTable);
     if (Number(rows[0]?.n ?? 0) > 0) {
       return res.status(409).json({ error: "setup_already_complete", message: "Setup is already complete. Please log in." });
@@ -187,6 +189,7 @@ router.post("/platform/setup", guardCloudFirstAdmin, async (req, res) => {
 // ── POST /platform/login ──────────────────────────────────────────────────────
 router.post("/platform/login", async (req, res) => {
   try {
+    await ensurePlatformMfaSchema();
     const { email, password } = req.body as { email?: string; password?: string };
     if (!email || !password) {
       return res.status(400).json({ error: "missing_fields" });
@@ -646,6 +649,7 @@ function resolveMfaEnrollActor(req: import("express").Request): { userId: string
 router.post("/platform/mfa/enroll/start", async (req, res) => {
   res.setHeader("Cache-Control", "private, no-store");
   try {
+    await ensurePlatformMfaSchema();
     const actor = resolveMfaEnrollActor(req);
     if (!actor) return res.status(401).json({ error: "mfa_enroll_auth_required" });
 
@@ -685,6 +689,7 @@ router.post("/platform/mfa/enroll/start", async (req, res) => {
 router.post("/platform/mfa/enroll/confirm", async (req, res) => {
   res.setHeader("Cache-Control", "private, no-store");
   try {
+    await ensurePlatformMfaSchema();
     const actor = resolveMfaEnrollActor(req);
     if (!actor) return res.status(401).json({ error: "mfa_enroll_auth_required" });
 
@@ -738,6 +743,7 @@ router.post("/platform/mfa/enroll/confirm", async (req, res) => {
 router.post("/platform/mfa/verify", async (req, res) => {
   res.setHeader("Cache-Control", "private, no-store");
   try {
+    await ensurePlatformMfaSchema();
     const { mfaChallengeToken, code, recoveryCode } = req.body as {
       mfaChallengeToken?: string;
       code?: string;
