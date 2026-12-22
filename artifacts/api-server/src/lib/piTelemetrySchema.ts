@@ -57,7 +57,8 @@ CREATE TABLE IF NOT EXISTS edge_node_identities (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_edge_identity_owner_node ON edge_node_identities(owner_id,node_id);
 UPDATE pi_telemetry_packets SET accepted=TRUE, verified=FALSE, crypto_status='legacy'
- WHERE receipt_version IS NULL;
+ WHERE receipt_version IS NULL
+   AND (accepted IS DISTINCT FROM TRUE OR verified IS DISTINCT FROM FALSE OR crypto_status IS DISTINCT FROM 'legacy');
 CREATE INDEX IF NOT EXISTS idx_ptp_node_id ON pi_telemetry_packets(node_id);
 CREATE INDEX IF NOT EXISTS idx_ptp_received ON pi_telemetry_packets(received_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ptp_receipt_hash ON pi_telemetry_packets(receipt_hash);
@@ -117,19 +118,60 @@ SELECT
    AND to_regclass('uq_ptnk_scoped_wire_identity') IS NOT NULL AS replay_indexes
 `;
 
+const verifiedSchemaByPool = new WeakMap<object, Promise<void>>();
+
+function isSchemaReadyRow(row: Record<string, unknown> | undefined): boolean {
+  if (!row) return false;
+  const values = Object.values(row);
+  return values.length > 0 && values.every((value) => value === true);
+}
+
+/**
+ * Ensures the Pi telemetry schema exists without taking table locks on already-migrated databases.
+ *
+ * 1. Memoizes verified readiness per database pool so hot telemetry routes do zero extra queries.
+ * 2. Checks lock-free `pg_catalog` metadata (`PI_TELEMETRY_SCHEMA_CHECK_SQL`) first; if every
+ *    required table, column, and index already exists, skips DDL and legacy row updates completely.
+ * 3. Only acquires the advisory lock and runs `PI_TELEMETRY_SCHEMA_SQL` when objects are missing.
+ */
 export async function ensurePiTelemetrySchema(database = pool): Promise<void> {
-  const client = await database.connect();
+  const existing = verifiedSchemaByPool.get(database);
+  if (existing) {
+    return existing;
+  }
+
+  const pending = (async () => {
+    const check = await database.query(PI_TELEMETRY_SCHEMA_CHECK_SQL);
+    if (isSchemaReadyRow(check.rows[0] as Record<string, unknown> | undefined)) {
+      return;
+    }
+
+    const client = await database.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SET LOCAL lock_timeout = '10s'");
+      await client.query("SET LOCAL statement_timeout = '30s'");
+      await client.query("SELECT pg_advisory_xact_lock(942102, 1)");
+      const recheck = await client.query(PI_TELEMETRY_SCHEMA_CHECK_SQL);
+      if (!isSchemaReadyRow(recheck.rows[0] as Record<string, unknown> | undefined)) {
+        await client.query(PI_TELEMETRY_SCHEMA_SQL);
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  })();
+
+  verifiedSchemaByPool.set(database, pending);
   try {
-    await client.query("BEGIN");
-    await client.query("SET LOCAL lock_timeout = '10s'");
-    await client.query("SET LOCAL statement_timeout = '30s'");
-    await client.query("SELECT pg_advisory_xact_lock(942102, 1)");
-    await client.query(PI_TELEMETRY_SCHEMA_SQL);
-    await client.query("COMMIT");
+    await pending;
   } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
+    if (verifiedSchemaByPool.get(database) === pending) {
+      verifiedSchemaByPool.delete(database);
+    }
     throw error;
-  } finally {
-    client.release();
   }
 }
