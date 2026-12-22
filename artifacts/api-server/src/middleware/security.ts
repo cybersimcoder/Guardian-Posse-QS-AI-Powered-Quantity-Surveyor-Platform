@@ -273,14 +273,68 @@ export function generatePlatformToken(
   email: string,
   name: string,
   role: string,
+  options?: { amr?: string[]; mfaVerifiedAt?: string },
 ): string {
   if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
   const pv = platformUserSessionEpoch.get(userId) ?? 0;
   return jwt.sign(
-    { sub: userId, email, name, role, source: "platform", pv },
+    {
+      sub: userId,
+      email,
+      name,
+      role,
+      source: "platform",
+      pv,
+      ...(options?.amr ? { amr: options.amr } : {}),
+      ...(options?.mfaVerifiedAt ? { mfaVerifiedAt: options.mfaVerifiedAt } : {}),
+    },
     JWT_SECRET,
     { expiresIn: PLATFORM_TOKEN_EXPIRY },
   );
+}
+
+export type PlatformMfaTokenKind = "mfa_challenge" | "mfa_enroll";
+
+/**
+ * Issues a short-lived (5 min) token scoped strictly to completing Hub MFA
+ * verification or initial MFA enrollment. Uses `source: "platform_mfa"` so
+ * `verifyPlatformToken` unconditionally rejects it on all normal API routes.
+ */
+export function generatePlatformMfaToken(
+  user: { id: string; email: string; name: string; role: string },
+  kind: PlatformMfaTokenKind,
+): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  const pv = platformUserSessionEpoch.get(user.id) ?? 0;
+  return jwt.sign(
+    { sub: user.id, email: user.email, name: user.name, role: user.role, source: "platform_mfa", purpose: kind, pv },
+    JWT_SECRET,
+    { expiresIn: "5m" },
+  );
+}
+
+export function verifyPlatformMfaToken(
+  token: string,
+  expectedKind: PlatformMfaTokenKind,
+): { userId: string; email: string; name: string; role: string; purpose: PlatformMfaTokenKind } | null {
+  if (!JWT_SECRET) return null;
+  try {
+    const p = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
+    if (p.source !== "platform_mfa" || p.purpose !== expectedKind) return null;
+    if (!p.sub || !p.email || !p.role) return null;
+    const requiredEpoch = platformUserSessionEpoch.get(p.sub as string) ?? 0;
+    const tokenEpoch = typeof p.pv === "number" ? p.pv : 0;
+    if (tokenEpoch < requiredEpoch) return null;
+    return {
+      userId: p.sub as string,
+      email: p.email as string,
+      name: (p.name as string) ?? "",
+      role: p.role as string,
+      purpose: expectedKind,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function generateLocalOperatorToken(user: { id: string; email: string; name: string; role: string; identityKind: string }): string {
