@@ -3,14 +3,29 @@ import { authenticateLocalAccount, ensureLocalOperatorSession, isLocalOperatorAc
 import { getApiBase } from "./api";
 import { localHubRequestCredentials } from "./localHubTransport";
 
-type LocalUser = { id: string; email: string; name: string; role: string };
+type LocalUser = { id: string; email: string; name: string; role: string; mfaEnabled?: boolean };
+export type LocalMfaPendingState =
+  | { kind: "challenge"; token: string; email: string }
+  | {
+      kind: "enroll";
+      token: string;
+      email: string;
+      manualEntryKey?: string;
+      otpauthUri?: string;
+      recoveryCodes?: string[];
+    };
+
 export interface LocalHubSession {
   user: LocalUser | null;
   loaded: boolean;
   setupComplete: boolean | null;
   error: string | null;
+  mfaPending?: LocalMfaPendingState | null;
   refresh: () => Promise<void>;
   authenticate: (mode: "login" | "setup", fields: Record<string, string>) => Promise<void>;
+  verifyMfa?: (input: { code?: string; recoveryCode?: string }) => Promise<void>;
+  confirmMfaEnrollment?: (code: string) => Promise<void>;
+  cancelMfa?: () => void;
   signOut: () => void;
 }
 
@@ -47,8 +62,14 @@ export function useLocalHubSession(): LocalHubSession {
   const [loaded, setLoaded] = useState(false);
   const [setupComplete, setSetupComplete] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mfaPending, setMfaPending] = useState<LocalMfaPendingState | null>(null);
   const generation = useRef(0);
   const alive = useRef(true);
+
+  const cancelMfa = useCallback(() => {
+    setMfaPending(null);
+    setError(null);
+  }, []);
 
   const signOut = useCallback(() => {
     if (isLocalOperatorAccessEnabled()) return; // device session has no sign-out; the gate renews it
@@ -123,6 +144,22 @@ export function useLocalHubSession(): LocalHubSession {
     }
   }, []);
 
+  const completeSession = useCallback(async (token: string, revision: number) => {
+    const verified = await localFetch(`${getApiBase()}/api/platform/me`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+    });
+    if (!verified.ok) throw new Error(`The new local session could not be verified (HTTP ${verified.status}).`);
+    const verifiedUser = checkedUser((await verified.json()).user);
+    if (!alive.current || revision !== generation.current) return;
+    localStorage.setItem("platform_token", token);
+    window.dispatchEvent(new Event("gp:local-session-change"));
+    setMfaPending(null);
+    setUser(verifiedUser);
+    setSetupComplete(true);
+    setLoaded(true);
+    setError(null);
+  }, []);
+
   const authenticate = useCallback(async (mode: "login" | "setup", fields: Record<string, string>) => {
     if (isLocalOperatorAccessEnabled() && mode === "login") {
       await authenticateLocalAccount(`${getApiBase()}/api`, { email: fields.email, password: fields.password });
@@ -140,21 +177,67 @@ export function useLocalHubSession(): LocalHubSession {
         : `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}). Check your details.`);
     }
     const data = await response.json();
+    if (data?.mfaRequired === true && typeof data.mfaChallengeToken === "string") {
+      if (!alive.current || revision !== generation.current) return;
+      setMfaPending({ kind: "challenge", token: data.mfaChallengeToken, email: data.user?.email ?? fields.email ?? "" });
+      setError(null);
+      return;
+    }
+    if (data?.mfaEnrollmentRequired === true && typeof data.mfaEnrollToken === "string") {
+      const startRes = await localFetch(`${getApiBase()}/api/platform/mfa/enroll/start`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mfaEnrollToken: data.mfaEnrollToken }),
+      });
+      if (!startRes.ok) throw new Error(`MFA enrollment could not start (HTTP ${startRes.status}).`);
+      const startData = await startRes.json();
+      if (!alive.current || revision !== generation.current) return;
+      setMfaPending({
+        kind: "enroll",
+        token: data.mfaEnrollToken,
+        email: data.user?.email ?? fields.email ?? "",
+        manualEntryKey: startData?.manualEntryKey,
+        otpauthUri: startData?.otpauthUri,
+        recoveryCodes: Array.isArray(startData?.recoveryCodes) ? startData.recoveryCodes : [],
+      });
+      setSetupComplete(true);
+      setError(null);
+      return;
+    }
     if (typeof data.token !== "string" || !data.token) throw new Error("The Hub did not issue a local session.");
-    // Verify the new session on the server before exposing any signed-in UI.
-    const verified = await localFetch(`${getApiBase()}/api/platform/me`, {
-      headers: { Authorization: `Bearer ${data.token}` }, cache: "no-store",
+    await completeSession(data.token, revision);
+  }, [completeSession, refresh]);
+
+  const verifyMfa = useCallback(async (input: { code?: string; recoveryCode?: string }) => {
+    if (!mfaPending || mfaPending.kind !== "challenge") throw new Error("No MFA challenge is active.");
+    const revision = ++generation.current;
+    const response = await localFetch(`${getApiBase()}/api/platform/mfa/verify`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mfaChallengeToken: mfaPending.token, ...input }),
     });
-    if (!verified.ok) throw new Error(`The new local session could not be verified (HTTP ${verified.status}).`);
-    const verifiedUser = checkedUser((await verified.json()).user);
-    if (!alive.current || revision !== generation.current) return;
-    localStorage.setItem("platform_token", data.token);
-    window.dispatchEvent(new Event("gp:local-session-change"));
-    setUser(verifiedUser);
-    setSetupComplete(true);
-    setLoaded(true);
-    setError(null);
-  }, [refresh]);
+    if (!response.ok) {
+      throw new Error(response.status === 429
+        ? "Too many failed MFA attempts. Try again later or ask a superAdmin to reset MFA."
+        : `MFA verification failed (HTTP ${response.status}). Check your code and try again.`);
+    }
+    const data = await response.json();
+    if (typeof data?.token !== "string" || !data.token) throw new Error("The Hub did not issue an MFA-verified session.");
+    await completeSession(data.token, revision);
+  }, [completeSession, mfaPending]);
+
+  const confirmMfaEnrollment = useCallback(async (code: string) => {
+    if (!mfaPending || mfaPending.kind !== "enroll") throw new Error("No MFA enrollment is active.");
+    const revision = ++generation.current;
+    const response = await localFetch(`${getApiBase()}/api/platform/mfa/enroll/confirm`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mfaEnrollToken: mfaPending.token, code }),
+    });
+    if (!response.ok) {
+      throw new Error(`Invalid authenticator code (HTTP ${response.status}). Enter the current 6-digit code from your authenticator app.`);
+    }
+    const data = await response.json();
+    if (typeof data?.token !== "string" || !data.token) throw new Error("The Hub did not issue an MFA-verified session.");
+    await completeSession(data.token, revision);
+  }, [completeSession, mfaPending]);
 
   useEffect(() => {
     alive.current = true;
@@ -174,5 +257,17 @@ export function useLocalHubSession(): LocalHubSession {
     };
   }, [refresh]);
 
-  return { user, loaded, setupComplete, error, refresh, authenticate, signOut };
+  return {
+    user,
+    loaded,
+    setupComplete,
+    error,
+    mfaPending,
+    refresh,
+    authenticate,
+    verifyMfa,
+    confirmMfaEnrollment,
+    cancelMfa,
+    signOut,
+  };
 }

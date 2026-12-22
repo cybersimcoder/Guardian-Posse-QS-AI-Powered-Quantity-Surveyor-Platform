@@ -51,7 +51,14 @@ const PLATFORM_TABLES_DDL = `
     active boolean NOT NULL DEFAULT true,
     created_at timestamp NOT NULL DEFAULT now(),
     last_login_at timestamp,
-    created_by text
+    created_by text,
+    mfa_enabled boolean NOT NULL DEFAULT false,
+    mfa_secret_encrypted text,
+    mfa_enrolled_at timestamp,
+    mfa_last_used_step bigint,
+    mfa_recovery_hashes jsonb NOT NULL DEFAULT '[]'::jsonb,
+    mfa_failed_attempts integer NOT NULL DEFAULT 0,
+    mfa_locked_until timestamp
   );
   CREATE TABLE platform_invites (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
