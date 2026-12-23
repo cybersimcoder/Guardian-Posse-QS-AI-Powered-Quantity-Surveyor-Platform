@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import type { Request } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const verify = vi.hoisted(() => vi.fn());
-vi.mock("../middleware/security.js", () => ({ verifyToken: verify }));
+vi.mock("../middleware/security.js", () => ({ verifyToken: verify, verifyPlatformToken: () => null }));
 import { spiderclawInferenceActor } from "./spiderclawIdentity.js";
 const email = "synthetic@example.invalid";
 const request = (claims: object) => ({ headers: { authorization: `Bearer ${jwt.sign(claims, "synthetic-unit-test-key")}` } }) as Request;
