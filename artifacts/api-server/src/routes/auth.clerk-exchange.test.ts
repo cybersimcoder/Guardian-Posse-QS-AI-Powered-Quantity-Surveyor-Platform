@@ -268,4 +268,33 @@ describe("POST /auth/clerk-exchange", () => {
       else process.env.CLOUD_REQUIRE_ADMIN_MFA = prev;
     }
   });
+
+  it("allows cloud admin exchange when CLOUD_REQUIRE_ADMIN_MFA is unset (opt-in)", async () => {
+    const prev = process.env.CLOUD_REQUIRE_ADMIN_MFA;
+    const prevNodeEnv = process.env.NODE_ENV;
+    delete process.env.CLOUD_REQUIRE_ADMIN_MFA;
+    process.env.NODE_ENV = "production";
+    try {
+      mocks.getClerkUser.mockResolvedValueOnce({
+        id: "user_canonical",
+        primaryEmailAddressId: "primary",
+        twoFactorEnabled: false,
+        emailAddresses: [
+          { id: "primary", emailAddress: "admin@example.test", verification: { status: "verified" } },
+        ],
+      });
+      await withAuthServer({ userId: "user_canonical", sessionId: "sess_fixture" }, async baseUrl => {
+        const res = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+          method: "POST", headers: { Authorization: "Bearer fixture-provider-token" },
+        });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({ isAdmin: true, mfaVerified: false });
+      });
+    } finally {
+      if (prev === undefined) delete process.env.CLOUD_REQUIRE_ADMIN_MFA;
+      else process.env.CLOUD_REQUIRE_ADMIN_MFA = prev;
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+    }
+  });
 });

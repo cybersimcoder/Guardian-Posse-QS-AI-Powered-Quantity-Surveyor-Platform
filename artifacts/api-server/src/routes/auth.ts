@@ -502,11 +502,11 @@ router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => 
 });
 
 // ── Clerk → custom JWT exchange ───────────────────────────────────────────────
+// Opt-in via CLOUD_REQUIRE_ADMIN_MFA=true (matches PLATFORM_ENFORCE_CMMC_MFA=1)
+// so cloud admins are never locked out before Clerk 2FA is enrolled on all accounts.
 function isCloudAdminMfaRequired(): boolean {
   const raw = (process.env.CLOUD_REQUIRE_ADMIN_MFA ?? "").trim().toLowerCase();
-  if (raw === "true" || raw === "1") return true;
-  if (raw === "false" || raw === "0") return false;
-  return !(process.env.VITEST || process.env.NODE_ENV === "test");
+  return raw === "true" || raw === "1";
 }
 
 function isClerkMfaVerified(
