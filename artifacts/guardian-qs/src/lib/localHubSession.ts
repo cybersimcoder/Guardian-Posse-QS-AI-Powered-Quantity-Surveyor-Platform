@@ -135,9 +135,15 @@ export function useLocalHubSession(): LocalHubSession {
       body: JSON.stringify(fields),
     });
     if (!response.ok) {
-      throw new Error(response.status === 409
-        ? "Local account setup is already complete. Retry the account check and sign in."
-        : `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}). Check your details.`);
+      let body: { error?: string; message?: string } | null = null;
+      try { body = await response.json(); } catch { body = null; }
+      const err = new Error(
+        response.status === 409
+          ? "Local account setup is already complete. Retry the account check and sign in."
+          : body?.message ?? `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}). Check your details.`,
+      ) as Error & { code?: string };
+      if (typeof body?.error === "string") err.code = body.error;
+      throw err;
     }
     const data = await response.json();
     if (typeof data.token !== "string" || !data.token) throw new Error("The Hub did not issue a local session.");

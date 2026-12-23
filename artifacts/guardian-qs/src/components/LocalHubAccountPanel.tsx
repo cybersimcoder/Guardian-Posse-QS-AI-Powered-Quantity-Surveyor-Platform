@@ -9,6 +9,8 @@ export function LocalHubAccountPanel({ collapseVerifiedRecovery = false }: { col
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [mfaPrompted, setMfaPrompted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!localHub) return null;
@@ -48,19 +50,59 @@ export function LocalHubAccountPanel({ collapseVerifiedRecovery = false }: { col
       setError(null);
       if (setup && password !== confirm) { setError("Passwords do not match."); return; }
       setBusy(true);
+      let keepPasswordForMfa = false;
       try {
-        await localHub.authenticate(setup ? "setup" : "login", setup ? { email, name, password } : { email, password });
+        await localHub.authenticate(
+          setup ? "setup" : "login",
+          setup
+            ? { email, name, password }
+            : { email, password, ...(totpCode.trim() ? { totpCode: totpCode.trim() } : {}) },
+        );
+        setTotpCode("");
+        setMfaPrompted(false);
       } catch (failure) {
+        const code = (failure as Error & { code?: string })?.code;
+        if (code === "mfa_required" || code === "mfa_invalid_code" || code === "mfa_code_replayed") {
+          setMfaPrompted(true);
+          keepPasswordForMfa = true;
+        }
         setError(failure instanceof Error ? failure.message : "Local authentication failed.");
       } finally {
-        setPassword(""); setConfirm(""); setBusy(false);
+        if (!keepPasswordForMfa) setPassword("");
+        setConfirm("");
+        setBusy(false);
       }
     }}>
       {setup && <label>Name<input className="block w-full rounded bg-slate-800 p-2" value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>}
       <label>Email<input className="block w-full rounded bg-slate-800 p-2" type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="username" /></label>
       <label>Password<input className="block w-full rounded bg-slate-800 p-2" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={setup ? 12 : undefined} autoComplete={setup ? "new-password" : "current-password"} /></label>
       {setup && <label>Confirm password<input className="block w-full rounded bg-slate-800 p-2" type="password" value={confirm} onChange={e => setConfirm(e.target.value)} required autoComplete="new-password" /></label>}
-      <button className="rounded bg-amber-400 p-2 font-semibold text-slate-950 disabled:opacity-50" disabled={busy}>{busy ? "Checking…" : setup ? "Create first local administrator" : "Sign in locally"}</button>
+      {!setup && (mfaPrompted || totpCode.length > 0) && (
+        <label>
+          6-digit Authenticator Code (TOTP)
+          <input
+            className="block w-full rounded bg-slate-800 p-2 font-mono tracking-widest"
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            value={totpCode}
+            onChange={e => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            placeholder="123456"
+            autoComplete="one-time-code"
+            required={mfaPrompted}
+          />
+        </label>
+      )}
+      <button className="rounded bg-amber-400 p-2 font-semibold text-slate-950 disabled:opacity-50" disabled={busy}>{busy ? "Checking…" : setup ? "Create first local administrator" : mfaPrompted ? "Verify code & sign in" : "Sign in locally"}</button>
+      {!setup && !mfaPrompted && (
+        <button
+          type="button"
+          className="text-left text-xs text-slate-300 underline"
+          onClick={() => setMfaPrompted(true)}
+        >
+          Have a 6-digit authenticator code? Enter TOTP
+        </button>
+      )}
     </form>
     <button type="button" className="text-sm underline" disabled={busy} onClick={() => { void localHub.refresh(); }}>Retry local account check</button>
     <p className="text-xs text-slate-400">Enter credentials only here, never in chat. Private-LAN HTTP does not authenticate or encrypt transport; use an approved HTTPS endpoint or a secured SSH tunnel for remote sign-in.</p>
