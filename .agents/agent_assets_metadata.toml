@@ -6367,3 +6367,31 @@ mtime_ms = 1797894873728
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1eaff02-c426-4210-b215-d406c9c1c6a6/b04ea95d-8479-4b58-aded-de2c5b3b1026"
 storage_version_token = "1797894875019968"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "NLFJeoQG00Vr8AWBNteqb"
+uri = "file://generated-artifacts/PCM-RTOS-concept-v2@2x.png"
+type = "image"
+title = "PCM^RTOS Architecture Poster (v2 @2x PNG)"
+description = "3200x4352 print-ready PNG with all STRICT-HONESTY updates and additions applied: Jacob & Jill Desktop, TLS/FIPS 140-3 capable on CMVP-validated hosts, Offline TOTP/WebAuthn MFA, Ed25519 + SHA-256 VeriGate receipts, Nucleus Encoder/Decoder, Pi 1/Pi 2 authorization boundaries, GP_RTOS POSIX runtime + Isabelle/HOL verified models, benchmark-qualified 65.35% lossless compression, and focused defense/CMMC domains."
+logical_id = "a83244f3-9a44-423c-92a5-8e2c1ce39745"
+content_hash = "sha256:0ca39389d1d2f64430a9524e88a29e2fa218040f7c453ee9d7a7b4ad0e2b0afc"
+size = 635354
+mtime_ms = 1798049195680
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a83244f3-9a44-423c-92a5-8e2c1ce39745/6d4935e6-1c38-4f45-9067-e019c3a14edb"
+storage_version_token = "1798049210489973"
+content_type = "image/png"
+
+[[outputs]]
+id = "u0KyONVA4sjVSD0QgYQqK"
+uri = "file://generated-artifacts/PCM-RTOS-concept-v2.svg"
+type = "image"
+title = "PCM^RTOS Architecture Poster (v2 Editable SVG)"
+description = "Editable vector SVG source for the updated PCM^RTOS architecture poster."
+logical_id = "13267035-fba7-4565-8e7b-a6528a74c94c"
+content_hash = "sha256:5caa161517449f8788ed2218288b03b630bb100a82cff497b0b1ed26d12538a0"
+size = 14318
+mtime_ms = 1798049194824
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/13267035-fba7-4565-8e7b-a6528a74c94c/aa6eff65-f8c4-40c4-938c-88b0942dbae1"
+storage_version_token = "1798049211086947"
+content_type = "image/svg+xml"
