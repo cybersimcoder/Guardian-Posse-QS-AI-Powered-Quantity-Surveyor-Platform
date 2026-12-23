@@ -26,6 +26,10 @@ describe("inference principal custody", () => {
     expect(spiderclawInferenceActor(request({ source: "platform", localOperator: true,
       sub: "00000000-0000-4000-8000-000000000001" }))).toBe("hub-operator:00000000-0000-4000-8000-000000000001");
   });
+  it("uses the actual platform-account sub claim issued by generatePlatformToken", () => {
+    expect(spiderclawInferenceActor(request({ source: "platform", email,
+      sub: "00000000-0000-4000-8000-000000000099" }))).toBe("platform:00000000-0000-4000-8000-000000000099");
+  });
   it("does not join installation owners with operators or silently adopt unknown issuers", () => {
     expect(spiderclawInferenceActor(request({ source: "platform", macOwner: true,
       sub: "owner-one", installationId: "installation-one" }))).toBe("hub-owner:installation-one:owner-one");

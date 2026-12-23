@@ -21,9 +21,10 @@ export function spiderclawInferenceActor(req: Request): string | null {
       return `hub-owner:${claims.installationId}:${String(claims.sub)}`;
     if (claims.localOperator === true && typeof claims.sub === "string")
       return `hub-operator:${claims.sub}`;
-    if ((typeof claims.userId === "string" && claims.userId.trim()) ||
-        (typeof claims.userId === "number" && Number.isSafeInteger(claims.userId)))
-      return `platform:${claims.userId}`;
+    const platformSubject = claims.userId ?? claims.sub;
+    if ((typeof platformSubject === "string" && platformSubject.trim()) ||
+        (typeof platformSubject === "number" && Number.isSafeInteger(platformSubject)))
+      return `platform:${typeof platformSubject === "string" ? platformSubject.trim() : platformSubject}`;
     return null;
   }
   return claims.source === undefined ? `legacy:${verified.email.trim().toLowerCase()}` : null;
