@@ -813,8 +813,13 @@ function PublicShell({ children }: { children: React.ReactNode }) {
     <>
       {children}
       <footer className="border-t border-border bg-background py-5 px-6">
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-2 text-center text-xs text-muted-foreground">
           <SdvosbBadge />
+          <p data-testid="text-public-org-footer">
+            Guardian Posse · 215 S Arkansas Ave, Russellville, AR 72801 ·{" "}
+            <a href="tel:4792643080" className="underline underline-offset-2 hover:text-foreground">(479) 264-3080</a> ·{" "}
+            <a href="https://guardianposse.com" className="underline underline-offset-2 hover:text-foreground">https://guardianposse.com</a>
+          </p>
         </div>
       </footer>
     </>

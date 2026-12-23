@@ -233,6 +233,12 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
         </div>
 
         <footer className="gw-footer">
+          <span data-testid="text-org-identity">Guardian Posse · 215 S Arkansas Ave, Russellville, AR 72801</span>
+          <span aria-hidden="true">·</span>
+          <a href="tel:4792643080">(479) 264-3080</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://guardianposse.com">https://guardianposse.com</a>
+          <span aria-hidden="true">·</span>
           <span data-testid="text-sdvosb-location">SDVOSB · Russellville, AR</span>
           <span aria-hidden="true">·</span>
           <a href={`${base}/legal`}>Terms &amp; privacy</a>

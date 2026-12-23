@@ -1,5 +1,6 @@
 import { useAuth } from "@/lib/authContext";
 import { LocalHubAccountPanel } from "@/components/LocalHubAccountPanel";
+import { LocalHubMfaPanel } from "@/components/LocalHubMfaPanel";
 import { Link } from "wouter";
 import { AccountEmailSettings } from "@/components/AccountEmailSettings";
 
@@ -13,6 +14,7 @@ export default function LocalHubAccess() {
     </section>
     {localHub ? <LocalHubAccountPanel /> :
       <p>This build uses cloud Clerk identity. Local accounts do not replace cloud permissions.</p>}
+    {localHub?.user && <LocalHubMfaPanel />}
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">Application access</h2>
       <p>Local Hub login works without Clerk or internet. Each protected operation still checks your current account and permissions.</p>
