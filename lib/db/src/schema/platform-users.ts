@@ -16,7 +16,7 @@
  *   superAdmin — full control including deactivating other admins; only the
  *                first user on a fresh deployment is superAdmin by default
  */
-import { pgTable, text, timestamp, boolean, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, uuid, integer, bigint } from "drizzle-orm/pg-core";
 
 export const platformUsersTable = pgTable("platform_users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -44,4 +44,22 @@ export const platformInvitesTable = pgTable("platform_invites", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   usedAt: timestamp("used_at"),
+});
+
+/**
+ * Offline TOTP MFA state for platform_users (CMMC IA.L2-3.5.3 / IA.L2-3.5.4).
+ * Secret is stored AES-256-GCM encrypted at rest via dbCrypto.ts; lastUsedStep
+ * enforces atomic replay resistance so no 6-digit code can be accepted twice.
+ */
+export const platformUserMfaTable = pgTable("platform_user_mfa", {
+  userId: uuid("user_id").primaryKey(),
+  method: text("method").notNull().default("TOTP"),
+  secretCiphertext: text("secret_ciphertext").notNull(),
+  enabled: boolean("enabled").notNull().default(false),
+  enrolledAt: timestamp("enrolled_at").defaultNow().notNull(),
+  verifiedAt: timestamp("verified_at"),
+  lastUsedStep: bigint("last_used_step", { mode: "number" }),
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  lockedUntil: timestamp("locked_until"),
+  lastCrtaTag: text("last_crta_tag"),
 });

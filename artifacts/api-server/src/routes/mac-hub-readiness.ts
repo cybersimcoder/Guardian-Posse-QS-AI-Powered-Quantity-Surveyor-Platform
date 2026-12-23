@@ -32,8 +32,11 @@
 
 import { Router, Request, Response } from "express";
 import crypto from "crypto";
+import { eq } from "drizzle-orm";
+import { db, platformUsersTable } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { requireMacHubReceiptSigning, signMacHubReceipt } from "../lib/macHubReceiptSigning.js";
+import { resolvePlatformAccessScope, verifyStoredPlatformTotp } from "../lib/platformTotpMfa.js";
 
 export const macHubReadinessRouter = Router();
 
@@ -513,7 +516,7 @@ macHubReadinessRouter.post(
   "/mission-auth",
   requireAdmin,
   requireMacHubReceiptSigning,
-  (req: Request, res: Response) => {
+  async (req: Request, res: Response) => {
     const { operatorId, mfaToken, mfaMethod } = req.body as {
       operatorId?: string;
       mfaToken?: string;
@@ -530,21 +533,92 @@ macHubReadinessRouter.post(
       return;
     }
 
-    // In production: validate mfaToken against TOTP secret / FIDO2 / Touch ID
+    if (mfaMethod !== "TOTP") {
+      res.status(501).json({
+        error: "mfa_method_not_implemented",
+        mfaMethod,
+        message: "Hardware-Key and Biometric verification are scheduled for Phase 2 (WebAuthn/FIDO2). Use an enrolled TOTP authenticator for verified Phase 1 mission authorization.",
+      });
+      return;
+    }
+
+    // Resolve operator in platform_users by UUID or email and cryptographically verify TOTP
+    const trimmedOp = operatorId.trim();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedOp);
+    const [operator] = await db
+      .select({
+        id: platformUsersTable.id,
+        email: platformUsersTable.email,
+        role: platformUsersTable.role,
+        active: platformUsersTable.active,
+      })
+      .from(platformUsersTable)
+      .where(isUuid ? eq(platformUsersTable.id, trimmedOp) : eq(platformUsersTable.email, trimmedOp.toLowerCase()))
+      .limit(1);
+
+    if (!operator || !operator.active) {
+      res.status(401).json({ error: "operator_not_found_or_inactive" });
+      return;
+    }
+
+    const accessScope = resolvePlatformAccessScope(req);
+    const verified = await verifyStoredPlatformTotp({
+      userId: operator.id,
+      email: operator.email,
+      role: operator.role,
+      code: mfaToken,
+      accessScope,
+      requireEnabled: true,
+    });
+
+    if (!verified.ok) {
+      const status = verified.reason === "locked" ? 429 : 401;
+      res.status(status).json({
+        error:
+          verified.reason === "not_enrolled"
+            ? "operator_mfa_not_enrolled"
+            : verified.reason === "replayed_code"
+              ? "mfa_code_replayed"
+              : verified.reason === "locked"
+                ? "mfa_locked"
+                : "mfa_invalid_code",
+        ...(verified.retryAfterSeconds ? { retryAfterSeconds: verified.retryAfterSeconds } : {}),
+        crta: verified.crta,
+        regulatory: {
+          cmmc: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+        },
+      });
+      return;
+    }
+
     const authorisedAt = new Date().toISOString();
-    const sessionToken = signMacHubReceipt({ op: "MORI-CR-session", operatorId, mfaMethod, authorisedAt });
-    const crtaTag = signMacHubReceipt({ op: "MORI-CR", operatorId, mfaMethod, authorisedAt });
+    const sessionToken = signMacHubReceipt({
+      op: "MORI-CR-session",
+      operatorId: operator.id,
+      mfaMethod,
+      totpStep: verified.step,
+      authorisedAt,
+    });
+    const crtaTag = signMacHubReceipt({
+      op: "MORI-CR",
+      operatorId: operator.id,
+      mfaMethod,
+      totpStep: verified.step,
+      pmfaCrtaTag: verified.crta.crtaTag,
+      authorisedAt,
+    });
     updateHub({ missionAuthorised: true });
 
     res.json({
       ok: true,
       receipt: "MORI-CR",
       gp: "GP-#2058",
-      operatorId,
+      operatorId: operator.id,
       mfaMethod,
       sessionToken,
       authorisedAt,
       crtaTag,
+      mfaReceipt: verified.crta,
       regulatory: {
         nist: ["IA-2", "IA-5"],
         cmmc: ["IA.L2-3.5.3", "IA.L2-3.5.4"],

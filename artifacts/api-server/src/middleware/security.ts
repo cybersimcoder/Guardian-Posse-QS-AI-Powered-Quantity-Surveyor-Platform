@@ -268,16 +268,39 @@ export function revokePlatformUserSessions(userId: string): void {
   platformUserSessionEpoch.set(userId, (platformUserSessionEpoch.get(userId) ?? 0) + 1);
 }
 
+export interface PlatformTokenMfaClaim {
+  verified: boolean;
+  method?: string;
+  verifiedAt?: string;
+  crtaTag?: string | null;
+}
+
 export function generatePlatformToken(
   userId: string,
   email: string,
   name: string,
   role: string,
+  mfa?: PlatformTokenMfaClaim,
 ): string {
   if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
   const pv = platformUserSessionEpoch.get(userId) ?? 0;
   return jwt.sign(
-    { sub: userId, email, name, role, source: "platform", pv },
+    {
+      sub: userId,
+      email,
+      name,
+      role,
+      source: "platform",
+      pv,
+      ...(mfa?.verified === true
+        ? {
+            mfaVerified: true,
+            ...(mfa.method ? { mfaMethod: mfa.method } : {}),
+            ...(mfa.verifiedAt ? { mfaAt: mfa.verifiedAt } : {}),
+            ...(mfa.crtaTag ? { mfaCrtaTag: mfa.crtaTag } : {}),
+          }
+        : {}),
+    },
     JWT_SECRET,
     { expiresIn: PLATFORM_TOKEN_EXPIRY },
   );
@@ -341,7 +364,18 @@ export async function guardLocalOperatorToken(req: Request, res: Response, next:
 
 export function verifyPlatformToken(
   token: string,
-): { userId: string; email: string; name: string; role: string; localOperator?: boolean; macOwner?: boolean } | null {
+): {
+  userId: string;
+  email: string;
+  name: string;
+  role: string;
+  localOperator?: boolean;
+  macOwner?: boolean;
+  mfaVerified?: boolean;
+  mfaMethod?: string;
+  mfaAt?: string;
+  mfaCrtaTag?: string;
+} | null {
   if (!JWT_SECRET) return null;
   try {
     const p = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
@@ -359,13 +393,17 @@ export function verifyPlatformToken(
       role: p.role as string,
       ...(p.localOperator === true ? { localOperator: true } : {}),
       ...(p.macOwner === true ? { macOwner: true } : {}),
+      ...(p.mfaVerified === true ? { mfaVerified: true } : {}),
+      ...(typeof p.mfaMethod === "string" ? { mfaMethod: p.mfaMethod } : {}),
+      ...(typeof p.mfaAt === "string" ? { mfaAt: p.mfaAt } : {}),
+      ...(typeof p.mfaCrtaTag === "string" ? { mfaCrtaTag: p.mfaCrtaTag } : {}),
     };
   } catch {
     return null;
   }
 }
 
-/** Attaches req.platformUserId / platformEmail / platformRole. Rejects 401 if missing/invalid. */
+/** Attaches req.platformUserId / platformEmail / platformRole / platformMfa*. Rejects 401 if missing/invalid. */
 export function requirePlatformAuth(req: Request, res: Response, next: NextFunction): void {
   const authHeader = req.headers["authorization"] as string | undefined;
   if (!authHeader?.startsWith("Bearer ")) {
@@ -386,25 +424,63 @@ export function requirePlatformAuth(req: Request, res: Response, next: NextFunct
   (req as any).platformRole   = payload.role;
   (req as any).localOperator = payload.localOperator === true;
   (req as any).macOwner = payload.macOwner === true;
+  (req as any).platformMfaVerified = payload.mfaVerified === true;
+  (req as any).platformMfaMethod = payload.mfaMethod ?? null;
+  (req as any).platformMfaAt = payload.mfaAt ?? null;
+  (req as any).platformMfaCrtaTag = payload.mfaCrtaTag ?? null;
   next();
 }
 
 const ADMIN_ROLES = new Set(["admin", "superAdmin"]);
 
-/** Chain AFTER requirePlatformAuth. Rejects 403 if role is viewer or operator. */
+function isPlatformCmmcMfaEnforcedEnv(): boolean {
+  const raw = (process.env.PLATFORM_ENFORCE_CMMC_MFA ?? "").trim().toLowerCase();
+  return raw === "1" || raw === "true" || raw === "yes";
+}
+
+/** Chain AFTER requirePlatformAuth. Rejects 403 unless the session carries an MFA-verified claim. */
+export function requirePlatformMfa(req: Request, res: Response, next: NextFunction): void {
+  if ((req as any).platformMfaVerified !== true) {
+    res.status(403).json({
+      error: "platform_mfa_required",
+      cmmcPractice: "IA.L2-3.5.3",
+      message: "Multifactor authentication is required for this action.",
+    });
+    return;
+  }
+  next();
+}
+
+/** Chain AFTER requirePlatformAuth. Rejects 403 if role is viewer or operator, or lacks MFA when enforced. */
 export function requirePlatformAdmin(req: Request, res: Response, next: NextFunction): void {
   const role = (req as any).platformRole as string | undefined;
   if (!role || !ADMIN_ROLES.has(role)) {
     res.status(403).json({ error: "platform_admin_required" });
     return;
   }
+  if (isPlatformCmmcMfaEnforcedEnv() && (req as any).platformMfaVerified !== true) {
+    res.status(403).json({
+      error: "platform_mfa_required",
+      cmmcPractice: "IA.L2-3.5.3",
+      message: "Privileged Hub administration requires a verified MFA session.",
+    });
+    return;
+  }
   next();
 }
 
-/** Chain AFTER requirePlatformAuth. Rejects 403 if role is not superAdmin. */
+/** Chain AFTER requirePlatformAuth. Rejects 403 if role is not superAdmin, or lacks MFA when enforced. */
 export function requirePlatformSuperAdmin(req: Request, res: Response, next: NextFunction): void {
   if ((req as any).platformRole !== "superAdmin") {
     res.status(403).json({ error: "platform_super_admin_required" });
+    return;
+  }
+  if (isPlatformCmmcMfaEnforcedEnv() && (req as any).platformMfaVerified !== true) {
+    res.status(403).json({
+      error: "platform_mfa_required",
+      cmmcPractice: "IA.L2-3.5.3",
+      message: "Super-admin Hub actions require a verified MFA session.",
+    });
     return;
   }
   next();

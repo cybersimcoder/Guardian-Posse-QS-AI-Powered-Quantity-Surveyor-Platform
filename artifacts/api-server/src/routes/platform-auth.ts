@@ -36,6 +36,19 @@ import {
   requirePlatformAdmin,
   requirePlatformSuperAdmin,
 } from "../middleware/security.js";
+import {
+  beginPlatformTotpEnrollment,
+  disablePlatformTotp,
+  getPlatformMfaEnabledMap,
+  getPlatformMfaRecord,
+  getPlatformMfaStatus,
+  isMfaRequiredByCmmcPolicy,
+  isPlatformCmmcMfaEnforced,
+  resolvePlatformAccessScope,
+  verifyStoredPlatformTotp,
+  TOTP_DIGITS,
+  TOTP_PERIOD_SECONDS,
+} from "../lib/platformTotpMfa.js";
 
 const router = Router();
 router.use(createMacOwnerRouter());
@@ -158,8 +171,13 @@ router.post("/platform/setup", guardCloudFirstAdmin, async (req, res) => {
 
 // ── POST /platform/login ──────────────────────────────────────────────────────
 router.post("/platform/login", async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
   try {
-    const { email, password } = req.body as { email?: string; password?: string };
+    const { email, password, totpCode } = req.body as {
+      email?: string;
+      password?: string;
+      totpCode?: string;
+    };
     if (!email || !password) {
       return res.status(400).json({ error: "missing_fields" });
     }
@@ -177,6 +195,68 @@ router.post("/platform/login", async (req, res) => {
     const ok = await verifyPassword(password, user.passwordHash);
     if (!ok) return res.status(401).json({ error: "invalid_credentials" });
 
+    // Offline TOTP MFA + CMMC IA.L2-3.5.3 / IA.L2-3.5.4 enforcement
+    const accessScope = resolvePlatformAccessScope(req);
+    const mfaRec = await getPlatformMfaRecord(user.id);
+    let mfaClaim: { verified: boolean; method?: string; verifiedAt?: string; crtaTag?: string | null } | undefined;
+    let mfaCrta: ReturnType<typeof Object> | undefined;
+
+    if (mfaRec?.enabled) {
+      if (typeof totpCode !== "string" || !totpCode.trim()) {
+        return res.status(401).json({
+          error: "mfa_required",
+          mfaRequired: true,
+          mfaMethod: "TOTP",
+          accessScope,
+          cmmcPractice: "IA.L2-3.5.3",
+          message: "Enter your 6-digit authenticator code to complete sign-in.",
+        });
+      }
+      const verified = await verifyStoredPlatformTotp({
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        code: totpCode,
+        accessScope,
+        requireEnabled: true,
+      });
+      if (!verified.ok) {
+        if (verified.reason === "locked") {
+          return res.status(429).json({
+            error: "mfa_locked",
+            retryAfterSeconds: verified.retryAfterSeconds,
+            crta: verified.crta,
+            message: "Too many invalid authenticator codes. Try again later.",
+          });
+        }
+        return res.status(401).json({
+          error: verified.reason === "replayed_code" ? "mfa_code_replayed" : "mfa_invalid_code",
+          cmmcPractice: verified.reason === "replayed_code" ? "IA.L2-3.5.4" : "IA.L2-3.5.3",
+          crta: verified.crta,
+          message:
+            verified.reason === "replayed_code"
+              ? "That authenticator code was already used. Wait for the next 30-second code."
+              : "Invalid authenticator code.",
+        });
+      }
+      mfaClaim = {
+        verified: true,
+        method: "TOTP",
+        verifiedAt: verified.crta.recordedAt,
+        crtaTag: verified.crta.crtaTag,
+      };
+      mfaCrta = verified.crta;
+    } else if (isPlatformCmmcMfaEnforced() && isMfaRequiredByCmmcPolicy(user.role, accessScope)) {
+      return res.status(403).json({
+        error: "mfa_enrollment_required",
+        mfaRequired: true,
+        enrollmentRequired: true,
+        accessScope,
+        cmmcPractice: "IA.L2-3.5.3",
+        message: "CMMC MFA enforcement requires TOTP enrollment before signing in for this role and access scope.",
+      });
+    }
+
     // Update last login time (non-blocking)
     db.update(platformUsersTable)
       .set({ lastLoginAt: new Date() })
@@ -188,11 +268,11 @@ router.post("/platform/login", async (req, res) => {
       const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
         ?? req.socket?.remoteAddress ?? null;
       const ua = req.headers["user-agent"] ?? null;
-      const isAdminRole = user.role === "admin" || user.role === "super_admin";
+      const isAdminRole = user.role === "admin" || user.role === "superAdmin" || user.role === "super_admin";
       db.insert(userSessionsTable).values({
         email: user.email,
         name: user.name ?? null,
-        eventType: "platform_signin",
+        eventType: mfaClaim?.verified ? "platform_signin_mfa" : "platform_signin",
         success: true,
         isAdmin: isAdminRole,
         hasSubscription: isAdminRole,
@@ -205,8 +285,19 @@ router.post("/platform/login", async (req, res) => {
       }).catch(e => console.error("[platform-auth] session log failed:", e));
     }
 
-    const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role);
-    return res.json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+    const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role, mfaClaim);
+    return res.json({
+      ok: true,
+      token,
+      ...(mfaClaim?.verified ? { mfa: { verified: true, method: "TOTP", crta: mfaCrta } } : {}),
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        mfaEnabled: Boolean(mfaRec?.enabled),
+      },
+    });
   } catch (err) {
     logger.error({ err, event: "platform_login_error" }, "[platform-auth] login error");
     return res.status(500).json({ error: "login_failed" });
@@ -355,11 +446,165 @@ router.get("/platform/me", requirePlatformAuth, async (req, res) => {
   }).from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
 
   if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
+  const mfaStatus = await getPlatformMfaStatus(user.id);
+  const sessionMfaVerified = (req as any).platformMfaVerified === true;
   if ((req as any).macOwner === true) {
-    return res.json({ user: { ...user, identityKind: "authenticated-local-owner" },
-      scope: "installation-owner", loginFree: true });
+    return res.json({
+      user: { ...user, mfaEnabled: mfaStatus.enabled, identityKind: "authenticated-local-owner" },
+      mfa: { ...mfaStatus, sessionVerified: sessionMfaVerified },
+      scope: "installation-owner",
+      loginFree: true,
+    });
   }
-  return res.json({ user });
+  return res.json({
+    user: { ...user, mfaEnabled: mfaStatus.enabled },
+    mfa: { ...mfaStatus, sessionVerified: sessionMfaVerified },
+  });
+});
+
+// ── Offline TOTP MFA endpoints (CMMC IA.L2-3.5.3 / IA.L2-3.5.4) ──────────────
+
+router.get("/platform/mfa/status", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const role = (req as any).platformRole as string;
+  const accessScope = resolvePlatformAccessScope(req);
+  const status = await getPlatformMfaStatus(userId);
+  return res.json({
+    ...status,
+    sessionVerified: (req as any).platformMfaVerified === true,
+    sessionMethod: (req as any).platformMfaMethod ?? null,
+    accessScope,
+    requiredForCurrentScope: isMfaRequiredByCmmcPolicy(role, accessScope),
+    cmmcPractices: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+  });
+});
+
+router.post("/platform/mfa/enroll", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  try {
+    const enrolled = await beginPlatformTotpEnrollment({ userId, email });
+    return res.json({
+      ok: true,
+      method: "TOTP",
+      secret: enrolled.secret,
+      otpauthUri: enrolled.otpauthUri,
+      issuer: enrolled.issuer,
+      accountName: enrolled.accountName,
+      digits: TOTP_DIGITS,
+      period: TOTP_PERIOD_SECONDS,
+      algorithm: "SHA1",
+      cmmcPractices: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+      nextStep: "Scan the otpauth URI in an offline authenticator app and confirm with POST /api/platform/mfa/verify-enroll.",
+    });
+  } catch (err) {
+    logger.error({ err, event: "platform_mfa_enroll_error" }, "[platform-auth] mfa enroll error");
+    return res.status(503).json({ error: "mfa_enrollment_unavailable" });
+  }
+});
+
+router.post("/platform/mfa/verify-enroll", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  const name = (req as any).platformName as string;
+  const role = (req as any).platformRole as string;
+  const { totpCode } = req.body as { totpCode?: string };
+  if (typeof totpCode !== "string" || !totpCode.trim()) {
+    return res.status(400).json({ error: "missing_totp_code" });
+  }
+  const accessScope = resolvePlatformAccessScope(req);
+  const verified = await verifyStoredPlatformTotp({
+    userId,
+    email,
+    role,
+    code: totpCode,
+    accessScope,
+    requireEnabled: false,
+    activateOnSuccess: true,
+  });
+  if (!verified.ok) {
+    const status = verified.reason === "locked" ? 429 : verified.reason === "not_enrolled" ? 404 : 401;
+    return res.status(status).json({
+      error:
+        verified.reason === "not_enrolled"
+          ? "mfa_not_started"
+          : verified.reason === "replayed_code"
+            ? "mfa_code_replayed"
+            : verified.reason === "locked"
+              ? "mfa_locked"
+              : "mfa_invalid_code",
+      ...(verified.retryAfterSeconds ? { retryAfterSeconds: verified.retryAfterSeconds } : {}),
+      crta: verified.crta,
+    });
+  }
+
+  // Revoke prior non-MFA tokens and issue a fresh MFA-verified platform JWT
+  revokePlatformUserSessions(userId);
+  const token = generatePlatformToken(userId, email, name, role, {
+    verified: true,
+    method: "TOTP",
+    verifiedAt: verified.crta.recordedAt,
+    crtaTag: verified.crta.crtaTag,
+  });
+  return res.json({
+    ok: true,
+    enabled: true,
+    method: "TOTP",
+    token,
+    sessionsRevoked: true,
+    crta: verified.crta,
+  });
+});
+
+router.post("/platform/mfa/disable", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const { currentPassword, totpCode } = req.body as { currentPassword?: string; totpCode?: string };
+  if (typeof currentPassword !== "string" || !currentPassword || typeof totpCode !== "string" || !totpCode.trim()) {
+    return res.status(400).json({ error: "missing_fields", message: "currentPassword and totpCode are required." });
+  }
+  const [user] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
+  if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
+
+  const pwOk = await verifyPassword(currentPassword, user.passwordHash);
+  if (!pwOk) return res.status(401).json({ error: "current_password_incorrect" });
+
+  const accessScope = resolvePlatformAccessScope(req);
+  const verified = await verifyStoredPlatformTotp({
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+    code: totpCode,
+    accessScope,
+    requireEnabled: true,
+  });
+  if (!verified.ok) {
+    const status = verified.reason === "locked" ? 429 : 401;
+    return res.status(status).json({
+      error: verified.reason === "replayed_code" ? "mfa_code_replayed" : verified.reason === "locked" ? "mfa_locked" : "mfa_invalid_code",
+      crta: verified.crta,
+    });
+  }
+
+  const crta = await disablePlatformTotp({ userId: user.id, email: user.email, role: user.role, accessScope });
+  revokePlatformUserSessions(user.id);
+  const token = generatePlatformToken(user.id, user.email, user.name, user.role);
+  return res.json({ ok: true, enabled: false, token, sessionsRevoked: true, crta });
 });
 
 // ── POST /platform/change-password ───────────────────────────────────────────
@@ -384,7 +629,15 @@ router.post("/platform/change-password", requirePlatformAuth, async (req, res) =
   const passwordHash = await hashPassword(newPassword);
   await db.update(platformUsersTable).set({ passwordHash }).where(eq(platformUsersTable.id, userId));
   revokePlatformUserSessions(userId);
-  const token = generatePlatformToken(user.id, user.email, user.name, user.role);
+  const mfaClaim = (req as any).platformMfaVerified === true
+    ? {
+        verified: true,
+        method: (req as any).platformMfaMethod ?? "TOTP",
+        verifiedAt: (req as any).platformMfaAt ?? new Date().toISOString(),
+        crtaTag: (req as any).platformMfaCrtaTag ?? null,
+      }
+    : undefined;
+  const token = generatePlatformToken(user.id, user.email, user.name, user.role, mfaClaim);
 
   return res.json({ ok: true, token, sessionsRevoked: true });
 });
@@ -402,6 +655,9 @@ router.get("/platform/users", requirePlatformAuth, requirePlatformAdmin, async (
     createdBy: platformUsersTable.createdBy,
   }).from(platformUsersTable).orderBy(platformUsersTable.createdAt);
 
+  const mfaMap = await getPlatformMfaEnabledMap(users.map((u) => u.id));
+  const enrichedUsers = users.map((u) => ({ ...u, mfaEnabled: mfaMap.get(u.id) === true }));
+
   // Also list pending invites
   const invites = await db.select({
     id: platformInvitesTable.id,
@@ -417,7 +673,26 @@ router.get("/platform/users", requirePlatformAuth, requirePlatformAdmin, async (
       gt(platformInvitesTable.expiresAt, new Date()),
     ));
 
-  return res.json({ users, pendingInvites: invites });
+  return res.json({ users: enrichedUsers, pendingInvites: invites });
+});
+
+// ── POST /platform/users/:id/reset-mfa (superAdmin recovery) ──────────────────
+router.post("/platform/users/:id/reset-mfa", requirePlatformAuth, requirePlatformSuperAdmin, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const targetId = String(req.params.id ?? "").trim();
+  if (!targetId) return res.status(400).json({ error: "missing_user_id" });
+  const [target] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, targetId)).limit(1);
+  if (!target) return res.status(404).json({ error: "user_not_found" });
+
+  const accessScope = resolvePlatformAccessScope(req);
+  const crta = await disablePlatformTotp({
+    userId: target.id,
+    email: target.email,
+    role: target.role,
+    accessScope,
+  });
+  revokePlatformUserSessions(target.id);
+  return res.json({ ok: true, userId: target.id, mfaEnabled: false, sessionsRevoked: true, crta });
 });
 
 // ── POST /platform/invite ─────────────────────────────────────────────────────
