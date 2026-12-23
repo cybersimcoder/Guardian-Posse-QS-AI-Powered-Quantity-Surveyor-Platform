@@ -63,3 +63,23 @@ export const platformUserMfaTable = pgTable("platform_user_mfa", {
   lockedUntil: timestamp("locked_until"),
   lastCrtaTag: text("last_crta_tag"),
 });
+
+/**
+ * Offline WebAuthn / FIDO2 credentials (YubiKey FIPS, macOS Touch ID) for
+ * platform_users (CMMC IA.L2-3.5.3 / IA.L2-3.5.4). Stores only the verified
+ * SPKI public key PEM and monotonic sign_count for clone/replay detection.
+ */
+export const platformUserWebAuthnTable = pgTable("platform_user_webauthn_credentials", {
+  credentialId: text("credential_id").primaryKey(),
+  userId: uuid("user_id").notNull(),
+  label: text("label").notNull(),
+  /** Hardware-Key | Biometric */
+  authenticatorKind: text("authenticator_kind").notNull().default("Hardware-Key"),
+  publicKeyPem: text("public_key_pem").notNull(),
+  /** COSE algorithm id: -7 (ES256), -8 (EdDSA), -257 (RS256) */
+  coseAlg: integer("cose_alg").notNull().default(-7),
+  signCount: bigint("sign_count", { mode: "number" }).notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  lastUsedAt: timestamp("last_used_at"),
+  lastCrtaTag: text("last_crta_tag"),
+});

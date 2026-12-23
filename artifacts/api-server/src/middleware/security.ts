@@ -451,6 +451,38 @@ export function requirePlatformMfa(req: Request, res: Response, next: NextFuncti
   next();
 }
 
+const DEFAULT_MFA_STEPUP_TTL_SECONDS = 900; // 15 minutes
+
+export function getPlatformMfaStepUpTtlSeconds(): number {
+  const parsed = Number(process.env.PLATFORM_MFA_STEPUP_TTL_SECONDS ?? DEFAULT_MFA_STEPUP_TTL_SECONDS);
+  return Number.isFinite(parsed) && parsed >= 30 ? Math.floor(parsed) : DEFAULT_MFA_STEPUP_TTL_SECONDS;
+}
+
+/**
+ * Chain AFTER requirePlatformAuth. Enforces a fresh MFA verification within
+ * maxAgeSeconds (default 15 minutes) for privileged PCM / Pi / enclave actions.
+ */
+export function requireFreshPlatformMfa(maxAgeSeconds?: number) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const ttlSeconds = maxAgeSeconds ?? getPlatformMfaStepUpTtlSeconds();
+    const verified = (req as any).platformMfaVerified === true;
+    const mfaAtRaw = (req as any).platformMfaAt as string | null | undefined;
+    const mfaAtMs = typeof mfaAtRaw === "string" ? Date.parse(mfaAtRaw) : NaN;
+    const ageMs = Number.isFinite(mfaAtMs) ? Date.now() - mfaAtMs : Infinity;
+
+    if (!verified || !Number.isFinite(mfaAtMs) || ageMs < 0 || ageMs > ttlSeconds * 1000) {
+      res.status(403).json({
+        error: "platform_mfa_stepup_required",
+        cmmcPractice: "IA.L2-3.5.3",
+        maxAgeSeconds: ttlSeconds,
+        message: "Privileged PCM/Pi execution requires a fresh MFA verification within the step-up policy window.",
+      });
+      return;
+    }
+    next();
+  };
+}
+
 /** Chain AFTER requirePlatformAuth. Rejects 403 if role is viewer or operator, or lacks MFA when enforced. */
 export function requirePlatformAdmin(req: Request, res: Response, next: NextFunction): void {
   const role = (req as any).platformRole as string | undefined;

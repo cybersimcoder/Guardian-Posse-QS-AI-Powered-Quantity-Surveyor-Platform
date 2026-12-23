@@ -365,7 +365,7 @@ describe("Mac Hub /mission-auth real TOTP verification (replaces Phase 1 stub)",
     });
   });
 
-  it("rejects Hardware-Key and Biometric honestly with 501 until Phase 2 WebAuthn", async () => {
+  it("requires a real WebAuthn assertion (rejects bare mfaToken string) for Hardware-Key", async () => {
     const res = await fetch(`${baseUrl}/readiness/mission-auth`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -375,9 +375,9 @@ describe("Mac Hub /mission-auth real TOTP verification (replaces Phase 1 stub)",
         mfaToken: "fake-hardware-token",
       }),
     });
-    expect(res.status).toBe(501);
+    expect(res.status).toBe(400);
     const body = await res.json();
-    expect(body.error).toBe("mfa_method_not_implemented");
+    expect(body.error).toContain("WebAuthn assertion required");
   });
 
   it("rejects arbitrary unverified TOTP strings and accepts a real enrolled TOTP once (rejecting replay)", async () => {
