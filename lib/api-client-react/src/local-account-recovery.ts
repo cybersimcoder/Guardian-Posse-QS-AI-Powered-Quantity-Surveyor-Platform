@@ -10,6 +10,7 @@ import {
   verifyLocalAccountMfaChallenge,
   type LocalOperatorUser,
 } from "./local-operator";
+import { OtpAuthQrCode } from "./otp-qr-code";
 
 type PendingMfaState =
   | {
@@ -159,6 +160,8 @@ export function LocalAccountRecovery({ apiUrl, onVerified }: {
         ? `Privileged local Hub access for ${pendingMfa.email} requires offline RFC 6238 TOTP MFA (CMMC IA.L2-3.5.3). Add this setup key to any authenticator app or hardware OATH-TOTP token (no internet required), save your one-time recovery codes offline, then enter a 6-digit code to finish signing in.`
         : `Enter the 6-digit code from your authenticator app or hardware token for ${pendingMfa.email}.`),
       isEnroll && h("div", { style: { padding: 12, marginBottom: 12, background: "#0f172a", color: "#e2e8f0", borderRadius: 6, fontSize: 13 } },
+        pendingMfa.otpauthUri && h("div", { style: { display: "flex", justifyContent: "center", marginBottom: 12 } },
+          h(OtpAuthQrCode, { uri: pendingMfa.otpauthUri, size: 200 })),
         h("div", { style: { marginBottom: 8 } },
           h("div", { style: { color: "#94a3b8" } }, "Manual setup key (Base32):"),
           h("code", { style: { wordBreak: "break-all", color: "#fcd34d" } }, pendingMfa.manualEntryKey)),

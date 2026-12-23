@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { OtpAuthQrCode } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 
@@ -485,7 +486,10 @@ export function LocalHubMfaPanel() {
 
         {enrollData && (
           <div className="space-y-3 rounded border border-amber-400/30 bg-slate-900 p-3 text-sm">
-            <p className="text-amber-200 font-medium">Add this secret to your offline authenticator app:</p>
+            <p className="text-amber-200 font-medium">Scan this QR code with your authenticator app (or enter the key manually):</p>
+            <div className="flex justify-center py-1">
+              <OtpAuthQrCode uri={enrollData.otpauthUri} size={200} />
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded bg-slate-950 px-2.5 py-1.5 font-mono text-xs text-amber-300 break-all" data-testid="text-totp-secret">
                 {enrollData.secret}

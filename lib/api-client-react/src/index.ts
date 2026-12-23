@@ -7,3 +7,4 @@ export * from "./local-operator";
 export * from "./local-operator-gate";
 export * from "./cloud-local-account-gate";
 export * from "./local-account-recovery";
+export * from "./otp-qr-code";

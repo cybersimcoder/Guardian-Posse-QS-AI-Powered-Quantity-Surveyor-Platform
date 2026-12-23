@@ -189,6 +189,8 @@ describe("local account recovery without privilege invention", () => {
     fireEvent.change(screen.getByLabelText("Local account password"), { target: { value: "synthetic-secret" } });
     fireEvent.submit(screen.getByRole("button", { name: "Verify local account" }).closest("form")!);
     await screen.findByText("JBSWY3DPEHPK3PXP");
+    const qrImg = await screen.findByAltText("Authenticator setup QR code");
+    expect(qrImg.getAttribute("src")).toMatch(/^data:image\/svg\+xml;charset=utf-8,/);
     expect(screen.getByText("AAAA-BBBB")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("6-digit authenticator code"), { target: { value: "123456" } });
     fireEvent.submit(screen.getByRole("button", { name: "Confirm MFA & sign in" }).closest("form")!);

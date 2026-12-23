@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isLocalOperatorAccessEnabled, LocalAccountRecovery } from "@workspace/api-client-react";
+import { isLocalOperatorAccessEnabled, LocalAccountRecovery, OtpAuthQrCode } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase } from "@/lib/api";
 
@@ -53,6 +53,11 @@ export function LocalHubAccountPanel({ collapseVerifiedRecovery = false }: { col
       </p>
       {isEnroll && pending.manualEntryKey && (
         <div className="space-y-2 rounded border border-slate-700 bg-slate-950 p-3 text-xs">
+          {pending.otpauthUri && (
+            <div className="flex justify-center py-2">
+              <OtpAuthQrCode uri={pending.otpauthUri} size={200} />
+            </div>
+          )}
           <div>
             <span className="text-slate-400">Manual setup key (Base32):</span>
             <code className="mt-1 block break-all font-mono text-amber-300">{pending.manualEntryKey}</code>

@@ -9,13 +9,15 @@
     "./documents-types": "./src/documents/api.schemas.ts"
   },
   "dependencies": {
-    "@tanstack/react-query": "catalog:"
+    "@tanstack/react-query": "catalog:",
+    "qrcode": "^1.5.4"
   },
   "peerDependencies": {
     "react": ">=18"
   },
   "devDependencies": {
-    "react": "catalog:",
-    "@types/react": "catalog:"
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "catalog:",
+    "react": "catalog:"
   }
 }
