@@ -162,4 +162,61 @@ describe("local account recovery without privilege invention", () => {
     await expect(authenticateLocalAccount("https://foreign.example/api", { email: account.email, password: "synthetic" })).rejects.toThrow(/loopback/);
     expect(f).not.toHaveBeenCalled();
   });
+
+  it("completes mandatory offline TOTP MFA enrollment during privileged localhost sign-in", async () => {
+    const f = vi.fn(async (url: string) => {
+      if (url.endsWith("/setup-status")) return json({ setupComplete: true });
+      if (url.endsWith("/login")) {
+        return json({ ok: true, mfaEnrollmentRequired: true, mfaEnrollToken: "enroll-tok-1", user: account });
+      }
+      if (url.endsWith("/mfa/enroll/start")) {
+        return json({
+          ok: true,
+          manualEntryKey: "JBSWY3DPEHPK3PXP",
+          otpauthUri: "otpauth://totp/Guardian%20Posse:owner@example.test?secret=JBSWY3DPEHPK3PXP",
+          recoveryCodes: ["AAAA-BBBB", "CCCC-DDDD"],
+        });
+      }
+      if (url.endsWith("/mfa/enroll/confirm")) {
+        return json({ ok: true, token });
+      }
+      return json({ user: account });
+    });
+    vi.stubGlobal("fetch", f);
+    const done = vi.fn();
+    render(<LocalAccountRecovery apiUrl="/api" onVerified={done} />);
+    fireEvent.change(screen.getByLabelText("Local account email"), { target: { value: account.email } });
+    fireEvent.change(screen.getByLabelText("Local account password"), { target: { value: "synthetic-secret" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Verify local account" }).closest("form")!);
+    await screen.findByText("JBSWY3DPEHPK3PXP");
+    expect(screen.getByText("AAAA-BBBB")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("6-digit authenticator code"), { target: { value: "123456" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Confirm MFA & sign in" }).closest("form")!);
+    await waitFor(() => expect(done).toHaveBeenCalledWith(expect.objectContaining({ id: account.id, role: "superAdmin" })));
+    expect(localStorage.getItem("platform_token")).toBe(token);
+  });
+
+  it("completes offline TOTP MFA challenge during enrolled localhost sign-in", async () => {
+    const f = vi.fn(async (url: string) => {
+      if (url.endsWith("/setup-status")) return json({ setupComplete: true });
+      if (url.endsWith("/login")) {
+        return json({ ok: true, mfaRequired: true, mfaChallengeToken: "chal-tok-1", user: account });
+      }
+      if (url.endsWith("/mfa/verify")) {
+        return json({ ok: true, token });
+      }
+      return json({ user: account });
+    });
+    vi.stubGlobal("fetch", f);
+    const done = vi.fn();
+    render(<LocalAccountRecovery apiUrl="/api" onVerified={done} />);
+    fireEvent.change(screen.getByLabelText("Local account email"), { target: { value: account.email } });
+    fireEvent.change(screen.getByLabelText("Local account password"), { target: { value: "synthetic-secret" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Verify local account" }).closest("form")!);
+    await screen.findByRole("heading", { name: "Enter your offline authenticator code" });
+    fireEvent.change(screen.getByLabelText("6-digit authenticator code"), { target: { value: "654321" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Verify MFA code" }).closest("form")!);
+    await waitFor(() => expect(done).toHaveBeenCalledWith(expect.objectContaining({ id: account.id, role: "superAdmin" })));
+    expect(localStorage.getItem("platform_token")).toBe(token);
+  });
 });

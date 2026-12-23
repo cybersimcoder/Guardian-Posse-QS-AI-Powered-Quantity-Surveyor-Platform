@@ -545,8 +545,29 @@ router.get("/platform/mfa/status", requirePlatformAuth, async (req, res) => {
   const role = (req as any).platformRole as string;
   const accessScope = resolvePlatformAccessScope(req);
   const status = await getPlatformMfaStatus(userId);
+  let colEnabled = false;
+  let colEnrolledAt: string | null = null;
+  try {
+    await ensurePlatformMfaSchema();
+    const [row] = await db
+      .select({
+        mfaEnabled: platformUsersTable.mfaEnabled,
+        mfaEnrolledAt: platformUsersTable.mfaEnrolledAt,
+      })
+      .from(platformUsersTable)
+      .where(eq(platformUsersTable.id, userId))
+      .limit(1);
+    if (row?.mfaEnabled === true) {
+      colEnabled = true;
+      colEnrolledAt = row.mfaEnrolledAt ? row.mfaEnrolledAt.toISOString() : null;
+    }
+  } catch {
+    // Non-fatal in unit tests using minimal DB mocks
+  }
   return res.json({
     ...status,
+    enabled: Boolean(status.enabled || colEnabled),
+    enrolledAt: status.enrolledAt ?? colEnrolledAt,
     sessionVerified: (req as any).platformMfaVerified === true,
     sessionMethod: (req as any).platformMfaMethod ?? null,
     accessScope,
@@ -738,6 +759,52 @@ router.post("/platform/mfa/step-up", requirePlatformAuth, async (req, res) => {
       accessScope,
       requireEnabled: true,
     });
+    if (!verified.ok && verified.reason === "not_enrolled") {
+      // Fallback to PR #209/#210 column-backed TOTP on platform_users
+      await ensurePlatformMfaSchema();
+      const [userRow] = await db
+        .select()
+        .from(platformUsersTable)
+        .where(eq(platformUsersTable.id, userId))
+        .limit(1);
+      if (userRow?.mfaEnabled === true && userRow.mfaSecretEncrypted) {
+        const now = new Date();
+        if (userRow.mfaLockedUntil && userRow.mfaLockedUntil > now) {
+          const retryAfterSeconds = Math.max(1, Math.ceil((userRow.mfaLockedUntil.getTime() - now.getTime()) / 1000));
+          return res.status(429).json({ error: "mfa_locked", retryAfterSeconds });
+        }
+        const secret = decryptMfaSecret(userRow.mfaSecretEncrypted);
+        const check = verifyTotpCode({ secretBase32: secret, code: totpCode.trim(), lastUsedStep: userRow.mfaLastUsedStep ?? null });
+        if (!check.valid) {
+          const attempts = (userRow.mfaFailedAttempts ?? 0) + 1;
+          const lockedUntil = attempts >= PLATFORM_MFA_LOCKOUT_THRESHOLD ? new Date(Date.now() + PLATFORM_MFA_LOCKOUT_MS) : null;
+          await db
+            .update(platformUsersTable)
+            .set({ mfaFailedAttempts: attempts, mfaLockedUntil: lockedUntil })
+            .where(eq(platformUsersTable.id, userId));
+          return res.status(lockedUntil ? 429 : 401).json({
+            error: lockedUntil ? "mfa_locked" : "mfa_invalid_code",
+          });
+        }
+        const verifiedAt = new Date().toISOString();
+        await db
+          .update(platformUsersTable)
+          .set({ mfaLastUsedStep: check.matchedStep ?? userRow.mfaLastUsedStep, mfaFailedAttempts: 0, mfaLockedUntil: null })
+          .where(eq(platformUsersTable.id, userId));
+        const token = generatePlatformToken(userId, email, name, role, {
+          verified: true,
+          method: "TOTP",
+          verifiedAt,
+          amr: ["pwd", "mfa", "totp"],
+          mfaVerifiedAt: verifiedAt,
+        });
+        return res.json({
+          ok: true,
+          token,
+          mfa: { verified: true, method: "TOTP", verifiedAt },
+        });
+      }
+    }
     if (!verified.ok) {
       const status = verified.reason === "locked" ? 429 : 401;
       return res.status(status).json({

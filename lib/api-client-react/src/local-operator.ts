@@ -131,14 +131,66 @@ function accountTokenHint(token: string): boolean {
   } catch { return false; }
 }
 
+export type LocalAccountMfaKind = "enroll" | "challenge" | "inline_totp";
+
+export class LocalAccountMfaRequiredError extends Error {
+  readonly kind: LocalAccountMfaKind;
+  readonly token: string;
+  readonly email: string;
+  constructor(kind: LocalAccountMfaKind, token: string, email: string, message?: string) {
+    super(
+      message ??
+        (kind === "enroll"
+          ? "Offline authenticator MFA enrollment is required for this local account."
+          : "Enter your 6-digit authenticator code to complete local sign-in."),
+    );
+    this.name = "LocalAccountMfaRequiredError";
+    this.kind = kind;
+    this.token = token;
+    this.email = email;
+  }
+}
+
+export interface LocalAccountMfaEnrollmentStart {
+  manualEntryKey: string;
+  otpauthUri: string;
+  recoveryCodes: string[];
+}
+
 /** Existing local credentials only; no role changes or key import. */
 export async function authenticateLocalAccount(
-  apiUrl: string, fields: { email: string; password: string } | { code: string },
+  apiUrl: string, fields: { email: string; password: string; totpCode?: string } | { code: string },
 ): Promise<LocalOperatorUser> {
   const handoff = "code" in fields;
   if (handoff && !/^[A-Za-z0-9_-]{43}$/.test(fields.code))
     throw new Error("Enter a valid one-use owner handoff, not a private key.");
-  return localAccountGrant(apiUrl, handoff ? "mac-owner/claim" : "login", fields, handoff);
+  const payload: Record<string, string> = handoff
+    ? { code: fields.code }
+    : {
+        email: fields.email,
+        password: fields.password,
+        ...(fields.totpCode ? { totpCode: fields.totpCode } : {}),
+      };
+  return localAccountGrant(apiUrl, handoff ? "mac-owner/claim" : "login", payload, handoff);
+}
+
+async function adoptVerifiedToken(
+  base: string,
+  token: string,
+  handoff: boolean,
+  attempt: number,
+  revision: number,
+): Promise<LocalOperatorUser> {
+  const verified = await readback(base, token);
+  if (!verified.ok) throw new Error(`The local account could not be verified (HTTP ${verified.status}). No privileges have been granted.`);
+  if (!verified.user ||
+      (handoff && verified.user.identityKind !== "authenticated-local-owner") ||
+      (!handoff && verified.user.identityKind === "installation-local-operator"))
+    throw new Error("The local account could not be verified. No privileges have been granted.");
+  if (attempt !== accountAttempt || revision !== sessionEpoch) throw new Error("Another account verification replaced this attempt.");
+  ++sessionEpoch; // Invalidate older automatic grants before committing this identity.
+  storeVerifiedToken(token);
+  return verified.user;
 }
 
 async function localAccountGrant(apiUrl: string, action: string,
@@ -152,21 +204,99 @@ async function localAccountGrant(apiUrl: string, action: string,
     headers: { "Content-Type": "application/json", ...(handoff ? { "X-GP-Local-Operator": "1" } : {}) },
     body: JSON.stringify(fields),
   });
-  if (!response.ok) throw new Error(action === "setup" && response.status === 409
-    ? "Local account setup is already complete. Sign in to the existing account."
-    : `Local account operation was refused (HTTP ${response.status}). No verified session was adopted. Check this Hub’s local account status before retrying.`);
+  if (!response.ok) {
+    if (response.status === 401 && action === "login") {
+      try {
+        const errBody = await response.json() as { error?: string; mfaRequired?: boolean; message?: string };
+        if (errBody?.error === "mfa_required" || errBody?.mfaRequired === true) {
+          throw new LocalAccountMfaRequiredError("inline_totp", "", fields.email ?? "", errBody.message);
+        }
+      } catch (inner) {
+        if (inner instanceof LocalAccountMfaRequiredError) throw inner;
+      }
+    }
+    throw new Error(action === "setup" && response.status === 409
+      ? "Local account setup is already complete. Sign in to the existing account."
+      : `Local account operation was refused (HTTP ${response.status}). No verified session was adopted. Check this Hub’s local account status before retrying.`);
+  }
+  const data = await response.json();
+  if (data?.mfaEnrollmentRequired === true && typeof data.mfaEnrollToken === "string" && data.mfaEnrollToken) {
+    throw new LocalAccountMfaRequiredError("enroll", data.mfaEnrollToken, data.user?.email ?? fields.email ?? "");
+  }
+  if (data?.mfaRequired === true && typeof data.mfaChallengeToken === "string" && data.mfaChallengeToken) {
+    throw new LocalAccountMfaRequiredError("challenge", data.mfaChallengeToken, data.user?.email ?? fields.email ?? "");
+  }
+  if (typeof data?.token !== "string" || !data.token) throw new Error("No verified local session was issued.");
+  return adoptVerifiedToken(base, data.token, handoff, attempt, revision);
+}
+
+export async function startLocalAccountMfaEnrollment(
+  apiUrl: string,
+  mfaEnrollToken: string,
+): Promise<LocalAccountMfaEnrollmentStart> {
+  if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
+  const base = checkedApiBase(apiUrl);
+  const response = await timed(`${base}/platform/mfa/enroll/start`, {
+    method: "POST", credentials: "omit", cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mfaEnrollToken }),
+  });
+  if (!response.ok) throw new Error(`MFA enrollment could not start (HTTP ${response.status}).`);
+  const data = await response.json();
+  if (typeof data?.manualEntryKey !== "string" || !data.manualEntryKey) {
+    throw new Error("The Hub returned an invalid MFA enrollment response.");
+  }
+  return {
+    manualEntryKey: data.manualEntryKey,
+    otpauthUri: typeof data.otpauthUri === "string" ? data.otpauthUri : "",
+    recoveryCodes: Array.isArray(data.recoveryCodes) ? data.recoveryCodes.filter((c: unknown): c is string => typeof c === "string") : [],
+  };
+}
+
+export async function confirmLocalAccountMfaEnrollment(
+  apiUrl: string,
+  mfaEnrollToken: string,
+  code: string,
+): Promise<LocalOperatorUser> {
+  if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
+  const base = checkedApiBase(apiUrl);
+  const attempt = ++accountAttempt;
+  const revision = sessionEpoch;
+  const response = await timed(`${base}/platform/mfa/enroll/confirm`, {
+    method: "POST", credentials: "omit", cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mfaEnrollToken, code }),
+  });
+  if (!response.ok) {
+    throw new Error(`Invalid authenticator code (HTTP ${response.status}). Enter the current 6-digit code from your authenticator app.`);
+  }
   const data = await response.json();
   if (typeof data?.token !== "string" || !data.token) throw new Error("No verified local session was issued.");
-  const verified = await readback(base, data.token);
-  if (!verified.ok) throw new Error(`The local account could not be verified (HTTP ${verified.status}). No privileges have been granted.`);
-  if (!verified.user ||
-      (handoff && verified.user.identityKind !== "authenticated-local-owner") ||
-      (!handoff && verified.user.identityKind === "installation-local-operator"))
-    throw new Error("The local account could not be verified. No privileges have been granted.");
-  if (attempt !== accountAttempt || revision !== sessionEpoch) throw new Error("Another account verification replaced this attempt.");
-  ++sessionEpoch; // Invalidate older automatic grants before committing this identity.
-  storeVerifiedToken(data.token);
-  return verified.user;
+  return adoptVerifiedToken(base, data.token, false, attempt, revision);
+}
+
+export async function verifyLocalAccountMfaChallenge(
+  apiUrl: string,
+  mfaChallengeToken: string,
+  input: { code?: string; recoveryCode?: string },
+): Promise<LocalOperatorUser> {
+  if (!isLocalOperatorAccessEnabled()) throw new Error("Recovery is restricted to the local Hub computer.");
+  const base = checkedApiBase(apiUrl);
+  const attempt = ++accountAttempt;
+  const revision = sessionEpoch;
+  const response = await timed(`${base}/platform/mfa/verify`, {
+    method: "POST", credentials: "omit", cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mfaChallengeToken, ...input }),
+  });
+  if (!response.ok) {
+    throw new Error(response.status === 429
+      ? "Too many failed MFA attempts. Try again later or ask a superAdmin to reset MFA."
+      : `MFA verification failed (HTTP ${response.status}). Check your code and try again.`);
+  }
+  const data = await response.json();
+  if (typeof data?.token !== "string" || !data.token) throw new Error("No verified local session was issued.");
+  return adoptVerifiedToken(base, data.token, false, attempt, revision);
 }
 
 export async function localAccountSetupStatus(apiUrl: string): Promise<boolean> {
