@@ -4,9 +4,9 @@
   "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
   "defaultBranch": "master",
   "baselineCommit": "069d4142aaee4c0ef3f58ba2b6a5fca215f971fe",
-  "workspaceCommit": "5ad5ac3bd2bcc12ffa9c3240a5f35cebfde1c4e6",
+  "workspaceCommit": "0e021b24652a12f4d77eb14ffd2bfa29f19d00f6",
   "binding": "tracked-eligible-worktree-source-bytes-not-a-release-signature-or-clean-checkout-attestation",
-  "inventorySha256": "7f6a8f209f93c506a9a6cf6c556f28ac48a44b198c264821fa78f21af4bdacff",
+  "inventorySha256": "a97ac0e885337a31d2c87301b80016defbcc37d3061f59bdc50fe24164d7f7f1",
   "files": [
     {
       "path": ".agents/skills/sovereign-installation/references/native-build-regression-propagation.md",
@@ -2145,6 +2145,18 @@
       "sha256": "01e18db7c8eb30698c77ae54a4c14d15e3b8af9c8c2538b280f9df8e65f42dd4"
     },
     {
+      "path": "artifacts/api-server/src/lib/platformMfaSchema.test.ts",
+      "mode": "100644",
+      "bytes": 1827,
+      "sha256": "0b75a6354162f871311d5e9d51e97868209e080809d8cd80d0a11ca8c99a5e44"
+    },
+    {
+      "path": "artifacts/api-server/src/lib/platformMfaSchema.ts",
+      "mode": "100644",
+      "bytes": 3425,
+      "sha256": "2946c605fe7ccc3ddbacbdff7eaa8d05f64c9943e12e50506a7274086515acc7"
+    },
+    {
       "path": "artifacts/api-server/src/lib/pqcCrypto.test.ts",
       "mode": "100644",
       "bytes": 5876,
@@ -3479,8 +3491,8 @@
     {
       "path": "artifacts/api-server/src/routes/auth.clerk-exchange.test.ts",
       "mode": "100644",
-      "bytes": 8288,
-      "sha256": "789386fec8ddd69cc6424566a55939df7ac81f138dff02d884f5a3d278300711"
+      "bytes": 11485,
+      "sha256": "cdf0da3bf2d3e9abb7565041484d69f5934d64e25caa8741605e870884c43138"
     },
     {
       "path": "artifacts/api-server/src/routes/auth.smoke.test.ts",
@@ -3491,8 +3503,8 @@
     {
       "path": "artifacts/api-server/src/routes/auth.ts",
       "mode": "100644",
-      "bytes": 28209,
-      "sha256": "0621afafd4d1bc81fa9fbf785ee2cd22eff6d2670c66cf5cc2b0160930efa643"
+      "bytes": 29940,
+      "sha256": "fd656abcd79b2a4e27efd9d0c7ccc5762cc6c6b79ef6a8bdac821b5299ab0ac4"
     },
     {
       "path": "artifacts/api-server/src/routes/authentia-bridge.smoke.test.ts",
@@ -7313,8 +7325,8 @@
     {
       "path": "artifacts/api-server/src/routes/platform-auth.ts",
       "mode": "100644",
-      "bytes": 38512,
-      "sha256": "eaaea5766038ae9b3738cc35c3e6b4e74309bdad47abef54fe675bc079e84600"
+      "bytes": 38768,
+      "sha256": "43bb210e74c3995f67ab261dde744e4542ccdcbdb2309781e0a7b9aa8cd3c847"
     },
     {
       "path": "artifacts/api-server/src/routes/platform-hub-evidence.test.ts",
@@ -63173,8 +63185,8 @@
     {
       "path": "security/audit-allowlist.json",
       "mode": "100644",
-      "bytes": 23395,
-      "sha256": "f6fa0b5530757850837a2a04f0988666f5913e90d1b6c3c06e0b4a8913584bdf"
+      "bytes": 24598,
+      "sha256": "19fed64562c1f009f525f00b667120dfd001a4ca3a8c5313b3ad512fce634aca"
     },
     {
       "path": "testbed/nucleus-harness/GATED.md",

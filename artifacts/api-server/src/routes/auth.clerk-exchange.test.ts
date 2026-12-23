@@ -28,7 +28,9 @@ vi.mock("../emailService", () => ({
   sendWelcomeEmail: vi.fn(),
   sendOtpEmail: vi.fn(),
 }));
-vi.mock("@workspace/admin-emails", () => ({ isAdminEmail: () => false }));
+vi.mock("@workspace/admin-emails", () => ({
+  isAdminEmail: (email: string) => email.toLowerCase() === "admin@example.test",
+}));
 
 const { default: authRouter } = await import("./auth.js");
 
@@ -199,5 +201,71 @@ describe("POST /auth/clerk-exchange", () => {
       expect((await response.json() as any).token).toBeUndefined();
     });
     expect(mocks.getClerkUser).not.toHaveBeenCalled();
+  });
+
+  it("blocks privileged cloud admins without Clerk MFA when CLOUD_REQUIRE_ADMIN_MFA=true and allows verified MFA admins", async () => {
+    const prev = process.env.CLOUD_REQUIRE_ADMIN_MFA;
+    process.env.CLOUD_REQUIRE_ADMIN_MFA = "true";
+    try {
+      // 1. Admin without twoFactorEnabled -> 403 admin_mfa_required
+      mocks.getClerkUser.mockResolvedValueOnce({
+        id: "user_canonical",
+        primaryEmailAddressId: "primary",
+        twoFactorEnabled: false,
+        emailAddresses: [
+          { id: "primary", emailAddress: "admin@example.test", verification: { status: "verified" } },
+        ],
+      });
+      await withAuthServer({ userId: "user_canonical", sessionId: "sess_fixture" }, async baseUrl => {
+        const res = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+          method: "POST", headers: { Authorization: "Bearer fixture-provider-token" },
+        });
+        expect(res.status).toBe(403);
+        expect(await res.json()).toMatchObject({ error: "admin_mfa_required" });
+      });
+
+      // 2. Admin with twoFactorEnabled=true but Clerk v2 fva[1]===-1 (second factor not verified) -> 403
+      mocks.authenticateBearer.mockResolvedValueOnce({
+        toAuth: () => ({ userId: "user_canonical", sessionId: "sess_fixture", sessionClaims: { fva: [1, -1] } }),
+      });
+      mocks.getClerkUser.mockResolvedValueOnce({
+        id: "user_canonical",
+        primaryEmailAddressId: "primary",
+        twoFactorEnabled: true,
+        emailAddresses: [
+          { id: "primary", emailAddress: "admin@example.test", verification: { status: "verified" } },
+        ],
+      });
+      await withAuthServer({ userId: "user_canonical", sessionId: "sess_fixture" }, async baseUrl => {
+        const res = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+          method: "POST", headers: { Authorization: "Bearer fixture-provider-token" },
+        });
+        expect(res.status).toBe(403);
+        expect(await res.json()).toMatchObject({ error: "admin_mfa_required" });
+      });
+
+      // 3. Admin with twoFactorEnabled=true and fva[1]>=0 -> 200 with mfaVerified=true
+      mocks.authenticateBearer.mockResolvedValueOnce({
+        toAuth: () => ({ userId: "user_canonical", sessionId: "sess_fixture", sessionClaims: { fva: [2, 2] } }),
+      });
+      mocks.getClerkUser.mockResolvedValueOnce({
+        id: "user_canonical",
+        primaryEmailAddressId: "primary",
+        twoFactorEnabled: true,
+        emailAddresses: [
+          { id: "primary", emailAddress: "admin@example.test", verification: { status: "verified" } },
+        ],
+      });
+      await withAuthServer({ userId: "user_canonical", sessionId: "sess_fixture" }, async baseUrl => {
+        const res = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+          method: "POST", headers: { Authorization: "Bearer fixture-provider-token" },
+        });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({ isAdmin: true, mfaVerified: true });
+      });
+    } finally {
+      if (prev === undefined) delete process.env.CLOUD_REQUIRE_ADMIN_MFA;
+      else process.env.CLOUD_REQUIRE_ADMIN_MFA = prev;
+    }
   });
 });

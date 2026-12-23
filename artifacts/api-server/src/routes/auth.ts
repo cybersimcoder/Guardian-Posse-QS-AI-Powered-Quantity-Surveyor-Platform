@@ -502,6 +502,27 @@ router.get('/admin/stats', adminDashboardAccess(ADMIN_KEY), async (req, res) => 
 });
 
 // ── Clerk → custom JWT exchange ───────────────────────────────────────────────
+function isCloudAdminMfaRequired(): boolean {
+  const raw = (process.env.CLOUD_REQUIRE_ADMIN_MFA ?? "").trim().toLowerCase();
+  if (raw === "true" || raw === "1") return true;
+  if (raw === "false" || raw === "0") return false;
+  return !(process.env.VITEST || process.env.NODE_ENV === "test");
+}
+
+function isClerkMfaVerified(
+  user: { twoFactorEnabled?: boolean; totpEnabled?: boolean; backupCodeEnabled?: boolean },
+  sessionClaims?: Record<string, unknown> | null,
+): boolean {
+  const enrolled = user.twoFactorEnabled === true || user.totpEnabled === true;
+  if (!enrolled) return false;
+  // Clerk v2 JWTs include `fva: [firstFactorAge, secondFactorAge]` where -1 means 2nd factor was not verified.
+  const fva = sessionClaims?.fva;
+  if (Array.isArray(fva) && fva.length >= 2 && typeof fva[1] === "number" && fva[1] < 0) {
+    return false;
+  }
+  return true;
+}
+
 // For non-browser clients that already present a Clerk-verifiable session,
 // issue a short-lived API JWT. The authenticated Clerk subject is read from
 // the verified request; client-supplied user IDs are never trusted.
@@ -530,6 +551,24 @@ router.post('/auth/clerk-exchange', async (req, res) => {
     if (user.id !== clerkUserId) return res.status(403).json({ error: 'clerk_identity_mismatch' });
     const { email, isAdmin } = resolveClerkEmailIdentity(user);
     if (!email) return res.status(403).json({ error: 'verified_email_required' });
+    const sessionClaims = (bearer as { sessionClaims?: Record<string, unknown> | null }).sessionClaims ?? null;
+    const mfaVerified = isClerkMfaVerified(user as { twoFactorEnabled?: boolean; totpEnabled?: boolean }, sessionClaims);
+    if (isAdmin && isCloudAdminMfaRequired() && !mfaVerified) {
+      logSession({
+        email,
+        name: [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || undefined,
+        eventType: 'clerk_signin_mfa_denied',
+        success: false,
+        isAdmin: true,
+        hasSubscription: true,
+        req,
+        utmSource: 'clerk',
+      });
+      return res.status(403).json({
+        error: 'admin_mfa_required',
+        message: 'CMMC IA.L2-3.5.3 requires multifactor authentication for privileged cloud accounts. Enable TOTP or Passkey MFA in Clerk and sign in again.',
+      });
+    }
     if (shouldLogClerkSession(bearer.sessionId)) {
       const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || undefined;
       logSession({
@@ -544,7 +583,7 @@ router.post('/auth/clerk-exchange', async (req, res) => {
       });
     }
     const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
-    return res.json({ token, email, isAdmin, clerkUserId, clerkSessionId: bearer.sessionId });
+    return res.json({ token, email, isAdmin, mfaVerified, clerkUserId, clerkSessionId: bearer.sessionId });
   } catch (err: any) {
     // The request subject was already verified by Clerk middleware. A failed
     // user lookup is not proof that this browser credential is invalid.
