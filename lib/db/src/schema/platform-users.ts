@@ -16,7 +16,7 @@
  *   superAdmin — full control including deactivating other admins; only the
  *                first user on a fresh deployment is superAdmin by default
  */
-import { pgTable, text, timestamp, boolean, uuid, integer, bigint } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, uuid, integer, bigint, jsonb } from "drizzle-orm/pg-core";
 
 export const platformUsersTable = pgTable("platform_users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -31,6 +31,17 @@ export const platformUsersTable = pgTable("platform_users", {
   lastLoginAt: timestamp("last_login_at"),
   /** email of the admin who provisioned this account (null = self-registered at first boot) */
   createdBy: text("created_by"),
+  /** Offline RFC 6238 TOTP MFA (CMMC Level 2 IA.L2-3.5.3) */
+  mfaEnabled: boolean("mfa_enabled").notNull().default(false),
+  /** AES-256-GCM envelope: "v1:<iv>:<tag>:<ciphertext>" */
+  mfaSecretEncrypted: text("mfa_secret_encrypted"),
+  mfaEnrolledAt: timestamp("mfa_enrolled_at"),
+  /** Last accepted 30s TOTP counter step to prevent replay */
+  mfaLastUsedStep: bigint("mfa_last_used_step", { mode: "number" }),
+  /** Salted SHA-256 hashes of remaining single-use offline recovery codes */
+  mfaRecoveryHashes: jsonb("mfa_recovery_hashes").$type<string[]>().notNull().default([]),
+  mfaFailedAttempts: integer("mfa_failed_attempts").notNull().default(0),
+  mfaLockedUntil: timestamp("mfa_locked_until"),
 });
 
 export const platformInvitesTable = pgTable("platform_invites", {

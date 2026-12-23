@@ -107,7 +107,7 @@ export default function JacobWelcome({ loginHref }: { loginHref: string }) {
                 </svg>
                 <div className="gw-badge-copy">
                   <h2 className="gw-agent-name">Jacob</h2>
-                  <p className="gw-agent-focus">Nuclear CMMC Readiness</p>
+                  <p className="gw-agent-focus">Nuclear Tools and CMMC Readiness</p>
                 </div>
               </div>
               <a href={loginHref} className="gw-login" data-testid="link-choose-jacob" onClick={(event) => enter(event, "jacob")}>Choose Jacob</a>

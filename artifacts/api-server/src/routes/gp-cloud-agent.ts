@@ -1,8 +1,8 @@
 import { Router, type IRouter } from "express";
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey } from "node:crypto";
 import { z } from "zod";
 import { pool } from "@workspace/db";
-import { requireAuth } from "../middleware/security.js";
+import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { spiderclawInferenceActor } from "../lib/spiderclawIdentity.js";
 import { ensureInferenceAuditTable, logInference, type InferenceAuditEvidence } from "../lib/inferenceAudit.js";
 import { getGemini, isGeminiConfigured } from "../lib/geminiClient.js";
@@ -369,6 +369,62 @@ const HIGH_PRIORITY_CMMC_IDS = new Set([
   "SI.L1-3.14.1", // Flaw remediation
 ]);
 
+// Official DoD Assessment Methodology v1.2.1 SPRS deduction weights (5-pt and 3-pt practices; all others are 1-pt)
+const SPRS_5_POINT_IDS = new Set([
+  "AC.L1-3.1.1", "AC.L1-3.1.2", "AC.L2-3.1.12", "AC.L2-3.1.13", "AC.L2-3.1.16", "AC.L2-3.1.17", "AC.L2-3.1.18",
+  "AU.L2-3.3.1", "AU.L2-3.3.5",
+  "CM.L2-3.4.1", "CM.L2-3.4.2", "CM.L2-3.4.6", "CM.L2-3.4.8",
+  "IA.L1-3.5.1", "IA.L1-3.5.2", "IA.L2-3.5.3", "IA.L2-3.5.10",
+  "IR.L2-3.6.1", "IR.L2-3.6.2",
+  "MA.L2-3.7.5",
+  "MP.L2-3.8.1", "MP.L2-3.8.2", "MP.L1-3.8.3", "MP.L2-3.8.6",
+  "PE.L1-3.10.1", "PE.L2-3.10.2",
+  "RA.L2-3.11.2",
+  "CA.L2-3.12.1", "CA.L2-3.12.2", "CA.L2-3.12.3", "CA.L2-3.12.4",
+  "SC.L1-3.13.1", "SC.L2-3.13.2", "SC.L1-3.13.5", "SC.L2-3.13.6", "SC.L2-3.13.8", "SC.L2-3.13.11", "SC.L2-3.13.15", "SC.L2-3.13.16",
+  "SI.L1-3.14.1", "SI.L1-3.14.2", "SI.L1-3.14.4", "SI.L1-3.14.5", "SI.L2-3.14.6",
+]);
+
+const SPRS_3_POINT_IDS = new Set([
+  "AC.L2-3.1.5", "AC.L2-3.1.6", "AC.L2-3.1.7", "AC.L2-3.1.14", "AC.L2-3.1.15", "AC.L2-3.1.19", "AC.L1-3.1.20", "AC.L2-3.1.21",
+  "AT.L2-3.2.1", "AT.L2-3.2.2",
+  "AU.L2-3.3.2", "AU.L2-3.3.3", "AU.L2-3.3.4", "AU.L2-3.3.7", "AU.L2-3.3.8",
+  "CM.L2-3.4.3", "CM.L2-3.4.4", "CM.L2-3.4.5", "CM.L2-3.4.7", "CM.L2-3.4.9",
+  "IA.L2-3.5.4", "IA.L2-3.5.7",
+  "IR.L2-3.6.3",
+  "MA.L2-3.7.2", "MA.L2-3.7.4",
+  "MP.L2-3.8.5", "MP.L2-3.8.7", "MP.L2-3.8.9",
+  "PS.L2-3.9.1", "PS.L2-3.9.2",
+  "PE.L1-3.10.3", "PE.L1-3.10.4", "PE.L1-3.10.5", "PE.L2-3.10.6",
+  "RA.L2-3.11.1", "RA.L2-3.11.3",
+  "SC.L2-3.13.4", "SC.L2-3.13.10",
+  "SI.L2-3.14.3", "SI.L2-3.14.7",
+]);
+
+function sprsWeightForControl(controlId: string): 5 | 3 | 1 {
+  if (SPRS_5_POINT_IDS.has(controlId)) return 5;
+  if (SPRS_3_POINT_IDS.has(controlId)) return 3;
+  return 1;
+}
+
+const cmmcEvidenceBodySchema = z.object({
+  controlId: z.string().min(3).max(40),
+  evidenceType: z.enum(["operator_note", "policy", "procedure", "config_export", "screenshot_ref"]).default("operator_note"),
+  content: z.string().min(4).max(8000),
+});
+
+async function ensureCmmcEvidenceTable(): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS sc_cmmc_l2_evidence (
+      control_id      TEXT PRIMARY KEY,
+      evidence_type   TEXT NOT NULL DEFAULT 'operator_note',
+      content         TEXT NOT NULL DEFAULT '',
+      policy_text     TEXT,
+      updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+
 const benchmarkBodySchema = z.object({
   payload: z.string().min(1).max(65_536),
   label: z.string().max(120).optional(),
@@ -390,39 +446,61 @@ router.get("/overwatch-summary", requireAuth, async (req, res): Promise<void> =>
   res.setHeader("Cache-Control", "no-store");
   const actor = spiderclawInferenceActor(req) ?? "authenticated-user";
 
-  // 1. CMMC Level 2 (NIST SP 800-171 Rev. 2) readiness
+  // 1. CMMC Level 2 (NIST SP 800-171 Rev. 2) readiness + Self-Assessment SPRS Estimate
   let cmmcStatus: "live" | "unavailable" = "live";
-  const evidMap = new Map<string, string>();
+  const evidMap = new Map<string, { updatedAt: string; evidenceType: string; content: string }>();
   try {
-    const { rows } = await pool.query<{ control_id: string; updated_at: string }>(
-      "SELECT control_id, updated_at FROM sc_cmmc_l2_evidence",
+    await ensureCmmcEvidenceTable();
+    const { rows } = await pool.query<{
+      control_id: string;
+      evidence_type: string;
+      content: string;
+      updated_at: string;
+    }>(
+      "SELECT control_id, evidence_type, content, updated_at FROM sc_cmmc_l2_evidence",
     );
     for (const r of rows) {
-      evidMap.set(r.control_id, String(r.updated_at ?? ""));
+      evidMap.set(r.control_id, {
+        updatedAt: String(r.updated_at ?? ""),
+        evidenceType: String(r.evidence_type ?? "operator_note"),
+        content: String(r.content ?? ""),
+      });
     }
   } catch {
     cmmcStatus = "unavailable";
   }
 
   const domainMap = new Map<string, { domainFull: string; total: number; covered: number }>();
+  let sprsDeductions = 0;
+  let maxPossibleDeductions = 0;
   const controls = CMMC_L2_CONTROLS.map((c) => {
-    const hasEvidence = evidMap.has(c.id);
+    const rec = evidMap.get(c.id);
+    const hasEvidence = Boolean(rec);
+    const sprsWeight = sprsWeightForControl(c.id);
+    maxPossibleDeductions += sprsWeight;
+    if (!hasEvidence) sprsDeductions += sprsWeight;
     const entry = domainMap.get(c.domain) ?? { domainFull: c.domainFull, total: 0, covered: 0 };
     entry.total += 1;
     if (hasEvidence) entry.covered += 1;
     domainMap.set(c.domain, entry);
     return {
       ...c,
+      sprsWeight,
       status: hasEvidence ? ("evidence_submitted" as const) : ("needs_evidence" as const),
-      evidenceDate: evidMap.get(c.id) ?? null,
+      evidenceDate: rec?.updatedAt ?? null,
+      evidenceType: rec?.evidenceType ?? null,
+      evidenceContent: rec?.content ?? null,
       highPriority: HIGH_PRIORITY_CMMC_IDS.has(c.id),
     };
   });
 
   const cmmcTotal = controls.length;
   const cmmcCovered = controls.filter((c) => c.status === "evidence_submitted").length;
+  const sprsScore = 110 - sprsDeductions;
+  const minSprsScore = 110 - maxPossibleDeductions;
   const priorityGaps = controls
     .filter((c) => c.status === "needs_evidence" && c.highPriority)
+    .sort((a, b) => b.sprsWeight - a.sprsWeight)
     .slice(0, 6);
   const domains = Array.from(domainMap.entries()).map(([domain, d]) => ({
     domain,
@@ -659,6 +737,11 @@ router.get("/overwatch-summary", requireAuth, async (req, res): Promise<void> =>
       covered: cmmcCovered,
       remaining: cmmcTotal - cmmcCovered,
       pct: cmmcTotal > 0 ? Math.round((cmmcCovered / cmmcTotal) * 100) : 0,
+      sprsScore,
+      maxSprsScore: 110,
+      minSprsScore,
+      sprsDeductions,
+      sprsDisclaimer: "Self-assessment estimate from submitted evidence records; not an official C3PAO or DoD SPRS score.",
       domains,
       priorityGaps,
       controls,
@@ -751,6 +834,187 @@ router.post("/compression-benchmark", requireAuth, async (req, res): Promise<voi
   } catch (err) {
     const message = err instanceof Error ? err.message : "Nucleus compression benchmark failed.";
     res.status(500).json({ error: message });
+  }
+});
+
+router.post("/cmmc-evidence", requireAuth, async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const actor = spiderclawInferenceActor(req) ?? "authenticated-user";
+  const parsed = cmmcEvidenceBodySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Provide a valid CMMC controlId, evidenceType, and evidence description (at least 4 characters)." });
+    return;
+  }
+
+  const { controlId, evidenceType, content } = parsed.data;
+  const control = CMMC_L2_CONTROLS.find((c) => c.id === controlId);
+  if (!control) {
+    res.status(404).json({ error: `Unknown CMMC practice: ${controlId}` });
+    return;
+  }
+
+  const started = Date.now();
+  try {
+    await ensureCmmcEvidenceTable();
+    await pool.query(
+      `INSERT INTO sc_cmmc_l2_evidence (control_id, evidence_type, content)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (control_id) DO UPDATE
+         SET evidence_type = EXCLUDED.evidence_type,
+             content = EXCLUDED.content,
+             updated_at = NOW()`,
+      [controlId, evidenceType, content.trim()],
+    );
+
+    const receiptHash = createHash("sha256")
+      .update(`${actor}\0${controlId}\0${evidenceType}\0${content.trim()}`, "utf8")
+      .digest("hex");
+
+    let evidence: InferenceAuditEvidence = {
+      status: "UNAVAILABLE",
+      governance: "UNAVAILABLE",
+      receiverAdmission: "NOT_VERIFIED",
+    };
+    try {
+      evidence = await logInference({
+        userLabel: actor,
+        model: "CMMC-L2-Evidence-Registry",
+        route: `gp-cloud/cmmc-evidence/${controlId}`,
+        prompt: `${controlId} (${evidenceType})`,
+        response: JSON.stringify({ controlId, evidenceType, receiptHash }),
+        durationMs: Math.max(1, Date.now() - started),
+        sourceKind: "deterministic",
+        outcome: "succeeded",
+      });
+    } catch { /* non-fatal */ }
+
+    res.json({
+      ok: true,
+      controlId,
+      evidenceType,
+      receiptHash,
+      evidence,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to save CMMC evidence.";
+    res.status(500).json({ error: message });
+  }
+});
+
+const enrollFieldNodeBodySchema = z.object({
+  nodeId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/),
+  nodeLabel: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,127}$/),
+  credentialId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/),
+  publicKey: z.string().min(40).max(2048),
+  platform: z.string().max(127).optional(),
+});
+
+router.post("/enroll-field-node", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const actor = spiderclawInferenceActor(req) ?? "authenticated-admin";
+  const parsed = enrollFieldNodeBodySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Provide valid nodeId, nodeLabel, credentialId, and an Ed25519 public key PEM." });
+    return;
+  }
+
+  const { nodeId, nodeLabel, credentialId, publicKey, platform } = parsed.data;
+  let pem: string;
+  let fingerprint: string;
+  try {
+    const keyObj = createPublicKey(publicKey.trim());
+    if (keyObj.asymmetricKeyType !== "ed25519") {
+      res.status(400).json({ error: "Public key must be an Ed25519 key." });
+      return;
+    }
+    pem = keyObj.export({ type: "spki", format: "pem" }).toString().trim();
+    const der = keyObj.export({ type: "spki", format: "der" });
+    fingerprint = createHash("sha256").update(der).digest("hex");
+  } catch {
+    res.status(400).json({ error: "Could not parse Ed25519 public key PEM. Paste the full BEGIN/END PUBLIC KEY block." });
+    return;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query(`CREATE TABLE IF NOT EXISTS nucleus_field_nodes (
+      node_id text PRIMARY KEY, node_label text NOT NULL, mode text NOT NULL, platform text,
+      current_credential_id text NOT NULL UNIQUE, active boolean NOT NULL DEFAULT true,
+      registered_at timestamptz NOT NULL DEFAULT NOW(), revoked_at timestamptz,
+      last_heartbeat_at timestamptz, last_receipt_at timestamptz, uptime_ms bigint NOT NULL DEFAULT 0,
+      sessions_total bigint NOT NULL DEFAULT 0, blocks_total bigint NOT NULL DEFAULT 0, last_chain_head text,
+      last_heartbeat_sequence bigint NOT NULL DEFAULT 0, last_receipt_sequence bigint NOT NULL DEFAULT 0,
+      last_heartbeat_signature text, last_heartbeat_event_digest text, owner_id text
+    )`);
+    await client.query(`CREATE TABLE IF NOT EXISTS nucleus_field_credentials (
+      credential_id text PRIMARY KEY, node_id text NOT NULL REFERENCES nucleus_field_nodes(node_id),
+      public_key text NOT NULL, public_key_fingerprint text NOT NULL, enrolled_at timestamptz NOT NULL DEFAULT NOW(),
+      revoked_at timestamptz, active boolean NOT NULL DEFAULT true
+    )`);
+
+    await client.query("BEGIN");
+    const existing = await client.query<{ current_credential_id: string }>(
+      "SELECT current_credential_id FROM nucleus_field_nodes WHERE node_id = $1 FOR UPDATE",
+      [nodeId],
+    );
+    if (existing.rowCount && existing.rows[0]) {
+      const prevCred = existing.rows[0].current_credential_id;
+      if (prevCred !== credentialId) {
+        await client.query(
+          "UPDATE nucleus_field_credentials SET active = false, revoked_at = NOW() WHERE credential_id = $1",
+          [prevCred],
+        );
+      }
+      await client.query(
+        `INSERT INTO nucleus_field_credentials(credential_id, node_id, public_key, public_key_fingerprint, active, revoked_at)
+         VALUES($1, $2, $3, $4, true, NULL)
+         ON CONFLICT (credential_id) DO UPDATE
+           SET public_key = EXCLUDED.public_key,
+               public_key_fingerprint = EXCLUDED.public_key_fingerprint,
+               active = true,
+               revoked_at = NULL`,
+        [credentialId, nodeId, pem, fingerprint],
+      );
+      await client.query(
+        `UPDATE nucleus_field_nodes
+           SET node_label = $2, platform = COALESCE($3, platform), current_credential_id = $4, active = true, revoked_at = NULL
+         WHERE node_id = $1`,
+        [nodeId, nodeLabel, platform ?? "linux-arm64", credentialId],
+      );
+    } else {
+      await client.query(
+        `INSERT INTO nucleus_field_nodes(node_id, node_label, mode, platform, current_credential_id, owner_id)
+         VALUES($1, $2, 'encoder', $3, $4, $5)`,
+        [nodeId, nodeLabel, platform ?? "linux-arm64", credentialId, actor],
+      );
+      await client.query(
+        `INSERT INTO nucleus_field_credentials(credential_id, node_id, public_key, public_key_fingerprint)
+         VALUES($1, $2, $3, $4)`,
+        [credentialId, nodeId, pem, fingerprint],
+      );
+    }
+    await client.query("COMMIT");
+
+    try {
+      await logInference({
+        userLabel: actor,
+        model: "Nucleus-Field-Enrollment",
+        route: `gp-cloud/enroll-field-node/${nodeId}`,
+        prompt: `${nodeId} (${credentialId})`,
+        response: JSON.stringify({ nodeId, credentialId, fingerprint }),
+        durationMs: 1,
+        sourceKind: "deterministic",
+        outcome: "succeeded",
+      });
+    } catch { /* non-fatal */ }
+
+    res.json({ ok: true, nodeId, nodeLabel, credentialId, publicKeyFingerprint: fingerprint });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    const message = err instanceof Error ? err.message : "Could not enroll field node.";
+    res.status(500).json({ error: message });
+  } finally {
+    client.release();
   }
 });
 

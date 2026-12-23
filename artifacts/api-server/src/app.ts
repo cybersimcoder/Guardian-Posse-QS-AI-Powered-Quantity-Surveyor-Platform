@@ -701,10 +701,10 @@ const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?
 // These endpoints do NOT use Clerk; they issue platform JWTs signed with SESSION_SECRET.
 // The public subset (setup-status, setup, login, accept-invite) must bypass BOTH
 // Clerk middleware passes so unauthenticated first-boot requests reach the handlers.
-const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|setup|login|accept-invite|local-operator|mac-owner\/(?:challenge|prove|claim|transfer|renew))(\/|$)?(\?.*)?$/;
-// Authenticated platform routes (me, users, invite, change-password) also bypass Clerk
+const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|setup|login|accept-invite|local-operator|mfa\/(?:verify|enroll\/start|enroll\/confirm)|webauthn\/login\/(?:options|verify)|mac-owner\/(?:challenge|prove|claim|transfer|renew))(\/|$)?(\?.*)?$/;
+// Authenticated platform routes (me, users, invite, change-password, mfa, webauthn) also bypass Clerk
 // because platform users are not Clerk users — they auth via requirePlatformAuth instead.
-const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|hub-evidence|network-nucleus)(\/|$)?(\?.*)?$/;
+const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|mfa|webauthn|hub-evidence|network-nucleus)(\/|$)?(\?.*)?$/;
 const EVIDENCE_JACOB_ASK_RE = /^\/(api|api-server\/api)\/evidence\/jacob\/ask(\?.*)?$/;
 import { isLocalGovernorAuthPath } from "./lib/local-governor-path.js";
 // POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.

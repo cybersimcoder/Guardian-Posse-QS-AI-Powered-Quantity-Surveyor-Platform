@@ -14,8 +14,9 @@ describe("public Jacob welcome", () => {
     render(<JacobWelcome loginHref="/sign-in?next=%2Fjacob" />);
     expect(screen.getByRole("heading", { name: "Choose your agent", level: 1 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Jacob", level: 2 })).toBeTruthy();
-    expect(screen.getByText("Nuclear CMMC Readiness")).toBeTruthy();
+    expect(screen.getByText("Nuclear Tools and CMMC Readiness")).toBeTruthy();
     expect(screen.getByAltText("Jacob character")).toBeTruthy();
+    expect(screen.getByAltText("GP character")).toBeTruthy();
     expect(screen.getByAltText("Jill character")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Jill", level: 2 })).toBeTruthy();
     expect(screen.getByText("Networking and Cybersecurity")).toBeTruthy();
