@@ -32,8 +32,18 @@
 
 import { Router, Request, Response } from "express";
 import crypto from "crypto";
+import { eq } from "drizzle-orm";
+import { db, platformUsersTable } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { requireMacHubReceiptSigning, signMacHubReceipt } from "../lib/macHubReceiptSigning.js";
+import { resolvePlatformAccessScope, verifyStoredPlatformTotp } from "../lib/platformTotpMfa.js";
+import {
+  issueWebAuthnChallenge,
+  listUserWebAuthnCredentials,
+  resolveWebAuthnRpContext,
+  verifyStoredWebAuthnAssertion,
+  type WebAuthnAssertionPayload,
+} from "../lib/platformWebAuthn.js";
 
 export const macHubReadinessRouter = Router();
 
@@ -509,18 +519,72 @@ macHubReadinessRouter.post(
 // issue fleet mission commands.  Prevents unattended Hub from commanding fleet.
 // Regulatory: NIST IA-2, IA-5; CMMC IA.L2-3.5.3/4; CISA CNSA 2.0
 // ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// GP-#2058  MORI-CR  Mission Authorisation Terminal (Challenge + Verification)
+// Regulatory: NIST IA-2, IA-5; CMMC IA.L2-3.5.3/4; CISA CNSA 2.0
+// ─────────────────────────────────────────────────────────────────────────────
+macHubReadinessRouter.post(
+  "/mission-auth/challenge",
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    const { operatorId } = req.body as { operatorId?: string };
+    if (!operatorId) {
+      res.status(400).json({ error: "operatorId required" });
+      return;
+    }
+    const trimmedOp = operatorId.trim();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedOp);
+    const [operator] = await db
+      .select({ id: platformUsersTable.id, active: platformUsersTable.active })
+      .from(platformUsersTable)
+      .where(isUuid ? eq(platformUsersTable.id, trimmedOp) : eq(platformUsersTable.email, trimmedOp.toLowerCase()))
+      .limit(1);
+    if (!operator || !operator.active) {
+      res.status(401).json({ error: "operator_not_found_or_inactive" });
+      return;
+    }
+    const creds = await listUserWebAuthnCredentials(operator.id);
+    if (creds.length === 0) {
+      res.status(404).json({ error: "operator_webauthn_not_enrolled" });
+      return;
+    }
+    const { rpId, expectedOrigin } = resolveWebAuthnRpContext(req);
+    const issued = issueWebAuthnChallenge({
+      userId: operator.id,
+      purpose: "mission_auth",
+      rpId,
+      expectedOrigin,
+    });
+    res.json({
+      challenge: issued.challenge,
+      expiresAt: issued.expiresAt,
+      rpId,
+      allowCredentials: creds.map((c) => ({
+        type: "public-key",
+        id: c.credentialId,
+        authenticatorKind: c.authenticatorKind,
+      })),
+    });
+  },
+);
+
 macHubReadinessRouter.post(
   "/mission-auth",
   requireAdmin,
   requireMacHubReceiptSigning,
-  (req: Request, res: Response) => {
-    const { operatorId, mfaToken, mfaMethod } = req.body as {
+  async (req: Request, res: Response) => {
+    const { operatorId, mfaToken, mfaMethod, assertion } = req.body as {
       operatorId?: string;
       mfaToken?: string;
       mfaMethod?: "TOTP" | "Hardware-Key" | "Biometric";
+      assertion?: WebAuthnAssertionPayload;
     };
-    if (!operatorId || !mfaToken || !mfaMethod) {
-      res.status(400).json({ error: "operatorId, mfaToken, mfaMethod required" });
+    if (!operatorId || !mfaMethod || (mfaMethod === "TOTP" && !mfaToken) || (mfaMethod !== "TOTP" && !assertion)) {
+      res.status(400).json({
+        error: mfaMethod === "TOTP"
+          ? "operatorId, mfaToken, mfaMethod required"
+          : "operatorId, mfaMethod, and WebAuthn assertion required",
+      });
       return;
     }
 
@@ -530,21 +594,143 @@ macHubReadinessRouter.post(
       return;
     }
 
-    // In production: validate mfaToken against TOTP secret / FIDO2 / Touch ID
+    // Resolve operator in platform_users by UUID or email
+    const trimmedOp = operatorId.trim();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedOp);
+    const [operator] = await db
+      .select({
+        id: platformUsersTable.id,
+        email: platformUsersTable.email,
+        role: platformUsersTable.role,
+        active: platformUsersTable.active,
+      })
+      .from(platformUsersTable)
+      .where(isUuid ? eq(platformUsersTable.id, trimmedOp) : eq(platformUsersTable.email, trimmedOp.toLowerCase()))
+      .limit(1);
+
+    if (!operator || !operator.active) {
+      res.status(401).json({ error: "operator_not_found_or_inactive" });
+      return;
+    }
+
+    const accessScope = resolvePlatformAccessScope(req);
+
+    if (mfaMethod === "Hardware-Key" || mfaMethod === "Biometric") {
+      const verified = await verifyStoredWebAuthnAssertion({
+        userId: operator.id,
+        email: operator.email,
+        role: operator.role,
+        purpose: "mission_auth",
+        assertion: assertion!,
+        accessScope,
+        requiredKind: mfaMethod,
+        requireUserVerification: mfaMethod === "Biometric",
+      });
+      if (!verified.ok) {
+        res.status(401).json({
+          error: verified.reason,
+          crta: verified.crta,
+          regulatory: {
+            cmmc: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+          },
+        });
+        return;
+      }
+
+      const authorisedAt = new Date().toISOString();
+      const sessionToken = signMacHubReceipt({
+        op: "MORI-CR-session",
+        operatorId: operator.id,
+        mfaMethod,
+        credentialId: verified.credentialId,
+        signCount: verified.signCount,
+        authorisedAt,
+      });
+      const crtaTag = signMacHubReceipt({
+        op: "MORI-CR",
+        operatorId: operator.id,
+        mfaMethod,
+        pwbaCrtaTag: verified.crta.crtaTag,
+        authorisedAt,
+      });
+      updateHub({ missionAuthorised: true });
+
+      res.json({
+        ok: true,
+        receipt: "MORI-CR",
+        gp: "GP-#2058",
+        operatorId: operator.id,
+        mfaMethod,
+        sessionToken,
+        authorisedAt,
+        crtaTag,
+        mfaReceipt: verified.crta,
+        regulatory: {
+          nist: ["IA-2", "IA-5"],
+          cmmc: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+          cnsa2: ["MFA-required for fleet command authorisation"],
+        },
+      });
+      return;
+    }
+
+    const verified = await verifyStoredPlatformTotp({
+      userId: operator.id,
+      email: operator.email,
+      role: operator.role,
+      code: mfaToken!,
+      accessScope,
+      requireEnabled: true,
+    });
+
+    if (!verified.ok) {
+      const status = verified.reason === "locked" ? 429 : 401;
+      res.status(status).json({
+        error:
+          verified.reason === "not_enrolled"
+            ? "operator_mfa_not_enrolled"
+            : verified.reason === "replayed_code"
+              ? "mfa_code_replayed"
+              : verified.reason === "locked"
+                ? "mfa_locked"
+                : "mfa_invalid_code",
+        ...(verified.retryAfterSeconds ? { retryAfterSeconds: verified.retryAfterSeconds } : {}),
+        crta: verified.crta,
+        regulatory: {
+          cmmc: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+        },
+      });
+      return;
+    }
+
     const authorisedAt = new Date().toISOString();
-    const sessionToken = signMacHubReceipt({ op: "MORI-CR-session", operatorId, mfaMethod, authorisedAt });
-    const crtaTag = signMacHubReceipt({ op: "MORI-CR", operatorId, mfaMethod, authorisedAt });
+    const sessionToken = signMacHubReceipt({
+      op: "MORI-CR-session",
+      operatorId: operator.id,
+      mfaMethod,
+      totpStep: verified.step,
+      authorisedAt,
+    });
+    const crtaTag = signMacHubReceipt({
+      op: "MORI-CR",
+      operatorId: operator.id,
+      mfaMethod,
+      totpStep: verified.step,
+      pmfaCrtaTag: verified.crta.crtaTag,
+      authorisedAt,
+    });
     updateHub({ missionAuthorised: true });
 
     res.json({
       ok: true,
       receipt: "MORI-CR",
       gp: "GP-#2058",
-      operatorId,
+      operatorId: operator.id,
       mfaMethod,
       sessionToken,
       authorisedAt,
       crtaTag,
+      mfaReceipt: verified.crta,
       regulatory: {
         nist: ["IA-2", "IA-5"],
         cmmc: ["IA.L2-3.5.3", "IA.L2-3.5.4"],

@@ -54,6 +54,29 @@ import {
   verifyTotpCode,
 } from "../lib/platformMfa.js";
 import { ensurePlatformMfaSchema } from "../lib/platformMfaSchema.js";
+import {
+  beginPlatformTotpEnrollment,
+  disablePlatformTotp,
+  getPlatformMfaRecord,
+  getPlatformMfaStatus,
+  isMfaRequiredByCmmcPolicy,
+  isPlatformCmmcMfaEnforced,
+  resolvePlatformAccessScope,
+  verifyStoredPlatformTotp,
+  TOTP_DIGITS,
+  TOTP_PERIOD_SECONDS,
+} from "../lib/platformTotpMfa.js";
+import {
+  issueWebAuthnChallenge,
+  listUserWebAuthnCredentials,
+  removeUserWebAuthnCredential,
+  resolveWebAuthnRpContext,
+  verifyAndStoreWebAuthnRegistration,
+  verifyStoredWebAuthnAssertion,
+  SUPPORTED_COSE_ALGS,
+  type WebAuthnAssertionPayload,
+  type WebAuthnRegistrationPayload,
+} from "../lib/platformWebAuthn.js";
 
 const router = Router();
 router.use(createMacOwnerRouter());
@@ -646,6 +669,453 @@ function resolveMfaEnrollActor(req: import("express").Request): { userId: string
 }
 
 // POST /platform/mfa/enroll/start — generates encrypted TOTP secret + 8 offline recovery codes
+
+router.get("/platform/mfa/status", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const role = (req as any).platformRole as string;
+  const accessScope = resolvePlatformAccessScope(req);
+  const status = await getPlatformMfaStatus(userId);
+  return res.json({
+    ...status,
+    sessionVerified: (req as any).platformMfaVerified === true,
+    sessionMethod: (req as any).platformMfaMethod ?? null,
+    accessScope,
+    requiredForCurrentScope: isMfaRequiredByCmmcPolicy(role, accessScope),
+    cmmcPractices: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+  });
+});
+
+router.post("/platform/mfa/enroll", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  try {
+    const enrolled = await beginPlatformTotpEnrollment({ userId, email });
+    return res.json({
+      ok: true,
+      method: "TOTP",
+      secret: enrolled.secret,
+      otpauthUri: enrolled.otpauthUri,
+      issuer: enrolled.issuer,
+      accountName: enrolled.accountName,
+      digits: TOTP_DIGITS,
+      period: TOTP_PERIOD_SECONDS,
+      algorithm: "SHA1",
+      cmmcPractices: ["IA.L2-3.5.3", "IA.L2-3.5.4"],
+      nextStep: "Scan the otpauth URI in an offline authenticator app and confirm with POST /api/platform/mfa/verify-enroll.",
+    });
+  } catch (err) {
+    logger.error({ err, event: "platform_mfa_enroll_error" }, "[platform-auth] mfa enroll error");
+    return res.status(503).json({ error: "mfa_enrollment_unavailable" });
+  }
+});
+
+router.post("/platform/mfa/verify-enroll", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  const name = (req as any).platformName as string;
+  const role = (req as any).platformRole as string;
+  const { totpCode } = req.body as { totpCode?: string };
+  if (typeof totpCode !== "string" || !totpCode.trim()) {
+    return res.status(400).json({ error: "missing_totp_code" });
+  }
+  const accessScope = resolvePlatformAccessScope(req);
+  const verified = await verifyStoredPlatformTotp({
+    userId,
+    email,
+    role,
+    code: totpCode,
+    accessScope,
+    requireEnabled: false,
+    activateOnSuccess: true,
+  });
+  if (!verified.ok) {
+    const status = verified.reason === "locked" ? 429 : verified.reason === "not_enrolled" ? 404 : 401;
+    return res.status(status).json({
+      error:
+        verified.reason === "not_enrolled"
+          ? "mfa_not_started"
+          : verified.reason === "replayed_code"
+            ? "mfa_code_replayed"
+            : verified.reason === "locked"
+              ? "mfa_locked"
+              : "mfa_invalid_code",
+      ...(verified.retryAfterSeconds ? { retryAfterSeconds: verified.retryAfterSeconds } : {}),
+      crta: verified.crta,
+    });
+  }
+
+  // Revoke prior non-MFA tokens and issue a fresh MFA-verified platform JWT
+  revokePlatformUserSessions(userId);
+  const token = generatePlatformToken(userId, email, name, role, {
+    verified: true,
+    method: "TOTP",
+    verifiedAt: verified.crta.recordedAt,
+    crtaTag: verified.crta.crtaTag,
+  });
+  return res.json({
+    ok: true,
+    enabled: true,
+    method: "TOTP",
+    token,
+    sessionsRevoked: true,
+    crta: verified.crta,
+  });
+});
+
+router.post("/platform/mfa/disable", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const { currentPassword, totpCode } = req.body as { currentPassword?: string; totpCode?: string };
+  if (typeof currentPassword !== "string" || !currentPassword || typeof totpCode !== "string" || !totpCode.trim()) {
+    return res.status(400).json({ error: "missing_fields", message: "currentPassword and totpCode are required." });
+  }
+  const [user] = await db.select().from(platformUsersTable).where(eq(platformUsersTable.id, userId)).limit(1);
+  if (!user || !user.active) return res.status(401).json({ error: "user_inactive" });
+
+  const pwOk = await verifyPassword(currentPassword, user.passwordHash);
+  if (!pwOk) return res.status(401).json({ error: "current_password_incorrect" });
+
+  const accessScope = resolvePlatformAccessScope(req);
+  const verified = await verifyStoredPlatformTotp({
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+    code: totpCode,
+    accessScope,
+    requireEnabled: true,
+  });
+  if (!verified.ok) {
+    const status = verified.reason === "locked" ? 429 : 401;
+    return res.status(status).json({
+      error: verified.reason === "replayed_code" ? "mfa_code_replayed" : verified.reason === "locked" ? "mfa_locked" : "mfa_invalid_code",
+      crta: verified.crta,
+    });
+  }
+
+  const crta = await disablePlatformTotp({ userId: user.id, email: user.email, role: user.role, accessScope });
+  revokePlatformUserSessions(user.id);
+  const token = generatePlatformToken(user.id, user.email, user.name, user.role);
+  return res.json({ ok: true, enabled: false, token, sessionsRevoked: true, crta });
+});
+
+// ── POST /platform/mfa/step-up (fresh MFA refresh for PCM / Pi actions) ──────
+router.post("/platform/mfa/step-up", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  const name = (req as any).platformName as string;
+  const role = (req as any).platformRole as string;
+  const { totpCode, assertion } = req.body as {
+    totpCode?: string;
+    assertion?: WebAuthnAssertionPayload;
+  };
+  const accessScope = resolvePlatformAccessScope(req);
+
+  if (assertion) {
+    const verified = await verifyStoredWebAuthnAssertion({
+      userId,
+      email,
+      role,
+      purpose: "authenticate",
+      assertion,
+      accessScope,
+    });
+    if (!verified.ok) {
+      return res.status(401).json({
+        error: verified.reason,
+        cmmcPractice: verified.reason === "webauthn_sign_count_rollback" ? "IA.L2-3.5.4" : "IA.L2-3.5.3",
+        crta: verified.crta,
+      });
+    }
+    const token = generatePlatformToken(userId, email, name, role, {
+      verified: true,
+      method: `WebAuthn:${verified.authenticatorKind}`,
+      verifiedAt: verified.crta.recordedAt,
+      crtaTag: verified.crta.crtaTag,
+    });
+    return res.json({
+      ok: true,
+      token,
+      mfa: {
+        verified: true,
+        method: `WebAuthn:${verified.authenticatorKind}`,
+        verifiedAt: verified.crta.recordedAt,
+        crta: verified.crta,
+      },
+    });
+  }
+
+  if (typeof totpCode === "string" && totpCode.trim()) {
+    const verified = await verifyStoredPlatformTotp({
+      userId,
+      email,
+      role,
+      code: totpCode,
+      accessScope,
+      requireEnabled: true,
+    });
+    if (!verified.ok) {
+      const status = verified.reason === "locked" ? 429 : 401;
+      return res.status(status).json({
+        error: verified.reason === "replayed_code" ? "mfa_code_replayed" : verified.reason === "locked" ? "mfa_locked" : "mfa_invalid_code",
+        ...(verified.retryAfterSeconds ? { retryAfterSeconds: verified.retryAfterSeconds } : {}),
+        crta: verified.crta,
+      });
+    }
+    const token = generatePlatformToken(userId, email, name, role, {
+      verified: true,
+      method: "TOTP",
+      verifiedAt: verified.crta.recordedAt,
+      crtaTag: verified.crta.crtaTag,
+    });
+    return res.json({
+      ok: true,
+      token,
+      mfa: {
+        verified: true,
+        method: "TOTP",
+        verifiedAt: verified.crta.recordedAt,
+        crta: verified.crta,
+      },
+    });
+  }
+
+  return res.status(400).json({ error: "missing_mfa_factor", message: "Provide totpCode or WebAuthn assertion." });
+});
+
+// ── Offline WebAuthn / FIDO2 endpoints (YubiKey FIPS & macOS Touch ID) ────────
+
+router.get("/platform/webauthn/credentials", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const creds = await listUserWebAuthnCredentials(userId);
+  return res.json({
+    credentials: creds.map(({ publicKeyPem: _omit, ...safe }) => safe),
+  });
+});
+
+router.post("/platform/webauthn/register/options", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  const name = (req as any).platformName as string;
+  const { rpId, expectedOrigin, rpName } = resolveWebAuthnRpContext(req);
+  const existing = await listUserWebAuthnCredentials(userId);
+  const issued = issueWebAuthnChallenge({
+    userId,
+    purpose: "register",
+    rpId,
+    expectedOrigin,
+  });
+
+  return res.json({
+    challenge: issued.challenge,
+    expiresAt: issued.expiresAt,
+    rp: { id: rpId, name: rpName },
+    user: {
+      id: Buffer.from(userId, "utf8").toString("base64url"),
+      name: email,
+      displayName: name || email,
+    },
+    pubKeyCredParams: SUPPORTED_COSE_ALGS.map((alg) => ({ type: "public-key", alg })),
+    excludeCredentials: existing.map((c) => ({ type: "public-key", id: c.credentialId })),
+    authenticatorSelection: {
+      residentKey: "preferred",
+      userVerification: "preferred",
+    },
+    timeout: 60000,
+    attestation: "none",
+  });
+});
+
+router.post("/platform/webauthn/register/verify", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  const name = (req as any).platformName as string;
+  const role = (req as any).platformRole as string;
+  const accessScope = resolvePlatformAccessScope(req);
+  const result = await verifyAndStoreWebAuthnRegistration({
+    userId,
+    email,
+    role,
+    payload: req.body as WebAuthnRegistrationPayload,
+    accessScope,
+  });
+  if (!result.ok) {
+    return res.status(400).json({ error: result.reason, crta: result.crta });
+  }
+
+  revokePlatformUserSessions(userId);
+  const token = generatePlatformToken(userId, email, name, role, {
+    verified: true,
+    method: `WebAuthn:${result.credential.authenticatorKind}`,
+    verifiedAt: result.crta.recordedAt,
+    crtaTag: result.crta.crtaTag,
+  });
+  return res.json({
+    ok: true,
+    credential: result.credential,
+    token,
+    sessionsRevoked: true,
+    crta: result.crta,
+  });
+});
+
+router.delete("/platform/webauthn/credentials/:credentialId", requirePlatformAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  if ((req as any).localOperator === true) {
+    return res.status(403).json({ error: "human_account_required" });
+  }
+  const userId = (req as any).platformUserId as string;
+  const email = (req as any).platformEmail as string;
+  const role = (req as any).platformRole as string;
+  const credentialId = String(req.params.credentialId ?? "").trim();
+  if (!credentialId) return res.status(400).json({ error: "missing_credential_id" });
+  const accessScope = resolvePlatformAccessScope(req);
+  const { removed, crta } = await removeUserWebAuthnCredential({
+    userId,
+    email,
+    role,
+    credentialId,
+    accessScope,
+  });
+  if (!removed) return res.status(404).json({ error: "credential_not_found" });
+  return res.json({ ok: true, removed: true, credentialId, crta });
+});
+
+router.post("/platform/webauthn/login/options", async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const { email } = req.body as { email?: string };
+  if (typeof email !== "string" || !email.trim()) {
+    return res.status(400).json({ error: "missing_email" });
+  }
+  const [user] = await db.select({ id: platformUsersTable.id, active: platformUsersTable.active })
+    .from(platformUsersTable)
+    .where(eq(platformUsersTable.email, email.toLowerCase().trim()))
+    .limit(1);
+  if (!user || !user.active) {
+    return res.status(404).json({ error: "webauthn_not_enrolled" });
+  }
+  const creds = await listUserWebAuthnCredentials(user.id);
+  if (creds.length === 0) {
+    return res.status(404).json({ error: "webauthn_not_enrolled" });
+  }
+  const { rpId, expectedOrigin } = resolveWebAuthnRpContext(req);
+  const issued = issueWebAuthnChallenge({
+    userId: user.id,
+    purpose: "authenticate",
+    rpId,
+    expectedOrigin,
+  });
+  return res.json({
+    challenge: issued.challenge,
+    expiresAt: issued.expiresAt,
+    rpId,
+    allowCredentials: creds.map((c) => ({ type: "public-key", id: c.credentialId })),
+    userVerification: "preferred",
+    timeout: 60000,
+  });
+});
+
+router.post("/platform/webauthn/login/verify", async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const { email, password, assertion } = req.body as {
+    email?: string;
+    password?: string;
+    assertion?: WebAuthnAssertionPayload;
+  };
+  if (!email || !password || !assertion) {
+    return res.status(400).json({ error: "missing_fields", message: "email, password, and WebAuthn assertion are required." });
+  }
+  const [user] = await db.select().from(platformUsersTable)
+    .where(eq(platformUsersTable.email, email.toLowerCase().trim()))
+    .limit(1);
+  if (!user || !user.active) {
+    await verifyPassword(password, "00000000000000000000000000000000:00".padEnd(145, "0"));
+    return res.status(401).json({ error: "invalid_credentials" });
+  }
+  const pwOk = await verifyPassword(password, user.passwordHash);
+  if (!pwOk) return res.status(401).json({ error: "invalid_credentials" });
+
+  const accessScope = resolvePlatformAccessScope(req);
+  const verified = await verifyStoredWebAuthnAssertion({
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+    purpose: "authenticate",
+    assertion,
+    accessScope,
+  });
+  if (!verified.ok) {
+    return res.status(401).json({
+      error: verified.reason,
+      cmmcPractice: verified.reason === "webauthn_sign_count_rollback" ? "IA.L2-3.5.4" : "IA.L2-3.5.3",
+      crta: verified.crta,
+    });
+  }
+
+  db.update(platformUsersTable)
+    .set({ lastLoginAt: new Date() })
+    .where(eq(platformUsersTable.id, user.id))
+    .catch((err) => logger.error({ err, event: "platform_last_login_update_failed" }, "[platform-auth] lastLogin update failed"));
+
+  const method = `WebAuthn:${verified.authenticatorKind}`;
+  const token = generatePlatformToken(user.id, user.email, user.name, user.role as Role, {
+    verified: true,
+    method,
+    verifiedAt: verified.crta.recordedAt,
+    crtaTag: verified.crta.crtaTag,
+  });
+  return res.json({
+    ok: true,
+    token,
+    mfa: {
+      verified: true,
+      method,
+      authenticatorKind: verified.authenticatorKind,
+      userVerified: verified.userVerified,
+      signCount: verified.signCount,
+      crta: verified.crta,
+    },
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      mfaEnabled: true,
+    },
+  });
+});
+
+
 router.post("/platform/mfa/enroll/start", async (req, res) => {
   res.setHeader("Cache-Control", "private, no-store");
   try {
@@ -879,7 +1349,17 @@ router.post("/platform/users/:id/reset-mfa", requirePlatformAuth, requirePlatfor
     mfaFailedAttempts: 0,
     mfaLockedUntil: null,
   }).where(eq(platformUsersTable.id, id));
-  revokePlatformUserSessions(target.id);
+  try {
+      await disablePlatformTotp({
+        userId: target.id,
+        email: target.email,
+        role: target.role,
+        accessScope: resolvePlatformAccessScope(req),
+      });
+    } catch {
+      // platform_user_mfa may be absent in legacy/mocked environments
+    }
+    revokePlatformUserSessions(target.id);
   logger.info({ event: "platform_mfa_reset", targetEmail: target.email, resetBy: adminEmail }, "[platform-auth] Offline TOTP MFA reset");
 
   return res.json({ ok: true, sessionsRevoked: true });

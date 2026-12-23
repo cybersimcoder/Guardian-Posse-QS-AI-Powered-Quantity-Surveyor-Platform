@@ -9,12 +9,40 @@ ALTER TABLE platform_users
   ADD COLUMN IF NOT EXISTS mfa_recovery_hashes JSONB NOT NULL DEFAULT '[]'::jsonb,
   ADD COLUMN IF NOT EXISTS mfa_failed_attempts INTEGER NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS mfa_locked_until TIMESTAMP;
+
+CREATE TABLE IF NOT EXISTS platform_user_mfa (
+  user_id UUID PRIMARY KEY,
+  method TEXT NOT NULL DEFAULT 'TOTP',
+  secret_ciphertext TEXT NOT NULL,
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  enrolled_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  verified_at TIMESTAMP,
+  last_used_step BIGINT,
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until TIMESTAMP,
+  last_crta_tag TEXT
+);
+
+CREATE TABLE IF NOT EXISTS platform_user_webauthn_credentials (
+  credential_id TEXT PRIMARY KEY,
+  user_id UUID NOT NULL,
+  label TEXT NOT NULL,
+  authenticator_kind TEXT NOT NULL DEFAULT 'Hardware-Key',
+  public_key_pem TEXT NOT NULL,
+  cose_alg INTEGER NOT NULL DEFAULT -7,
+  sign_count BIGINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  last_used_at TIMESTAMP,
+  last_crta_tag TEXT
+);
 `;
 
 export const PLATFORM_MFA_SCHEMA_CHECK_SQL = `
 SELECT
   to_regclass('platform_users') IS NOT NULL AS users_table,
-  NOT EXISTS (
+  to_regclass('platform_user_mfa') IS NOT NULL
+    AND to_regclass('platform_user_webauthn_credentials') IS NOT NULL
+    AND NOT EXISTS (
     SELECT 1 FROM (VALUES
       ('mfa_enabled'),
       ('mfa_secret_encrypted'),

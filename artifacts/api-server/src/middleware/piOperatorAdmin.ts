@@ -2,12 +2,18 @@ import type { NextFunction, Request, Response } from "express";
 import { requireClerkAdminOrLegacyAuth } from "./clerkOrLegacyAdmin.js";
 import {
   requireAdmin,
+  requireFreshPlatformMfa,
   requirePlatformAdmin,
   requirePlatformAuth,
   requirePlatformSuperAdmin,
   requireSuperAdmin,
   verifyPlatformToken,
 } from "./security.js";
+
+function isCmmcMfaEnforced(): boolean {
+  const raw = (process.env.PLATFORM_ENFORCE_CMMC_MFA ?? "").trim().toLowerCase();
+  return raw === "1" || raw === "true" || raw === "yes";
+}
 
 function bearerToken(req: Request): string | null {
   const authorization = req.headers.authorization;
@@ -28,7 +34,16 @@ export function requirePiOperatorAdmin(
 ): void {
   const token = bearerToken(req);
   if (token && verifyPlatformToken(token)) {
-    requirePlatformAuth(req, res, () => requirePlatformAdmin(req, res, next));
+    const freshMfa = requireFreshPlatformMfa();
+    requirePlatformAuth(req, res, () =>
+      requirePlatformAdmin(req, res, () => {
+        if (isCmmcMfaEnforced()) {
+          freshMfa(req, res, next);
+          return;
+        }
+        next();
+      }),
+    );
     return;
   }
 
@@ -43,7 +58,16 @@ export function requirePiGlobalOperatorAdmin(
 ): void {
   const token = bearerToken(req);
   if (token && verifyPlatformToken(token)) {
-    requirePlatformAuth(req, res, () => requirePlatformSuperAdmin(req, res, next));
+    const freshMfa = requireFreshPlatformMfa();
+    requirePlatformAuth(req, res, () =>
+      requirePlatformSuperAdmin(req, res, () => {
+        if (isCmmcMfaEnforced()) {
+          freshMfa(req, res, next);
+          return;
+        }
+        next();
+      }),
+    );
     return;
   }
 
