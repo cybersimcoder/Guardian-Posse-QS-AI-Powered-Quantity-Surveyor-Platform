@@ -12,6 +12,7 @@
  */
 
 #include "gp_nc2.h"
+#include <stdint.h>
 #include <string.h>
 
 /* ── File-static hash tables (256 KB total — NOT on the task stack) ─────────*/
@@ -26,11 +27,31 @@ static uint16_t nc2_hash(const uint8_t *p)
 }
 
 /* ── Encode ────────────────────────────────────────────────────────────────── */
+/*
+ * Proved for all input sizes and contents: no out-of-bounds access, no integer
+ * overflow, terminates, and never reports more bytes than the buffer holds.
+ */
+/*@ requires in == \null || \valid_read(in + (0 .. in_len - 1));
+    requires out == \null || \valid(out + (0 .. out_cap - 1));
+    requires in != \null && out != \null ==>
+               \separated(in + (0 .. in_len - 1), out + (0 .. out_cap - 1));
+    requires in != \null && out != \null ==>
+               \separated(in + (0 .. in_len - 1), gp_head + (0 .. NC2_WINDOW_SIZE - 1),
+                           gp_chain + (0 .. NC2_WINDOW_SIZE - 1));
+    requires in != \null && out != \null ==>
+               \separated(out + (0 .. out_cap - 1), gp_head + (0 .. NC2_WINDOW_SIZE - 1),
+                           gp_chain + (0 .. NC2_WINDOW_SIZE - 1));
+    assigns out[0 .. out_cap - 1], gp_head[0 .. NC2_WINDOW_SIZE - 1],
+            gp_chain[0 .. NC2_WINDOW_SIZE - 1];
+    ensures \result == -1 || NC2_HEADER_SIZE <= \result <= out_cap;
+*/
 int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
                   uint8_t *out, uint32_t out_cap)
 {
     if (!in || !out) return -1;
     if (out_cap < NC2_HEADER_SIZE) return -1;
+    if (in_len > NC2_MAX_INPUT) return -1;     /* keeps positions in int32 */
+    if (out_cap > (uint32_t)INT32_MAX) out_cap = (uint32_t)INT32_MAX;
 
     /* NC2 header: magic + reserved + uint32LE original length */
     out[0] = NC2_MAGIC0;  out[1] = NC2_MAGIC1;
@@ -43,6 +64,10 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
     if (in_len == 0) return (int)NC2_HEADER_SIZE;
 
     /* Initialise hash tables to "empty" (-1) */
+    /*@ loop invariant 0 <= i <= NC2_WINDOW_SIZE;
+        loop assigns i, gp_head[0 .. NC2_WINDOW_SIZE - 1], gp_chain[0 .. NC2_WINDOW_SIZE - 1];
+        loop variant NC2_WINDOW_SIZE - i;
+    */
     for (uint32_t i = 0; i < NC2_WINDOW_SIZE; i++) {
         gp_head[i]  = -1;
         gp_chain[i] = -1;
@@ -51,12 +76,27 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
     uint32_t op = NC2_HEADER_SIZE;   /* output cursor */
     uint32_t ip = 0;                 /* input cursor  */
 
+    /*@ loop invariant 0 <= ip <= in_len;
+        loop invariant NC2_HEADER_SIZE <= op <= out_cap;
+        loop assigns ip, op, out[0 .. out_cap - 1], gp_head[0 .. NC2_WINDOW_SIZE - 1],
+                     gp_chain[0 .. NC2_WINDOW_SIZE - 1];
+        loop variant in_len - ip;
+    */
     while (ip < in_len) {
         /* Reserve one byte for the flag byte of this token block */
         if (op >= out_cap) return -1;
         uint32_t flag_pos = op++;
         uint8_t  flag     = 0;
 
+        /*@ loop invariant 0 <= bit <= 8;
+            loop invariant \at(ip, LoopEntry) <= ip <= in_len;
+            loop invariant bit > 0 ==> \at(ip, LoopEntry) < ip;
+            loop invariant NC2_HEADER_SIZE <= op <= out_cap;
+            loop invariant flag_pos < op;
+            loop assigns bit, ip, op, flag, out[0 .. out_cap - 1],
+                         gp_head[0 .. NC2_WINDOW_SIZE - 1], gp_chain[0 .. NC2_WINDOW_SIZE - 1];
+            loop variant 8 - bit;
+        */
         for (int bit = 0; bit < 8 && ip < in_len; bit++) {
             int emit_match = 0;
 
@@ -67,6 +107,12 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
                 int      blen = 0;
                 int32_t  boff = 0;
 
+                /*@ loop invariant 0 <= d <= NC2_CHAIN_DEPTH;
+                    loop invariant 0 <= blen <= NC2_MAX_MATCH && blen <= in_len - ip;
+                    loop invariant blen > 0 ==> 1 <= boff <= NC2_WINDOW_SIZE;
+                    loop assigns d, pos, blen, boff;
+                    loop variant NC2_CHAIN_DEPTH - d;
+                */
                 for (int d = 0; d < NC2_CHAIN_DEPTH && pos >= 0; d++) {
                     int32_t dist = (int32_t)ip - pos;
                     if (dist <= 0 || dist > (int32_t)NC2_WINDOW_SIZE) break;
@@ -78,6 +124,10 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
                     const uint8_t *src = in + (uint32_t)pos;
                     const uint8_t *cur = in + ip;
                     int mlen = 0;
+                    /*@ loop invariant 0 <= mlen <= mmax;
+                        loop assigns mlen;
+                        loop variant mmax - mlen;
+                    */
                     while (mlen < mmax && src[mlen] == cur[mlen]) mlen++;
 
                     if (mlen > blen) {
@@ -90,7 +140,7 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
 
                 if (blen >= NC2_MIN_MATCH) {
                     /* Emit match token: 2-byte offset (LE, value = dist-1) + 1-byte len-3 */
-                    if (op + 3u > out_cap) return -1;
+                    if (out_cap - op < 3u) return -1;      /* cannot wrap */
                     flag |= (uint8_t)(1u << bit);
                     uint16_t off16 = (uint16_t)((uint32_t)boff - 1u);
                     out[op++] = (uint8_t)(off16 & 0xFFu);
@@ -98,6 +148,11 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
                     out[op++] = (uint8_t)((uint32_t)blen - (uint32_t)NC2_MIN_MATCH);
 
                     /* Update hash chain for every position in the matched span */
+                    /*@ loop invariant 0 <= k <= blen;
+                        loop assigns k, gp_head[0 .. NC2_WINDOW_SIZE - 1],
+                                     gp_chain[0 .. NC2_WINDOW_SIZE - 1];
+                        loop variant blen - k;
+                    */
                     for (int k = 0; k < blen; k++) {
                         uint32_t pi = ip + (uint32_t)k;
                         if (pi + (uint32_t)NC2_MIN_MATCH <= in_len) {
@@ -132,6 +187,20 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
 }
 
 /* ── Decode ────────────────────────────────────────────────────────────────── */
+/*
+ * Proved for all input sizes and all byte values (proofs/run-proofs.sh): no
+ * out-of-bounds access, terminates, and a success is exactly the declared size.
+ * Not proved: that decoding recovers what the encoder was given.
+ */
+/*@ requires in == \null || \valid_read(in + (0 .. in_len - 1));
+    requires out == \null || \valid(out + (0 .. out_cap - 1));
+    requires in != \null && out != \null ==>
+               \separated(in + (0 .. in_len - 1), out + (0 .. out_cap - 1));
+    assigns out[0 .. out_cap - 1];
+    ensures \result >= -1;
+    ensures \result >= 0 ==> \result <= out_cap && in_len >= NC2_HEADER_SIZE &&
+      \result == \at(in[4] + 256 * in[5] + 65536 * in[6] + 16777216 * in[7], Pre);
+*/
 int gp_nc2_decode(const uint8_t *in, uint32_t in_len,
                   uint8_t *out, uint32_t out_cap)
 {
@@ -148,20 +217,31 @@ int gp_nc2_decode(const uint8_t *in, uint32_t in_len,
                       | ((uint32_t)in[6] << 16)
                       | ((uint32_t)in[7] << 24);
 
-    if (orig_len > out_cap) return -1;
+    if (orig_len > out_cap || orig_len > (uint32_t)INT32_MAX) return -1;
     if (orig_len == 0)      return 0;
 
     uint32_t ip = NC2_HEADER_SIZE;
     uint32_t op = 0;
 
+    /*@ loop invariant NC2_HEADER_SIZE <= ip <= in_len;
+        loop invariant 0 <= op <= orig_len;
+        loop assigns ip, op, out[0 .. out_cap - 1];
+        loop variant in_len - ip;
+    */
     while (op < orig_len) {
         if (ip >= in_len) return -1;
         uint8_t flag = in[ip++];
 
+        /*@ loop invariant 0 <= bit <= 8;
+            loop invariant \at(ip, LoopEntry) <= ip <= in_len;
+            loop invariant 0 <= op <= orig_len;
+            loop assigns bit, ip, op, out[0 .. out_cap - 1];
+            loop variant 8 - bit;
+        */
         for (int bit = 0; bit < 8 && op < orig_len; bit++) {
             if (flag & (uint8_t)(1u << bit)) {
                 /* ── Match token ─────────────────────────────────────────── */
-                if (ip + 3u > in_len) return -1;
+                if (in_len - ip < 3u) return -1;   /* cannot wrap */
                 uint16_t off16 = (uint16_t)in[ip] | ((uint16_t)in[ip + 1] << 8);
                 uint8_t  lm3   = in[ip + 2];
                 ip += 3;
@@ -170,7 +250,14 @@ int gp_nc2_decode(const uint8_t *in, uint32_t in_len,
                 uint32_t mlen = (uint32_t)lm3 + (uint32_t)NC2_MIN_MATCH;
 
                 if (dist > op) return -1;  /* offset past start of output */
+                if (mlen > orig_len - op) return -1; /* past the declared size */
                 uint32_t src = op - dist;
+                /*@ loop invariant 0 <= k <= mlen;
+                    loop invariant op == \at(op, LoopEntry) + k;
+                    loop invariant op <= orig_len;
+                    loop assigns k, op, out[0 .. out_cap - 1];
+                    loop variant mlen - k;
+                */
                 for (uint32_t k = 0; k < mlen; k++) {
                     if (op >= out_cap) return -1;
                     out[op++] = out[src + k];  /* may self-reference (run-length) */

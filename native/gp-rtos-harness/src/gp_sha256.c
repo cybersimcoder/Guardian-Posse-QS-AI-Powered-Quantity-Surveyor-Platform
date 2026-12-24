@@ -42,12 +42,22 @@ static const uint32_t H0[8] = {
 #define s0(w)         (ROTR32((w),  7) ^ ROTR32((w), 18) ^ ((w) >>  3))
 #define s1(w)         (ROTR32((w), 17) ^ ROTR32((w), 19) ^ ((w) >> 10))
 
+/*
+ * Proved (proofs/run-proofs.sh): no out-of-bounds access and termination for
+ * any length. NOT proved: that the digest matches FIPS 180-4 / RFC 2104.
+ */
+/*@ requires \valid_read(p + (0 .. 3));
+    assigns \nothing;
+*/
 static uint32_t be32(const uint8_t *p)
 {
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16)
          | ((uint32_t)p[2] <<  8) |  (uint32_t)p[3];
 }
 
+/*@ requires \valid(p + (0 .. 3));
+    assigns p[0 .. 3];
+*/
 static void be32_write(uint8_t *p, uint32_t v)
 {
     p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16);
@@ -55,16 +65,33 @@ static void be32_write(uint8_t *p, uint32_t v)
 }
 
 /* ── Compress one 64-byte block ───────────────────────────────────────────── */
+/*@ requires \valid(s + (0 .. 7)) && \valid_read(blk + (0 .. 63));
+    assigns s[0 .. 7];
+*/
 static void sha256_compress(uint32_t s[8], const uint8_t blk[64])
 {
     uint32_t W[64];
+    /*@ loop invariant 0 <= i <= 16;
+        loop invariant \initialized(&W[0 .. i - 1]);
+        loop assigns i, W[0 .. 15];
+        loop variant 16 - i;
+    */
     for (int i = 0; i < 16; i++) W[i] = be32(blk + i * 4);
+    /*@ loop invariant 16 <= i <= 64;
+        loop invariant \initialized(&W[0 .. i - 1]);
+        loop assigns i, W[16 .. 63];
+        loop variant 64 - i;
+    */
     for (int i = 16; i < 64; i++)
         W[i] = s1(W[i-2]) + W[i-7] + s0(W[i-15]) + W[i-16];
 
     uint32_t a = s[0], b = s[1], c = s[2], d = s[3],
              e = s[4], f = s[5], g = s[6], h = s[7];
 
+    /*@ loop invariant 0 <= i <= 64;
+        loop assigns i, a, b, c, d, e, f, g, h;
+        loop variant 64 - i;
+    */
     for (int i = 0; i < 64; i++) {
         uint32_t T1 = h + S1(e) + CH(e,f,g) + K[i] + W[i];
         uint32_t T2 = S0(a) + MAJ(a,b,c);
@@ -76,18 +103,38 @@ static void sha256_compress(uint32_t s[8], const uint8_t blk[64])
 }
 
 /* ── Streaming API ────────────────────────────────────────────────────────── */
+/*@ requires \valid(ctx);
+    assigns *ctx;
+    ensures ctx->buf_len == 0;
+*/
 void gp_sha256_init(gp_sha256_ctx_t *ctx)
 {
+    /*@ loop invariant 0 <= i <= 8;
+        loop assigns i, ctx->state[0 .. 7];
+        loop variant 8 - i;
+    */
     for (int i = 0; i < 8; i++) ctx->state[i] = H0[i];
     ctx->count   = 0;
     ctx->buf_len = 0;
 }
 
+/*@ requires \valid(ctx) && ctx->buf_len < 64;
+    requires len == 0 || \valid_read(data + (0 .. len - 1));
+    requires len == 0 || \separated(ctx, data + (0 .. len - 1));
+    assigns *ctx;
+    ensures ctx->buf_len < 64;
+*/
 void gp_sha256_update(gp_sha256_ctx_t *ctx, const uint8_t *data, size_t len)
 {
+    /*@ loop invariant 0 <= len <= \at(len, Pre);
+        loop invariant data == \at(data, Pre) + (\at(len, Pre) - len);
+        loop invariant ctx->buf_len < 64;
+        loop assigns len, data, *ctx;
+        loop variant len;
+    */
     while (len > 0) {
         uint32_t space = GP_SHA256_BLOCK_SIZE - ctx->buf_len;
-        uint32_t take  = (uint32_t)len < space ? (uint32_t)len : space;
+        uint32_t take  = len < space ? (uint32_t)len : space;
         memcpy(ctx->buf + ctx->buf_len, data, take);
         ctx->buf_len += take;
         ctx->count   += take * 8u;
@@ -101,6 +148,11 @@ void gp_sha256_update(gp_sha256_ctx_t *ctx, const uint8_t *data, size_t len)
     }
 }
 
+/*@ requires \valid(ctx) && ctx->buf_len < 64;
+    requires \valid(out + (0 .. 31));
+    requires \separated(ctx, out + (0 .. 31));
+    assigns *ctx, out[0 .. 31];
+*/
 void gp_sha256_final(gp_sha256_ctx_t *ctx, uint8_t out[GP_SHA256_DIGEST_SIZE])
 {
     uint64_t bits = ctx->count;
@@ -110,10 +162,18 @@ void gp_sha256_final(gp_sha256_ctx_t *ctx, uint8_t out[GP_SHA256_DIGEST_SIZE])
 
     if (ctx->buf_len > 56) {
         /* Need an extra block */
+        /*@ loop invariant 57 <= ctx->buf_len <= 64;
+            loop assigns ctx->buf_len, ctx->buf[0 .. 63];
+            loop variant 64 - ctx->buf_len;
+        */
         while (ctx->buf_len < 64) ctx->buf[ctx->buf_len++] = 0;
         sha256_compress(ctx->state, ctx->buf);
         ctx->buf_len = 0;
     }
+    /*@ loop invariant 0 <= ctx->buf_len <= 56;
+        loop assigns ctx->buf_len, ctx->buf[0 .. 63];
+        loop variant 56 - ctx->buf_len;
+    */
     while (ctx->buf_len < 56) ctx->buf[ctx->buf_len++] = 0;
 
     /* Big-endian bit length */
@@ -128,10 +188,18 @@ void gp_sha256_final(gp_sha256_ctx_t *ctx, uint8_t out[GP_SHA256_DIGEST_SIZE])
     sha256_compress(ctx->state, ctx->buf);
 
     /* Write output in big-endian */
+    /*@ loop invariant 0 <= i <= 8;
+        loop assigns i, out[0 .. 31];
+        loop variant 8 - i;
+    */
     for (int i = 0; i < 8; i++)
         be32_write(out + i * 4, ctx->state[i]);
 }
 
+/*@ requires len == 0 || \valid_read(data + (0 .. len - 1));
+    requires \valid(out + (0 .. 31));
+    assigns out[0 .. 31];
+*/
 void gp_sha256(const uint8_t *data, size_t len, uint8_t out[GP_SHA256_DIGEST_SIZE])
 {
     gp_sha256_ctx_t ctx;
@@ -141,6 +209,11 @@ void gp_sha256(const uint8_t *data, size_t len, uint8_t out[GP_SHA256_DIGEST_SIZ
 }
 
 /* ── HMAC-SHA-256 (RFC 2104) ─────────────────────────────────────────────── */
+/*@ requires key_len == 0 || \valid_read(key + (0 .. key_len - 1));
+    requires data_len == 0 || \valid_read(data + (0 .. data_len - 1));
+    requires \valid(out + (0 .. 31));
+    assigns out[0 .. 31];
+*/
 void gp_hmac_sha256(const uint8_t *key,  size_t key_len,
                     const uint8_t *data, size_t data_len,
                     uint8_t out[GP_SHA256_DIGEST_SIZE])
@@ -159,6 +232,11 @@ void gp_hmac_sha256(const uint8_t *key,  size_t key_len,
     }
 
     /* Build ipad / opad */
+    /*@ loop invariant 0 <= i <= 64;
+        loop invariant \initialized(&ipad[0 .. i - 1]) && \initialized(&opad[0 .. i - 1]);
+        loop assigns i, ipad[0 .. 63], opad[0 .. 63];
+        loop variant 64 - i;
+    */
     for (int i = 0; i < GP_SHA256_BLOCK_SIZE; i++) {
         ipad[i] = k[i] ^ 0x36u;
         opad[i] = k[i] ^ 0x5Cu;

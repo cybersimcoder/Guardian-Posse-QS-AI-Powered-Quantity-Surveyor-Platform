@@ -35,6 +35,7 @@
 #define NC2_MIN_MATCH    3
 #define NC2_MAX_MATCH    258
 #define NC2_HEADER_SIZE  8
+#define NC2_MAX_INPUT    (1u << 30)   /* larger inputs are refused */
 
 /*
  * NC2 worst-case encoded size.

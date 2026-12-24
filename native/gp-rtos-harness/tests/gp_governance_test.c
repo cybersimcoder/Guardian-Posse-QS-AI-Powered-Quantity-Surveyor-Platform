@@ -136,6 +136,28 @@ static void gate_tests(void)
     CHECK(!gp_sovereignty_allowed(seals, 3));
 }
 
+/* Found by proving the code: edge cases ordinary runs never reach. */
+static void edge_tests(void)
+{
+    /* header declares 2 bytes, but a literal plus a 3-byte match makes 4 */
+    const uint8_t over[] = { NC2_MAGIC0, NC2_MAGIC1, NC2_MAGIC2, 0, 2, 0, 0, 0,
+                             0x02, 'a', 0, 0, 0 };
+    uint8_t out[64];
+    CHECK(gp_nc2_decode(over, sizeof(over), out, sizeof(out)) == -1);
+
+    uint8_t enc[64];
+    CHECK(gp_nc2_encode(out, NC2_MAX_INPUT + 1u, enc, sizeof(enc)) == -1);
+
+    /* the sequence number is never allowed to wrap back to zero */
+    setenv("GP_CRTA_HMAC_KEY_HEX", KEY_A, 1);
+    CHECK(gp_crta_init_key() == 0);
+    build_chain();
+    gp_epoch_t e;
+    gp_epoch_init(&e, N, UINT32_MAX, "genesis");
+    CHECK(record(&e, UINT32_MAX, 0, 1, 1) == GP_FAULT_SEQUENCE);
+    CHECK(e.next_seq == UINT32_MAX && !gp_epoch_seal_allowed(&e));
+}
+
 /* Deterministic xorshift so a failure is reproducible. */
 static uint32_t rng = 0x9e3779b9u;
 static uint32_t next(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
@@ -171,6 +193,7 @@ int main(void)
 {
     key_tests();
     gate_tests();
+    edge_tests();
     fuzz_tests();
     if (failures) { printf("gp_governance_test: %d FAILURES\n", failures); return 1; }
     printf("gp_governance_test: PASS\n");

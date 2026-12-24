@@ -124,6 +124,30 @@ Exit code 3 = no usable signing key; nothing is signed.
 
 `src/gp_governance.c` applies the rules modeled in `formal/GPRTOS`: per-payload
 deadline (default 1000 ms), consecutive sequence with authenticated chain links,
-and no seal for a faulty, short or empty epoch. The C code is tested against
-these rules; it is not formally proved to refine the models. Deadlines are
-checked after work completes, not enforced by preemption.
+and no seal for a faulty, short or empty epoch. Deadlines are checked after
+work completes, not enforced by preemption.
+
+## Proofs of the C code
+
+```bash
+sh proofs/run-proofs.sh          # all parts; or name one, e.g. gate
+```
+
+| Part | Method | What is proved |
+|------|--------|----------------|
+| `gate` | Frama-C WP, all inputs | `gp_governance.c` meets its contracts: exact meaning of each fault bit, faults are never cleared, sequence advances by one without wrapping, seal only for a full fault-free epoch |
+| `epoch` | Frama-C WP, any number of receipts | After a fault no later receipts can obtain a seal |
+| `codec` | Frama-C WP, all inputs | Encoder and decoder: no out-of-bounds access, termination, bounded results |
+| `hash` | Frama-C WP, all inputs | SHA-256 and HMAC: no out-of-bounds access, termination |
+| `key` | CBMC, strings up to 79 characters | A key is loaded exactly for 64 non-zero hex characters, or the explicit demo switch |
+| `roundtrip` | CBMC, inputs up to 6 bytes | Decoding an encoded input returns it |
+
+**Not proved:**
+- The contracts were written to mirror `formal/GPRTOS`. That correspondence is
+  reviewed by a person; nothing derives the C proof from the Isabelle theories.
+- SHA-256 and HMAC are trusted in the gate proof (`proofs/gp_trusted.h`); their
+  output is not proved to match the standards.
+- Round trip beyond 6 bytes (randomly tested only).
+- Receipt building and JSON printing in `gp_crta.c`, `gp_rtos_wrap.c`,
+  `gp_native_admission.c`, the demo, FreeRTOS and task concurrency.
+- The compiler and hardware. These are source-level proofs.
