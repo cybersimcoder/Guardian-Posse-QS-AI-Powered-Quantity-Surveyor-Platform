@@ -151,3 +151,56 @@ sh proofs/run-proofs.sh          # all parts; or name one, e.g. gate
 - Receipt building and JSON printing in `gp_crta.c`, `gp_rtos_wrap.c`,
   `gp_native_admission.c`, the demo, FreeRTOS and task concurrency.
 - The compiler and hardware. These are source-level proofs.
+
+## Hardware-signed seals (YubiKey 5 FIPS)
+
+The harness signs each receipt in software. To make a whole run count, a person
+signs it with a key that cannot leave the YubiKey, touching it every time.
+**A run's seal counts only when `verify` says `VALID`.**
+
+Needs `node` and Yubico's `yubico-piv-tool` (`brew install yubico-piv-tool`, or
+`sudo apt-get install -y yubico-piv-tool`), and a FIPS series key on firmware
+5.7.4, already set up in FIPS approved mode as Yubico describes (new PIN, PUK
+and management key).
+
+**One-time key setup.** Generating a key *replaces* whatever is in slot 9c.
+Check it is empty first: `yubico-piv-tool -a status`.
+
+```bash
+yubico-piv-tool -k -a generate -s 9c -A ECCP384 \
+  --pin-policy=always --touch-policy=always -o gp-seal-pub.pem
+# A certificate in the slot lets other PIV software see the key:
+yubico-piv-tool -a verify-pin -a selfsign-certificate -s 9c \
+  -S "/CN=GP seal/" -i gp-seal-pub.pem -o gp-seal-cert.pem
+yubico-piv-tool -k -a import-certificate -s 9c -i gp-seal-cert.pem
+node seal/gp-seal.mjs enroll gp-seal-enrollment.json
+```
+
+**Each run**, from this folder, in one terminal:
+
+```bash
+export GP_CRTA_HMAC_KEY_HEX="$(openssl rand -hex 32)"
+make run
+node seal/gp-seal.mjs sign build/gp-rtos-run.json gp-seal-enrollment.json
+node seal/gp-seal.mjs verify build/gp-rtos-run.json gp-seal-enrollment.json
+```
+
+Verifying needs no secret: the run, its `.seal.json` and the enrollment file.
+Keep your own copy of the enrollment file, because it says which key to accept.
+`make seal-test` runs the tests with a stand-in key.
+
+**What `VALID` means:** the holder of that PIN and YubiKey approved these exact
+bytes, the run reports a full pass, and Yubico's certificates show the key was
+generated on a FIPS series device with touch always required.
+
+**What it does not mean:**
+- Not that this software or operating system is FIPS 140-3 validated.
+- Not that the YubiKey is in approved mode; the tool cannot read that.
+- Not that the harness produced the run. Signing checks the software tags, but
+  anyone holding that run's software key and the YubiKey could construct one.
+- Not freshness. An older signed run stays valid; nothing rejects a replay.
+- Not proved. This step is tested, and is outside the C proofs.
+
+Certificates in `seal/pki` were downloaded from
+<https://developers.yubico.com/PKI/> over HTTPS; Yubico's PGP signature was not
+checked. The root's fingerprint is pinned in `gp-seal.mjs`.

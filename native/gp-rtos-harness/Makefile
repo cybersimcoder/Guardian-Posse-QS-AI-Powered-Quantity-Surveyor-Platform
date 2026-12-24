@@ -57,7 +57,7 @@ BIN := $(BUILD)/gp_rtos_demo
 SERVICE_BIN := $(BUILD)/gp_rtos_service
 
 # ── Phony targets ──────────────────────────────────────────────────────────────
-.PHONY: all run run-demo test service wrap-check arm-check clean
+.PHONY: all run run-demo seal-test test service wrap-check arm-check clean
 
 all: $(BIN)
 
@@ -84,6 +84,10 @@ run: $(BIN)
 run-demo: $(BIN)
 	GP_CRTA_HMAC_KEY_HEX= GP_CRTA_ALLOW_DEMO_KEY=1 $(BIN) > $(BUILD)/gp-rtos-run.json
 	@echo "[gp-rtos-harness] DEMO receipts: $(BUILD)/gp-rtos-run.json"
+
+# YubiKey seal signing, tested with a stand-in key (no hardware needed)
+seal-test: $(BIN)
+	GP_DEMO_BIN=$(abspath $(BIN)) node --test seal/gp-seal.test.mjs
 
 # Failure, tamper and fuzz tests, with memory and undefined-behaviour checks
 SAN := -fsanitize=address,undefined -fno-sanitize-recover=all
