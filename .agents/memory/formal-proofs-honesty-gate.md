@@ -114,3 +114,15 @@ metadata retrieval therefore cannot stand in for possession of verified bytes.
 preserve failed preparation as NOT_READY, and keep physical Mac/Pi execution
 and hardware-root evidence separate. Never infer delivery from a URL, HTTP
 header, partial archive, or a successful simulated downloader test.
+
+## Passing models are not verified code
+
+A green kernel gate covers only the sessions it selects, and those models are
+abstract: there is no refinement link to the C harness, which does not itself
+enforce the modeled deadline or fail-closed epoch-seal rules. Theories outside
+`formal/ROOT` may never have been compiled at all.
+
+**Why:** A trial build found most research-frontier theories fail at parse level.
+
+**How to apply:** Before saying "verified", check that the theory is in a built
+session and that the running code enforces the property under a negative test.
