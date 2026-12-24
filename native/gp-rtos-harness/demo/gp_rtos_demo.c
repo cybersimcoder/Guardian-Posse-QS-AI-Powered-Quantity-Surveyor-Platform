@@ -26,6 +26,7 @@
 
 #include "gp_nc2.h"
 #include "gp_crta.h"
+#include "gp_governance.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +37,11 @@
 #define NUM_PAYLOADS      5
 #define MAX_PAYLOAD_LEN   512
 #define QUEUE_DEPTH       2
+/* Per-payload budget, encode start to decode finish (1 tick = 1 ms). */
+#ifndef GP_TASK_BUDGET_TICKS
+#define GP_TASK_BUDGET_TICKS 1000u
+#endif
+#define GP_RECEIVE_TIMEOUT_MS 3000u
 /* NC2 worst-case output — see NC2_MAX_ENCODED macro */
 #define MAX_ENCODED_LEN   (MAX_PAYLOAD_LEN + (MAX_PAYLOAD_LEN / 8) + NC2_HEADER_SIZE + 4)
 
@@ -78,6 +84,7 @@ typedef struct {
     uint32_t     original_len;
     gp_receipt_t encode_receipt;   /* NLEN-CR passed through queue for chain verify */
     int          payload_idx;
+    TickType_t   start_tick;
 } queue_msg_t;
 
 /* ── Result storage (filled by decoder, read by JSON printer) ────────────── */
@@ -95,6 +102,19 @@ static int           g_result_count = 0;
 static gp_receipt_t  g_epoch_seal;
 static gp_receipt_t  g_sovereignty;
 static int           g_pass_count = 0;
+static int           g_sealed = 0;
+static char          g_encoder_genesis[GP_CRTA_TAG_HEX_LEN];
+
+#ifdef GP_FAULT_INJECTION
+/* Test builds only: GP_FAULT=tamper|drop|overrun|roundtrip, applied to payload 2. */
+static int fault_is(const char *name, int i)
+{
+    const char *f = getenv("GP_FAULT");
+    return i == 2 && f && strcmp(f, name) == 0;
+}
+#else
+#define fault_is(name, i) 0
+#endif
 
 /* ── Static task and queue storage ─────────────────────────────────────────*/
 /* Encoder task */
@@ -140,8 +160,10 @@ static void encoder_task(void *params)
 
     char prev_tag[GP_CRTA_TAG_HEX_LEN];
     snprintf(prev_tag, sizeof(prev_tag), "%s", grtn.tag);
+    snprintf(g_encoder_genesis, sizeof(g_encoder_genesis), "%s", grtn.tag);
 
     for (int i = 0; i < NUM_PAYLOADS; i++) {
+        const TickType_t start_tick = xTaskGetTickCount();
         const char   *payload     = TEST_PAYLOADS[i];
         uint32_t      payload_len = (uint32_t)strlen(payload);
 
@@ -169,6 +191,7 @@ static void encoder_task(void *params)
         msg.compressed_len = (uint32_t)enc_len;
         msg.original_len   = payload_len;
         msg.payload_idx    = i;
+        msg.start_tick     = start_tick;
 
         char id_suffix[16];
         snprintf(id_suffix, sizeof(id_suffix), "%04d", i + 1);
@@ -187,6 +210,11 @@ static void encoder_task(void *params)
                 msg.encode_receipt.tag);
 
         snprintf(prev_tag, sizeof(prev_tag), "%s", msg.encode_receipt.tag);
+
+        if (fault_is("tamper", i))    msg.compressed[NC2_HEADER_SIZE + 1] ^= 0x01;
+        if (fault_is("roundtrip", i)) msg.original_len++;
+        if (fault_is("overrun", i))   vTaskDelay(GP_TASK_BUDGET_TICKS + 20u);
+        if (fault_is("drop", i))      continue;
 
         /* Send to decoder via queue (blocks if queue full — expected with depth=2) */
         if (xQueueSend(g_queue, &msg, portMAX_DELAY) != pdTRUE) {
@@ -220,11 +248,23 @@ static void decoder_task(void *params)
     char last_enc_tag[GP_CRTA_TAG_HEX_LEN]  = "genesis";
     char last_dec_tag[GP_CRTA_TAG_HEX_LEN]  = "genesis";
 
+    gp_epoch_t epoch;
+    int        epoch_started = 0;
+
     for (int i = 0; i < NUM_PAYLOADS; i++) {
         queue_msg_t msg;
-        if (xQueueReceive(g_queue, &msg, portMAX_DELAY) != pdTRUE) {
-            fprintf(stderr, "[decoder] ERROR: xQueueReceive failed\n");
-            exit(1);
+        if (xQueueReceive(g_queue, &msg, pdMS_TO_TICKS(GP_RECEIVE_TIMEOUT_MS)) != pdTRUE) {
+            fprintf(stderr, "[decoder] ERROR: expected payload never arrived\n");
+            break;                      /* short epoch: no seal */
+        }
+        if (msg.payload_idx < 0 || msg.payload_idx >= NUM_PAYLOADS ||
+            msg.compressed_len > sizeof(msg.compressed)) {
+            fprintf(stderr, "[decoder] ERROR: malformed queue message\n");
+            break;
+        }
+        if (!epoch_started) {
+            gp_epoch_init(&epoch, NUM_PAYLOADS, 0, g_encoder_genesis);
+            epoch_started = 1;
         }
 
         /* Decompress */
@@ -272,6 +312,15 @@ static void decoder_task(void *params)
         res->original_len     = msg.original_len;
         res->compressed_len   = msg.compressed_len;
 
+        const uint32_t elapsed = (uint32_t)(xTaskGetTickCount() - msg.start_tick);
+        const uint32_t faults = gp_epoch_record(
+            &epoch, (uint32_t)msg.payload_idx, &msg.encode_receipt,
+            msg.compressed, msg.compressed_len, msg.original_len,
+            roundtrip_ok, GP_TASK_BUDGET_TICKS, elapsed);
+        if (faults)
+            fprintf(stderr, "[decoder] payload[%d] GOVERNANCE FAULT 0x%x\n",
+                    msg.payload_idx, (unsigned)faults);
+
         if (roundtrip_ok) g_pass_count++;
 
         /* Track chain heads for epoch seal */
@@ -282,24 +331,32 @@ static void decoder_task(void *params)
         snprintf(prev_tag, sizeof(prev_tag), "%s", dec_receipt.tag);
     }
 
-    /* ── C2SE-CR: epoch seal — seals the full batch ─────────────────────── */
-    gp_crta_epoch_receipt(&g_epoch_seal,
-                          /*epoch_num=*/0,
-                          /*encode_count=*/(uint32_t)NUM_PAYLOADS,
-                          first_enc_tag,
-                          last_enc_tag,
-                          "genesis");
-    fprintf(stderr, "[decoder] C2SE-CR epoch seal: %.16s…\n", g_epoch_seal.tag);
+    /* ── Gate: no seal and no declaration unless the whole epoch is safe ─── */
+    const int seal_ok = epoch_started && gp_epoch_seal_allowed(&epoch);
+    g_sealed = gp_sovereignty_allowed(&seal_ok, 1);
 
-    /* ── GRSD+C2SD-CR: sovereignty declaration ───────────────────────────── */
-    gp_crta_sovereignty_receipt(&g_sovereignty,
-                                 "gp-rtos-posix-demo",
-                                 /*grsd_head=*/last_dec_tag,
-                                 /*nlsd_head=*/last_enc_tag,
-                                 /*c2lc_head=*/last_dec_tag,
-                                 /*c2se_head=*/g_epoch_seal.tag,
-                                 /*prev_tag=*/ g_epoch_seal.tag);
-    fprintf(stderr, "[decoder] GRSD+C2SD-CR sovereignty: %.16s…\n", g_sovereignty.tag);
+    if (g_sealed) {
+        /* C2SE-CR: epoch seal — seals the full batch */
+        gp_crta_epoch_receipt(&g_epoch_seal,
+                              /*epoch_num=*/0,
+                              /*encode_count=*/(uint32_t)NUM_PAYLOADS,
+                              first_enc_tag,
+                              last_enc_tag,
+                              "genesis");
+        fprintf(stderr, "[decoder] C2SE-CR epoch seal: %.16s…\n", g_epoch_seal.tag);
+
+        /* GRSD+C2SD-CR: sovereignty declaration */
+        gp_crta_sovereignty_receipt(&g_sovereignty,
+                                     "gp-rtos-posix-demo",
+                                     /*grsd_head=*/last_dec_tag,
+                                     /*nlsd_head=*/last_enc_tag,
+                                     /*c2lc_head=*/last_dec_tag,
+                                     /*c2se_head=*/g_epoch_seal.tag,
+                                     /*prev_tag=*/ g_epoch_seal.tag);
+        fprintf(stderr, "[decoder] GRSD+C2SD-CR sovereignty: %.16s…\n", g_sovereignty.tag);
+    } else {
+        fprintf(stderr, "[decoder] epoch seal and sovereignty declaration WITHHELD\n");
+    }
 
     /* ── Emit JSON to stdout ──────────────────────────────────────────────── */
     printf("{\n");
@@ -333,16 +390,16 @@ static void decoder_task(void *params)
 
     printf("  ],\n");
     printf("  \"epochSeal\" : ");
-    gp_crta_print_json(&g_epoch_seal, "  ");
+    if (g_sealed) gp_crta_print_json(&g_epoch_seal, "  "); else printf("null");
     printf(",\n");
     printf("  \"sovereigntyDeclaration\" : ");
-    gp_crta_print_json(&g_sovereignty, "  ");
+    if (g_sealed) gp_crta_print_json(&g_sovereignty, "  "); else printf("null");
     printf(",\n");
     printf("  \"summary\" : {\n");
     printf("    \"payloads\" : %d,\n", NUM_PAYLOADS);
     printf("    \"pass\"     : %d,\n", g_pass_count);
     printf("    \"fail\"     : %d,\n", NUM_PAYLOADS - g_pass_count);
-    printf("    \"result\"   : \"%s\"\n", g_pass_count == NUM_PAYLOADS ? "PASS" : "FAIL");
+    printf("    \"result\"   : \"%s\"\n", g_sealed ? "PASS" : "FAIL");
     printf("  }\n");
     printf("}\n");
 
@@ -350,7 +407,7 @@ static void decoder_task(void *params)
     fflush(stdout);
     fflush(stderr);
 
-    int exit_code = (g_pass_count == NUM_PAYLOADS) ? 0 : 1;
+    int exit_code = g_sealed ? 0 : 1;
     fprintf(stderr, "[gp-rtos-demo] %s (%d/%d)\n",
             exit_code == 0 ? "PASS" : "FAIL",
             g_pass_count, NUM_PAYLOADS);
@@ -377,8 +434,8 @@ int main(void)
     fprintf(stderr, " NC2-LZ77 + CRTA chain — 100%% Guardian Posse IP\n");
     fprintf(stderr, "═══════════════════════════════════════════════════\n");
 
-    /* Initialise the CRTA key (reads GP_CRTA_HMAC_KEY_HEX or uses demo zero key) */
-    gp_crta_init_key();
+    /* No usable key, no run. */
+    if (gp_crta_init_key() != 0) return 3;
 
     /* Create static queue */
     g_queue = xQueueCreateStatic(QUEUE_DEPTH, sizeof(queue_msg_t),

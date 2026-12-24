@@ -19,61 +19,84 @@ begin
  *   AITB.3  aitb_null_guard_sound   — the null-MMSI sentinel (0) is a sound, uniquely-identified guard
  *)
 
-axiomatization prf :: "string ⇒ string ⇒ string"
-  where prf_fixed_key_injective: "prf k m1 = prf k m2 ⟹ m1 = m2"
+type_synonym Identity = "nat \<times> string"   (* (mmsi, navStatus) *)
 
-axiomatization canon :: "(string × string) list ⇒ string"
-  where canon_injective: "canon fs1 = canon fs2 ⟹ fs1 = fs2"
+locale AITB_Crypto =
+  fixes aitb_prf :: "string \<Rightarrow> string \<Rightarrow> string"
+    and aitb_canon :: "(string \<times> string) list \<Rightarrow> string"
+    and aitb_nat_to_string :: "nat \<Rightarrow> string"
+  assumes aitb_prf_fixed_key_injective:
+      "aitb_prf k m1 = aitb_prf k m2 \<Longrightarrow> m1 = m2"
+    and aitb_canon_injective:
+      "aitb_canon fs1 = aitb_canon fs2 \<Longrightarrow> fs1 = fs2"
+    and aitb_nat_to_string_injective:
+      "aitb_nat_to_string n1 = aitb_nat_to_string n2 \<Longrightarrow> n1 = n2"
+begin
 
-type_synonym Identity = "nat × string"   (* (mmsi, navStatus) *)
+(* These assumptions have consistent models: use an injective natural-number
+   encoding, a countable injective list encoding, and identity on PRF messages. *)
 
-definition crta_tag :: "string ⇒ string ⇒ string ⇒ nat ⇒ string option ⇒ string" where
+definition crta_tag :: "string \<Rightarrow> string \<Rightarrow> string \<Rightarrow> nat \<Rightarrow> string option \<Rightarrow> string" where
   "crta_tag key codebookId bits seq prevTag =
-     prf key (canon ([(''codebookId'', codebookId),
+     aitb_prf key (aitb_canon ([(''codebookId'', codebookId),
                       (''bits'', bits),
-                      (''sequence'', show seq)]
-                     @ (case prevTag of None ⇒ [] | Some t ⇒ [(''prevTag'', t)])))"
+                       (''sequence'', aitb_nat_to_string seq)]
+                     @ (case prevTag of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)])))"
 
-definition aitb_tag :: "string ⇒ Identity ⇒ string ⇒ nat ⇒ string option ⇒ string" where
+definition crta_tag_for_identity ::
+  "string \<Rightarrow> Identity \<Rightarrow> string \<Rightarrow> string \<Rightarrow> nat \<Rightarrow> string option \<Rightarrow> string" where
+  "crta_tag_for_identity key ident codebookId bits seq prev =
+     crta_tag key codebookId bits seq prev"
+
+definition aitb_tag :: "string \<Rightarrow> Identity \<Rightarrow> string \<Rightarrow> nat \<Rightarrow> string option \<Rightarrow> string" where
   "aitb_tag key ident payloadHash seq prevTag =
-     prf key (canon ([(''mmsi'', show (fst ident)),
+      aitb_prf key (aitb_canon ([(''mmsi'', aitb_nat_to_string (fst ident)),
                       (''navStatus'', snd ident),
                       (''payloadHash'', payloadHash),
-                      (''sequence'', show seq)]
-                     @ (case prevTag of None ⇒ [] | Some t ⇒ [(''prevTag'', t)])))"
+                       (''sequence'', aitb_nat_to_string seq)]
+                     @ (case prevTag of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)])))"
 
 (* ── AITB.1 — Identity-state binding ─────────────────────────────────────
    For fixed (payloadHash, seq, key, prevTag), distinct identities yield
-   distinct tags. Same proof shape as RotorCRTA.1 (rotor_crta_geometric_binding). *)
+   distinct tags, assuming the stated injective encodings. *)
 
 theorem aitb_identity_binding:
-  assumes "ident ≠ ident'"
-  shows "aitb_tag key ident h seq prev ≠ aitb_tag key ident' h seq prev"
+  assumes "ident \<noteq> ident'"
+  shows "aitb_tag key ident h seq prev \<noteq> aitb_tag key ident' h seq prev"
 proof
   assume eq: "aitb_tag key ident h seq prev = aitb_tag key ident' h seq prev"
   from eq have
-    "prf key (canon ([(''mmsi'', show (fst ident)), (''navStatus'', snd ident),
-                       (''payloadHash'', h), (''sequence'', show seq)]
-                      @ (case prev of None ⇒ [] | Some t ⇒ [(''prevTag'', t)])))
-   = prf key (canon ([(''mmsi'', show (fst ident')), (''navStatus'', snd ident'),
-                       (''payloadHash'', h), (''sequence'', show seq)]
-                      @ (case prev of None ⇒ [] | Some t ⇒ [(''prevTag'', t)])))"
+    "aitb_prf key (aitb_canon ([(''mmsi'', aitb_nat_to_string (fst ident)), (''navStatus'', snd ident),
+                       (''payloadHash'', h), (''sequence'', aitb_nat_to_string seq)]
+                       @ (case prev of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)])))
+    = aitb_prf key (aitb_canon ([(''mmsi'', aitb_nat_to_string (fst ident')), (''navStatus'', snd ident'),
+                       (''payloadHash'', h), (''sequence'', aitb_nat_to_string seq)]
+                       @ (case prev of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)])))"
     by (simp add: aitb_tag_def)
   then have
-    "canon ([(''mmsi'', show (fst ident)), (''navStatus'', snd ident),
-              (''payloadHash'', h), (''sequence'', show seq)]
-             @ (case prev of None ⇒ [] | Some t ⇒ [(''prevTag'', t)]))
-   = canon ([(''mmsi'', show (fst ident')), (''navStatus'', snd ident'),
-              (''payloadHash'', h), (''sequence'', show seq)]
-             @ (case prev of None ⇒ [] | Some t ⇒ [(''prevTag'', t)]))"
-    by (rule prf_fixed_key_injective)
+     "aitb_canon ([(''mmsi'', aitb_nat_to_string (fst ident)), (''navStatus'', snd ident),
+              (''payloadHash'', h), (''sequence'', aitb_nat_to_string seq)]
+              @ (case prev of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)]))
+    = aitb_canon ([(''mmsi'', aitb_nat_to_string (fst ident')), (''navStatus'', snd ident'),
+              (''payloadHash'', h), (''sequence'', aitb_nat_to_string seq)]
+              @ (case prev of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)]))"
+     by (rule aitb_prf_fixed_key_injective)
+  then have full_eq:
+    "([(''mmsi'', aitb_nat_to_string (fst ident)), (''navStatus'', snd ident),
+       (''payloadHash'', h), (''sequence'', aitb_nat_to_string seq)]
+       @ (case prev of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)]))
+     = ([(''mmsi'', aitb_nat_to_string (fst ident')), (''navStatus'', snd ident'),
+        (''payloadHash'', h), (''sequence'', aitb_nat_to_string seq)]
+       @ (case prev of None \<Rightarrow> [] | Some t \<Rightarrow> [(''prevTag'', t)]))"
+    by (rule aitb_canon_injective)
   then have
-    "[(''mmsi'', show (fst ident)), (''navStatus'', snd ident)]
-   = [(''mmsi'', show (fst ident')), (''navStatus'', snd ident')]"
-    by (drule canon_injective; simp)
-  then have "fst ident = fst ident' ∧ snd ident = snd ident'" by auto
+     "[(''mmsi'', aitb_nat_to_string (fst ident)), (''navStatus'', snd ident)]
+    = [(''mmsi'', aitb_nat_to_string (fst ident')), (''navStatus'', snd ident')]"
+    using full_eq by (simp add: append_eq_append_conv)
+  then have "fst ident = fst ident' \<and> snd ident = snd ident'"
+    using aitb_nat_to_string_injective by auto
   then have "ident = ident'" by (cases ident; cases ident'; auto)
-  with ‹ident ≠ ident'› show False by contradiction
+  with \<open>ident \<noteq> ident'\<close> show False by contradiction
 qed
 
 (* ── AITB.2 — Gap closure ────────────────────────────────────────────────
@@ -82,13 +105,16 @@ qed
    CRTA cannot distinguish them, while AITB.1 shows AITB always can. *)
 
 theorem aitb_gap_closure:
-  assumes "ident ≠ ident'"
-  shows "crta_tag key codebookId bits seq prev = crta_tag key codebookId bits seq prev"
-    and "aitb_tag key ident h seq prev ≠ aitb_tag key ident' h seq prev"
+  assumes "ident \<noteq> ident'"
+  shows "crta_tag_for_identity key ident codebookId bits seq prev =
+         crta_tag_for_identity key ident' codebookId bits seq prev"
+    and "aitb_tag key ident h seq prev \<noteq> aitb_tag key ident' h seq prev"
 proof -
-  show "crta_tag key codebookId bits seq prev = crta_tag key codebookId bits seq prev" by simp
+  show "crta_tag_for_identity key ident codebookId bits seq prev =
+        crta_tag_for_identity key ident' codebookId bits seq prev"
+    unfolding crta_tag_for_identity_def by simp
 next
-  show "aitb_tag key ident h seq prev ≠ aitb_tag key ident' h seq prev"
+  show "aitb_tag key ident h seq prev \<noteq> aitb_tag key ident' h seq prev"
     using aitb_identity_binding assms by blast
 qed
 
@@ -97,13 +123,15 @@ qed
    whose mmsi component is 0, so a caller cannot accidentally construct a
    "populated" identity that collides with the reserved guard value. *)
 
-definition isNullMmsi :: "Identity ⇒ bool" where
-  "isNullMmsi ident ≡ fst ident = 0"
+definition isNullMmsi :: "Identity \<Rightarrow> bool" where
+  "isNullMmsi ident \<equiv> fst ident = 0"
 
 theorem aitb_null_guard_sound:
   assumes "isNullMmsi ident" and "isNullMmsi ident'"
       and "snd ident = snd ident'"
   shows "ident = ident'"
   using assms unfolding isNullMmsi_def by (cases ident; cases ident'; auto)
+
+end
 
 end

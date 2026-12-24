@@ -1,5 +1,5 @@
 theory AttestationAlgebra_Properties
-  imports VTS_Properties
+  imports "VeriGate_Trust.VTS_Properties"
 begin
 
 (*
@@ -39,13 +39,10 @@ begin
   ── VERIFICATION STATUS (read this) ──────────────────────────────────────────
   This theory is written to be sorry-free and mirrors, almost mechanically, the
   proof idioms of the machine-checked VTS_Properties (same session lineage).
-  It was NOT kernel-checked in the environment that authored it (Isabelle ~1.5–2
-  GB was removed from this project's Nix image to keep the deployment under the
-  8 GiB Autoscale limit — see scripts/src/check-formal-proofs.ts).  It therefore
-  ships in its own Isabelle session (`VeriGate_Composition`, see formal/ROOT)
-  that INHERITS the sorry-free `VeriGate_Trust` image, and is DELIBERATELY NOT
-  YET added to the gated honesty allowlist (SESSIONS / HONESTY_THEORIES in
-  scripts/src/check-formal-proofs.ts).
+  It was authored without a kernel check.  It now ships in its own Isabelle
+  session (`VeriGate_Composition`, see formal/ROOT) that imports the
+  `VeriGate_Trust` theory and is included in the strict `proofs:kernel` gate.
+  It is not part of the source-only `proofs:check` run.
 
   WHAT *IS* MACHINE-CHECKED IN-ENVIRONMENT.  The FIRST-ORDER ARITHMETIC CORE of
   the four properties below is independently machine-checked here by the Z3 SMT

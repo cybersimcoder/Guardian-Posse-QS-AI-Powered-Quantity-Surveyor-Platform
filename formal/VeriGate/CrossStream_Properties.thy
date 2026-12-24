@@ -18,8 +18,9 @@ begin
           If every stream timestamp t_i lies within [anchor − δ, anchor + δ],
           then the maximum pairwise spread is at most 2·δ.
 
-    CS.2  BUNDLE SORTED CHAIN COUNT
-          A bundle of n distinct streams contains exactly n chain heads.
+    CS.2  BUNDLE LIST-ELEMENT COUNT
+          A bundle contains exactly as many chain heads as list entries;
+          this model does not require stream identifiers to be distinct.
           Merging two disjoint bundles gives a bundle of size n₁ + n₂.
 
     CS.3  BUNDLE TIMESTAMP IN WINDOW
@@ -116,7 +117,7 @@ definition in_window :: "real \<Rightarrow> real \<Rightarrow> real list \<Right
 lemma window_upper:
   assumes "in_window anchor \<delta> ts" "t \<in> set ts"
   shows "t \<le> anchor + \<delta>"
-  using assms unfolding in_window_def by (simp add: abs_le_iff)
+    using assms unfolding in_window_def by (auto simp: abs_le_iff; linarith)
 
 (*
    Any timestamp in a window-valid list is bounded below by anchor − δ.
@@ -124,7 +125,7 @@ lemma window_upper:
 lemma window_lower:
   assumes "in_window anchor \<delta> ts" "t \<in> set ts"
   shows "anchor - \<delta> \<le> t"
-  using assms unfolding in_window_def by (simp add: abs_le_iff)
+    using assms unfolding in_window_def by (auto simp: abs_le_iff; linarith)
 
 (*
    CS.3  BUNDLE WINDOW SPREAD

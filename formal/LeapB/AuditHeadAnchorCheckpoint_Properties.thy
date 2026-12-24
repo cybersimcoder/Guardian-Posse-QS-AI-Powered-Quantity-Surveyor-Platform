@@ -1,5 +1,5 @@
 theory AuditHeadAnchorCheckpoint_Properties
-  imports HOL.List HOL.Set HOL.Nat
+  imports Main
 begin
 
 (* ───────────────────────────────────────────────────────────────────────────
@@ -29,42 +29,42 @@ record ChainState =
 
 datatype AnchorStatus = TailTruncated | Rewritten | Intact
 
-definition compareAnchor :: "ChainAnchor ⇒ ChainState ⇒ AnchorStatus" where
-  "compareAnchor anchor cur ≡
+definition compareAnchor :: "ChainAnchor \<Rightarrow> ChainState \<Rightarrow> AnchorStatus" where
+  "compareAnchor anchor cur \<equiv>
      if curCount cur < anchorCount anchor then TailTruncated
-     else if anchorHeadMac anchor ∉ curMacs cur then Rewritten
+     else if anchorHeadMac anchor \<notin> curMacs cur then Rewritten
      else Intact"
 
 (* ── AHAC.1 — Truncation detection soundness ─────────────────────────────── *)
 
 theorem AHAC_1_truncation_iff_count_decreased:
-  "compareAnchor anchor cur = TailTruncated ⟷ curCount cur < anchorCount anchor"
+  "compareAnchor anchor cur = TailTruncated \<longleftrightarrow> curCount cur < anchorCount anchor"
   unfolding compareAnchor_def by simp
 
 (* ── AHAC.2 — Rewrite detection soundness (given no truncation) ──────────── *)
 
 theorem AHAC_2_rewrite_iff_head_mac_absent:
-  assumes "curCount cur ≥ anchorCount anchor"
-  shows "compareAnchor anchor cur = Rewritten ⟷ anchorHeadMac anchor ∉ curMacs cur"
+  assumes "curCount cur \<ge> anchorCount anchor"
+  shows "compareAnchor anchor cur = Rewritten \<longleftrightarrow> anchorHeadMac anchor \<notin> curMacs cur"
   using assms unfolding compareAnchor_def by simp
 
 (* ── AHAC.3 — Intact iff neither fault; exclusivity + exhaustiveness ─────── *)
 
 theorem AHAC_3_intact_iff_neither_fault:
-  "compareAnchor anchor cur = Intact ⟷
-     curCount cur ≥ anchorCount anchor ∧ anchorHeadMac anchor ∈ curMacs cur"
+   "compareAnchor anchor cur = Intact \<longleftrightarrow>
+      curCount cur \<ge> anchorCount anchor \<and> anchorHeadMac anchor \<in> curMacs cur"
   unfolding compareAnchor_def by simp
 
 theorem AHAC_3_outcomes_exhaustive:
-  "compareAnchor anchor cur = TailTruncated ∨
-   compareAnchor anchor cur = Rewritten ∨
+  "compareAnchor anchor cur = TailTruncated \<or>
+   compareAnchor anchor cur = Rewritten \<or>
    compareAnchor anchor cur = Intact"
   unfolding compareAnchor_def by simp
 
 theorem AHAC_3_outcomes_mutually_exclusive:
-  "¬ (compareAnchor anchor cur = TailTruncated ∧ compareAnchor anchor cur = Rewritten)"
-  "¬ (compareAnchor anchor cur = TailTruncated ∧ compareAnchor anchor cur = Intact)"
-  "¬ (compareAnchor anchor cur = Rewritten ∧ compareAnchor anchor cur = Intact)"
+  "\<not> (compareAnchor anchor cur = TailTruncated \<and> compareAnchor anchor cur = Rewritten)"
+  "\<not> (compareAnchor anchor cur = TailTruncated \<and> compareAnchor anchor cur = Intact)"
+  "\<not> (compareAnchor anchor cur = Rewritten \<and> compareAnchor anchor cur = Intact)"
   by (simp_all add: AnchorStatus.distinct)
 
 end

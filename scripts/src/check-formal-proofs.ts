@@ -32,7 +32,7 @@
  * source audit runs continuously so a `sorry` can never creep in unnoticed.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,7 +58,16 @@ const INCLUDE_PCM_RTOS = STRICT_KERNEL ||
 const SOURCE_AUDIT_ONLY = process.argv.includes("--source-audit-only") && !STRICT_KERNEL;
 const ISABELLE_BIN = process.env.ISABELLE_BIN || "isabelle";
 const SESSIONS = ["LegalVerify_Compliance", "VeriGate_Trust",
-  ...(INCLUDE_PCM_RTOS ? ["GPRTOS_Properties", "PCM_Compositions"] : [])];
+  ...(INCLUDE_PCM_RTOS ? ["GPRTOS_Properties", "PCM_Compositions"] : []),
+  ...(STRICT_KERNEL ? ["VeriGate_Composition", "VeriGate_Streams", "LeapB_Properties"] : [])];
+
+/** Gated by proofs:kernel only; these may not declare global axioms. */
+const EXTENDED_THEORIES = STRICT_KERNEL ? [
+  "VeriGate/AttestationAlgebra_Properties.thy",
+  "VeriGate/CrossStream_Properties.thy",
+  "VeriGate/SessionBoundary_Properties.thy",
+  ...readdirSync(join(FORMAL_DIR, "LeapB")).filter(f => f.endsWith(".thy")).sort().map(f => `LeapB/${f}`),
+] : [];
 
 /** Theory files (relative to formal/) the product claims are machine-checked. */
 const HONESTY_THEORIES = [
@@ -71,6 +80,7 @@ const HONESTY_THEORIES = [
   ...(INCLUDE_PCM_RTOS ? ["GPRTOS/TaskDeadline_Properties.thy",
     "GPRTOS/EpochSeal_Properties.thy", "GPRTOS/RtosChain_Properties.thy",
     "VeriGate/PCM_Compositions.thy"] : []),
+  ...EXTENDED_THEORIES,
 ];
 
 type Finding = { file: string; message: string };
@@ -199,6 +209,10 @@ function auditSource(): Finding[] {
           message: `proof-evasion command \`${token}\` at line(s) ${lines.join(", ")}`,
         });
     }
+    // An inconsistent global axiom would make every later theorem vacuous.
+    if (EXTENDED_THEORIES.includes(rel) && /^\s*(axiomatization|axioms)\b/m.test(code))
+      findings.push({ file: rel, message: "global axiom declared; use a locale assumption" });
+
     // A quick_and_dirty toggle inside a theory would make `sorry` build clean.
     if (/\bquick_and_dirty\b/.test(code))
       findings.push({

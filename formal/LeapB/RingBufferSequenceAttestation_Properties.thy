@@ -27,12 +27,12 @@ datatype Verdict = Fresh | StaleOverwritten | SequenceFault
    frame's consumer sequence number, and the previous delivered consumer
    sequence number (None on the very first frame). *)
 
-definition inOrder :: "nat option ⇒ nat ⇒ bool" where
-  "inOrder prevSeq seq ≡ case prevSeq of None ⇒ True | Some p ⇒ seq = p + 1"
+definition inOrder :: "nat option \<Rightarrow> nat \<Rightarrow> bool" where
+  "inOrder prevSeq seq \<equiv> case prevSeq of None \<Rightarrow> True | Some p \<Rightarrow> seq = p + 1"
 
-definition gate :: "nat ⇒ nat ⇒ nat option ⇒ nat ⇒ Verdict" where
-  "gate producerSeq consumerSeq prevSeq capacity ≡
-     if ¬ inOrder prevSeq consumerSeq then SequenceFault
+definition gate :: "nat \<Rightarrow> nat \<Rightarrow> nat option \<Rightarrow> nat \<Rightarrow> Verdict" where
+  "gate producerSeq consumerSeq prevSeq capacity \<equiv>
+     if \<not> inOrder prevSeq consumerSeq then SequenceFault
      else if producerSeq - consumerSeq > capacity then StaleOverwritten
      else Fresh"
 
@@ -53,14 +53,14 @@ theorem RBSA_1_stale_soundness:
 
 theorem RBSA_2_fresh_iff_safe:
   "gate producerSeq consumerSeq prevSeq capacity = Fresh
-   ⟷ inOrder prevSeq consumerSeq ∧ producerSeq - consumerSeq ≤ capacity"
+    \<longleftrightarrow> inOrder prevSeq consumerSeq \<and> producerSeq - consumerSeq \<le> capacity"
   unfolding gate_def by (cases "inOrder prevSeq consumerSeq") auto
 
 (* ── RBSA.3 — Monotonicity: any non-unit delta is a sequencing fault,
    regardless of how the producer/consumer lead would otherwise classify ── *)
 
 theorem RBSA_3_monotonicity:
-  assumes "¬ inOrder prevSeq consumerSeq"
+  assumes "\<not> inOrder prevSeq consumerSeq"
   shows "gate producerSeq consumerSeq prevSeq capacity = SequenceFault"
   using assms unfolding gate_def by simp
 
@@ -68,7 +68,7 @@ theorem RBSA_3_monotonicity:
    a sequencing fault is checked first and takes priority over both. *)
 
 corollary RBSA_fresh_or_stale_implies_in_order:
-  assumes "gate producerSeq consumerSeq prevSeq capacity ≠ SequenceFault"
+  assumes "gate producerSeq consumerSeq prevSeq capacity \<noteq> SequenceFault"
   shows "inOrder prevSeq consumerSeq"
   using assms unfolding gate_def by (cases "inOrder prevSeq consumerSeq") auto
 

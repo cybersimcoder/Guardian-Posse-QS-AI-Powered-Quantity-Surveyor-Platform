@@ -39,34 +39,35 @@ begin
    meets or exceeds floor. Both are modelled as naturals (bits of entropy),
    matching the implementation's non-negative `minEntropy` / `floor`. *)
 
-definition admitted :: "nat ⇒ nat ⇒ bool" where
-  "admitted minEntropy floor ≡ minEntropy ≥ floor"
+definition admitted :: "nat \<Rightarrow> nat \<Rightarrow> bool" where
+  "admitted minEntropy floor \<equiv> minEntropy \<ge> floor"
 
 (* ── PEGKA.1 — admission soundness ─────────────────────────────────────── *)
 
 theorem PEGKA_1_admission_soundness:
-  "admitted minEntropy floor ⟷ minEntropy ≥ floor"
+  "admitted minEntropy floor \<longleftrightarrow> minEntropy \<ge> floor"
   unfolding admitted_def by simp
 
 corollary PEGKA_1_rejection_soundness:
-  "¬ admitted minEntropy floor ⟷ minEntropy < floor"
-  unfolding admitted_def by simp
+  "\<not> admitted minEntropy floor \<longleftrightarrow> minEntropy < floor"
+  unfolding admitted_def by (simp add: not_le)
 
 (* ── PEGKA.2 — floor anti-tone monotonicity ───────────────────────────────
    admittedAtFloor re-checks a fixed minEntropy against a NEW floor without
    re-deriving the key; mirrors the implementation's `admittedAtFloor`. *)
 
-definition admittedAtFloor :: "nat ⇒ nat ⇒ bool" where
-  "admittedAtFloor minEntropy floor ≡ admitted minEntropy floor"
+definition admittedAtFloor :: "nat \<Rightarrow> nat \<Rightarrow> bool" where
+  "admittedAtFloor minEntropy floor \<equiv> admitted minEntropy floor"
 
 theorem PEGKA_2_floor_antitone:
-  assumes "f1 ≤ f2" and "admittedAtFloor minEntropy f2"
+  assumes "f1 \<le> f2" and "admittedAtFloor minEntropy f2"
   shows "admittedAtFloor minEntropy f1"
-  using assms unfolding admittedAtFloor_def admitted_def by simp
+  using assms unfolding admittedAtFloor_def admitted_def
+  by (blast intro: order_trans)
 
 corollary PEGKA_2_rejection_persists:
-  assumes "f1 ≤ f2" and "¬ admittedAtFloor minEntropy f1"
-  shows "¬ admittedAtFloor minEntropy f2"
+  assumes "f1 \<le> f2" and "\<not> admittedAtFloor minEntropy f1"
+  shows "\<not> admittedAtFloor minEntropy f2"
   using assms PEGKA_2_floor_antitone by blast
 
 (* A key admitted at the strictest (highest) floor in a finite floor sweep is
@@ -74,8 +75,9 @@ corollary PEGKA_2_rejection_persists:
    justifies GGEV-style "sweep never regresses" test coverage. *)
 
 corollary PEGKA_2_monotone_across_sweep:
-  assumes "f1 ≤ f2" and "f2 ≤ f3" and "admittedAtFloor minEntropy f3"
-  shows "admittedAtFloor minEntropy f1 ∧ admittedAtFloor minEntropy f2"
-  using assms PEGKA_2_floor_antitone by (metis order_trans)
+  assumes "f1 \<le> f2" and "f2 \<le> f3" and "admittedAtFloor minEntropy f3"
+  shows "admittedAtFloor minEntropy f1 \<and> admittedAtFloor minEntropy f2"
+  using assms unfolding admittedAtFloor_def admitted_def
+  by (auto intro: order_trans)
 
 end

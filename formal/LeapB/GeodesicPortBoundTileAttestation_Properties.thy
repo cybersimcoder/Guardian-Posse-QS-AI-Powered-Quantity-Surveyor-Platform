@@ -1,5 +1,5 @@
 theory GeodesicPortBoundTileAttestation_Properties
-  imports HOL.Set
+  imports Main
 begin
 
 (* ───────────────────────────────────────────────────────────────────────────
@@ -34,38 +34,38 @@ datatype GpbtaDecision = Allow | Veto
 (* classify mirrors classifyTilePort exactly: an empty subset is PureA by
    convention (it makes no port claim, so it can never violate one). *)
 
-definition classify :: "nat set ⇒ nat ⇒ TileClass" where
-  "classify S split ≡
+definition classify :: "nat set \<Rightarrow> nat \<Rightarrow> TileClass" where
+  "classify S split \<equiv>
      if S = {} then PureA
-     else if ∀i∈S. i < split then PureA
-     else if ∀i∈S. i ≥ split then PureB
+     else if \<forall>i\<in>S. i < split then PureA
+     else if \<forall>i\<in>S. i \<ge> split then PureB
      else Mixed"
 
 (* ── GPBTA.1 — classification soundness ────────────────────────────────── *)
 
 theorem GPBTA_1_pureA_sound:
   assumes "classify S split = PureA"
-  shows "S = {} ∨ (∀i∈S. i < split)"
+  shows "S = {} \<or> (\<forall>i\<in>S. i < split)"
   using assms unfolding classify_def
   by (metis (full_types) TileClass.distinct(1) TileClass.distinct(3))
 
 theorem GPBTA_1_pureB_sound:
   assumes "classify S split = PureB"
-  shows "S ≠ {} ∧ (∀i∈S. i ≥ split)"
+  shows "S \<noteq> {} \<and> (\<forall>i\<in>S. i \<ge> split)"
 proof -
-  have not_empty: "S ≠ {}"
+  have not_empty: "S \<noteq> {}"
   proof
     assume "S = {}"
     hence "classify S split = PureA" unfolding classify_def by simp
     with assms show False by simp
   qed
-  have not_all_lt: "¬ (∀i∈S. i < split)"
+  have not_all_lt: "\<not> (\<forall>i\<in>S. i < split)"
   proof
-    assume "∀i∈S. i < split"
+    assume "\<forall>i\<in>S. i < split"
     with not_empty have "classify S split = PureA" unfolding classify_def by simp
     with assms show False by simp
   qed
-  have "∀i∈S. i ≥ split"
+  have "\<forall>i\<in>S. i \<ge> split"
     using assms not_empty not_all_lt unfolding classify_def
     by (metis TileClass.distinct(5))
   thus ?thesis using not_empty by blast
@@ -73,44 +73,44 @@ qed
 
 theorem GPBTA_1_mixed_sound:
   assumes "classify S split = Mixed"
-  shows "(∃i∈S. i < split) ∧ (∃j∈S. j ≥ split)"
+  shows "(\<exists>i\<in>S. i < split) \<and> (\<exists>j\<in>S. j \<ge> split)"
 proof -
-  have "S ≠ {}"
+  have "S \<noteq> {}"
   proof
     assume "S = {}"
     hence "classify S split = PureA" unfolding classify_def by simp
     with assms show False by simp
   qed
-  have not_all_lt: "¬ (∀i∈S. i < split)"
+  have not_all_lt: "\<not> (\<forall>i\<in>S. i < split)"
   proof
-    assume h: "∀i∈S. i < split"
-    with ‹S ≠ {}› have "classify S split = PureA" unfolding classify_def by simp
+    assume h: "\<forall>i\<in>S. i < split"
+    with \<open>S \<noteq> {}\<close> have "classify S split = PureA" unfolding classify_def by simp
     with assms show False by simp
   qed
-  have not_all_ge: "¬ (∀i∈S. i ≥ split)"
+  have not_all_ge: "\<not> (\<forall>i\<in>S. i \<ge> split)"
   proof
-    assume h: "∀i∈S. i ≥ split"
-    with ‹S ≠ {}› not_all_lt have "classify S split = PureB" unfolding classify_def by simp
+    assume h: "\<forall>i\<in>S. i \<ge> split"
+    with \<open>S \<noteq> {}\<close> not_all_lt have "classify S split = PureB" unfolding classify_def by simp
     with assms show False by simp
   qed
-  from not_all_lt obtain i where "i ∈ S" and "¬ i < split" by blast
-  hence i_witness: "i ∈ S ∧ i ≥ split" by simp
-  from not_all_ge obtain j where "j ∈ S" and "¬ j ≥ split" by blast
-  hence j_witness: "j ∈ S ∧ j < split" by simp
+  from not_all_lt obtain i where "i \<in> S" and "\<not> i < split" by blast
+  hence i_witness: "i \<in> S \<and> i \<ge> split" by simp
+  from not_all_ge obtain j where "j \<in> S" and "\<not> j \<ge> split" by blast
+  hence j_witness: "j \<in> S \<and> j < split" by simp
   show ?thesis using i_witness j_witness by blast
 qed
 
 theorem GPBTA_1_exhaustive_exclusive:
-  "(classify S split = PureA) ∨ (classify S split = PureB) ∨ (classify S split = Mixed)"
-  by simp
+  "(classify S split = PureA) \<or> (classify S split = PureB) \<or> (classify S split = Mixed)"
+  unfolding classify_def by (auto split: if_splits)
 
 (* ── Gate definition — mirrors gateTileRoute's per-access rule exactly ───── *)
 
 (* decodeMode = True models mode = "decode" (expects Port A);
    decodeMode = False models mode = "encode" (expects Port B). *)
 
-definition gate :: "TileClass ⇒ bool ⇒ GpbtaDecision" where
-  "gate cls decodeMode ≡
+definition gate :: "TileClass \<Rightarrow> bool \<Rightarrow> GpbtaDecision" where
+  "gate cls decodeMode \<equiv>
      if cls = Mixed then Veto
      else if decodeMode then (if cls = PureA then Allow else Veto)
      else (if cls = PureB then Allow else Veto)"
@@ -124,7 +124,7 @@ theorem GPBTA_2_mixed_veto_soundness:
 
 corollary GPBTA_2_allowed_implies_not_mixed:
   assumes "gate cls decodeMode = Allow"
-  shows "cls ≠ Mixed"
+  shows "cls \<noteq> Mixed"
   using assms GPBTA_2_mixed_veto_soundness by fastforce
 
 (* ── GPBTA.3 — non-interference on matching pure tiles ────────────────────

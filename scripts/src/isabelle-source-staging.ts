@@ -25,16 +25,23 @@ export function stageIsabelleSources(repoRoot: string, outputRoot = join(repoRoo
     mkdirSync(join(target, ".."), { recursive: true });
     copyFileSync(join(source, file), target);
   }
+  // Sessions sharing formal/VeriGate get their own build-copy directory.
+  const relocated: Array<[string, string[]]> = [
+    ["VeriGate_Composition", ["AttestationAlgebra_Properties"]],
+    ["PCM_Compositions", ["PCM_Compositions"]],
+  ];
   let root = readFileSync(join(source, "ROOT"), "utf8");
-  for (const [session, theory] of [
-    ["VeriGate_Composition", "AttestationAlgebra_Properties"],
-    ["PCM_Compositions", "PCM_Compositions"],
-  ]) {
+  if (root.includes("session VeriGate_Streams ")) {
+    relocated.push(["VeriGate_Streams", ["CrossStream_Properties", "SessionBoundary_Properties"]]);
+  }
+  for (const [session, theories] of relocated) {
     const declaration = `session ${session} in "VeriGate"`;
     if (root.split(declaration).length !== 2) throw new Error(`Unexpected ${session} session layout`);
     root = root.replace(declaration, `session ${session} in "${session}"`);
     mkdirSync(join(formalDir, session), { recursive: true });
-    copyFileSync(join(source, "VeriGate", `${theory}.thy`), join(formalDir, session, `${theory}.thy`));
+    for (const theory of theories) {
+      copyFileSync(join(source, "VeriGate", `${theory}.thy`), join(formalDir, session, `${theory}.thy`));
+    }
   }
   writeFileSync(join(formalDir, "ROOT"), root);
   const inputManifestPath = join(runDir, "input-manifest.json");
@@ -55,9 +62,11 @@ export function stageIsabelleSources(repoRoot: string, outputRoot = join(repoRoo
       if (hash(join(formalDir, "ROOT")) !== createHash("sha256").update(root).digest("hex")) {
         throw new Error("Staged session definitions changed during kernel verification");
       }
-      for (const [session, theory] of [["VeriGate_Composition", "AttestationAlgebra_Properties"], ["PCM_Compositions", "PCM_Compositions"]]) {
-        if (hash(join(formalDir, session, `${theory}.thy`)) !== hash(join(source, "VeriGate", `${theory}.thy`))) {
-          throw new Error("Staged composition theory changed during kernel verification");
+      for (const [session, theories] of relocated) {
+        for (const theory of theories) {
+          if (hash(join(formalDir, session, `${theory}.thy`)) !== hash(join(source, "VeriGate", `${theory}.thy`))) {
+            throw new Error("Staged composition theory changed during kernel verification");
+          }
         }
       }
     },

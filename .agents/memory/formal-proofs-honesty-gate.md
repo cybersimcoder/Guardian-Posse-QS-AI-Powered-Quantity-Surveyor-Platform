@@ -126,3 +126,10 @@ enforce the modeled deadline or fail-closed epoch-seal rules. Theories outside
 
 **How to apply:** Before saying "verified", check that the theory is in a built
 session and that the running code enforces the property under a negative test.
+
+**Since then:** the strict kernel gate includes every theory, and the harness
+enforces the gate rules under negative tests. Compiling is not the same as
+matching patent text: proof labels in an application packet may describe a
+stronger property than the theorem of that name. Compare statement by statement
+before repeating "proved". Model finite machine values (float32 words) as
+finite types; an injective map from reals to strings is inconsistent.

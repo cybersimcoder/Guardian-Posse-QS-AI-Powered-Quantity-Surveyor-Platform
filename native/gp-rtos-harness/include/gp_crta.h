@@ -5,14 +5,14 @@
  * FAM-C2: GP-#641–#644 (C2LC/C2SE/C2EV/C2SD-CR)
  *
  * SHA-256 input/output hash binding + HMAC-SHA-256 chain tag.
- * Requires OpenSSL libcrypto (libssl-dev on Debian/Raspberry Pi OS).
+ * Uses the bundled gp_sha256; no external crypto library.
  *
  * Receipt chain:
  *   tag_N = HMAC-SHA-256(key, algo|dir|in_hash|out_hash|in_sz|out_sz|prev_tag|ts)
  *   prev_tag of receipt N+1 = tag_N
  *
- * Demo key: 32 zero bytes. In production, read GP_CRTA_HMAC_KEY_HEX from
- * environment (written by provision-keys.mjs during site lace).
+ * Key: GP_CRTA_HMAC_KEY_HEX (written by provision-keys.mjs during site lace).
+ * There is no silent fallback key.
  */
 #ifndef GP_CRTA_H
 #define GP_CRTA_H
@@ -40,11 +40,19 @@ typedef struct {
 } gp_receipt_t;
 
 /*
- * gp_crta_init_key — load HMAC key from environment variable
- * GP_CRTA_HMAC_KEY_HEX (64 hex chars = 32 bytes), or fall back to the
- * demo zero key. Call once at program start.
+ * gp_crta_init_key — load the HMAC key from GP_CRTA_HMAC_KEY_HEX (64 hex
+ * characters, not all zero). Returns 0 on success, -1 when no usable key is
+ * configured. Without a key no tag is issued (receipts are left zeroed).
+ * The public zero key is used only when the variable is unset AND
+ * GP_CRTA_ALLOW_DEMO_KEY=1; such receipts are not authentic.
  */
-void gp_crta_init_key(void);
+int gp_crta_init_key(void);
+
+/* Keyed HMAC of a NUL-terminated message. Returns -1 without a usable key. */
+int gp_crta_mac_hex(const char *message, char out_hex[GP_CRTA_TAG_HEX_LEN]);
+
+/* 1 if the tag matches the receipt's tag material under the loaded key. */
+int gp_crta_verify_tag(const gp_receipt_t *r);
 
 /*
  * gp_crta_encode_receipt — issue an NLEN-CR (encode) receipt.

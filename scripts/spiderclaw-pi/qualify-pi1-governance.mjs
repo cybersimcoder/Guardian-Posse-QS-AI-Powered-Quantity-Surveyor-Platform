@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 function run(command, args, options = {}) {
@@ -67,7 +67,11 @@ try {
   }
   run("make", ["-C", harness, "all", "service", "wrap-check"], { env });
   const binary = path.join(harness, "build/gp_rtos_demo");
-  const observed = JSON.parse(run(binary, [], { timeout: 30_000 }));
+  // Throwaway key for this self-test only; never stored, printed or trusted.
+  const observed = JSON.parse(run(binary, [], {
+    timeout: 30_000,
+    env: { ...env, GP_CRTA_HMAC_KEY_HEX: randomBytes(32).toString("hex") },
+  }));
   if (observed.summary?.payloads !== 5 || observed.summary?.pass !== 5 ||
       observed.summary?.fail !== 0 || observed.summary?.result !== "PASS" ||
       !Array.isArray(observed.receipts) || observed.receipts.length !== 5 ||

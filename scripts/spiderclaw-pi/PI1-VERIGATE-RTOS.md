@@ -50,7 +50,8 @@ invalid evidence, missing trust or expired admission.
 ## Evidence limits
 
 The automatic check uses synthetic verifier input, missing-trust rejection,
-five hosted FreeRTOS POSIX demo roundtrips, and a hosted service codec roundtrip.
+five hosted FreeRTOS POSIX demo roundtrips (signed with a throwaway key that is
+not retained), and a hosted service codec roundtrip.
 It does not execute or admit live project actions. Signed Path C evidence is
 separately verified only when explicitly supplied with independent trust.
 

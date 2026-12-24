@@ -4,10 +4,14 @@ begin
 
 (* ───────────────────────────────────────────────────────────────────────────
    PCM-XXI: GOP Boundary Commitment (GBC) — Invention GP-#41
-   Three theorems:
-     GBC.1  I-frame leaf 0 is committed in every GOP Merkle path
-     GBC.2  GOP sequence strict monotonicity (reorder → hard failure)
-     GBC.3  GBC.3 (enriched Merkle) implies GBC.1 (leaf 0 is iframe SHA-256)
+   Proven claims:
+     GBC.1  modeled I-frame hash occurs at leaf 0 in the leaf list
+     GBC.2  GOP sequence adjacent strict monotonicity when validation passes
+     GBC.3  the modeled leaf list includes the I-frame hash
+
+   UNPROVED: the separate claim that every invalid sequence has a first-pair
+   nonincrease is false (counterexample documented below). This theory models
+   a leaf list, not cryptographic Merkle paths or SHA-256.
    ─────────────────────────────────────────────────────────────────────────── *)
 
 (* ── Abstract Merkle structure ──────────────────────────────────────────── *)
@@ -15,8 +19,8 @@ begin
 (* Model a Merkle tree as a list of leaf hashes (each a nat for simplicity).
    The tree has exactly one I-frame leaf at position 0, then N chunk leaves. *)
 
-definition gbc_leaves :: "nat ⇒ nat list ⇒ nat list" where
-  "gbc_leaves iframe_hash chunk_hashes ≡ iframe_hash # chunk_hashes"
+definition gbc_leaves :: "nat \<Rightarrow> nat list \<Rightarrow> nat list" where
+  "gbc_leaves iframe_hash chunk_hashes \<equiv> iframe_hash # chunk_hashes"
 
 (* The I-frame leaf is always at position 0 in a GBC Merkle tree. *)
 lemma gbc_leaf0_is_iframe:
@@ -26,10 +30,8 @@ lemma gbc_leaf0_is_iframe:
 (* ── GBC.1: I-frame is committed in the Merkle structure ─────────────── *)
 
 theorem GBC_1_iframe_committed:
-  assumes "h ∈ set (gbc_leaves iframeHash chunks)"
-      and "h = iframeHash"
-  shows "iframeHash ∈ set (gbc_leaves iframeHash chunks)"
-  using assms unfolding gbc_leaves_def by simp
+  "iframeHash \<in> set (gbc_leaves iframeHash chunks)"
+  unfolding gbc_leaves_def by simp
 
 (* Stronger form: the I-frame hash is always the head of the leaf list. *)
 theorem GBC_1_iframe_is_head:
@@ -39,17 +41,18 @@ theorem GBC_1_iframe_is_head:
 (* ── GBC.2: GOP sequence strict monotonicity ─────────────────────────── *)
 
 (* Model GOP indices as a natural number sequence.
-   PASS: each index > previous. FAIL: any non-strict increase. *)
+   Validity requires every adjacent pair to increase strictly. A sequence can
+   be invalid because of a later pair, so invalidity says nothing by itself
+   about the first pair. *)
 
-fun gop_seq_valid :: "nat list ⇒ bool" where
+fun gop_seq_valid :: "nat list \<Rightarrow> bool" where
   "gop_seq_valid []       = True"
 | "gop_seq_valid [_]      = True"
-| "gop_seq_valid (a#b#rest) = (a < b ∧ gop_seq_valid (b#rest))"
+| "gop_seq_valid (a#b#rest) = (a < b \<and> gop_seq_valid (b#rest))"
 
-theorem GBC_2_seq_violation_detected:
-  assumes "¬ gop_seq_valid (gopIndex # prevGopIndex # rest)"
-  shows "gopIndex ≤ prevGopIndex"
-  using assms by (simp; linarith)
+(* UNPROVED: this stronger violation claim is false. A bad sequence need not
+   have a nonincreasing first pair: gopIndex = 3, prevGopIndex = 2, rest = []
+   is invalid but does not satisfy gopIndex <= prevGopIndex. *)
 
 theorem GBC_2_seq_monotone_pass:
   assumes "gop_seq_valid (a # b # rest)"
@@ -65,11 +68,7 @@ theorem GBC_2_seq_monotone_pass:
 theorem GBC_3_implies_GBC_1:
   assumes "gbc_leaves iframeHash chunks = leaves"
       and "length leaves > 0"
-  shows "iframeHash ∈ set leaves"
-proof -
-  have "iframeHash = hd leaves"
-    using assms GBC_1_iframe_is_head by simp
-  thus ?thesis using assms by (metis hd_in_set)
-qed
+  shows "iframeHash \<in> set leaves"
+  using assms unfolding gbc_leaves_def by auto
 
 end

@@ -1,5 +1,5 @@
 theory QuantizationProvenanceBinding_Properties
-  imports HOL.List HOL.Nat
+  imports Main
 begin
 
 (* ───────────────────────────────────────────────────────────────────────────
@@ -28,11 +28,11 @@ datatype QpbVerdict = Current | Repeat | VersionRollback | UnknownCodebook
 (* priorMax models `maxVersionByCodebook.get(codebookId)`: None on first
    sighting of that codebookId, Some v once a version has been observed. *)
 
-definition classify :: "nat option ⇒ nat ⇒ QpbVerdict" where
-  "classify priorMax v ≡
+definition classify :: "nat option \<Rightarrow> nat \<Rightarrow> QpbVerdict" where
+  "classify priorMax v \<equiv>
      case priorMax of
-       None    ⇒ UnknownCodebook
-     | Some pm ⇒ (if v > pm then Current
+       None    \<Rightarrow> UnknownCodebook
+     | Some pm \<Rightarrow> (if v > pm then Current
                   else if v = pm then Repeat
                   else VersionRollback)"
 
@@ -44,7 +44,7 @@ definition classify :: "nat option ⇒ nat ⇒ QpbVerdict" where
 
 theorem QPB_2_rollback_iff_strictly_below_max:
   assumes "priorMax = Some pm"
-  shows "classify priorMax v = VersionRollback ⟷ v < pm"
+  shows "classify priorMax v = VersionRollback \<longleftrightarrow> v < pm"
 proof
   assume "classify priorMax v = VersionRollback"
   thus "v < pm" using assms unfolding classify_def
@@ -56,12 +56,12 @@ next
 qed
 
 corollary QPB_2_no_rollback_on_first_sighting:
-  "classify None v ≠ VersionRollback"
+  "classify None v \<noteq> VersionRollback"
   unfolding classify_def by simp
 
 corollary QPB_2_no_false_current_on_rollback:
   assumes "priorMax = Some pm" and "v < pm"
-  shows "classify priorMax v ≠ Current"
+  shows "classify priorMax v \<noteq> Current"
   using assms unfolding classify_def by simp
 
 (* ── priorMax is derived from a fold over the binding history ────────────
@@ -69,12 +69,12 @@ corollary QPB_2_no_false_current_on_rollback:
    by codebookId; here we model the single-codebookId projection of that
    history as a plain nat list of previously bound versions. *)
 
-definition priorMaxOf :: "nat list ⇒ nat option" where
-  "priorMaxOf history ≡ if history = [] then None else Some (Max (set history))"
+definition priorMaxOf :: "nat list \<Rightarrow> nat option" where
+  "priorMaxOf history \<equiv> if history = [] then None else Some (Max (set history))"
 
 theorem QPB_2_rollback_iff_below_history_max:
-  assumes "history ≠ []"
-  shows "classify (priorMaxOf history) v = VersionRollback ⟷ v < Max (set history)"
+  assumes "history \<noteq> []"
+  shows "classify (priorMaxOf history) v = VersionRollback \<longleftrightarrow> v < Max (set history)"
   using assms unfolding priorMaxOf_def
   by (simp add: QPB_2_rollback_iff_strictly_below_max)
 
@@ -87,15 +87,20 @@ theorem QPB_2_rollback_iff_below_history_max:
 
 typedecl QpbMaterial
 
-axiomatization
-  qpb_hmac :: "nat ⇒ QpbMaterial ⇒ nat"
-where
-  QPB_1_hmac_preimage_resistance:
-    "qpb_hmac k m1 = qpb_hmac k m2 ⟶ m1 = m2"
+locale QPB_Crypto =
+  fixes qpb_hmac :: "nat \<Rightarrow> QpbMaterial \<Rightarrow> nat"
+  assumes QPB_1_hmac_preimage_resistance:
+    "qpb_hmac k m1 = qpb_hmac k m2 \<longrightarrow> m1 = m2"
+begin
+
+(* This assumption has a simple consistent model when QpbMaterial is a
+   singleton type, with any fixed-key tag function. *)
 
 theorem QPB_1_chain_integrity:
   assumes eq: "qpb_hmac k m1 = qpb_hmac k m2"
   shows "m1 = m2"
   using QPB_1_hmac_preimage_resistance eq by blast
+
+end
 
 end

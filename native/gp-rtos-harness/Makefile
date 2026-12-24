@@ -49,7 +49,7 @@ KERNEL_SRC := \
 	$(PORT)/utils/wait_for_event.c
 
 # ── Guardian Posse governance source ──────────────────────────────────────────
-GP_SRC   := src/gp_sha256.c src/gp_nc2.c src/gp_crta.c src/gp_rtos_wrap.c
+GP_SRC   := src/gp_sha256.c src/gp_nc2.c src/gp_crta.c src/gp_governance.c src/gp_rtos_wrap.c
 DEMO_SRC := demo/gp_rtos_demo.c
 SERVICE_SRC := service/gp_rtos_service.c
 
@@ -57,7 +57,7 @@ BIN := $(BUILD)/gp_rtos_demo
 SERVICE_BIN := $(BUILD)/gp_rtos_service
 
 # ── Phony targets ──────────────────────────────────────────────────────────────
-.PHONY: all run service wrap-check arm-check clean
+.PHONY: all run run-demo test service wrap-check arm-check clean
 
 all: $(BIN)
 
@@ -73,11 +73,26 @@ $(SERVICE_BIN): $(KERNEL_SRC) src/gp_nc2.c src/gp_sha256.c $(SERVICE_SRC) $(GP_H
 	@mkdir -p $(BUILD)
 	$(CC) $(CFLAGS) src/gp_nc2.c src/gp_sha256.c $(SERVICE_SRC) $(KERNEL_SRC) -o $@ $(LDFLAGS)
 
-# Build and run — JSON receipts to stdout, human log to stderr
+# Build and run — JSON receipts to stdout, human log to stderr.
+# Needs GP_CRTA_HMAC_KEY_HEX; the program refuses to sign without it.
 run: $(BIN)
-	./$(BIN) > $(BUILD)/gp-rtos-run.json
+	$(BIN) > $(BUILD)/gp-rtos-run.json
 	@echo ""
 	@echo "[gp-rtos-harness] Receipt output: $(BUILD)/gp-rtos-run.json"
+
+# Same run with the public demo key. Receipts are NOT authentic.
+run-demo: $(BIN)
+	GP_CRTA_HMAC_KEY_HEX= GP_CRTA_ALLOW_DEMO_KEY=1 $(BIN) > $(BUILD)/gp-rtos-run.json
+	@echo "[gp-rtos-harness] DEMO receipts: $(BUILD)/gp-rtos-run.json"
+
+# Failure, tamper and fuzz tests, with memory and undefined-behaviour checks
+SAN := -fsanitize=address,undefined -fno-sanitize-recover=all
+test:
+	@mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(SAN) src/gp_sha256.c src/gp_nc2.c src/gp_crta.c src/gp_governance.c tests/gp_governance_test.c -o $(BUILD)/gp_governance_test $(LDFLAGS) $(SAN)
+	ASAN_OPTIONS=detect_leaks=0 $(BUILD)/gp_governance_test
+	$(CC) $(CFLAGS) $(SAN) -DGP_FAULT_INJECTION $(GP_SRC) $(DEMO_SRC) $(KERNEL_SRC) -o $(BUILD)/gp_rtos_demo_faults $(LDFLAGS) $(SAN)
+	sh tests/fault_runs.sh $(BUILD)/gp_rtos_demo_faults
 
 # FAM-AW wrapper stub compile — no FreeRTOS headers required
 wrap-check:
@@ -98,6 +113,8 @@ arm-check:
 			-c src/gp_nc2.c -o /dev/null && \
 		aarch64-linux-gnu-gcc -std=gnu11 -O2 -g $(INCLUDES) \
 			-c src/gp_crta.c -o /dev/null && \
+		aarch64-linux-gnu-gcc -std=gnu11 -O2 -g $(INCLUDES) \
+			-c src/gp_governance.c -o /dev/null && \
 		aarch64-linux-gnu-gcc -std=gnu11 -O2 -g $(INCLUDES) \
 			-DGP_RTOS_BACKEND_STUB \
 			-c src/gp_rtos_wrap.c -o /dev/null && \

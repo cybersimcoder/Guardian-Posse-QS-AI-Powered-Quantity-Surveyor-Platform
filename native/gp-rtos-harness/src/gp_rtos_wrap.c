@@ -226,18 +226,8 @@ static void make_awrt(gp_receipt_t *r,
              r->algo, op, resource, outcome,
              (unsigned)s_total, (long long)r->ts_ms);
 
-    /* Reuse gp_crta internal pattern via public gp_sha256 primitives */
-    uint8_t mac[GP_SHA256_DIGEST_SIZE];
-    uint8_t zero_key[GP_SHA256_DIGEST_SIZE] = {0};
-    gp_hmac_sha256(zero_key, sizeof(zero_key),
-                   (const uint8_t *)material, strlen(material), mac);
-
-    const char hex[] = "0123456789abcdef";
-    for (int i = 0; i < (int)GP_SHA256_DIGEST_SIZE; i++) {
-        r->tag[i*2]     = hex[mac[i] >> 4];
-        r->tag[i*2 + 1] = hex[mac[i] & 0x0F];
-    }
-    r->tag[GP_SHA256_DIGEST_SIZE * 2] = '\0';
+    /* Keyed with the same governance key; an empty tag means "not signed". */
+    if (gp_crta_mac_hex(material, r->tag) != 0) return;
 
     /* Advance chain */
     snprintf(s_chain_tag, sizeof(s_chain_tag), "%s", r->tag);
@@ -245,6 +235,8 @@ static void make_awrt(gp_receipt_t *r,
 
 static gp_status_t emit(gp_receipt_t *r)
 {
+    if (r->tag[0] == '\0') return GP_ERR_FAIL;   /* never store unsigned receipts */
+
     /* AWAG-CR policy gate */
     if (s_gate) {
         gp_status_t g = s_gate(r, s_gate_ctx);
@@ -265,7 +257,7 @@ static gp_status_t emit(gp_receipt_t *r)
 
 void gp_wrap_init(const char *deployment_id, gp_policy_gate_t gate, void *gate_ctx)
 {
-    gp_crta_init_key();
+    (void)gp_crta_init_key();   /* without a key every operation reports GP_ERR_FAIL */
     if (deployment_id) snprintf(s_deploy_id, sizeof(s_deploy_id), "%s", deployment_id);
     s_gate     = gate;
     s_gate_ctx = gate_ctx;

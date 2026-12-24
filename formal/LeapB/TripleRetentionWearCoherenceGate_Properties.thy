@@ -26,22 +26,22 @@ begin
 
 datatype TrwcgDecision = Allow | VetoWorn | VetoRetention
 
-definition gate :: "bool ⇒ bool ⇒ TrwcgDecision" where
-  "gate worn retentionOk ≡
+definition gate :: "bool \<Rightarrow> bool \<Rightarrow> TrwcgDecision" where
+  "gate worn retentionOk \<equiv>
      if worn then VetoWorn
-     else if ¬ retentionOk then VetoRetention
+     else if \<not> retentionOk then VetoRetention
      else Allow"
 
 (* WRCG's own two-valued decision, reproduced here for the subsumption proof *)
 datatype WrcgDecision = WAllow | WVeto
 
-definition wrcgGate :: "bool ⇒ WrcgDecision" where
-  "wrcgGate worn ≡ if worn then WVeto else WAllow"
+definition wrcgGate :: "bool \<Rightarrow> WrcgDecision" where
+  "wrcgGate worn \<equiv> if worn then WVeto else WAllow"
 
 (* ── TRWCG.1 — Retention veto soundness ─────────────────────────────────── *)
 
 theorem trwcg_retention_veto_soundness:
-  assumes "¬ worn" and "¬ retentionOk"
+  assumes "\<not> worn" and "\<not> retentionOk"
   shows "gate worn retentionOk = VetoRetention"
   using assms unfolding gate_def by simp
 
@@ -56,7 +56,7 @@ theorem trwcg_subsumes_wrcg:
   assumes "retentionOk"
   shows "(gate worn retentionOk = Allow) = (wrcgGate worn = WAllow)"
     and "(gate worn retentionOk = VetoWorn) = (wrcgGate worn = WVeto)"
-    and "gate worn retentionOk ≠ VetoRetention"
+    and "gate worn retentionOk \<noteq> VetoRetention"
   using assms unfolding gate_def wrcgGate_def by (cases worn, auto)+
 
 (* ── TRWCG.3 — Three-way non-interference ────────────────────────────────
@@ -65,7 +65,7 @@ theorem trwcg_subsumes_wrcg:
    non-Allow outcomes. *)
 
 theorem trwcg_allow_iff_both_safe:
-  "gate worn retentionOk = Allow ⟷ ¬ worn ∧ retentionOk"
+  "gate worn retentionOk = Allow \<longleftrightarrow> \<not> worn \<and> retentionOk"
   unfolding gate_def by (cases worn; cases retentionOk; auto)
 
 end

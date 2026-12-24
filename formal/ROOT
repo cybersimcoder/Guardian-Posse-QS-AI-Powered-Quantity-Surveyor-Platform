@@ -53,25 +53,10 @@ session LegalVerify_Compliance in "LegalVerify" = HOL +
 
 session VeriGate_Composition in "VeriGate" = VeriGate_Trust +
   description "
-    Attestation Composition Algebra proofs (Invention #28). Extends the
-    sorry-free VeriGate_Trust image (VTS_Properties) with the composition
-    operator ⊕ over attestation-receipt accumulators and proves it is a
-    bound-carrying commutative monoid: order/grouping independence, Merkle
-    fold-shape independence, no-laundering of a hard failure under composition
-    (lifting the VTS severity-gate), and preservation of the adversarial-verifier
-    duality (Invention #06) under a passing context.
-
-    VERIFICATION STATUS: the single theory (AttestationAlgebra_Properties) is
-    written to be sorry-free and mirrors the machine-checked VTS proof idioms,
-    but it is DELIBERATELY NOT YET added to the honesty gate's allowlist
-    (SESSIONS / HONESTY_THEORIES in scripts/src/check-formal-proofs.ts) because
-    Isabelle is not installed in the authoring environment (removed to keep the
-    deployment image under the 8 GiB Autoscale limit), so these proofs have not
-    been kernel-verified here. Build them with a standard Isabelle/HOL install
-    and promote into the gated allowlist before describing them as
-    'machine-checked'.
-
-    Run (this session only):  isabelle build -d . VeriGate_Composition
+    Attestation Composition Algebra proofs (Invention #28). Extends
+    VeriGate_Trust with the composition operator over attestation-receipt
+    accumulators. Gated by proofs:kernel; a passing result proves the modeled
+    statements only.
   "
   options [document = false]
   theories
@@ -142,3 +127,44 @@ session PCM_Compositions in "VeriGate" = HOL +
   options [document = false]
   theories
     "PCM_Compositions"
+
+session VeriGate_Streams in "VeriGate" = HOL +
+  description "
+    Cross-stream and session-boundary models. Gated by proofs:kernel.
+    A passing kernel result proves the modeled statements only.
+  "
+  options [document = false]
+  theories
+    "CrossStream_Properties"
+    "SessionBoundary_Properties"
+
+session LeapB_Properties in "LeapB" = HOL +
+  description "
+    PCM and attestation invention models. Gated by proofs:kernel. Cryptographic
+    primitives are idealised as locale assumptions. A passing kernel result
+    proves the modeled statements only, not the runtime code, SHA-256/HMAC
+    hardness or every patent claim. Known false or unproved statements are
+    marked UNPROVED in the theory that makes them.
+  "
+  options [document = false]
+  theories
+    "AisIdentityTransitionBinding_Properties"
+    "AnalogDigitalNormBridge_Properties"
+    "AuditHeadAnchorCheckpoint_Properties"
+    "CrossStreamTemporalBinding_Properties"
+    "GCQ_Properties"
+    "GeodesicGatedEvolutionVeto_Properties"
+    "GeodesicPortBoundTileAttestation_Properties"
+    "GOPBoundaryCommitment_Properties"
+    "PcmComplianceEvidenceBinding_Properties"
+    "PerceptualQualityAttestation_Properties"
+    "PufEntropyGatedKeyAdmission_Properties"
+    "PufKeyedPortIsolation_Properties"
+    "QuantizationProvenanceBinding_Properties"
+    "RateQualityAttestation_Properties"
+    "RingBufferSequenceAttestation_Properties"
+    "RotorCRTA_Properties"
+    "TemporalResidualPCM_Properties"
+    "TranscodingProvenanceReceipt_Properties"
+    "TripleRetentionWearCoherenceGate_Properties"
+    "WearRotationCoherenceGate_Properties"

@@ -54,26 +54,58 @@ static int64_t now_ms(void)
     return (int64_t)ts.tv_sec * 1000LL + (int64_t)(ts.tv_nsec / 1000000LL);
 }
 
-/* ── Key initialisation ─────────────────────────────────────────────────────*/
-void gp_crta_init_key(void)
+/* ── Key initialisation (fail closed) ───────────────────────────────────────*/
+static int hex_value(char c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+int gp_crta_init_key(void)
 {
     memset(gp_hmac_key, 0, sizeof(gp_hmac_key));
     gp_key_loaded = 0;
 
     const char *env = getenv("GP_CRTA_HMAC_KEY_HEX");
-    if (!env || strlen(env) < 64) {
-        /* Demo zero key — identical to nucleusLz77.ts DEMO_KEY (all zeros) */
-        fprintf(stderr, "[gp_crta] GP_CRTA_HMAC_KEY_HEX not set — using demo zero key\n");
-        gp_key_loaded = 1;
-        return;
+    if (!env || env[0] == '\0') {
+        const char *demo = getenv("GP_CRTA_ALLOW_DEMO_KEY");
+        if (demo && strcmp(demo, "1") == 0) {
+            fprintf(stderr, "[gp_crta] WARNING: DEMO zero key explicitly allowed; "
+                            "receipts are NOT authentic\n");
+            gp_key_loaded = 1;
+            return 0;
+        }
+        fprintf(stderr, "[gp_crta] ERROR: GP_CRTA_HMAC_KEY_HEX is not set; refusing to sign\n");
+        return -1;
     }
 
-    for (int i = 0; i < (int)GP_SHA256_DIGEST_SIZE; i++) {
-        char byte_str[3] = { env[i * 2], env[i * 2 + 1], '\0' };
-        gp_hmac_key[i] = (uint8_t)strtol(byte_str, NULL, 16);
+    /* An invalid configured key never falls back to the demo key. */
+    uint8_t any = 0;
+    if (strlen(env) == 2 * GP_SHA256_DIGEST_SIZE) {
+        int i = 0;
+        for (; i < (int)GP_SHA256_DIGEST_SIZE; i++) {
+            int hi = hex_value(env[i * 2]), lo = hex_value(env[i * 2 + 1]);
+            if (hi < 0 || lo < 0) break;
+            gp_hmac_key[i] = (uint8_t)((hi << 4) | lo);
+            any |= gp_hmac_key[i];
+        }
+        if (i == (int)GP_SHA256_DIGEST_SIZE && any != 0) {
+            gp_key_loaded = 1;
+            fprintf(stderr, "[gp_crta] governance key loaded from environment\n");
+            return 0;
+        }
     }
-    gp_key_loaded = 1;
-    fprintf(stderr, "[gp_crta] governance key loaded from environment\n");
+    memset(gp_hmac_key, 0, sizeof(gp_hmac_key));
+    fprintf(stderr, "[gp_crta] ERROR: GP_CRTA_HMAC_KEY_HEX must be 64 hex characters "
+                    "and not all zero; refusing to sign\n");
+    return -1;
+}
+
+static int key_ready(void)
+{
+    return gp_key_loaded || gp_crta_init_key() == 0;
 }
 
 /* ── Build the HMAC payload string ─────────────────────────────────────────*/
@@ -100,7 +132,7 @@ void gp_crta_encode_receipt(gp_receipt_t *r,
                              const uint8_t *out, uint32_t out_len,
                              const char    *prev_tag)
 {
-    if (!gp_key_loaded) gp_crta_init_key();
+    if (!key_ready()) { memset(r, 0, sizeof(*r)); return; }
 
     memset(r, 0, sizeof(*r));
     snprintf(r->id,        sizeof(r->id),        "NLEN-%s", id_suffix);
@@ -133,7 +165,7 @@ int gp_crta_decode_receipt(gp_receipt_t       *r,
                             const gp_receipt_t *encode_receipt,
                             const char         *prev_tag)
 {
-    if (!gp_key_loaded) gp_crta_init_key();
+    if (!key_ready()) { memset(r, 0, sizeof(*r)); return 0; }
 
     memset(r, 0, sizeof(*r));
     snprintf(r->id,        sizeof(r->id),        "NLDE-%s", id_suffix);
@@ -175,7 +207,7 @@ void gp_crta_epoch_receipt(gp_receipt_t *r,
                             const char   *last_tag,
                             const char   *prev_epoch_tag)
 {
-    if (!gp_key_loaded) gp_crta_init_key();
+    if (!key_ready()) { memset(r, 0, sizeof(*r)); return; }
 
     memset(r, 0, sizeof(*r));
     snprintf(r->id,        sizeof(r->id),        "C2SE-EPOCH-%04u", (unsigned)epoch_num);
@@ -219,7 +251,7 @@ void gp_crta_sovereignty_receipt(gp_receipt_t *r,
                                   const char   *c2se_head,
                                   const char   *prev_tag)
 {
-    if (!gp_key_loaded) gp_crta_init_key();
+    if (!key_ready()) { memset(r, 0, sizeof(*r)); return; }
 
     memset(r, 0, sizeof(*r));
     snprintf(r->id,        sizeof(r->id),        "GRSD+C2SD-%s", deployment_id);
@@ -252,6 +284,31 @@ void gp_crta_sovereignty_receipt(gp_receipt_t *r,
                        r->input_size, r->output_size,
                        r->prev_tag, r->ts_ms);
     hmac_sha256_hex(gp_hmac_key, sizeof(gp_hmac_key), material, r->tag);
+}
+
+/* ── Keyed MAC and receipt verification ─────────────────────────────────────*/
+int gp_crta_mac_hex(const char *message, char out_hex[GP_CRTA_TAG_HEX_LEN])
+{
+    out_hex[0] = '\0';
+    if (!key_ready()) return -1;
+    hmac_sha256_hex(gp_hmac_key, sizeof(gp_hmac_key), message, out_hex);
+    return 0;
+}
+
+int gp_crta_verify_tag(const gp_receipt_t *r)
+{
+    char material[512], expected[GP_CRTA_TAG_HEX_LEN];
+    if (!r || !key_ready()) return 0;
+    build_tag_material(material, sizeof(material),
+                       r->algo, r->direction,
+                       r->input_hash, r->output_hash,
+                       r->input_size, r->output_size,
+                       r->prev_tag, r->ts_ms);
+    hmac_sha256_hex(gp_hmac_key, sizeof(gp_hmac_key), material, expected);
+    unsigned diff = 0;                     /* constant-time comparison */
+    for (int i = 0; i < GP_CRTA_TAG_HEX_LEN; i++)
+        diff |= (unsigned)(expected[i] ^ r->tag[i]);
+    return diff == 0;
 }
 
 /* ── JSON printer ────────────────────────────────────────────────────────────*/

@@ -1,5 +1,5 @@
 theory GeodesicGatedEvolutionVeto_Properties
-  imports HOL.Set
+  imports Main
 begin
 
 (* ───────────────────────────────────────────────────────────────────────────
@@ -34,8 +34,8 @@ datatype GgevDecision = Admit | Veto
 (* classify mirrors classifyPatternOwnership exactly: owningCount is the
    number of tiles whose index subset contains a given pattern index. *)
 
-definition classify :: "nat ⇒ Ownership" where
-  "classify owningCount ≡
+definition classify :: "nat \<Rightarrow> Ownership" where
+  "classify owningCount \<equiv>
      if owningCount = 0 then Orphan
      else if owningCount = 1 then OwnedSingle
      else OwnedMulti"
@@ -45,26 +45,26 @@ definition classify :: "nat ⇒ Ownership" where
    definition is a total, exhaustive case split over 0 / 1 / ≥2. *)
 
 theorem GGEV_1_orphan_sound:
-  "classify owningCount = Orphan ⟷ owningCount = 0"
+  "classify owningCount = Orphan \<longleftrightarrow> owningCount = 0"
   unfolding classify_def by simp
 
 theorem GGEV_1_owned_single_sound:
-  "classify owningCount = OwnedSingle ⟷ owningCount = 1"
+  "classify owningCount = OwnedSingle \<longleftrightarrow> owningCount = 1"
   unfolding classify_def by simp
 
 theorem GGEV_1_owned_multi_sound:
-  "classify owningCount = OwnedMulti ⟷ owningCount ≥ 2"
+  "classify owningCount = OwnedMulti \<longleftrightarrow> owningCount \<ge> 2"
   unfolding classify_def by simp
 
 theorem GGEV_1_exhaustive_exclusive:
-  "(classify owningCount = Orphan) ∨ (classify owningCount = OwnedSingle) ∨
-   (classify owningCount = OwnedMulti)"
-  by simp
+    "(classify owningCount = Orphan) \<or> (classify owningCount = OwnedSingle) \<or>
+    (classify owningCount = OwnedMulti)"
+  unfolding classify_def by (cases owningCount) auto
 
 (* ── Gate definition — mirrors gateEvolutionCandidate's rule exactly ──────── *)
 
-definition gate :: "Ownership ⇒ GgevDecision" where
-  "gate cls ≡ if cls = OwnedSingle then Admit else Veto"
+definition gate :: "Ownership \<Rightarrow> GgevDecision" where
+  "gate cls \<equiv> if cls = OwnedSingle then Admit else Veto"
 
 (* ── GGEV.2 — unsafe-ownership veto soundness ─────────────────────────────
    Orphan and OwnedMulti are always vetoed, regardless of any other state —
@@ -98,7 +98,7 @@ theorem GGEV_3_owned_single_admitted:
    wiring GGEV's admitted list into EvolutionEngine.commit(). *)
 
 corollary GGEV_end_to_end:
-  "gate (classify owningCount) = Admit ⟷ owningCount = 1"
+  "gate (classify owningCount) = Admit \<longleftrightarrow> owningCount = 1"
 proof
   assume "gate (classify owningCount) = Admit"
   thus "owningCount = 1"
@@ -106,7 +106,7 @@ proof
 next
   assume "owningCount = 1"
   thus "gate (classify owningCount) = Admit"
-    using GGEV_1_owned_single_sound GGEV_3_owned_single_admitted by simp
+    unfolding classify_def gate_def by simp
 qed
 
 end

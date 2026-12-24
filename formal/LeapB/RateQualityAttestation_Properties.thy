@@ -7,13 +7,13 @@ begin
    Three theorems:
      RQA.1  Changing compressedBytes changes compressionRatio (determinism)
      RQA.2  PSNR floor is antitone in compressionRatio (rate-distortion ordering)
-     RQA.3  HMAC chain tag changes when any HMAC input changes (preimage)
+     RQA.3  for a fixed key, equal modeled tags imply equal materials
    ─────────────────────────────────────────────────────────────────────────── *)
 
 (* ── Compression ratio ───────────────────────────────────────────────────── *)
 
-definition compression_ratio :: "real ⇒ real ⇒ real" where
-  "compression_ratio rawBytes compressedBytes ≡
+definition compression_ratio :: "real \<Rightarrow> real \<Rightarrow> real" where
+  "compression_ratio rawBytes compressedBytes \<equiv>
      if compressedBytes > 0 then rawBytes / compressedBytes else 0"
 
 (* ── RQA.1: ratio is determined by (rawBytes, compressedBytes) ─────────── *)
@@ -34,8 +34,8 @@ qed
    We use f(r) = PSNR_max - k * log(r) — a standard rate-distortion approximation.
    The key property is antitonicity (monotone-decreasing). *)
 
-definition psnr_floor_model :: "real ⇒ real ⇒ real ⇒ real" where
-  "psnr_floor_model psnr_max k ratio ≡ psnr_max - k * log 2 ratio"
+definition psnr_floor_model :: "real \<Rightarrow> real \<Rightarrow> real \<Rightarrow> real" where
+  "psnr_floor_model psnr_max k ratio \<equiv> psnr_max - k * log 2 ratio"
 
 (* ── RQA.2: PSNR floor is antitone in ratio ─────────────────────────────── *)
 
@@ -51,21 +51,29 @@ proof -
   thus ?thesis unfolding psnr_floor_model_def by linarith
 qed
 
-(* ── RQA.3: Security assumption (HMAC) ─────────────────────────────────── *)
+(* ── RQA.3: modeled fixed-key injectivity assumption ────────────────────── *)
 
-(* Same security axiom pattern as PQA.3 — distinct material → distinct tags
-   under HMAC-SHA256 preimage resistance. *)
-typedecl RqaMaterial
+(* Model the material space as naturals and make preimage resistance an
+   explicit locale assumption rather than a global axiom. *)
+type_synonym RqaMaterial = nat
 
-axiomatization
-  rqa_hmac :: "nat ⇒ RqaMaterial ⇒ nat"
-where
-  RQA_3_hmac_preimage_resistance:
-    "rqa_hmac k m1 = rqa_hmac k m2 ⟶ m1 = m2"
+locale RQA_HMAC_Preimage_Resistance =
+  fixes rqa_hmac :: "nat \<Rightarrow> RqaMaterial \<Rightarrow> nat"
+  assumes RQA_3_hmac_preimage_resistance:
+    "rqa_hmac k m1 = rqa_hmac k m2 \<longrightarrow> m1 = m2"
+begin
 
 theorem RQA_3_chain_integrity:
   assumes "rqa_hmac k m1 = rqa_hmac k m2"
   shows "m1 = m2"
   using RQA_3_hmac_preimage_resistance assms by blast
+
+end
+
+definition rqa_hmac_identity :: "nat \<Rightarrow> RqaMaterial \<Rightarrow> nat" where
+  "rqa_hmac_identity k m = m"
+
+interpretation RQA_HMAC_Preimage_Resistance rqa_hmac_identity
+  by unfold_locales (simp add: rqa_hmac_identity_def)
 
 end

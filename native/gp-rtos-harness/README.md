@@ -33,7 +33,7 @@ target-device RTOS qualification.
 **What it does NOT prove:**
 - On-target MCU execution (this is the POSIX simulator port, not bare metal)
 - WCET or footprint on any specific hardware
-- FIPS 140-3 certification (OpenSSL libcrypto is not CMVP-validated in this config)
+- FIPS 140-3 validation (the bundled SHA-256 is not a CMVP-validated module)
 - SafeRTOS or VxWorks compatibility (licensed separately)
 
 **On Raspberry Pi:** This Makefile compiles and runs natively on Raspberry Pi OS (aarch64).
@@ -45,7 +45,7 @@ target-device RTOS qualification.
 
 ```bash
 # Debian/Ubuntu (including Raspberry Pi OS):
-sudo apt-get install -y gcc g++ make libssl-dev
+sudo apt-get install -y gcc make
 ```
 
 FreeRTOS kernel source is bundled at:
@@ -56,11 +56,18 @@ FreeRTOS kernel source is bundled at:
 ## Usage
 
 ```bash
-# Build and run the governance demo
+# Build and run. Requires a real 64-hex-character key; there is no default.
+export GP_CRTA_HMAC_KEY_HEX="$(openssl rand -hex 32)"
 make run
 
+# Demo only: public zero key, receipts are NOT authentic
+make run-demo
+
+# Tamper, drop, overrun, missing-key and fuzz tests
+make test
+
 # Inspect the JSON receipt output
-make run | python3 -m json.tool
+python3 -m json.tool build/gp-rtos-run.json
 
 # Clean
 make clean
@@ -108,5 +115,15 @@ a Guardian Posse-owned interface — no external SDK dependency, zero third-part
 }
 ```
 
-Exit code 0 = all payloads round-tripped and all receipts verified.
-Exit code 1 = any mismatch.
+Exit code 0 = epoch sealed: every receipt verified, in order, on time.
+Exit code 1 = any fault. The epoch seal and sovereignty declaration are then
+`null` and `summary.result` is `FAIL`.
+Exit code 3 = no usable signing key; nothing is signed.
+
+## Governance gate
+
+`src/gp_governance.c` applies the rules modeled in `formal/GPRTOS`: per-payload
+deadline (default 1000 ms), consecutive sequence with authenticated chain links,
+and no seal for a faulty, short or empty epoch. The C code is tested against
+these rules; it is not formally proved to refine the models. Deadlines are
+checked after work completes, not enforced by preemption.
