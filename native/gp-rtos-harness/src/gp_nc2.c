@@ -20,8 +20,17 @@ static int32_t gp_head[NC2_WINDOW_SIZE];   /* hash → last seen position   */
 static int32_t gp_chain[NC2_WINDOW_SIZE];  /* position → previous same-hash position */
 
 /* ── 3-byte multiplicative hash — identical to mhash() in nucleusLz77.ts ── */
+/*@ requires \valid_read(p + (0 .. 2));
+    assigns \nothing;
+    ensures \result < NC2_WINDOW_SIZE;
+*/
 static uint16_t nc2_hash(const uint8_t *p)
 {
+#ifdef GP_CBMC_ANY_HASH   /* proof only: every bucket choice, not just this hash */
+    extern uint16_t nondet_bucket(void);
+    (void)p;
+    return (uint16_t)(nondet_bucket() & NC2_WINDOW_MASK);
+#endif
     uint32_t h = ((uint32_t)p[0] * 0x10450405u) ^ (uint32_t)p[1] ^ (uint32_t)p[2];
     return (uint16_t)(h & NC2_WINDOW_MASK);
 }
@@ -64,6 +73,10 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
     if (in_len == 0) return (int)NC2_HEADER_SIZE;
 
     /* Initialise hash tables to "empty" (-1) */
+#ifdef __CPROVER__   /* same effect as the loop, in a form CBMC can solve */
+    __CPROVER_array_set(gp_head, (int32_t)-1);
+    __CPROVER_array_set(gp_chain, (int32_t)-1);
+#else
     /*@ loop invariant 0 <= i <= NC2_WINDOW_SIZE;
         loop assigns i, gp_head[0 .. NC2_WINDOW_SIZE - 1], gp_chain[0 .. NC2_WINDOW_SIZE - 1];
         loop variant NC2_WINDOW_SIZE - i;
@@ -72,6 +85,7 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
         gp_head[i]  = -1;
         gp_chain[i] = -1;
     }
+#endif
 
     uint32_t op = NC2_HEADER_SIZE;   /* output cursor */
     uint32_t ip = 0;                 /* input cursor  */
@@ -119,6 +133,9 @@ int gp_nc2_encode(const uint8_t *in, uint32_t in_len,
 
                     int mmax = (int)(in_len - ip);
                     if (mmax > NC2_MAX_MATCH) mmax = NC2_MAX_MATCH;
+
+                    /*@ assert 0 <= pos < ip; */
+                    /*@ assert 0 <= mmax <= in_len - ip; */
 
                     /* Count matching bytes */
                     const uint8_t *src = in + (uint32_t)pos;
@@ -212,10 +229,11 @@ int gp_nc2_decode(const uint8_t *in, uint32_t in_len,
         return -1;
 
     /* Read original length from header */
+    /* little-endian; written as arithmetic so the provers can bound it */
     uint32_t orig_len = (uint32_t)in[4]
-                      | ((uint32_t)in[5] << 8)
-                      | ((uint32_t)in[6] << 16)
-                      | ((uint32_t)in[7] << 24);
+                      + 256u * (uint32_t)in[5]
+                      + 65536u * (uint32_t)in[6]
+                      + 16777216u * (uint32_t)in[7];
 
     if (orig_len > out_cap || orig_len > (uint32_t)INT32_MAX) return -1;
     if (orig_len == 0)      return 0;
@@ -242,7 +260,7 @@ int gp_nc2_decode(const uint8_t *in, uint32_t in_len,
             if (flag & (uint8_t)(1u << bit)) {
                 /* ── Match token ─────────────────────────────────────────── */
                 if (in_len - ip < 3u) return -1;   /* cannot wrap */
-                uint16_t off16 = (uint16_t)in[ip] | ((uint16_t)in[ip + 1] << 8);
+                uint16_t off16 = (uint16_t)((uint32_t)in[ip] + 256u * (uint32_t)in[ip + 1]);
                 uint8_t  lm3   = in[ip + 2];
                 ip += 3;
 
@@ -273,6 +291,9 @@ int gp_nc2_decode(const uint8_t *in, uint32_t in_len,
 }
 
 /* ── Peek at original size ─────────────────────────────────────────────────── */
+/*@ requires in == \null || \valid_read(in + (0 .. in_len - 1));
+    assigns \nothing;
+*/
 uint32_t gp_nc2_original_size(const uint8_t *in, uint32_t in_len)
 {
     if (!in || in_len < NC2_HEADER_SIZE) return (uint32_t)-1;

@@ -29,7 +29,9 @@
 #define NC2_MAGIC0       0x4E   /* 'N' */
 #define NC2_MAGIC1       0x43   /* 'C' */
 #define NC2_MAGIC2       0x32   /* '2' */
+#ifndef NC2_WINDOW_SIZE   /* overridden only by the bounded round-trip proof */
 #define NC2_WINDOW_SIZE  32768u
+#endif
 #define NC2_WINDOW_MASK  (NC2_WINDOW_SIZE - 1u)
 #define NC2_CHAIN_DEPTH  16
 #define NC2_MIN_MATCH    3

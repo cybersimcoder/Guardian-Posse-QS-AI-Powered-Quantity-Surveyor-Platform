@@ -6,7 +6,6 @@
  */
 
 #include "gp_sha256.h"
-#include <string.h>
 
 /* ── FIPS 180-4 constants ────────────────────────────────────────────────── */
 static const uint32_t K[64] = {
@@ -72,13 +71,11 @@ static void sha256_compress(uint32_t s[8], const uint8_t blk[64])
 {
     uint32_t W[64];
     /*@ loop invariant 0 <= i <= 16;
-        loop invariant \initialized(&W[0 .. i - 1]);
         loop assigns i, W[0 .. 15];
         loop variant 16 - i;
     */
     for (int i = 0; i < 16; i++) W[i] = be32(blk + i * 4);
     /*@ loop invariant 16 <= i <= 64;
-        loop invariant \initialized(&W[0 .. i - 1]);
         loop assigns i, W[16 .. 63];
         loop variant 64 - i;
     */
@@ -135,8 +132,13 @@ void gp_sha256_update(gp_sha256_ctx_t *ctx, const uint8_t *data, size_t len)
     while (len > 0) {
         uint32_t space = GP_SHA256_BLOCK_SIZE - ctx->buf_len;
         uint32_t take  = len < space ? (uint32_t)len : space;
-        memcpy(ctx->buf + ctx->buf_len, data, take);
-        ctx->buf_len += take;
+        uint32_t at = ctx->buf_len;
+        /*@ loop invariant 0 <= j <= take;
+            loop assigns j, ctx->buf[0 .. 63];
+            loop variant take - j;
+        */
+        for (uint32_t j = 0; j < take; j++) ctx->buf[at + j] = data[j];
+        ctx->buf_len = at + take;
         ctx->count   += take * 8u;
         data         += take;
         len          -= take;
@@ -224,16 +226,23 @@ void gp_hmac_sha256(const uint8_t *key,  size_t key_len,
     uint8_t inner[GP_SHA256_DIGEST_SIZE];
 
     /* If key > block size, hash it first */
-    memset(k, 0, sizeof(k));
+    /*@ loop invariant 0 <= i <= 64;
+        loop assigns i, k[0 .. 63];
+        loop variant 64 - i;
+    */
+    for (int i = 0; i < GP_SHA256_BLOCK_SIZE; i++) k[i] = 0;
     if (key_len > GP_SHA256_BLOCK_SIZE) {
         gp_sha256(key, key_len, k);
     } else {
-        memcpy(k, key, key_len);
+        /*@ loop invariant 0 <= i <= key_len;
+            loop assigns i, k[0 .. 63];
+            loop variant key_len - i;
+        */
+        for (size_t i = 0; i < key_len; i++) k[i] = key[i];
     }
 
     /* Build ipad / opad */
     /*@ loop invariant 0 <= i <= 64;
-        loop invariant \initialized(&ipad[0 .. i - 1]) && \initialized(&opad[0 .. i - 1]);
         loop assigns i, ipad[0 .. 63], opad[0 .. 63];
         loop variant 64 - i;
     */

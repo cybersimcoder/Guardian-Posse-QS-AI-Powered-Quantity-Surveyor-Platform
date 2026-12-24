@@ -17,7 +17,22 @@ char *getenv(const char *name)
     return NULL;
 }
 
+#include <stdio.h>
+#define fprintf(...) ((void)0)   /* log messages are not under test */
 #include "../src/gp_crta.c"
+
+/* Hashing is not under test here. Reaching it without a key is a failure. */
+void gp_hmac_sha256(const uint8_t *key, size_t key_len,
+                    const uint8_t *data, size_t data_len,
+                    uint8_t out[GP_SHA256_DIGEST_SIZE])
+{
+    (void)key; (void)key_len; (void)data; (void)data_len; (void)out;
+    assert(gp_key_loaded);
+}
+void gp_sha256(const uint8_t *data, size_t len, uint8_t out[GP_SHA256_DIGEST_SIZE])
+{
+    (void)data; (void)len; (void)out;
+}
 
 _Bool nondet_bool(void);
 char nondet_char(void);

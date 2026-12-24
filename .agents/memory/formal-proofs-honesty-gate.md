@@ -133,3 +133,8 @@ matching patent text: proof labels in an application packet may describe a
 stronger property than the theorem of that name. Compare statement by statement
 before repeating "proved". Model finite machine values (float32 words) as
 finite types; an injective map from reals to strings is inconsistent.
+
+**C harness proofs:** Frama-C/WP and CBMC run through ephemeral nix-shell, not
+project dependencies (image size limit). Run the combined runner before
+claiming success: per-function runs miss functions with no contract. Heavy
+prover runs alongside all project checks have restarted the container.
